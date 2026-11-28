@@ -16,6 +16,8 @@ Builds `spec.md`. Commander 14.0.3 behaviour below was checked in this run with 
 | `src/cli/index.ts` | Re-export the public CLI parts (`registry.ts`, `run.ts`, `commands.ts`) in place of `export {}`. |
 | `test/cli/registry.test.ts` and other `test/cli/*.test.ts` | New. Written by the tester. |
 
+`version.ts`, `commands.ts` and the `index.ts` re-exports are support files for the parts the spec names (the `version` stub, the default registry `main.ts` uses). They add no behaviour beyond the spec.
+
 ## Interfaces
 
 ```ts
@@ -56,15 +58,18 @@ export function runCli(argv: string[], options: RunOptions): Promise<number>; //
 1. Install commander (see Files). Add `bin` to `package.json`.
 2. `registry.ts`: the types above. `Registry` keeps a `Map<string, Command>`; `register` throws `Error("command already registered: <name>")` on a duplicate.
 3. `run.ts`, `runCli`:
-   - Make a fresh `new Command("hydraloop")` on each call (no shared state between test cases).
+   - Import commander as `import { Command as Program, CommanderError } from "commander"`, so its class does not clash with the registry's `Command` type.
+   - Make a fresh `new Program("hydraloop")` on each call (no shared state between test cases).
    - `exitOverride()` so commander throws a `CommanderError` in place of calling `process.exit`.
    - `configureOutput({ writeOut: io.stdout, writeErr: io.stderr })`, and `configureHelp({ showGlobalOptions: true })` so `<cmd> --help` also lists the global options.
    - `.version(version)` (gives `-V, --version`), `.option("--json", ...)`, `.option("--repo <owner/name>", ...)`, `.option("--verbose", ...)`. Commander reads program options before and after the command name by default.
    - For each command in `registry.list()`: `program.command(name).description(summary)`, each `OptionSpec` as `.option(flags, description, default)`, and an action `(opts, cmd) => { result = await handler({ options: opts, global: toGlobal(cmd.optsWithGlobals()) }) }`. `toGlobal` gives `json: v.json === true`, `verbose: v.verbose === true`, and `repo` only when it is a string.
    - `await program.parseAsync(argv, { from: "user" })` inside `try`.
-   - Catch `CommanderError`: codes `commander.helpDisplayed` and `commander.version` return 0 (commander already wrote to stdout). Any other code returns 1 (commander already wrote the message to stderr; bare `hydraloop` is `commander.help` and prints help on stderr, exit 1). Any other thrown error: write `hydraloop: <message>\n` to stderr, return 1.
-   - After a handler: `ok: true` writes `JSON.stringify(result) + "\n"` with `--json`, else `text + "\n"`, to stdout, return 0. `ok: false` writes its `text + "\n"` (or the JSON line with `--json`) to stderr, return 1.
-4. `version.ts`: `readVersion()` reads `new URL("../../package.json", import.meta.url)` with `readFileSync` and returns `version`. The path works from both `src/cli/` (tests) and `dist/cli/` (the bin). The `version` command (summary "Print the HydraLoop version") returns `{ ok: true, text: v, data: { version: v } }`.
+   - Catch `CommanderError`: return `err.exitCode`. Commander has already written its output. This one rule covers `--help`, `-h`, `help` and `help <cmd>` (stdout, 0), `--version` and `-V` (stdout, 0), bare `hydraloop` (help on stderr, 1) and parse errors (stderr, 1).
+   - Any other thrown value: write `hydraloop: <message>\n` to stderr, where the message is `err.message` for an `Error` and `String(err)` otherwise. Return 1.
+   - If `parseAsync` resolves and no handler ran (`result` is still undefined), write `hydraloop: no command ran\n` to stderr and return 1.
+   - After a handler: `ok: true` writes `JSON.stringify(result) + "\n"` with `--json`, else `text + "\n"`, to stdout, return 0. `ok: false` writes its `text + "\n"` to stderr, with or without `--json` (spec.md), and returns 1.
+4. `version.ts`: `readVersion()` reads `new URL("../../package.json", import.meta.url)` with `readFileSync` and `JSON.parse`, checks that `version` is a string (it throws `Error("package.json has no version")` if not), and returns it. The path works from both `src/cli/` (tests) and `dist/cli/` (the bin). The `version` command (summary "Print the HydraLoop version") returns `{ ok: true, text: v, data: { version: v } }`.
 5. `commands.ts`: `defaultRegistry()` returns a new `Registry` with `version` registered.
 6. `main.ts`: first line `#!/usr/bin/env node` (tsc keeps it). Body: `process.exitCode = await runCli(process.argv.slice(2), { registry: defaultRegistry(), version: readVersion(), io: { stdout: (t) => process.stdout.write(t), stderr: (t) => process.stderr.write(t) } })`. Top-level await is fine with `module: NodeNext` and ES2022.
 7. `index.ts`: re-exports.
@@ -73,8 +78,8 @@ export function runCli(argv: string[], options: RunOptions): Promise<number>; //
 ## Tests to add (the tester writes them)
 
 - `test/cli/registry.test.ts`: items 1, 2, 7 (a fake command with an option; global options before and after; defaults; duplicate name; order).
-- `test/cli/run.test.ts`: items 3, 4, 5, 6 (help, version flags, the `version` command with and without `--json`, unknown command, throwing handler, `ok: false`). Uses a fake `CliIo` that collects text, and the real `defaultRegistry()` and `readVersion()` where the item needs the real version.
-- A proof script `.hydraloop/specs/HL-105/proofs.sh` for items 8 to 11 (build, `node dist/cli/main.js`, the `node -p` and `head -1` checks, the `npm install -g --prefix` run, the checks).
+- `test/cli/run.test.ts`: items 3, 4, 5, 6 (help, version flags, the `version` command with and without `--json`, unknown command, throwing handler, `ok: false`). Uses a fake `CliIo` that collects text. Item 3 uses a fake registry with at least two commands. Items 4 and 5 use the real `defaultRegistry()` and `readVersion()`, and compare with the `version` field read from `package.json` in the test. Also: `help` exits 0.
+- A proof script `.hydraloop/specs/HL-105/proofs.sh` for items 8 to 11 (build, `node dist/cli/main.js`, the `node -p` and `head -1` checks, the `npm install -g --prefix` run, the checks). It writes each item's output to `.hydraloop/specs/HL-105/evidence/<n>-<proof>.txt` (LOOP.md section 12).
 
 No test spawns a real external service. Item 10 installs from the local folder into a temp prefix; npm links the folder and needs no registry.
 
