@@ -73,12 +73,12 @@ shape:
   review_rounds: 2
   approver_approves: [decision-change]
 
-smoke:                       # run on the base branch after every merge (LOOP.md section 17)
+smoke:                       # run on the base branch after every merge (LOOP.md section 16)
   - the checks above
   - "if [ -f dist/cli/main.js ]; then node dist/cli/main.js --version; fi"
 
 never:                       # added to the built-in never-rules in CLAUDE.md
-  - edit planning/ YAML or the project board in a task PR
+  - edit anything under planning/, or the project board, in a task PR
   - use GraphQL in src/ (REST only; planning/scripts/project.mjs is Son's tool)
   - publish to npm
 

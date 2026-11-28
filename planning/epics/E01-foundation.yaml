@@ -61,13 +61,16 @@ stories:
           - Add one index.ts per folder that exports nothing yet, so the build has inputs.
           - Add scripts build (tsc -p .), typecheck (tsc --noEmit) and clean.
           - Add .gitignore for node_modules, dist and coverage, and .nvmrc with 20.
+          - Commit package-lock.json, and add test/.gitkeep so git keeps the empty test folder.
         files:
           - package.json
+          - package-lock.json
           - tsconfig.json
           - src/core/index.ts
           - src/cli/index.ts
           - src/mcp/index.ts
           - src/adapters/index.ts
+          - test/.gitkeep
           - .gitignore
           - .nvmrc
         proof:
