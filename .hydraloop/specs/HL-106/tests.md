@@ -176,3 +176,18 @@ At small depth the code reviewer checks this test spec (LOOP.md section 8). A ch
 | `test/cli/output.test.ts` | `195c1c2c4fb886063e922438c6f3d2fb3f68e313` |
 | `test/cli/errors-run.test.ts` | `bb57e40466eb407c6b8edbe42393f10c5cc4ee1a` |
 | `.hydraloop/specs/HL-106/proofs.sh` | `8e2108c0e820451d4d431f275bd356faf2c7d3bb` |
+
+## Added in review round 1
+
+The round 1 reviewer found two failures that got past the catch in `runCli`. `test/cli/errors-escape.test.ts` is new and was written by the builder, not the tester. It changes none of the approved files above.
+
+| Item | Test | Input | Expected |
+| --- | --- | --- | --- |
+| 3, 4 | a BigInt or a circular object in data with `--json` | A handler returns `ok: true` with `data` that JSON cannot hold. Argv `odd --json`. | Exit 22. stdout empty. One JSON line on stderr with `ok: false`, `data.code` `INTERNAL`, `data.exitCode` 22. |
+| 1 | the same data without `--json` | Argv `odd`. | Exit 0. stdout is the text and a new line. |
+| 2 | `toHydraError` on a value with no string form | `Object.create(null)`. | `INTERNAL`, message `unknown error`. |
+| 4 | `runCli` when a handler throws that value | Argv `bare`. | Exit 22. stderr is exactly `hydraloop: INTERNAL: unknown error\n`. |
+
+| File | git hash-object |
+| --- | --- |
+| `test/cli/errors-escape.test.ts` | `de6bc172d4f1b7ad1b26f6bf6f2abc2d285b5b69` |

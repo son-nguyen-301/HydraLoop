@@ -66,5 +66,14 @@ export function toHydraError(err: unknown): HydraError {
   if (err instanceof Error) {
     return new HydraError("INTERNAL", err.message, { cause: err });
   }
-  return new HydraError("INTERNAL", String(err));
+  return new HydraError("INTERNAL", describe(err));
+}
+
+/** String(value), or a fixed text when the value has no string form. */
+function describe(value: unknown): string {
+  try {
+    return String(value);
+  } catch {
+    return "unknown error";
+  }
 }

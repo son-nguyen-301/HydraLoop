@@ -67,6 +67,13 @@ export async function runCli(argv: string[], options: RunOptions): Promise<numbe
     }
 
     await program.parseAsync(argv, { from: "user" });
+    if (result === undefined) {
+      throw new HydraError("INTERNAL", "no command ran");
+    }
+    // Printing stays inside the try: a result that cannot be printed (data that
+    // JSON cannot hold) fails with one line too.
+    printResult(result, { json: json ?? false, io });
+    return result.ok ? EXIT_OK : EXIT_CODES.INTERNAL;
   } catch (err) {
     const asJson = json ?? argvHasJson(argv);
     if (err instanceof CommanderError) {
@@ -86,12 +93,4 @@ export async function runCli(argv: string[], options: RunOptions): Promise<numbe
     printError(error, { json: asJson, io });
     return error.exitCode;
   }
-
-  if (result === undefined) {
-    const error = new HydraError("INTERNAL", "no command ran");
-    printError(error, { json: json ?? argvHasJson(argv), io });
-    return error.exitCode;
-  }
-  printResult(result, { json: json ?? false, io });
-  return result.ok ? EXIT_OK : EXIT_CODES.INTERNAL;
 }
