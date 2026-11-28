@@ -117,11 +117,7 @@ export async function syncProject(gh, repo, plan, issues, log) {
     if (!issue?.node_id) continue
     let item = items.get(issue.node_id)
     if (!item) {
-      const r = await gh.graphql(
-        `mutation($p:ID!,$c:ID!){ addProjectV2ItemById(input:{projectId:$p,contentId:$c}){ item{ id } } }`,
-        { p: project.id, c: issue.node_id },
-      )
-      item = { id: r.addProjectV2ItemById.item.id, values: {} }
+      item = await addItem(gh, project.id, issue.node_id)
       added++
     }
     const sets = []
@@ -151,6 +147,28 @@ export async function syncProject(gh, repo, plan, issues, log) {
   log(`  ${added} items added, ${plan.items.length} items in the plan`)
   log(`  Board: ${project.url}`)
   log('  Views cannot be made through the API. Open the project and add a Board view grouped by Status (see planning/README.md).')
+}
+
+// Add an issue to the project. GitHub can add the item but still answer
+// with a temporary error; the retry then gets "Content already exists in
+// this project". In that case, look up the item the first try made.
+export async function addItem(gh, projectId, contentId) {
+  try {
+    const r = await gh.graphql(
+      `mutation($p:ID!,$c:ID!){ addProjectV2ItemById(input:{projectId:$p,contentId:$c}){ item{ id } } }`,
+      { p: projectId, c: contentId },
+    )
+    return { id: r.addProjectV2ItemById.item.id, values: {} }
+  } catch (e) {
+    if (!/already exists in this project/i.test(e.message)) throw e
+    const r = await gh.graphql(
+      `query($c:ID!){ node(id:$c){ ... on Issue{ projectItems(first:50, includeArchived:true){ nodes{ id project{ id } } } } } }`,
+      { c: contentId },
+    )
+    const found = r.node?.projectItems?.nodes?.find((n) => n.project?.id === projectId)
+    if (!found) throw e
+    return { id: found.id, values: {} }
+  }
 }
 
 async function getFields(gh, projectId) {
