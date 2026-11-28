@@ -1,0 +1,56 @@
+HL-101 item 5: git ls-files lists the ten files; git check-ignore ignores node_modules, dist, coverage
+date: 2026-11-28T16:49:10Z
+commit: ffb845c5986dbfd1738bc2f326fc1fb7a577f16d
+node: v22.23.5  npm: 10.9.9
+
+$ git ls-files --error-unmatch -- package.json
+package.json
+[exit 0]
+$ git ls-files --error-unmatch -- package-lock.json
+package-lock.json
+[exit 0]
+$ git ls-files --error-unmatch -- tsconfig.json
+tsconfig.json
+[exit 0]
+$ git ls-files --error-unmatch -- src/core/index.ts
+src/core/index.ts
+[exit 0]
+$ git ls-files --error-unmatch -- src/cli/index.ts
+src/cli/index.ts
+[exit 0]
+$ git ls-files --error-unmatch -- src/mcp/index.ts
+src/mcp/index.ts
+[exit 0]
+$ git ls-files --error-unmatch -- src/adapters/index.ts
+src/adapters/index.ts
+[exit 0]
+$ git ls-files --error-unmatch -- test/.gitkeep
+test/.gitkeep
+[exit 0]
+$ git ls-files --error-unmatch -- .gitignore
+.gitignore
+[exit 0]
+$ git ls-files --error-unmatch -- .nvmrc
+.nvmrc
+[exit 0]
+$ git check-ignore -v -- node_modules/x
+.gitignore:1:node_modules/	node_modules/x
+[exit 0]
+$ git check-ignore -v -- dist/x
+.gitignore:2:dist/	dist/x
+[exit 0]
+$ git check-ignore -v -- coverage/x
+.gitignore:3:coverage/	coverage/x
+[exit 0]
+$ git check-ignore -v -- node_modules/x/y.js
+.gitignore:1:node_modules/	node_modules/x/y.js
+[exit 0]
+$ git check-ignore -v -- dist/core/index.js
+.gitignore:2:dist/	dist/core/index.js
+[exit 0]
+$ git check-ignore -v -- coverage/lcov.info
+.gitignore:3:coverage/	coverage/lcov.info
+[exit 0]
+$ git ls-files -- node_modules dist coverage
+(none)
+RESULT: PASS

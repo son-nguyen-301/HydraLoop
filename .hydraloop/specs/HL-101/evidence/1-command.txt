@@ -1,0 +1,45 @@
+HL-101 item 1: clean npm ci && npm run build writes dist/core/index.js
+date: 2026-11-28T16:49:08Z
+commit: ffb845c5986dbfd1738bc2f326fc1fb7a577f16d
+node: v22.23.5  npm: 10.9.9
+
+$ rm -rf node_modules dist
+[exit 0]
+$ npm ci
+
+added 3 packages in 391ms
+[exit 0]
+$ npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p .
+
+[exit 0]
+$ ls -R dist
+dist:
+adapters
+cli
+core
+mcp
+
+dist/adapters:
+index.d.ts
+index.js
+index.js.map
+
+dist/cli:
+index.d.ts
+index.js
+index.js.map
+
+dist/core:
+index.d.ts
+index.js
+index.js.map
+
+dist/mcp:
+index.d.ts
+index.js
+index.js.map
+[exit 0]
+RESULT: PASS
