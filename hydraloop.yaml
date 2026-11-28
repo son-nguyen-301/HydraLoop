@@ -1,0 +1,85 @@
+# HydraLoop config for this repo. The HydraLoop task runner reads it at the
+# start of every run (.hydraloop/LOOP.md section 2). The keys follow the
+# design doc, so the real core can read this file once it exists.
+# Only Son changes this file, through his own PR (it is an owner path).
+
+runbook: 0.1                 # .hydraloop/LOOP.md, the hand-run core
+repo: son-nguyen-301/HydraLoop
+runner: HydraLoop task runner
+person: Son                  # used in "Ask Son:"
+owner: son-nguyen-301
+approvers: [son-nguyen-301]
+notify: agent-push
+workdir: /home/user/HydraLoop
+base: default-branch         # read it from GitHub each run; may be renamed to main
+id: HL                       # HL-101 - Title
+branch: hl                   # hl/101-short-slug
+found_id_start: 2001         # issues opened by triage: HL-2001, HL-2002, ...
+trigger: claude-routine
+
+setup:
+  - "if [ -f package-lock.json ]; then npm ci; fi"
+  - cd planning && npm ci
+checks:                      # a check whose npm script does not exist yet is "not added yet", not a failure
+  - npm run lint
+  - npm run typecheck
+  - npm test
+  - npm run build
+  - cd planning && npm run check
+
+rules:
+  hard: [CLAUDE.md#hard-rules]
+  conventions: [CLAUDE.md, CONTRIBUTING.md, docs/architecture.md]
+  design_system: null
+  principles: .hydraloop/principles.md
+
+guard_paths:                 # a change here gets a second, security-only reviewer
+  - .github/
+  - hydraloop.yaml
+  - .hydraloop/LOOP.md
+  - planning/scripts/
+  - src/core/github/
+  - src/core/never/
+  - src/core/markers/
+  - src/adapters/claude-code/hooks/
+live:                        # what only Son can check
+  - npm publish
+  - a real Claude routine or scheduled task
+  - Son's Claude, GitHub or npm account settings
+  - another repo
+
+limits:
+  daily: 30                  # hl/* merges in 24 hours before the chain rests
+  review_rounds: 3
+  stale_lock_minutes: 90
+  max_new_issues: 3
+
+planning: sprint             # only the current sprint milestone counts; the chain stops at sprint end
+merge:
+  method: squash
+  wait_for_ci: true          # once the repo has CI on pull requests
+  owner_paths:               # a PR that touches these waits for Son to merge
+    - .hydraloop/LOOP.md
+    - hydraloop.yaml
+    - planning/
+    - .github/workflows/planning-sync.yml
+    - .github/workflows/hydraloop-sweep.yml
+    - .github/hydraloop/
+
+memory:
+  dir: .hydraloop/memory
+shape:
+  ui_paths: []               # HydraLoop has no screens
+  review_rounds: 2
+  approver_approves: [decision-change]
+
+smoke:                       # run on the base branch after every merge (LOOP.md section 17)
+  - the checks above
+  - "if [ -f dist/cli/main.js ]; then node dist/cli/main.js --version; fi"
+
+never:                       # added to the built-in never-rules in CLAUDE.md
+  - edit planning/ YAML or the project board in a task PR
+  - use GraphQL in src/ (REST only; planning/scripts/project.mjs is Son's tool)
+  - publish to npm
+
+paused: false
