@@ -64,15 +64,16 @@ export function toHydraError(err: unknown): HydraError {
     return err;
   }
   if (err instanceof Error) {
-    return new HydraError("INTERNAL", err.message, { cause: err });
+    return new HydraError("INTERNAL", describe(() => err.message), { cause: err });
   }
-  return new HydraError("INTERNAL", describe(err));
+  return new HydraError("INTERNAL", describe(() => String(err)));
 }
 
-/** String(value), or a fixed text when the value has no string form. */
-function describe(value: unknown): string {
+/** The text read, or a fixed text when reading it throws or gives no string. */
+function describe(read: () => unknown): string {
   try {
-    return String(value);
+    const text = read();
+    return typeof text === "string" ? text : "unknown error";
   } catch {
     return "unknown error";
   }

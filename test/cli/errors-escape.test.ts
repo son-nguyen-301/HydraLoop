@@ -85,6 +85,38 @@ describe("a thrown value with no string form", () => {
     expect(error.message).toBe("unknown error");
   });
 
+  it("toHydraError gives INTERNAL with a fixed message when an Error's message getter throws", () => {
+    class Bad extends Error {
+      override get message(): string {
+        throw new Error("getter");
+      }
+    }
+    const error = toHydraError(new Bad());
+
+    expect(error.code).toBe("INTERNAL");
+    expect(error.message).toBe("unknown error");
+  });
+
+  it("runCli exits 22 with one stderr line when a thrown Error's message getter throws", async () => {
+    class Bad extends Error {
+      override get message(): string {
+        throw new Error("getter");
+      }
+    }
+    const command: Command = {
+      name: "bad",
+      summary: "throw an error with a broken message",
+      handler() {
+        throw new Bad();
+      },
+    };
+    const { code, io } = await run(command, ["bad"]);
+
+    expect(code).toBe(22);
+    expect(io.out).toBe("");
+    expect(io.err).toBe("hydraloop: INTERNAL: unknown error\n");
+  });
+
   it("runCli exits 22 with one stderr line", async () => {
     const command: Command = {
       name: "bare",
