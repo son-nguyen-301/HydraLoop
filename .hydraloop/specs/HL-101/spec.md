@@ -29,3 +29,4 @@ A root npm package `hydraloop` in TypeScript strict mode that builds to `dist/` 
 | 5 | command | `git ls-files` lists all ten files from the issue, and `git check-ignore` ignores `node_modules`, `dist` and `coverage`. |
 | 6 | command | `node dist/core/index.js` (and the other three) exits 0, so the output is valid ES module code. |
 | 7 | command | `cd planning && npm ci && npm run check` still exits 0. |
+| 8 | command | `node` reads `tsconfig.json` and `package.json` and finds: `compilerOptions.strict` true, `module` and `moduleResolution` `NodeNext`, `target` `ES2022`, `outDir` `dist`, `rootDir` `src`, `types` includes `node`; version `0.0.0`; devDependencies `typescript` `~6.0.3` and `@types/node` starting `^20`; no `test` script; and `.nvmrc` holds `20`. |
