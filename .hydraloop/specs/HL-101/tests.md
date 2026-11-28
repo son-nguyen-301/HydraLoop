@@ -47,3 +47,11 @@ The script was also run in a throwaway clone with a scaffold that matches the sp
 - With no `node_modules`, the comment-strip parser read the same tsconfig correctly. A broken tsconfig made item 8 fail with "not readable".
 
 The clones were deleted. They are not part of this PR.
+
+## Approved test files
+
+Small depth: the code reviewer checks the test spec in Review (LOOP.md section 8).
+
+| File | git hash-object |
+| --- | --- |
+| `.hydraloop/specs/HL-101/proofs.sh` | `eabcc8873a2b1af7f3e659be23c0dbbc8398220b` |
