@@ -115,12 +115,23 @@ export class GitHub {
       this.log(`  [dry-run] graphql mutation`)
       return {}
     }
-    const { data } = await this.request('POST', '/graphql', { query, variables })
-    if (data.errors?.length) {
-      const e = new Error(`graphql: ${data.errors.map((x) => x.message).join('; ')}`)
+    // GitHub sometimes answers 200 with a temporary error ("Something went
+    // wrong", a timeout, or a secondary rate limit). Wait and try again.
+    // Every mutation here is safe to repeat.
+    const TEMPORARY = /something went wrong|timeout|timed out|secondary rate limit|submitted too quickly|abuse|try again/i
+    for (let attempt = 1; ; attempt++) {
+      const { data } = await this.request('POST', '/graphql', { query, variables })
+      if (!data.errors?.length) return data.data
+      const msg = data.errors.map((x) => x.message).join('; ')
+      if (attempt <= 6 && TEMPORARY.test(msg)) {
+        const wait = Math.min(5000 * 2 ** (attempt - 1), 120_000)
+        this.log(`  graphql error, retry ${attempt} in ${wait / 1000}s: ${msg}`)
+        await sleep(wait)
+        continue
+      }
+      const e = new Error(`graphql: ${msg}`)
       e.errors = data.errors
       throw e
     }
-    return data.data
   }
 }
