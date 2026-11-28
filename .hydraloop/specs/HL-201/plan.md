@@ -21,7 +21,7 @@
 
 ## Tests to add
 
-`test/core/config/schema.test.ts`, one `describe` per acceptance item 1 to 9. The tester takes the cases from the spec table as written. Item 9 uses vitest's `expectTypeOf`, which `npm run typecheck` checks. Tests read the fixture and `hydraloop.yaml` from disk and parse them with `yaml`. No network.
+`test/core/config/schema.test.ts`, one `describe` per acceptance item 1 to 9 (with 6b). The tester takes the cases from the spec table as written. Item 9 uses vitest's `expectTypeOf`, which `npm run typecheck` checks. Tests read the fixture and `hydraloop.yaml` from disk and parse them with `yaml`. No network.
 
 ## Risks
 
