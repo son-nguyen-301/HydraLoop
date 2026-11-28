@@ -1,6 +1,6 @@
 HL-106 item 7 (command): npm run build; node dist/cli/main.js version exits 0, nosuch exits 23, a package.json with no version exits 22
-date: 2026-11-28T17:53:57Z
-commit: 269aa5a6d1301b1668a8142c28799417ac3dcabf
+date: 2026-11-28T17:57:37Z
+commit: ec684822740b1184b557614da1f11b33cb788e29
 node: v22.23.5  npm: 10.9.9
 
 package.json version: 0.0.0
@@ -30,7 +30,7 @@ $ node dist/cli/main.js nosuch --json
 [exit 23]
 stderr ok: one line, starts with "{\"ok\":false,", no stack trace
 $ (scratch) copy of dist/ next to a package.json with no version field
-$ cat /tmp/hl106-proofs.H0mvEp/copy/package.json
+$ cat /tmp/hl106-proofs.REY0jf/copy/package.json
 {
   "name": "hydraloop",
   "description": "One plugin that runs the HydraLoop task flow in any coding agent.",
@@ -60,19 +60,19 @@ $ cat /tmp/hl106-proofs.H0mvEp/copy/package.json
   }
 }
 [exit 0]
-$ node /tmp/hl106-proofs.H0mvEp/copy/dist/cli/main.js version
+$ node /tmp/hl106-proofs.REY0jf/copy/dist/cli/main.js version
 [stdout]
 [stderr]
 hydraloop: INTERNAL: package.json has no version
 [exit 22]
 stderr ok: one line, starts with "hydraloop: INTERNAL: ", no stack trace
-$ node /tmp/hl106-proofs.H0mvEp/copy/dist/cli/main.js --version
+$ node /tmp/hl106-proofs.REY0jf/copy/dist/cli/main.js --version
 [stdout]
 [stderr]
 hydraloop: INTERNAL: package.json has no version
 [exit 22]
 stderr ok: one line, starts with "hydraloop: INTERNAL: ", no stack trace
-$ node /tmp/hl106-proofs.H0mvEp/copy/dist/cli/main.js --json version
+$ node /tmp/hl106-proofs.REY0jf/copy/dist/cli/main.js --json version
 [stdout]
 [stderr]
 {"ok":false,"text":"package.json has no version","data":{"code":"INTERNAL","exitCode":22}}

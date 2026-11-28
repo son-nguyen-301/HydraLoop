@@ -1,6 +1,6 @@
 HL-106 item 5 (test)
-date: 2026-11-28T17:53:54Z
-commit: 269aa5a6d1301b1668a8142c28799417ac3dcabf
+date: 2026-11-28T17:57:35Z
+commit: ec684822740b1184b557614da1f11b33cb788e29
 $ npx vitest run test/cli/errors-run.test.ts -t "item 5" --reporter=verbose
 
  RUN  v4.1.12 .
@@ -77,7 +77,7 @@ $ npx vitest run test/cli/errors-run.test.ts -t "item 5" --reporter=verbose
 
  Test Files  1 passed (1)
       Tests  4 passed | 65 skipped (69)
-   Start at  17:53:55
-   Duration  203ms (transform 65ms, setup 0ms, import 88ms, tests 6ms, environment 0ms)
+   Start at  17:57:36
+   Duration  201ms (transform 62ms, setup 0ms, import 86ms, tests 6ms, environment 0ms)
 
 [exit 0]

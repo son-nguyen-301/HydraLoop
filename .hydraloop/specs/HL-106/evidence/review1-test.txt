@@ -1,6 +1,6 @@
 HL-106 item review1 (test)
-date: 2026-11-28T17:53:56Z
-commit: 269aa5a6d1301b1668a8142c28799417ac3dcabf
+date: 2026-11-28T17:57:37Z
+commit: ec684822740b1184b557614da1f11b33cb788e29
 $ npx vitest run test/cli/errors-escape.test.ts -t "" --reporter=verbose
 
  RUN  v4.1.12 .
@@ -10,11 +10,13 @@ $ npx vitest run test/cli/errors-escape.test.ts -t "" --reporter=verbose
  ✓ test/cli/errors-escape.test.ts > a result that JSON cannot hold > a circular object in data with --json exits 22 with one JSON line on stderr 1ms
  ✓ test/cli/errors-escape.test.ts > a result that JSON cannot hold > a circular object in data without --json prints the text and exits 0 0ms
  ✓ test/cli/errors-escape.test.ts > a thrown value with no string form > toHydraError gives INTERNAL with a fixed message 0ms
+ ✓ test/cli/errors-escape.test.ts > a thrown value with no string form > toHydraError gives INTERNAL with a fixed message when an Error's message getter throws 0ms
+ ✓ test/cli/errors-escape.test.ts > a thrown value with no string form > runCli exits 22 with one stderr line when a thrown Error's message getter throws 1ms
  ✓ test/cli/errors-escape.test.ts > a thrown value with no string form > runCli exits 22 with one stderr line 0ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  17:53:56
-   Duration  191ms (transform 46ms, setup 0ms, import 65ms, tests 8ms, environment 0ms)
+      Tests  8 passed (8)
+   Start at  17:57:37
+   Duration  276ms (transform 74ms, setup 0ms, import 153ms, tests 9ms, environment 0ms)
 
 [exit 0]
