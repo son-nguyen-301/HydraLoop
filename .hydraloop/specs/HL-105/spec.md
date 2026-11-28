@@ -12,7 +12,7 @@ The `hydraloop` bin exists. Each later command is one entry in a registry: a nam
 - `src/cli/main.ts`: the bin entry, with a `#!/usr/bin/env node` shebang. It only calls `runCli` with the default registry and `process.argv`, and sets `process.exitCode`.
 - Global options on every command: `--json`, `--repo <owner/name>`, `--verbose`. They are allowed before or after the command name. `--repo` takes any string for now; checking its form comes with the commands that use it.
 - A stub command `version`, plus `--version`, `-V`, `--help` and `-h` at the top level and `--help` on each command.
-- A stop-gap for output and errors, which HL-106 replaces: a result prints its `text` and a new line on stdout; with `--json` it prints the whole result as one JSON line. Exit code 0 when `ok` is true. Any failure (a parse error, a handler that throws, `ok: false`) exits 1, prints nothing on stdout and writes the message on stderr.
+- A stop-gap for output and errors, which HL-106 replaces: a result prints its `text` and a new line on stdout; with `--json` it prints the whole result as one JSON line. Exit code 0 when `ok` is true. Any failure exits 1 and prints nothing on stdout. A parse error or a handler that throws writes the error message on stderr; a result with `ok: false` writes its `text` on stderr.
 
 ## Out of scope
 
@@ -35,7 +35,7 @@ The `hydraloop` bin exists. Each later command is one entry in a registry: a nam
 | 7 | test | The registry throws when a second command with the same name is registered, and lists commands in the order they were registered. |
 | 8 | command | After `npm run build`, `node dist/cli/main.js --version` and `node dist/cli/main.js -V` each print exactly the `version` field of `package.json` and exit 0. |
 | 9 | command | `node -p "require('./package.json').bin.hydraloop"` prints `dist/cli/main.js`; `node -p "require('./package.json').dependencies.commander"` prints `~14.0.3`; `node -p "require('./package-lock.json').packages['node_modules/commander'].version"` prints 14.0.x; `head -1 dist/cli/main.js` prints `#!/usr/bin/env node`. |
-| 10 | run | The built bin runs through a symlink, the way npm installs it: `<tmp>/hydraloop --version` prints the version, `<tmp>/hydraloop --help` lists `version`, and `<tmp>/hydraloop version --json` prints the JSON line, all exit 0. |
-| 11 | command | `npm run typecheck`, `npm test`, `npm run build` and `cd planning && npm run check` exit 0. |
+| 10 | run | The built bin runs through a real npm bin link: `tmp=$(mktemp -d) && npm install -g --prefix "$tmp" .`, then `"$tmp/bin/hydraloop" --version` prints the version, `"$tmp/bin/hydraloop" --help` lists `version`, and `"$tmp/bin/hydraloop" version --json` prints the JSON line, all exit 0. No real global folder is touched. |
+| 11 | command | `npm ci`, then `npm run typecheck`, `npm test` and `npm run build` exit 0; `cd planning && npm ci && npm run check` exits 0. |
 
 `npm run lint` has no script yet (HL-103), so it is "not added yet" and not a check here.
