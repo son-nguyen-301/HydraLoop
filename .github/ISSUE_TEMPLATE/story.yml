@@ -1,0 +1,35 @@
+name: Story
+description: A user story inside an epic, split into tasks
+title: '[Story] <epic>.<n> - '
+labels: [story]
+body:
+  - type: input
+    id: epic
+    attributes:
+      label: Epic
+      description: The epic issue number. Then add this story as a sub-issue of it.
+      placeholder: '#1'
+    validations:
+      required: true
+  - type: textarea
+    id: story
+    attributes:
+      label: User story
+      value: As a **...**, I want **...**, so that **...**.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What needs to be done and why.
+    validations:
+      required: true
+  - type: textarea
+    id: accept
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ]
+    validations:
+      required: true

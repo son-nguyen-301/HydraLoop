@@ -1,0 +1,40 @@
+name: Epic
+description: A large body of work, split into stories
+title: '[Epic] E<n> - '
+labels: [epic]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What is true when this epic is done?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The problem this fixes.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: In scope and out of scope, as lists.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: A checklist the owner can check.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: input
+    id: release
+    attributes:
+      label: Release
+      placeholder: v0.1.0

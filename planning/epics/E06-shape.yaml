@@ -1,0 +1,568 @@
+id: E6
+title: Shape stages
+release: v0.3.0
+priority: P1
+area: shape
+goal: >-
+  Turn an issue into a reviewed spec, plan and test spec before any code is
+  written. How much of it runs depends on the task: small, feature or full.
+why: >-
+  Today a run goes from the issue straight to code. A builder that misreads
+  the task only finds out at review, after the work is done. Shape catches
+  that early and cheaply. It also gives an approver a place to say yes or no
+  to a UI design or a decision change before the build starts, without
+  stopping the chain.
+scope_in:
+  - hydraloop shape picks the depth (small, feature, full) from fixed rules, ui_paths and size:* labels.
+  - One file per stage in .hydraloop/specs/<ID>/ on the task branch, and one marker per approved stage.
+  - Resume from the last approved stage after a crash.
+  - A fresh reviewer for each stage, up to 2 rounds.
+  - Approvers in hydraloop.yaml, Ask approver, park, and the parked task going first once answered.
+  - The content rules for ui.md.
+scope_out:
+  - Writing the acceptance tests and running proofs. Those are in E7.
+  - The code review after the build. That is in E5.
+  - Figma or Design artifact tools themselves. ui.md only links a mock-up when the agent has them.
+done_when:
+  - A task with a size:full label goes through investigate, design, UI design, spec, plan and test spec, each with its file and marker.
+  - A small task skips design, and its spec and plan are short and self-checked.
+  - A UI design parks the task, the chain goes on, and the next run takes the parked task first after the approver answers.
+  - A run that crashes after spec-approved starts again at Plan.
+stories:
+  - id: "6.1"
+    title: Depth selection for small, feature and full tasks
+    sprint: 6
+    priority: P1
+    as_a: agent running a task
+    i_want: the core to tell me how deep the shape stage goes for this task
+    so_that: a one-line fix does not get a full design, and a new screen does not skip one
+    details: >-
+      The design gives three depths. Small is one area with no new route, page
+      or migration and no decision change. Feature is new behaviour with no
+      new or changed screen; it gets a system design only if the data or the
+      API changes. Full is a new or changed screen (a file in ui_paths), a
+      migration, a new service, or a decision change; it gets a system and a
+      UI/UX design. A size:small, size:feature or size:full label on the
+      issue wins over the rules. Investigate always runs first, because the
+      depth needs the list of files the task touches.
+    accept:
+      - hydraloop shape depth <ID> prints small, feature or full and the reason.
+      - A size:* label on the issue always wins over the rules.
+      - A planned file under any ui_paths entry makes the task full.
+      - A migration, a new service or a decision change makes the task full.
+      - The depth and its reason are saved in investigation.md.
+    tasks:
+      - id: HL-601
+        title: Add the shape block to the config schema
+        size: small
+        points: 1
+        priority: P1
+        what: >-
+          Add the shape block to the hydraloop.yaml schema: ui_paths (list of
+          path prefixes), review_rounds (default 2), migration_paths (list of
+          globs that count as a migration, default db/migrations/**,
+          **/migrations/**) and service_paths (globs where a new top folder
+          means a new service). Give each a default so a repo without the
+          block still works.
+        steps:
+          - Extend the config schema with the shape block and its defaults.
+          - Validate that ui_paths and the globs are strings and not empty.
+          - Add the block to the example config in the docs.
+        files:
+          - src/core/config/schema.ts
+          - docs/config.md
+        notes: >-
+          Builds on the config schema and loader from E2 (story 2.1).
+        proof:
+          - "test: test/core/config/shape.test.ts checks defaults and rejects a bad ui_paths value"
+      - id: HL-602
+        title: Write the depth rules as a pure function
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-601]
+        what: >-
+          Write pickDepth(input) that takes the issue labels, the planned file
+          list from investigate, the shape config, and two flags (data or API
+          change, decision change). It returns { depth, designs, reason }.
+          designs is a list of none, system or system+ui.
+        steps:
+          - Return the size:* label first if there is one, with reason "label size:x".
+          - Return full if any planned file starts with a ui_paths entry, matches migration_paths, or adds a new service folder, or if the decision change flag is set.
+          - Return small if all files sit in one top folder and none of the full rules hit.
+          - Else return feature, with designs system only when the data or API flag is set.
+          - Keep the function free of GitHub and file system calls so it is easy to test.
+        files:
+          - src/core/shape/depth.ts
+        proof:
+          - "test: test/core/shape/depth.test.ts covers each rule, the label override and the reason text"
+      - id: HL-603
+        title: Add the hydraloop shape depth command
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-602]
+        what: >-
+          Add the CLI and MCP command hydraloop shape depth <ID>. It reads the
+          issue labels from GitHub and the planned files and flags from
+          investigation.md, calls pickDepth, and prints the result. With
+          --json it prints the result object.
+        steps:
+          - Register the command in the CLI registry.
+          - Read the planned files and the two flags from the front matter of investigation.md.
+          - Print "depth: full (file android/tv/Home.kt is in ui_paths)" style text.
+          - Exit with CONFIG_INVALID when investigation.md is missing.
+        files:
+          - src/cli/commands/shape.ts
+          - src/core/shape/index.ts
+        notes: >-
+          Uses the issue read from the GitHub layer (E3, story 3.2).
+        proof:
+          - "test: test/cli/shape-depth.test.ts runs the command against the fake GitHub and a sample investigation.md"
+          - "command: hydraloop shape depth HL-999 --json on a test repo prints the depth object"
+      - id: HL-604
+        title: Save the depth and its reason in investigation.md
+        size: small
+        points: 1
+        priority: P2
+        needs: [HL-603]
+        what: >-
+          After the depth is picked, write depth, designs and reason into the
+          front matter of investigation.md, so later stages and the reviewer
+          see the same depth and a resumed run does not pick a new one.
+        steps:
+          - Add a helper that updates front matter keys in a stage file and keeps the body.
+          - Call it from hydraloop shape depth with --save.
+          - If the file already has a depth, keep it unless --force is given.
+        files:
+          - src/core/shape/frontmatter.ts
+          - src/cli/commands/shape.ts
+        proof:
+          - "test: test/core/shape/frontmatter.test.ts checks the body stays the same and the keys are written"
+
+  - id: "6.2"
+    title: Stage files, markers and resume
+    sprint: 6
+    priority: P1
+    as_a: owner
+    i_want: each shape stage saved as a file with a marker in the PR
+    so_that: a crashed run goes on from the last approved stage, and the repo keeps the reason behind each change
+    details: >-
+      Each stage saves its file in .hydraloop/specs/<ID>/ on the task branch:
+      investigation.md, design.md, ui.md, spec.md, plan.md and tests.md. When
+      a stage is done or approved, the core posts a marker comment in the PR:
+      investigated, design-approved, spec-approved, plan-approved and
+      tests-approved, each with the run ID. On the next run, the core reads
+      the markers and tells the agent which stage comes next. The files merge
+      with the code.
+    accept:
+      - hydraloop shape save <ID> <stage> <file> commits the file to the task branch at the right path.
+      - Each approved stage posts exactly one marker with the run ID.
+      - hydraloop shape next <ID> prints the next stage from the markers and the depth.
+      - A run that crashes after spec-approved starts again at Plan, not at Investigate.
+      - Stages that the depth skips are never asked for.
+    tasks:
+      - id: HL-605
+        title: Define the stage list and the file template for each stage
+        size: small
+        points: 2
+        priority: P1
+        what: >-
+          Write the ordered stage list (investigate, design, ui, spec, plan,
+          tests) and a short Markdown template for each file. Each template
+          has front matter (task ID, stage, run ID, status) and the headings
+          the stage must fill. spec.md must have an acceptance table with a
+          proof type column.
+        steps:
+          - Write src/core/shape/stages.ts with the stage list, file names and marker names.
+          - Put the templates in runbook/templates/ so they ship with the runbook version.
+          - Write which stages each depth uses (small - investigate, spec, plan, tests; feature - adds design when needed; full - all).
+        files:
+          - src/core/shape/stages.ts
+          - runbook/templates/investigation.md
+          - runbook/templates/design.md
+          - runbook/templates/ui.md
+          - runbook/templates/spec.md
+          - runbook/templates/plan.md
+          - runbook/templates/tests.md
+        proof:
+          - "test: test/core/shape/stages.test.ts checks the stage list for each depth"
+      - id: HL-606
+        title: Add hydraloop shape save to write a stage file on the task branch
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-605]
+        what: >-
+          Add hydraloop shape save <ID> <stage> <path>. It checks the file
+          against the stage template (front matter keys and required
+          headings), copies it to .hydraloop/specs/<ID>/<stage>.md on the task
+          branch, commits with a fixed message and pushes the branch.
+        steps:
+          - Check the file has all required headings; refuse with a list of the missing ones.
+          - For spec.md, refuse any acceptance row with no proof type of test, command, run or live.
+          - Commit with the message "<ID> shape: <stage>" and push the task branch only.
+          - Never push to main; reuse the push guard from the never-rules.
+        files:
+          - src/core/shape/save.ts
+          - src/cli/commands/shape.ts
+        notes: >-
+          Uses the push guard from E2 (story 2.3) and the task branch name from E2 (story 2.5).
+        proof:
+          - "test: test/core/shape/save.test.ts saves a good file and refuses a spec row with no proof"
+      - id: HL-607
+        title: Post stage markers in the PR
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-606]
+        what: >-
+          Add hydraloop shape mark <ID> <marker>. It posts a PR comment with
+          the marker <!-- hydraloop:<marker> run=<run ID> --> and a one-line
+          human summary, for example "Spec approved by the fresh reviewer in
+          round 1". It refuses a second marker of the same name in the same
+          round.
+        steps:
+          - Support the markers investigated, design-approved, spec-approved, plan-approved and tests-approved.
+          - Read existing comments first and skip if the same marker already exists for this stage version.
+          - Add the marker names to the shared marker list so the parser knows them.
+        files:
+          - src/core/shape/mark.ts
+          - src/core/markers.ts
+        notes: >-
+          Uses the marker writer and parser from E2 (story 2.4) and PR comments from E3 (story 3.3).
+        proof:
+          - "test: test/core/shape/mark.test.ts posts one marker and skips a duplicate"
+      - id: HL-608
+        title: Resume from the last approved stage
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-607]
+        what: >-
+          Add hydraloop shape next <ID>. It reads the stage markers in the
+          task PR and the depth in investigation.md, and prints the next stage
+          the agent must do. hydraloop run uses it when it picks an open task
+          PR, so the plan it prints starts at the right stage.
+        steps:
+          - Walk the stage list for the depth and return the first stage with no approved marker.
+          - Return "build" when tests-approved is there.
+          - Return "wait" when the PR has the parked marker and no approver answer.
+          - Add the next stage to the plan that hydraloop run prints.
+        files:
+          - src/core/shape/next.ts
+          - src/cli/commands/shape.ts
+        notes: >-
+          The run plan itself comes from E5 (story 5.2).
+        proof:
+          - "test: test/core/shape/next.test.ts covers a fresh task, a crash after spec-approved, and a parked task"
+
+  - id: "6.3"
+    title: A fresh reviewer for each shape stage
+    sprint: 6
+    priority: P1
+    as_a: owner
+    i_want: every design, spec, plan and test spec checked by an agent that did not write it
+    so_that: a mistake in the spec is caught before any code is built on it
+    details: >-
+      A fresh reviewer approves every design that does not need an approver,
+      and every spec, plan and test spec, up to 2 rounds each (shape.review_rounds).
+      The reviewer gets a brief with the stage file, the original issue,
+      DECISIONS.md, the rules pack and the earlier approved stage files. The
+      spec reviewer rejects an acceptance item with no proof. At small depth
+      the spec and plan are short and self-checked; the test spec is still
+      written by the tester and checked by the code reviewer later.
+    accept:
+      - hydraloop shape review <ID> <stage> starts a fresh reviewer with the stage brief and posts its answer as a round comment.
+      - The reviewer answers approve or changes, with a list of changes.
+      - After 2 rounds without approval the run asks the owner.
+      - At small depth no stage reviewer runs for spec and plan.
+      - The agent that wrote a stage never grades it.
+    tasks:
+      - id: HL-609
+        title: Build the stage review brief
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-605]
+        what: >-
+          Write buildStageBrief(ID, stage). It puts together what the
+          reviewer needs: the stage file, the original issue text, the
+          earlier approved stage files, DECISIONS.md, the rules pack and a
+          stage checklist. The checklists: spec - every item has a proof type
+          and matches the issue; plan - files and steps match the spec and the
+          code; design - fits DECISIONS.md and the rules.
+        steps:
+          - Write one checklist per stage in runbook/review/<stage>.md.
+          - Read the issue body from GitHub and the stage files from the task branch.
+          - Leave a slot for the rules pack and memory entries; fill it when E9 and E8 land.
+          - Return the brief as one Markdown text.
+        files:
+          - src/core/shape/brief.ts
+          - runbook/review/spec.md
+          - runbook/review/plan.md
+          - runbook/review/design.md
+        notes: >-
+          The rules pack comes from E9 (story 9.2). Until then the brief uses the hard rules from CLAUDE.md.
+        proof:
+          - "test: test/core/shape/brief.test.ts checks the brief holds the issue, the stage file and the checklist"
+      - id: HL-610
+        title: Add hydraloop shape review with rounds
+        size: feature
+        points: 5
+        priority: P1
+        needs: [HL-609, HL-607]
+        what: >-
+          Add hydraloop shape review <ID> <stage>. It starts a fresh reviewer
+          through the adapter (a subagent in Claude Code), with only the brief
+          as context. It parses the answer (APPROVE or CHANGES plus a list),
+          posts it as a round comment with the round number, and posts the
+          stage-approved marker on APPROVE. After review_rounds without
+          approval it returns NEEDS_ASK.
+        steps:
+          - Define the reviewer answer format and a strict parser for it.
+          - Count rounds from the existing round comments for this stage.
+          - Post the round comment with marker <!-- hydraloop:review stage=<stage> round=<n> run=... -->.
+          - Return APPROVED, CHANGES or NEEDS_ASK so the agent knows what to do next.
+        files:
+          - src/core/shape/review.ts
+          - src/cli/commands/shape.ts
+        notes: >-
+          Uses the reviewer start from E5 (story 5.7) and the Claude Code reviewer subagent from E10.
+        proof:
+          - "test: test/core/shape/review.test.ts covers approve in round 1, changes then approve, and NEEDS_ASK after round 2"
+      - id: HL-611
+        title: Reject spec items with no proof type
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-610]
+        what: >-
+          Before the spec reviewer runs, the core checks spec.md itself. Any
+          acceptance item with no proof type, or with a type that is not
+          test, command, run or live, is listed and the review returns CHANGES
+          without starting a model. This saves a review round on a mistake a
+          tool can find.
+        steps:
+          - Parse the acceptance table in spec.md.
+          - Return the list of bad rows with their line numbers.
+          - Post them as the round comment so the agent sees what to fix.
+        files:
+          - src/core/shape/spec-check.ts
+        proof:
+          - "test: test/core/shape/spec-check.test.ts finds a missing and a wrong proof type"
+      - id: HL-612
+        title: Self-check for small depth
+        size: small
+        points: 2
+        priority: P2
+        needs: [HL-610]
+        what: >-
+          At small depth the spec and plan are short and the agent checks
+          them itself against a short checklist. The core still runs the
+          spec proof-type check and posts spec-approved and plan-approved with
+          "self-checked" in the summary line, so resume works the same way.
+        steps:
+          - Add a --self flag to hydraloop shape review that skips the fresh reviewer.
+          - Allow --self only when the depth is small; refuse it otherwise.
+          - Write the self-check list in runbook/review/self-check.md.
+        files:
+          - src/core/shape/review.ts
+          - runbook/review/self-check.md
+        proof:
+          - "test: test/core/shape/self-check.test.ts allows --self at small and refuses it at feature"
+
+  - id: "6.4"
+    title: Approvers and park
+    sprint: 6
+    priority: P1
+    as_a: owner
+    i_want: UI designs and decision changes to wait for an approver without stopping the chain
+    so_that: I can read a design in my own time while the loop works on the next task
+    details: >-
+      An approver (listed under approvers in hydraloop.yaml; the owner by
+      default) approves UI/UX designs and any design that changes an entry
+      in DECISIONS.md. When a design waits on an approver, the run posts it
+      in the draft PR with "Ask approver: approve this design?" and the
+      parked marker. hydraloop park then adds loop-go to that PR, so the next
+      run takes the next ready task. When the approver answers in the PR, the
+      next run takes the parked task first and goes on from Spec.
+    accept:
+      - approvers in hydraloop.yaml defaults to the owner.
+      - hydraloop park <ID> posts the Ask approver comment with the parked marker and adds loop-go.
+      - A parked task is not ready in the queue until an approver answers.
+      - Once an approver answers yes, the parked task goes first and goes on from Spec.
+      - An answer from someone not in approvers does not count.
+      - A "no" with comments sends the task back to Design with the approver's words.
+    tasks:
+      - id: HL-613
+        title: Add approvers to the config and a rule for what needs one
+        size: small
+        points: 1
+        priority: P1
+        what: >-
+          Add approvers (list of GitHub logins, default [owner]) and
+          shape.approves (default [ui, decision-change]) to the config. Write
+          needsApprover(stage, designFlags) that returns true for a UI design
+          and for any design that changes a DECISIONS.md entry.
+        steps:
+          - Extend the schema and defaults.
+          - Write the rule as a pure function.
+          - Document both keys in docs/config.md.
+        files:
+          - src/core/config/schema.ts
+          - src/core/shape/approver.ts
+          - docs/config.md
+        notes: >-
+          Builds on the config schema from E2 (story 2.1).
+        proof:
+          - "test: test/core/shape/approver.test.ts covers ui, decision change and a plain system design"
+      - id: HL-614
+        title: Add hydraloop park
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-613, HL-607]
+        what: >-
+          Add hydraloop park <ID>. It posts the design in the PR as one comment
+          that starts with "Ask approver: approve this design?", mentions the
+          approvers, links design.md and ui.md, and carries the marker
+          <!-- hydraloop:parked run=... -->. Then it adds loop-go to the PR and
+          sends an alert. The run ends after this.
+        steps:
+          - Write the comment from a template in runbook/templates/park.md.
+          - Add loop-go to the parked PR so the next run starts.
+          - Send the park alert through the alert channel.
+          - Return PARKED so the agent writes the summary and stops.
+        files:
+          - src/core/shape/park.ts
+          - runbook/templates/park.md
+          - src/cli/commands/park.ts
+        notes: >-
+          Uses labels from E3 (story 3.3) and alerts from E5 (story 5.10).
+        proof:
+          - "test: test/core/shape/park.test.ts checks the comment, the marker, the label and the alert"
+      - id: HL-615
+        title: Read the approver's answer
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-614]
+        what: >-
+          Write readApproval(PR). It finds the parked marker and reads the PR
+          comments and reviews after it. A comment or review from a login in
+          approvers that says yes (approve, approved, yes, LGTM, or a GitHub
+          approve review) counts as yes. One that asks for changes counts as
+          no, with its text. Comments from others are ignored.
+        steps:
+          - Read comments and reviews after the parked marker time.
+          - Match yes and no words with a small fixed list; anything else is "unclear".
+          - On yes, post design-approved with "approved by <login>".
+          - On no, return the approver's words so the run goes back to Design.
+          - On unclear, leave the task parked and mention it in the run summary.
+        files:
+          - src/core/shape/approval.ts
+        proof:
+          - "test: test/core/shape/approval.test.ts covers yes, no with words, unclear, and a non-approver comment"
+      - id: HL-616
+        title: Put an answered parked task first in the pick
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-615, HL-608]
+        what: >-
+          Change the pick so a parked task whose approver answered goes before
+          every other task, and a parked task with no answer is never picked.
+          hydraloop shape next then returns spec after a yes and design after
+          a no.
+        steps:
+          - Add a parked state to the queue rows (shown as "parked" by hydraloop queue).
+          - In the pick, check parked PRs with readApproval first.
+          - Clear the parked state once the task moves on.
+        files:
+          - src/core/queue/pick.ts
+          - src/core/shape/next.ts
+        notes: >-
+          Changes the pick from E4 (story 4.2) and E5 (story 5.2).
+        proof:
+          - "test: test/core/queue/parked.test.ts checks an answered parked task is picked first and an unanswered one is skipped"
+
+  - id: "6.5"
+    title: UI/UX design content in ui.md
+    sprint: 6
+    priority: P2
+    as_a: approver
+    i_want: every UI design to follow the same layout
+    so_that: I can approve it quickly and the prove step can screenshot each state
+    details: >-
+      ui.md lists the screens, the states of each one (empty, loading, error,
+      done), the components taken from the repo's design system, and the copy
+      in the owner's style. If the agent has Figma or Design artifact tools,
+      it also links a mock-up. Prove (E7) later takes a screenshot of each
+      state listed here, so the format must be easy to parse.
+    accept:
+      - The ui.md template has a section per screen with a states table.
+      - Each state row names what the user sees and the copy.
+      - Every component named exists in the design system path from the rules block, or is marked new.
+      - hydraloop shape save refuses a ui.md with a screen that has no states.
+      - The mock-up link is optional.
+    tasks:
+      - id: HL-617
+        title: Write the ui.md template and format rules
+        size: small
+        points: 2
+        priority: P2
+        needs: [HL-605]
+        what: >-
+          Write the ui.md template: front matter, then one "## Screen: <name>"
+          section per screen with route or file, a states table (state, what
+          shows, copy, how to reach it in a test), a components list and an
+          optional mock-up link. Explain each part in a short comment.
+        steps:
+          - Write runbook/templates/ui.md.
+          - Make the four states empty, loading, error and done required unless marked "n/a" with a reason.
+          - Add a "how to reach" column so prove can drive the app to each state.
+        files:
+          - runbook/templates/ui.md
+        proof:
+          - "run: the reviewer fills the template for a sample screen and finds no missing parts"
+      - id: HL-618
+        title: Parse and check ui.md
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-617, HL-606]
+        what: >-
+          Write parseUi(text) that returns the screens, their states and the
+          components. hydraloop shape save uses it to refuse a ui.md with a
+          screen with no states or a state with no copy. Prove uses the same
+          parser later to know which screenshots to take.
+        steps:
+          - Parse the screen headings and the states table rows.
+          - Return clear errors with the screen name and the missing part.
+          - Export the parsed type for E7.
+        files:
+          - src/core/shape/ui.ts
+        proof:
+          - "test: test/core/shape/ui.test.ts parses a sample ui.md and reports a screen with no states"
+      - id: HL-619
+        title: Check components against the design system
+        size: small
+        points: 2
+        priority: P3
+        needs: [HL-618]
+        what: >-
+          When the rules block names a design_system path, check each
+          component in ui.md exists there (by file or export name). A
+          component that does not exist must be marked "(new)". Print a
+          warning list for the reviewer instead of failing the save.
+        steps:
+          - Read the design_system path from the config.
+          - Search file names and export names for each component.
+          - Add the warning list to the stage review brief.
+        files:
+          - src/core/shape/components.ts
+        notes: >-
+          The design_system key is part of the rules block from E9 (story 9.1).
+        proof:
+          - "test: test/core/shape/components.test.ts finds a known component and flags an unknown one"

@@ -1,0 +1,511 @@
+id: E13
+title: More agents and triggers
+release: v1.1.0
+priority: P2
+area: adapters
+goal: >-
+  Let HydraLoop run in Codex, Gemini CLI and Antigravity, not only in Claude
+  Code. Add the review --spawn path so a reviewer can be a fresh process of
+  any agent. Add the github-actions and local triggers and the ntfy and
+  Telegram alert channels.
+why: >-
+  Today the runners only work in Claude Code cloud. They need routines, the
+  Agent tool, add_repo and push notifications, and Codex and Antigravity have
+  none of these by those names. The owner decided on cross-agent review, so
+  a Codex reviewer can check a Claude build. The core is the same for every
+  agent; an adapter is only a thin layer that tells one agent how to call it.
+scope_in:
+  - hydraloop review --spawn and cross-agent review.
+  - Adapters for Codex, Gemini CLI and Antigravity, each with setup and run entry points and the MCP server.
+  - The github-actions trigger with its workflow file.
+  - The local trigger (hydraloop daemon).
+  - ntfy and Telegram alerts.
+scope_out:
+  - The Claude Code adapter and the claude-routine trigger. Those are in E10.
+  - Picking which model fills which role. That is E14.
+  - Any agent-specific logic in the core. Adapters stay thin.
+done_when:
+  - A run can build with one agent and review with another, both ways.
+  - hydraloop init --global finds Codex, Gemini CLI and Antigravity and installs an adapter for each one found.
+  - A repo with trigger github-actions chains 3 merges with no Claude routine.
+  - A repo with trigger local chains 3 merges from the daemon.
+  - An alert reaches the owner by ntfy and by Telegram.
+stories:
+  - id: "13.4"
+    title: hydraloop review --spawn and cross-agent review
+    sprint: 13
+    priority: P2
+    as_a: owner
+    i_want: the reviewer to run as a new headless process of any agent
+    so_that: an agent with no subagent tool still gets a fresh reviewer, and Codex can review a Claude build
+    details: >-
+      Claude Code starts a fresh reviewer with the Agent tool. Other agents
+      have no subagent tool. hydraloop review --spawn starts the reviewer as
+      a new headless process (claude -p, codex exec, gemini -p) that gets
+      only the brief: the original issue, the spec, the plan, the evidence,
+      the diff and the rules pack. This gives the same fresh context. It also
+      allows a cross-agent review: Claude builds and Codex reviews, or the
+      other way round. The headless command for each agent comes from the
+      agents block in the config. This builds on hydraloop review (E5) and
+      the rules pack (E9).
+    accept:
+      - hydraloop review --spawn --agent codex starts codex exec with only the brief and posts its answer as a round comment.
+      - The spawned reviewer gets no session history, only the brief file.
+      - The same works with claude -p and gemini -p.
+      - A failed or timed-out spawn is reported as a failed review round, not a pass.
+    tasks:
+      - id: HL-1301
+        title: Write the review brief to a file
+        size: small
+        points: 2
+        priority: P2
+        what: >-
+          Build the review brief once as a Markdown file, so any process can
+          read it. It holds the two questions (is the code right, does it do
+          what the issue asked), the original issue text, spec.md, plan.md,
+          the evidence table, the diff and the rules pack.
+        steps:
+          - Write src/core/review/brief.ts that builds the brief from the task's spec folder and the PR.
+          - Save it to .hydraloop/specs/<ID>/review-brief-<round>.md on the task branch, not committed.
+          - Add the answer format the reviewer must use: verdict pass or fail, then findings with file and line.
+          - Cap the diff size and say in the brief when it was cut.
+        files:
+          - src/core/review/brief.ts
+          - test/core/review/brief.test.ts
+        proof:
+          - "test: test/core/review/brief.test.ts checks the brief holds the issue, spec, plan, evidence, diff and rules pack"
+      - id: HL-1302
+        title: Spawn the reviewer as a headless process
+        size: feature
+        points: 5
+        priority: P2
+        needs: [HL-1301]
+        what: >-
+          Add --spawn to hydraloop review. It reads the headless command for
+          the chosen agent from the agents block (claude -p, codex exec,
+          gemini -p), starts it in a clean folder with the brief as input,
+          waits with a timeout, and reads the answer from stdout.
+        steps:
+          - Write src/core/review/spawn.ts that runs the command with the brief on stdin or as a file argument.
+          - Run it read-only: a temp copy of the repo at the PR head, no push rights.
+          - Set a timeout from config (default 20 minutes).
+          - Parse the verdict and findings; a bad answer format counts as a failed round.
+          - Post the answer as the round comment with the hydraloop:review marker and the agent name.
+        files:
+          - src/core/review/spawn.ts
+          - src/cli/commands/review.ts
+          - test/core/review/spawn.test.ts
+        proof:
+          - "test: test/core/review/spawn.test.ts uses a fake agent script and checks pass, fail, bad format and timeout"
+          - "run: hydraloop review --spawn --agent claude-code on a real PR posts a round comment"
+      - id: HL-1303
+        title: Cross-agent review in both directions
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-1302]
+        what: >-
+          Let the reviewer role be filled by a different agent than the
+          builder. When the reviewer's agent is not the agent running the
+          run, the core uses --spawn. Test Claude builds and Codex reviews,
+          and Codex builds and Claude reviews.
+        steps:
+          - Read the reviewer agent from models.roles.reviewer, else the run's own agent.
+          - If it differs from the running agent, use spawn; else use the adapter's subagent path.
+          - Write the agent name of builder and reviewer in the run summary.
+          - Run one task each way on a test repo.
+        files:
+          - src/core/review/index.ts
+          - docs/cross-agent-review.md
+        proof:
+          - "run: a test task built by Claude Code is reviewed by codex exec and the round comment names codex"
+          - "run: a test task built by Codex is reviewed by claude -p"
+
+  - id: "13.1"
+    title: Codex adapter
+    sprint: 14
+    priority: P2
+    as_a: owner
+    i_want: to run HydraLoop in Codex
+    so_that: I can use Codex as the builder or the reviewer
+    details: >-
+      Codex reads AGENTS.md. The adapter adds an AGENTS.md block with the
+      contract paragraph and the run steps, skills or prompt files for setup
+      and run, and the hydraloop MCP server in the Codex config. The
+      headless run is codex exec and the fresh reviewer is a new codex exec
+      process. The design notes that the exact file paths for Codex skills
+      were not checked for the current version, so check them first.
+    accept:
+      - A written note gives the real Codex paths for skills or prompts and the MCP config, for the current version.
+      - hydraloop init --global installs the adapter when codex is on the PATH.
+      - In Codex, the hydraloop tools show in the tool list.
+      - codex exec "<3-line prompt>" runs one full run on a test repo.
+    tasks:
+      - id: HL-1304
+        title: Check the current Codex file paths and headless mode
+        size: small
+        points: 2
+        priority: P2
+        what: >-
+          Before writing the adapter, find out from the current Codex docs
+          where skills or prompt files go, where the MCP server config goes,
+          and how codex exec takes a prompt and reports its exit code.
+        steps:
+          - Read the current Codex docs for AGENTS.md, prompts or skills, and MCP config.
+          - Install Codex and try codex exec with a short prompt.
+          - Write the paths and commands in docs/adapters/codex.md with the Codex version.
+        files:
+          - docs/adapters/codex.md
+        proof:
+          - "run: docs/adapters/codex.md names the Codex version and each path, and each path was tried"
+      - id: HL-1305
+        title: Write the Codex adapter installer
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-1304]
+        what: >-
+          Write src/adapters/codex that installs the two entry points (setup
+          and run), the AGENTS.md block in a marked block with a version, and
+          the MCP server entry in the Codex config.
+        steps:
+          - Write the AGENTS.md block in a <!-- hydraloop:contract vN --> marked block.
+          - Write the setup and run prompt or skill files at the paths from HL-1304.
+          - Add hydraloop mcp to the Codex MCP config without removing other entries.
+          - Make install safe to run twice: it updates the blocks in place.
+        files:
+          - src/adapters/codex/index.ts
+          - src/adapters/codex/templates/
+          - test/adapters/codex.test.ts
+        proof:
+          - "test: test/adapters/codex.test.ts installs into a temp home twice and checks the files once each"
+      - id: HL-1306
+        title: Run a full HydraLoop run in Codex
+        size: small
+        points: 2
+        priority: P2
+        needs: [HL-1305]
+        what: >-
+          Prove the adapter works on a test repo: codex exec with the 3-line
+          prompt does one full run, from pick to merge and chain.
+        steps:
+          - Set up a test repo with hydraloop.yaml and one small task issue.
+          - Run codex exec with the 3-line prompt.
+          - Check the markers, the review round and the merge.
+        files:
+          - docs/adapters/codex.md
+        proof:
+          - "run: the test task PR is merged by a Codex run and loop-go is added after"
+
+  - id: "13.2"
+    title: Gemini CLI adapter
+    sprint: 14
+    priority: P2
+    as_a: owner
+    i_want: to run HydraLoop in Gemini CLI
+    so_that: Gemini can fill a role too
+    details: >-
+      Gemini CLI reads GEMINI.md. The adapter installs an extension with
+      commands for setup and run and the hydraloop MCP server, and a
+      GEMINI.md block. The headless run is gemini -p and the fresh reviewer
+      is a new gemini -p process. Check the current extension format first.
+    accept:
+      - A note gives the real Gemini CLI extension paths and format for the current version.
+      - hydraloop init --global installs the extension when gemini is on the PATH.
+      - gemini -p "<3-line prompt>" runs one full run on a test repo.
+    tasks:
+      - id: HL-1307
+        title: Check the current Gemini CLI extension format
+        size: small
+        points: 1
+        priority: P2
+        what: >-
+          Find out from the current Gemini CLI docs how an extension is laid
+          out, how it adds commands and an MCP server, and how gemini -p runs
+          headless.
+        steps:
+          - Read the Gemini CLI docs for extensions, commands, MCP and GEMINI.md.
+          - Install Gemini CLI and try gemini -p with a short prompt.
+          - Write the findings in docs/adapters/gemini.md with the version.
+        files:
+          - docs/adapters/gemini.md
+        proof:
+          - "run: docs/adapters/gemini.md names the version and each path, and each was tried"
+      - id: HL-1308
+        title: Write the Gemini CLI extension
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-1307]
+        what: >-
+          Write src/adapters/gemini that installs an extension with a setup
+          command, a run command and the MCP server, plus the GEMINI.md block
+          in a marked block.
+        steps:
+          - Write the extension manifest and the two commands from templates.
+          - Register hydraloop mcp in the extension.
+          - Write the GEMINI.md marked block.
+          - Make install safe to run twice.
+        files:
+          - src/adapters/gemini/index.ts
+          - src/adapters/gemini/templates/
+          - test/adapters/gemini.test.ts
+        proof:
+          - "test: test/adapters/gemini.test.ts installs into a temp home twice and checks the result"
+      - id: HL-1309
+        title: Run a full HydraLoop run in Gemini CLI
+        size: small
+        points: 2
+        priority: P2
+        needs: [HL-1308]
+        what: >-
+          Prove the extension works: gemini -p with the 3-line prompt does one
+          full run on a test repo.
+        steps:
+          - Use the test repo from HL-1306 with a new small task.
+          - Run gemini -p with the 3-line prompt.
+          - Check the markers, the review round and the merge.
+        files:
+          - docs/adapters/gemini.md
+        proof:
+          - "run: the test task PR is merged by a Gemini CLI run and loop-go is added after"
+
+  - id: "13.3"
+    title: Antigravity adapter
+    sprint: 14
+    priority: P3
+    as_a: owner
+    i_want: to start HydraLoop from Antigravity
+    so_that: I can run the loop from that IDE too
+    details: >-
+      Antigravity reads its own rules and workflows files. The adapter adds
+      a rule and a hydraloop-run workflow, and the MCP server. Its headless
+      mode is not known yet, so research it first. If it has none, a run
+      starts from the IDE by hand or from the local daemon, and the fresh
+      reviewer is a headless process of another agent through review --spawn.
+    accept:
+      - A note says whether Antigravity has a headless mode, and how to use it if so.
+      - hydraloop init --global installs the rule, the workflow and the MCP server when Antigravity is found.
+      - Starting the hydraloop-run workflow in Antigravity does one full run, with the reviewer spawned from another agent.
+    tasks:
+      - id: HL-1310
+        title: Research Antigravity rules, workflows, MCP and headless mode
+        size: small
+        points: 2
+        priority: P3
+        what: >-
+          Find out where Antigravity reads rules and workflows, how it adds an
+          MCP server, and whether it can run without the IDE open.
+        steps:
+          - Read the current Antigravity docs.
+          - Install it and try a rule, a workflow and an MCP server.
+          - Try to start it headless; write down the result either way.
+          - Write docs/adapters/antigravity.md with the version and findings.
+        files:
+          - docs/adapters/antigravity.md
+        proof:
+          - "run: docs/adapters/antigravity.md says yes or no on headless mode, with what was tried"
+      - id: HL-1311
+        title: Write the Antigravity adapter
+        size: feature
+        points: 3
+        priority: P3
+        needs: [HL-1310]
+        what: >-
+          Write src/adapters/antigravity that installs a rule with the
+          contract paragraph, a hydraloop-run workflow that runs the 3-line
+          prompt steps, and the MCP server entry. Set its reviewer to spawn
+          another agent by default.
+        steps:
+          - Write the rule and workflow from templates at the paths from HL-1310.
+          - Register hydraloop mcp.
+          - Set the default reviewer for this agent to review --spawn with claude-code or codex.
+          - Make install safe to run twice.
+        files:
+          - src/adapters/antigravity/index.ts
+          - src/adapters/antigravity/templates/
+          - test/adapters/antigravity.test.ts
+        proof:
+          - "test: test/adapters/antigravity.test.ts installs into a temp folder twice and checks the result"
+      - id: HL-1312
+        title: Run a full HydraLoop run from Antigravity
+        size: small
+        points: 2
+        priority: P3
+        needs: [HL-1311]
+        what: >-
+          Start the hydraloop-run workflow in Antigravity on the test repo and
+          check one full run, with the reviewer spawned from another agent.
+        steps:
+          - Open the test repo in Antigravity with a new small task.
+          - Start the hydraloop-run workflow.
+          - Check the review round comment names the spawned agent.
+        files:
+          - docs/adapters/antigravity.md
+        proof:
+          - "run: the test task PR is merged from an Antigravity run with a spawned reviewer"
+
+  - id: "13.5"
+    title: github-actions trigger
+    sprint: 14
+    priority: P2
+    as_a: owner
+    i_want: a run to start from a GitHub Actions job
+    so_that: Codex or Gemini CLI can run the loop with no Claude routine
+    details: >-
+      With trigger github-actions, init writes .github/workflows/hydraloop.yml.
+      It runs on pull_request labeled with loop-go and starts the agent
+      headless (claude -p, codex exec or gemini -p). The owner adds the
+      agents' API keys as secrets. A label added with the default
+      GITHUB_TOKEN does not start a new workflow run, so the chain label must
+      be added with a GitHub App token or a fine-grained token. The sweep can
+      also use this trigger.
+    accept:
+      - init with trigger github-actions writes hydraloop.yml and lists the secrets to add.
+      - Adding loop-go to a merged PR starts the workflow and one run.
+      - The chain step adds loop-go with the app or fine-grained token, and the next workflow run starts.
+      - doctor reports a missing secret or a chain token that is the default GITHUB_TOKEN.
+    tasks:
+      - id: HL-1313
+        title: Write the hydraloop.yml workflow template
+        size: feature
+        points: 3
+        priority: P2
+        what: >-
+          Write the workflow template. It runs on pull_request labeled (only
+          for loop-go) and on workflow_dispatch, checks out the repo, sets up
+          Node 20, installs the agent CLI, and runs the agent headless with the
+          3-line prompt. One run at a time with a concurrency group.
+        steps:
+          - Write templates/github-actions/hydraloop.yml with an if on the label name.
+          - Add a concurrency group per repo with cancel-in-progress false.
+          - Read the agent and its command from hydraloop.yaml.
+          - Pass API keys from secrets as env, never print them.
+          - Set permissions to contents write, pull-requests write, issues write.
+        files:
+          - src/adapters/github-actions/templates/hydraloop.yml
+          - src/adapters/github-actions/index.ts
+          - test/adapters/github-actions.test.ts
+        proof:
+          - "test: test/adapters/github-actions.test.ts renders the template for claude-code, codex and gemini and checks the command"
+      - id: HL-1314
+        title: Use an app or fine-grained token for the chain label
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-1313]
+        what: >-
+          Make hydraloop chain add loop-go with HYDRALOOP_CHAIN_TOKEN when the
+          trigger is github-actions, because a label added with GITHUB_TOKEN
+          does not start a new workflow run. Support a GitHub App (app id and
+          key) or a fine-grained token.
+        steps:
+          - Read HYDRALOOP_CHAIN_TOKEN, or make an installation token from HYDRALOOP_APP_ID and HYDRALOOP_APP_KEY.
+          - Use it only for the chain label call.
+          - Make doctor fail when the trigger is github-actions and no chain token is set.
+          - Document how to make the fine-grained token with only issues and pull requests write on the one repo.
+        files:
+          - src/core/chain.ts
+          - src/core/doctor/checks/github-actions.ts
+          - docs/triggers/github-actions.md
+        proof:
+          - "test: chain uses the chain token and not GITHUB_TOKEN when the trigger is github-actions"
+          - "run: on a test repo, the merged PR gets loop-go and the next workflow run starts by itself"
+      - id: HL-1315
+        title: Chain 3 merges on GitHub Actions only
+        size: small
+        points: 2
+        priority: P2
+        needs: [HL-1314]
+        what: >-
+          Prove the trigger end to end on a test repo with no Claude routine:
+          3 small tasks merge one after the other from the workflow.
+        steps:
+          - Run hydraloop init with trigger github-actions on the test repo.
+          - Add the secrets and kick.
+          - Watch 3 runs chain.
+        files:
+          - docs/triggers/github-actions.md
+        proof:
+          - "run: 3 task PRs merge in a row, each run started by the workflow"
+
+  - id: "13.6"
+    title: Local trigger and the ntfy and Telegram alerts
+    sprint: 14
+    priority: P3
+    as_a: owner
+    i_want: a run to start from my own machine, and alerts by ntfy or Telegram
+    so_that: IDE agents can run the loop, and I get alerts when the agent has no push tool
+    details: >-
+      With trigger local, hydraloop daemon runs on the owner's machine. It
+      checks GitHub every few minutes for loop-go on a PR in each registered
+      repo, and starts the agent's headless command or opens the IDE
+      workflow. It works only while the machine is on. Agents with no push
+      tool send alerts through ntfy or Telegram, set by notify.channel.
+    accept:
+      - hydraloop daemon finds loop-go within 5 minutes and starts one run per repo at a time.
+      - The daemon can run as a background service (systemd user unit or launchd) with a written setup.
+      - With notify ntfy or telegram, a stop or a park alert reaches the owner's phone.
+      - Alert secrets are read from the environment or the OS keychain, never from a repo file.
+    tasks:
+      - id: HL-1316
+        title: Build hydraloop daemon
+        size: feature
+        points: 5
+        priority: P3
+        what: >-
+          Add the daemon command. It reads ~/.hydraloop/repos.yaml, and every
+          few minutes lists PRs with loop-go in each repo. For each hit with
+          no fresh claim, it starts the configured agent's headless command
+          with the 3-line prompt, one run per repo at a time.
+        steps:
+          - Write src/cli/commands/daemon.ts with an --every option (default 3m).
+          - Use the REST layer only; back off on rate limits.
+          - Keep a child process per repo and skip a repo while its run is going.
+          - Log to ~/.hydraloop/daemon.log.
+          - Write a systemd user unit and a launchd plist in docs/triggers/local.md.
+        files:
+          - src/cli/commands/daemon.ts
+          - test/cli/daemon.test.ts
+          - docs/triggers/local.md
+        proof:
+          - "test: test/cli/daemon.test.ts uses the fake GitHub and checks one start per loop-go and no double start"
+          - "run: with the daemon on, adding loop-go to a test PR starts a run within 5 minutes"
+      - id: HL-1317
+        title: Add ntfy alerts
+        size: small
+        points: 2
+        priority: P3
+        what: >-
+          Send alerts to an ntfy topic when notify.channel is ntfy. The alert
+          has a title (repo and what stopped), the one-line reason and the PR
+          link.
+        steps:
+          - Write src/core/notify/ntfy.ts that posts to the server and topic from config.
+          - Read an optional access token from HYDRALOOP_NTFY_TOKEN.
+          - Use high priority for stops and default priority for parks.
+        files:
+          - src/core/notify/ntfy.ts
+          - test/core/notify/ntfy.test.ts
+        proof:
+          - "test: test/core/notify/ntfy.test.ts checks the request body and headers with a fake server"
+          - "live: the owner gets a test alert on the phone from hydraloop notify --test"
+      - id: HL-1318
+        title: Add Telegram alerts
+        size: small
+        points: 2
+        priority: P3
+        what: >-
+          Send alerts to a Telegram chat through a bot when notify.channel is
+          telegram. The bot token comes from HYDRALOOP_TELEGRAM_TOKEN and the
+          chat ID from config.
+        steps:
+          - Write src/core/notify/telegram.ts that calls sendMessage.
+          - Keep the message short; escape the text for Telegram.
+          - Never log the bot token.
+        files:
+          - src/core/notify/telegram.ts
+          - test/core/notify/telegram.test.ts
+        proof:
+          - "test: test/core/notify/telegram.test.ts checks the request with a fake server and that the token is not logged"
+          - "live: the owner gets a test alert in Telegram from hydraloop notify --test"

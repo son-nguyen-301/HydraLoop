@@ -1,0 +1,658 @@
+id: E12
+title: Move the current runners
+release: v1.0.0
+priority: P1
+area: migration
+goal: >-
+  Move the 9 task runners from their long copied prompts onto HydraLoop.
+  Start with Hydrakit, watch 10 merges, then move the plain runners, then
+  the runners with extras. End with the sweep on in every repo and the old
+  prompts, head/ files and hydra-claude turned off.
+why: >-
+  Today the runner prompt is copied 9 times with small changes, the HOMELAB
+  block is copied 3 times, and each repo has its own head/LOOP.md. A fix in
+  one repo does not reach the others. Setup has drifted from the playbook:
+  every runner has 12 or 13 connectors, two have no model set, and work
+  folders differ. A failed run stops the chain for good: Crypto Auto Trade
+  has not run since 2026-11-22. HydraLoop only pays off once the runners
+  actually use it.
+scope_in:
+  - Hydrakit as the pilot, with a written report after 10 merges.
+  - Photo Editor, Looper and Crypto Auto Trade (plain runners).
+  - Portfolio with sprint planning.
+  - Homereel, Homelab Monitor and Homelab SSH Manager with the ops block, after_merge and owner_paths.
+  - The sweep workflow in every moved repo.
+  - Retiring the old prompts, head/ files and hydra-claude.
+  - A decision on the 3 daily audits.
+scope_out:
+  - Upwork watch and Gmail triage. They stay as plain scheduled tasks.
+  - New features found during the move. They go to the backlog as issues.
+  - Moving any runner to an agent other than Claude Code. That comes after E13.
+done_when:
+  - All 9 task runners use the 3-line trigger prompt and hydraloop.yaml.
+  - Each moved repo has merged at least 3 tasks through HydraLoop.
+  - The sweep workflow runs every 6 hours in each moved repo.
+  - No repo has head/LOOP.md, QUEUE.md or STATUS.md left.
+  - hydra-claude is turned off for the moved repos.
+stories:
+  - id: "12.1"
+    title: Hydrakit pilot
+    sprint: 11
+    release: v0.5.0
+    priority: P1
+    as_a: owner
+    i_want: Hydrakit to run on HydraLoop first
+    so_that: I find the problems on the plainest runner before I move the others
+    details: >-
+      Hydrakit is the source of the playbook and has the plainest runner, so
+      it goes first. Pause its chain, run hydraloop init, and merge the
+      setup PR. The setup PR moves head/ and the memory into .hydraloop/,
+      turns QUEUE.md into labels, and turns the open live checks in
+      STATUS.md into manual issues. Then replace the routine's prompt with
+      the 3-line prompt, remove the extra connectors, set the model, and
+      start the chain with hydraloop kick. This story depends on repo init
+      (E11) and the Claude Code adapter (E10) being done.
+    accept:
+      - The Hydrakit routine prompt is the 3-line prompt that runs npx hydraloop@1 run.
+      - The routine has only the GitHub connector and a model set.
+      - The setup PR is merged and head/ is gone from main.
+      - The first run after kick picks a task and opens a task PR.
+    tasks:
+      - id: HL-1201
+        title: Pause the Hydrakit chain and record its current state
+        size: small
+        points: 1
+        priority: P1
+        what: >-
+          Stop the old runner cleanly before HydraLoop takes over, so two
+          loops never work on the same repo. Write down what is open now, so
+          the setup PR can be checked against it.
+        steps:
+          - Wait until no Hydrakit task PR is open, or let the open one merge.
+          - Turn off the Hydrakit task runner routine at claude.ai/code/routines.
+          - Remove loop-go from every PR in the repo.
+          - Save the current QUEUE.md rows, open STATUS.md live checks and DECISIONS.md count in a short note in the pilot issue.
+        files:
+          - hydrakit/head/QUEUE.md
+          - hydrakit/head/STATUS.md
+        proof:
+          - "run: the routine shows as off and no PR in hydrakit has the loop-go label"
+          - "run: the pilot issue has a comment with the saved queue, live checks and decision count"
+      - id: HL-1202
+        title: Run hydraloop init on Hydrakit and review the setup PR
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-1201]
+        what: >-
+          Run repo setup on Hydrakit and check that the setup PR holds
+          everything it should. This is the first real test of init, so read
+          every file it writes.
+        steps:
+          - Run hydraloop init inside a fresh clone of Hydrakit.
+          - Answer only the questions init cannot answer from the repo.
+          - Check hydraloop.yaml: ID prefix, daily limit 100, checks, rules block, models, owner and approvers copied in.
+          - Check .hydraloop/DECISIONS.md matches the old head/DECISIONS.md row for row.
+          - Check each QUEUE.md row became the right priority label (and pin for owner rows).
+          - Check each open STATUS.md live check became a manual issue.
+          - Check the contract paragraph went into CLAUDE.md and the hydra-claude memory section was replaced.
+          - Open a bug issue in the HydraLoop repo for anything init got wrong, and fix it before merging.
+        files:
+          - hydrakit/hydraloop.yaml
+          - hydrakit/.hydraloop/DECISIONS.md
+          - hydrakit/.hydraloop/memory/
+          - hydrakit/CLAUDE.md
+        proof:
+          - "run: the setup PR on branch hydraloop/setup shows the real check counts and times in its description"
+          - "command: hydraloop doctor --repo <owner>/hydrakit reports no errors on the setup branch"
+          - "command: hydraloop queue --repo <owner>/hydrakit prints the same order as the old QUEUE.md"
+      - id: HL-1203
+        title: Merge the setup PR and switch the routine to the 3-line prompt
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-1202]
+        what: >-
+          Merge the setup PR, then change the Hydrakit routine so it uses
+          HydraLoop. This also fixes the setup drift: only the GitHub
+          connector, and a model set.
+        steps:
+          - Merge the setup PR by hand.
+          - Edit the routine at claude.ai/code/routines (not in a Project).
+          - Replace the prompt with the 3-line prompt that hydraloop init printed.
+          - Remove every connector except GitHub.
+          - Set the model to the one in hydraloop.yaml models.default.
+          - Keep the trigger as "Pull request labeled" with loop-go, plus Run now.
+        files:
+          - hydrakit routine prompt
+          - hydrakit/hydraloop.yaml
+        proof:
+          - "run: the routine page shows the 3-line prompt, one connector and a model"
+          - "command: git ls-tree origin/main head/ in hydrakit prints nothing"
+      - id: HL-1204
+        title: Kick the first run and watch it end to end
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-1203]
+        what: >-
+          Start the chain with hydraloop kick and watch the first run from
+          wake to chain. Write down any step that did not match the plan
+          hydraloop run printed.
+        steps:
+          - Run hydraloop kick --repo <owner>/hydrakit.
+          - Watch the session: run, recall, investigate, PR open, review, land, chain.
+          - Check the claim comment, the markers and the run summary on the PR.
+          - Check that loop-go was added to the merged PR and the next run started.
+          - Open a HydraLoop issue for every problem found.
+        files:
+          - hydrakit PR comments
+        proof:
+          - "run: the first task PR is merged and the next run starts from its loop-go label"
+          - "run: the run summary names the model and tokens for each step"
+      - id: HL-1205
+        title: Write the Hydrakit migration notes
+        size: small
+        points: 1
+        priority: P2
+        needs: [HL-1204]
+        what: >-
+          Write a short checklist of what moving one repo took, so the other
+          8 moves follow the same steps. Keep it in the HydraLoop repo.
+        steps:
+          - List each step with the command or the page used.
+          - List each question init asked and the answer.
+          - List the problems found and the issue numbers that fix them.
+        files:
+          - docs/migration.md
+        proof:
+          - "run: the owner reads docs/migration.md and can move the next repo with it alone"
+
+  - id: "12.2"
+    title: Watch 10 merges on Hydrakit and compare with the old runner
+    sprint: 12
+    priority: P1
+    as_a: owner
+    i_want: numbers that show HydraLoop is as good as the old runner or better
+    so_that: I only move the other 8 repos when the pilot is proven
+    details: >-
+      Let Hydrakit merge 10 tasks on HydraLoop. Compare review rounds, run
+      time and failures with the last 10 merges of the old runner. Write a
+      short report. Fix what the report finds before moving more repos. The
+      numbers come from the run records and hydraloop status (E5) and the
+      old runner's merged PRs.
+    accept:
+      - 10 task PRs merged on Hydrakit through HydraLoop.
+      - A report compares review rounds, run time, failures and tokens per task with the old runner.
+      - Every problem in the report has an issue, and each P0 or P1 one is fixed.
+    tasks:
+      - id: HL-1206
+        title: Collect the old runner's numbers for its last 10 merges
+        size: small
+        points: 2
+        priority: P1
+        what: >-
+          Read the last 10 merged task PRs from the old Hydrakit runner and
+          note, for each one, the review rounds, the time from first claim to
+          merge, and whether the run failed or needed the owner.
+        steps:
+          - List the last 10 merged task PRs on Hydrakit before the move.
+          - Count the runner:review markers per PR for review rounds.
+          - Take the time from the first claim comment to the merge.
+          - Note any failed run, Ask owner question or restart.
+          - Save the table in docs/pilot-report.md.
+        files:
+          - docs/pilot-report.md
+        proof:
+          - "run: docs/pilot-report.md has a table with 10 old rows and the 4 numbers each"
+      - id: HL-1207
+        title: Collect the same numbers for the first 10 HydraLoop merges
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-1206]
+        what: >-
+          After Hydrakit merges 10 tasks on HydraLoop, collect the same
+          numbers, plus tokens and models from the run summary.
+        steps:
+          - Run hydraloop status --repo <owner>/hydrakit and list the 10 merged tasks.
+          - Count hydraloop:review markers per PR.
+          - Take the time from the first hydraloop:claim to the merge.
+          - Note failures, asks, parks and sweep restarts.
+          - Add tokens and the model per step from each run summary.
+        files:
+          - docs/pilot-report.md
+        proof:
+          - "run: the report has 10 new rows next to the 10 old rows"
+      - id: HL-1208
+        title: Write the pilot verdict and open the fix issues
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-1207]
+        what: >-
+          Compare the two tables and write a plain verdict: move on, or fix
+          first. Open one issue per problem, with a priority label.
+        steps:
+          - Write averages for each number, old and new.
+          - List every place HydraLoop was worse, with the PR that shows it.
+          - Open one task issue per problem in the HydraLoop repo, P1 if it would hurt other repos.
+          - Write the verdict at the top of the report.
+        files:
+          - docs/pilot-report.md
+        proof:
+          - "run: the report starts with a one-line verdict and links every fix issue"
+      - id: HL-1209
+        title: Fix the pilot issues and release a patch
+        size: feature
+        points: 5
+        priority: P1
+        needs: [HL-1208]
+        what: >-
+          Fix every P0 and P1 issue from the pilot report and publish a patch
+          version, so the next repos start on the fixed core.
+        steps:
+          - Work the P0 and P1 pilot issues through the normal loop or by hand.
+          - Bump the patch version and update CHANGELOG.md.
+          - The owner publishes the new version to npm.
+          - Run hydraloop upgrade on Hydrakit if the runbook version changed.
+        files:
+          - CHANGELOG.md
+          - package.json
+        proof:
+          - "command: npm view hydraloop version prints the new patch version"
+          - "run: every P0 and P1 pilot issue is closed"
+
+  - id: "12.3"
+    title: Move the plain runners (Photo Editor, Looper, Crypto Auto Trade)
+    sprint: 12
+    priority: P1
+    as_a: owner
+    i_want: the 3 runners with few extras moved next
+    so_that: most of the copied prompts are gone before the harder repos move
+    details: >-
+      These 3 runners only add small rules on top of the playbook. Photo
+      Editor uses REST only, never touches feat/* branches, and may use only
+      the libraries listed in docs/architecture.md. Looper has a daily limit
+      of 30, skips manual issues and uses 10 review rounds. Crypto Auto
+      Trade uses 10 review rounds and has not run since it failed at the
+      usage limit on 2026-11-22. Each extra must become a hydraloop.yaml
+      value or a never-rule, not text in the prompt. Follow docs/migration.md
+      for each repo.
+    accept:
+      - Each of the 3 routines uses the 3-line prompt, only the GitHub connector and a set model.
+      - Each repo's extras are in its hydraloop.yaml, not in the prompt.
+      - Crypto Auto Trade's chain runs again and merges a task.
+      - Each repo merges at least 3 tasks on HydraLoop.
+    tasks:
+      - id: HL-1210
+        title: Move Photo Editor
+        size: feature
+        points: 3
+        priority: P1
+        what: >-
+          Move Photo Editor with its 3 extras. REST only is already the core
+          default. "Never touch feat/*" becomes an extra never-rule. "Only
+          libraries in docs/architecture.md" becomes a hard rule in the rules
+          block, so the reviewer checks it.
+        steps:
+          - Pause the chain and wait for no open task PR.
+          - Run hydraloop init and check the setup PR.
+          - Add "touch a branch named feat/*" to never in hydraloop.yaml.
+          - Add docs/architecture.md#libraries to rules.hard.
+          - Merge, switch the routine to the 3-line prompt, remove extra connectors, set the model (it has none today).
+          - Kick and watch the first run.
+        files:
+          - photo-editor/hydraloop.yaml
+          - photo-editor routine prompt
+        proof:
+          - "command: hydraloop rules HL-x --repo <owner>/photo-editor shows the library rule as hard"
+          - "run: the first run merges a task and chains the next"
+      - id: HL-1211
+        title: Move Looper
+        size: feature
+        points: 3
+        priority: P1
+        what: >-
+          Move Looper. Its extras become config: limits.daily 30 and
+          limits.review_rounds 10. "Skip manual" is already the core rule,
+          since the queue only takes task issues that are not manual.
+        steps:
+          - Pause the chain and wait for no open task PR.
+          - Run hydraloop init; set limits.daily to 30 and limits.review_rounds to 10.
+          - Check that hydraloop queue leaves out every manual issue.
+          - Merge, switch the routine, remove extra connectors, set the model.
+          - Kick and watch the first run.
+        files:
+          - looper/hydraloop.yaml
+          - looper routine prompt
+        proof:
+          - "command: hydraloop queue --repo <owner>/looper lists no manual issue"
+          - "run: the first run merges a task and chains the next"
+      - id: HL-1212
+        title: Move Crypto Auto Trade and restart its chain
+        size: feature
+        points: 3
+        priority: P1
+        what: >-
+          Move Crypto Auto Trade with limits.review_rounds 10, and restart the
+          chain that stopped on 2026-11-22 at the usage limit. Its stopped
+          chain is the case the sweep was made for, so check the sweep would
+          have caught it.
+        steps:
+          - Check for a half-done task PR from the failed run; close it or let the first run go on from its last stage.
+          - Run hydraloop init; set limits.review_rounds to 10.
+          - Merge, switch the routine, remove extra connectors, set the model.
+          - Run hydraloop sweep --dry-run before kick and check it reports the stopped chain.
+          - Kick and watch the first run.
+        files:
+          - crypto-auto-trade/hydraloop.yaml
+          - crypto-auto-trade routine prompt
+        proof:
+          - "command: hydraloop sweep --dry-run --repo <owner>/crypto-auto-trade reports a stopped chain with no reason"
+          - "run: the first run merges a task and chains the next"
+      - id: HL-1213
+        title: Check the 3 plain runners after 3 merges each
+        size: small
+        points: 1
+        priority: P2
+        needs: [HL-1210, HL-1211, HL-1212]
+        what: >-
+          After each repo merges 3 tasks, check that the extras held: no
+          feat/* branch touched, no unlisted library in Photo Editor, no
+          manual issue picked in Looper, round limits respected.
+        steps:
+          - Read the 3 merged PRs in each repo.
+          - Check the branch names, the libraries added and the review round counts.
+          - Open an issue for any extra that did not hold.
+        files:
+          - docs/migration.md
+        proof:
+          - "run: a short note per repo in docs/migration.md says each extra held, with PR links"
+
+  - id: "12.4"
+    title: Move Portfolio with sprint planning
+    sprint: 12
+    priority: P1
+    as_a: owner
+    i_want: Portfolio to keep its sprint flow on HydraLoop
+    so_that: tasks close up to the story, epic and sprint, and the chain stops at sprint end
+    details: >-
+      Portfolio is the only runner that works in sprints. On HydraLoop this
+      is planning: sprint in hydraloop.yaml. The current sprint is a GitHub
+      milestone and only issues in it count. Land closes upward: the task,
+      then the story when all its tasks are closed, then the epic, then the
+      sprint milestone. The chain stops at the end of the sprint. "Never name
+      the employer" becomes an extra never-rule, written without the name.
+      The sprint mode itself is built in E4 and E5; this story only moves
+      the repo and checks it works.
+    accept:
+      - Portfolio's hydraloop.yaml has planning sprint and the extra never-rule.
+      - hydraloop queue shows only issues in the current milestone.
+      - A merged last task closes its story, epic and sprint as the old runner did.
+      - The chain stops at sprint end and the summary says why.
+    tasks:
+      - id: HL-1214
+        title: Map Portfolio's sprints, epics and stories to milestones and sub-issues
+        size: small
+        points: 2
+        priority: P1
+        what: >-
+          Check how the old runner tracks sprints, epics and stories, and
+          make sure the same data is in GitHub in the form HydraLoop reads:
+          one milestone per sprint, epics and stories as parent issues, tasks
+          as their sub-issues.
+        steps:
+          - List the open sprint, epics, stories and tasks in Portfolio.
+          - Make each sprint a milestone with a due date if it is not one already.
+          - Link tasks to their story and stories to their epic as sub-issues.
+          - Note any old head/ file that holds sprint data, so init moves it.
+        files:
+          - portfolio GitHub milestones and issues
+        proof:
+          - "run: each open task is a sub-issue of a story and in the current milestone"
+      - id: HL-1215
+        title: Run init on Portfolio with planning sprint
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-1214]
+        what: >-
+          Run hydraloop init and set planning to sprint. Add the extra
+          never-rule that forbids naming the owner's employer in any text the
+          loop writes. Do not write the employer's name in the rule.
+        steps:
+          - Pause the chain and wait for no open task PR.
+          - Run hydraloop init and set planning: sprint.
+          - Add the never-rule "name the owner's employer in code, docs, PRs or issues".
+          - Check hydraloop queue shows only the current milestone's tasks.
+          - Merge, switch the routine, remove extra connectors, set the model.
+        files:
+          - portfolio/hydraloop.yaml
+          - portfolio routine prompt
+        proof:
+          - "command: hydraloop queue --repo <owner>/portfolio lists only tasks in the current milestone"
+          - "command: grep never portfolio/hydraloop.yaml shows the employer rule"
+      - id: HL-1216
+        title: Check close upward and the stop at sprint end
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-1215]
+        what: >-
+          Watch the runs until the last task of a story lands, and until the
+          sprint ends. Check that land closes upward and chain stops.
+        steps:
+          - Kick and watch runs until a story's last task merges.
+          - Check the story closed, and the epic if it was its last story.
+          - At sprint end, check the milestone closed and chain did not add loop-go.
+          - Check the run summary says the sprint ended.
+        files:
+          - portfolio PR comments
+        proof:
+          - "run: a story and its tasks close in the same run that merges the last task"
+          - "run: after the sprint end date, the last run ends with 'sprint ended' and no loop-go"
+
+  - id: "12.5"
+    title: Move Homereel, Homelab Monitor and Homelab SSH Manager
+    sprint: 12
+    priority: P1
+    as_a: owner
+    i_want: the 3 server repos moved with their ops rules in config
+    so_that: the HOMELAB text is no longer copied into 3 prompts
+    details: >-
+      These runners have server access. Today each prompt carries a copy of
+      the HOMELAB block. On HydraLoop it becomes the ops block in
+      hydraloop.yaml: the setup command, the ready line, and an allow list
+      the core enforces. Homereel waits for green CI and checks the deploy
+      after merge. Homelab Monitor has a daily limit of 10, waits for the
+      release then deploys, and must never write #norelease in messages.
+      Homelab SSH Manager has paths only the owner merges and a lockout
+      alarm after deploy. The ops block, before_build and after_merge are
+      built in E7; owner_paths in E5.
+    accept:
+      - Each of the 3 repos has an ops block with an allow list, and no prompt holds HOMELAB text.
+      - Homereel waits for green CI and checks the deploy after each merge.
+      - Homelab Monitor never writes #norelease and deploys after the release.
+      - Homelab SSH Manager stops and asks the owner for any change in owner_paths, and raises the lockout alarm when SSH fails after deploy.
+    tasks:
+      - id: HL-1217
+        title: Write the shared ops block from the HOMELAB text
+        size: small
+        points: 2
+        priority: P1
+        what: >-
+          Turn the HOMELAB text that is copied into the 3 prompts into one
+          ops block. Check that every command the runners use today is on the
+          allow list and nothing else is.
+        steps:
+          - Copy the HOMELAB block from the 3 prompts and diff them.
+          - Write ops.setup, ops.ready_line, ops.allow and ops.never for each repo.
+          - Keep the never list: any other sudo, editing files on the server, reading or printing secrets.
+          - Save the 3 blocks in docs/migration.md for review before init.
+        files:
+          - docs/migration.md
+        proof:
+          - "run: the owner checks the allow list for each repo against the old prompt"
+      - id: HL-1218
+        title: Move Homereel
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-1217]
+        what: >-
+          Move Homereel with merge.wait_for_ci true, before_build status
+          check, and after_merge waiting for the deploy and checking /health
+          with the version from backend/package.json. Use the Homereel
+          example in the design doc as the start.
+        steps:
+          - Pause the chain and wait for no open task PR.
+          - Run hydraloop init; paste the ops block; set before_build and after_merge.
+          - Check hydraloop prove can start the app with the run block.
+          - Merge, switch the routine, remove extra connectors, set the model.
+          - Kick and watch the first run through verify.
+        files:
+          - homereel/hydraloop.yaml
+          - homereel routine prompt
+        proof:
+          - "run: the first run waits for green CI, merges, waits for the deploy and the smoke proof passes"
+          - "test: an ops command not on the allow list is refused by the core (run hydraloop ops 'ssh homelab sudo ls')"
+      - id: HL-1219
+        title: Move Homelab Monitor
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-1217]
+        what: >-
+          Move Homelab Monitor with limits.daily 10, after_merge that waits
+          for the release then deploys, and the extra never-rule "write
+          #norelease in a commit or PR message".
+        steps:
+          - Pause the chain and wait for no open task PR.
+          - Run hydraloop init; set limits.daily 10, the ops block and after_merge wait_for release.
+          - Add the #norelease never-rule.
+          - Merge, switch the routine, remove extra connectors, set the model.
+          - Kick and watch the first run through verify.
+        files:
+          - homelab-monitor/hydraloop.yaml
+          - homelab-monitor routine prompt
+        proof:
+          - "run: the first run waits for the release, the deploy runs, and the smoke proof passes"
+          - "command: git log origin/main --format=%B | grep -c '#norelease' prints 0 for HydraLoop commits"
+      - id: HL-1220
+        title: Move Homelab SSH Manager with owner paths and the lockout alarm
+        size: feature
+        points: 5
+        priority: P1
+        needs: [HL-1217]
+        what: >-
+          Move Homelab SSH Manager. Set merge.owner_paths to the paths only the
+          owner merges. After each deploy, the smoke proof checks that SSH
+          still works; if not, verify fails, the chain stops, and the alert
+          says "lockout" so the owner acts fast.
+        steps:
+          - Pause the chain and wait for no open task PR.
+          - Run hydraloop init; set the ops block and merge.owner_paths from the old prompt.
+          - Add a smoke proof that runs a harmless ssh command and expects ok.
+          - Set the alert text for a failed smoke proof to start with "Lockout".
+          - Merge, switch the routine, remove extra connectors, set the model.
+          - Kick and watch a run with a change in an owner path: it must ask the owner and stop.
+        files:
+          - homelab-ssh-manager/hydraloop.yaml
+          - homelab-ssh-manager routine prompt
+        proof:
+          - "run: a task that changes an owner path ends with 'ask the owner to merge' and no merge"
+          - "live: the owner gets a lockout alert when the smoke ssh check fails on a test deploy"
+
+  - id: "12.6"
+    title: Turn on the sweep everywhere and retire the old setup
+    sprint: 12
+    priority: P1
+    as_a: owner
+    i_want: the sweep on in every repo and the old files and prompts gone
+    so_that: a crash never stops a chain for good and nothing old can drift again
+    details: >-
+      The sweep restarts a chain that stopped with no reason. Turn it on in
+      every moved repo. Then remove what HydraLoop replaces: the old runner
+      prompts, any head/ files left, and hydra-claude. Decide what to do
+      with the 3 daily audits that are off since 2026-11-23: turn them back
+      on so they open task and manual issues with HydraLoop labels, or retire
+      them.
+    accept:
+      - The hydraloop-sweep workflow runs every 6 hours in all 9 repos.
+      - No repo has head/, QUEUE.md or STATUS.md.
+      - hydra-claude is off and the memory lives in .hydraloop/memory/.
+      - Each daily audit is either on with HydraLoop labels or deleted, with the choice written down.
+    tasks:
+      - id: HL-1221
+        title: Check the sweep workflow in all 9 repos
+        size: small
+        points: 1
+        priority: P1
+        what: >-
+          Each setup PR adds .github/workflows/hydraloop-sweep.yml. Check
+          it exists, is on, and its last run passed in each repo.
+        steps:
+          - List workflows in each repo and find hydraloop-sweep.
+          - Run it once by hand with workflow_dispatch.
+          - Check it ends with "chain ok" or restarts a stopped chain and alerts.
+        files:
+          - <repo>/.github/workflows/hydraloop-sweep.yml
+        proof:
+          - "run: a table in docs/migration.md shows the last sweep run per repo, all green"
+      - id: HL-1222
+        title: Remove the old prompts, head/ files and connectors
+        size: small
+        points: 2
+        priority: P1
+        what: >-
+          Make sure nothing from the old setup is left. The routines keep only
+          the 3-line prompt and the GitHub connector. No repo keeps head/ or
+          the old files.
+        steps:
+          - For each repo, check git ls-tree origin/main head/ is empty.
+          - For each routine, check the prompt is the 3-line prompt and only GitHub is connected.
+          - Delete the saved copies of old prompts that are no longer used.
+        files:
+          - each routine prompt
+        proof:
+          - "command: for each repo, git ls-tree origin/main head/ QUEUE.md STATUS.md prints nothing"
+          - "run: every routine page shows one connector and a model"
+      - id: HL-1223
+        title: Turn off hydra-claude
+        size: small
+        points: 1
+        priority: P2
+        what: >-
+          Once every repo has its memory in .hydraloop/memory/ and the
+          HydraLoop memory section in its agent files, turn off the
+          hydra-claude plugin, so there is one memory system, not two.
+        steps:
+          - Check each repo has .hydraloop/memory/ and no .claude/memory/plugin/ left on main.
+          - Check the learn, seed-memory and enhance-prompt skills work from HydraLoop.
+          - Turn off hydra-claude in the owner's Claude Code settings and environments.
+        files:
+          - Claude Code plugin settings
+        proof:
+          - "run: a new session in a moved repo loads HydraLoop memory hooks and no hydra-claude hooks"
+      - id: HL-1224
+        title: Decide and set up the 3 daily audits
+        size: small
+        points: 2
+        priority: P2
+        what: >-
+          The Homereel, Homelab Monitor and Homelab SSH Manager daily audits
+          are off since 2026-11-23. They opened task and manual issues. Either
+          change their prompts to open issues with HydraLoop labels (task,
+          manual, P0 to P3, found-by-loop, Needs: line) and turn them on, or
+          delete them. Write the choice in DECISIONS.md.
+        steps:
+          - Read each audit prompt and its last issues.
+          - If kept, change it to add P labels and the Needs line, and keep its limits (at most 5 bug, 2 idea, 3 manual).
+          - Turn each kept audit on at 23:55 Saigon time.
+          - Add a D-entry with the choice.
+        files:
+          - each audit prompt
+          - .hydraloop/DECISIONS.md
+        proof:
+          - "run: the next morning, new audit issues show in hydraloop queue with the right order"

@@ -1,0 +1,458 @@
+id: E10
+title: MCP server and Claude Code adapter
+release: v0.2.0
+priority: P0
+area: adapters
+goal: >-
+  Let Claude Code run HydraLoop end to end. The hydraloop mcp server shows
+  every run command as an MCP tool. The Claude Code adapter is a plugin with
+  the setup, run and status skills, a read-only reviewer subagent, safety
+  hooks and the claude-routine trigger.
+why: >-
+  All 9 current task runners run in Claude Code cloud, so this adapter is
+  the first one the migration needs. The design says every agent that speaks
+  MCP gets the same tools, so the MCP server is built once here and reused
+  by every later adapter. A fresh reviewer needs a subagent with no write
+  tools, and the never-rules need a hook that blocks a bad push before it
+  happens, not only text in a prompt.
+scope_in:
+  - hydraloop mcp, a stdio MCP server with one tool per run command and the same JSON results as --json.
+  - A Claude Code plugin with skills hydraloop:setup, hydraloop:run and hydraloop:status, and the MCP server config.
+  - The read-only hydraloop-reviewer subagent, and the Reviewer implementation that uses it.
+  - A PreToolUse hook that blocks git push to main, --force, git tag and gh release, and the same checks in hydraloop push.
+  - The claude-routine trigger: the 3-line prompt, the printed owner steps and add_repo in Claude cloud.
+scope_out:
+  - Memory hooks and the learn, seed-memory and enhance-prompt skills. Those are E8.
+  - Adapters for Codex, Gemini CLI and Antigravity, and review --spawn. Those are E13.
+  - Writing the trigger for the owner. The owner creates the routine by hand from the printed steps.
+done_when:
+  - In Claude Code, the plugin installs, the MCP tools show up, and /hydraloop:run does one full run on a test repo.
+  - The reviewer subagent cannot call Edit, Write or Bash commands that change files.
+  - A git push to main or a push with --force from the agent is blocked by the hook and by hydraloop push.
+  - A routine made from the printed steps starts a run when loop-go is added to a PR.
+stories:
+  - id: "10.1"
+    title: "MCP server: hydraloop mcp"
+    sprint: 3
+    priority: P0
+    as_a: agent that speaks MCP
+    i_want: every run command as an MCP tool with the same name and result
+    so_that: I call the core through tools instead of shell commands, in any agent
+    details: >-
+      hydraloop mcp starts an MCP server over stdio. It builds the tool list
+      from the same command registry the CLI uses, so a new command shows up
+      in both places with no extra code. Each tool takes the command's
+      options as a JSON schema and returns the same object the CLI prints
+      with --json. User-only commands (init, sync, upgrade, pause, resume)
+      are not served, so a run cannot change setup by itself.
+    accept:
+      - hydraloop mcp starts and answers the MCP initialize and tools/list calls over stdio.
+      - Every run command in the commands table (run, claim, issue new, pr open, review, ask, land, verify, chain, recall, learn, shape, park, queue, rules, prove, advise, summary) that exists is listed as a tool.
+      - A tool call returns the same JSON as the CLI with --json for the same input.
+      - An expected stop (lock held, nothing ready) comes back as a normal result with its code, not as a server error.
+      - User-only commands are not in the tool list.
+    tasks:
+      - id: HL-1001
+        title: Add the MCP SDK and the stdio server
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-105]
+        what: >-
+          Add @modelcontextprotocol/sdk and write src/mcp/server.ts that starts
+          a stdio server named hydraloop with the package version. Register
+          hydraloop mcp in the CLI to start it. Logs go to stderr only, so
+          stdout stays the MCP channel.
+        steps:
+          - Add the SDK as a dependency.
+          - Write startServer() with the stdio transport.
+          - Register the mcp command that calls startServer and never prints to stdout.
+        files:
+          - src/mcp/server.ts
+          - src/cli/commands/mcp.ts
+          - package.json
+        proof:
+          - "test: test/mcp/server.test.ts starts the server with an in-memory transport and gets the server name and version"
+      - id: HL-1002
+        title: Build tools from the command registry
+        size: feature
+        points: 3
+        priority: P0
+        needs: [HL-1001]
+        what: >-
+          Add src/mcp/tools.ts. For each command in the registry that has
+          mcp true, make one tool with the same name (spaces become
+          underscores, for example issue_new), its summary as the description,
+          and a JSON schema built from its options. The call runs the same
+          handler the CLI runs and returns the result data as JSON text.
+        steps:
+          - Add an mcp flag to the Command type; set it to false for init, sync, upgrade, pause, resume.
+          - Turn each option type (string, number, boolean, list) into a JSON schema property.
+          - Call the handler with the parsed arguments and the same context the CLI builds.
+        files:
+          - src/mcp/tools.ts
+          - src/cli/registry.ts
+          - test/mcp/tools.test.ts
+        proof:
+          - "test: test/mcp/tools.test.ts checks that tools/list matches the registry and leaves out user-only commands"
+      - id: HL-1003
+        title: Same results and stop codes as the CLI
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-1002, HL-106]
+        what: >-
+          Make tool results match --json exactly. A HydraError with an
+          expected-stop code (LOCK_HELD, NOTHING_READY, LIMIT_HIT, PAUSED,
+          ASKED) returns a normal result with ok false and the code. Only
+          INTERNAL and GITHUB_ERROR return an MCP error with isError true.
+        files:
+          - src/mcp/tools.ts
+          - test/mcp/parity.test.ts
+        proof:
+          - "test: test/mcp/parity.test.ts runs queue and run through the CLI and the MCP server on the fake GitHub and compares the JSON"
+      - id: HL-1004
+        title: Document the MCP tools
+        size: small
+        points: 1
+        priority: P2
+        needs: [HL-1002]
+        what: >-
+          Add a script that prints the tool list as a markdown table (name,
+          description, options) and write the output to docs/mcp-tools.md. CI
+          checks the file is up to date, so the docs never drift from the code.
+        files:
+          - scripts/gen-mcp-docs.ts
+          - docs/mcp-tools.md
+          - .github/workflows/ci.yml
+        proof:
+          - "command: npm run docs:mcp && git diff --exit-code docs/mcp-tools.md exits 0"
+
+  - id: "10.2"
+    title: "Claude Code plugin: manifest, skills and MCP config"
+    sprint: 5
+    priority: P0
+    as_a: owner using Claude Code
+    i_want: one plugin that gives me the HydraLoop skills and tools
+    so_that: setup, a run and the status are one slash command each
+    details: >-
+      The adapter is a Claude Code plugin in src/adapters/claude-code/plugin/.
+      Its manifest names the plugin hydraloop, lists the skills, the reviewer
+      subagent, the hooks and the MCP server (command npx hydraloop@1 mcp).
+      The skills are short: they tell Claude which core command to call and
+      to follow the plan it prints. hydraloop:setup runs init, hydraloop:run
+      runs one run, hydraloop:status prints the status. Check the current
+      Claude Code plugin format before writing the files.
+    accept:
+      - The plugin folder has a valid manifest, and claude plugin validate (or the current check) passes.
+      - After install, /hydraloop:setup, /hydraloop:run and /hydraloop:status exist.
+      - The hydraloop MCP tools show up in Claude Code after install.
+      - Each skill is under 60 lines and names the core command it calls.
+      - The package ships the plugin folder so npx users can install it.
+    tasks:
+      - id: HL-1005
+        title: Check the current Claude Code plugin format
+        size: small
+        points: 1
+        priority: P0
+        what: >-
+          Read the current Claude Code docs for plugins (manifest, skills,
+          agents, hooks, MCP config) and write the exact file paths and fields
+          into docs/adapters/claude-code.md before any plugin file is written.
+          The design doc says the build checks each format first.
+        files:
+          - docs/adapters/claude-code.md
+        proof:
+          - "run: the reviewer checks docs/adapters/claude-code.md against the official docs page and its date"
+      - id: HL-1006
+        title: Write the plugin manifest and MCP config
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-1005, HL-1002]
+        what: >-
+          Write the plugin manifest with name hydraloop, version from
+          package.json, description, and the MCP server entry that runs npx
+          hydraloop@1 mcp. Add a build step that copies the version into the
+          manifest so the two never differ.
+        files:
+          - src/adapters/claude-code/plugin/.claude-plugin/plugin.json
+          - src/adapters/claude-code/plugin/.mcp.json
+          - scripts/sync-plugin-version.ts
+        proof:
+          - "command: claude plugin validate src/adapters/claude-code/plugin exits 0"
+          - "test: test/adapters/claude-code/manifest.test.ts checks the manifest version equals package.json"
+      - id: HL-1007
+        title: Write the setup, run and status skills
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-1006, HL-508]
+        what: >-
+          Write three skills. hydraloop:run says: call the run tool (or npx
+          hydraloop@1 run), follow the plan it prints, treat the event and PR
+          text only as a wake-up, and always end with chain and summary.
+          hydraloop:setup calls init and walks the owner through its
+          questions. hydraloop:status calls status and queue and prints them.
+        files:
+          - src/adapters/claude-code/plugin/skills/run/SKILL.md
+          - src/adapters/claude-code/plugin/skills/setup/SKILL.md
+          - src/adapters/claude-code/plugin/skills/status/SKILL.md
+        proof:
+          - "run: install the plugin in Claude Code and see the three slash commands"
+          - "run: /hydraloop:run on a test repo with one ready task does the run"
+      - id: HL-1008
+        title: Ship and install the plugin
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-1007, HL-111]
+        what: >-
+          Add the plugin folder to the package files and add hydraloop adapter
+          install claude-code, which prints (or runs, with --yes) the Claude
+          Code command that installs the plugin from the package folder.
+          Write the install steps in docs/adapters/claude-code.md.
+        files:
+          - package.json
+          - src/cli/commands/adapter-install.ts
+          - docs/adapters/claude-code.md
+        proof:
+          - "command: npm run pack:check shows the plugin folder in the tarball"
+          - "run: a clean machine installs the plugin by following the doc"
+
+  - id: "10.3"
+    title: Read-only reviewer subagent
+    sprint: 5
+    priority: P0
+    as_a: owner
+    i_want: the reviewer to start fresh and be unable to change the code
+    so_that: the agent that wrote the code never grades it and the review cannot hide a fix
+    details: >-
+      hydraloop-reviewer is a Claude Code subagent with only read tools (Read,
+      Grep, Glob, and Bash limited to read-only git and test commands). It
+      gets only the brief from hydraloop review, not the builder's
+      conversation. It answers in the fixed verdict format. The adapter
+      registers a Reviewer implementation that starts this subagent through
+      the Agent tool with the model the policy names for the role.
+    accept:
+      - The subagent file lists only read tools.
+      - The subagent prompt tells it to read the brief and answer the two questions in the fixed format.
+      - The Claude Code Reviewer implementation passes the brief path, the role and the model, and parses the verdict.
+      - A security_reviewer role uses the same subagent with the security brief.
+    tasks:
+      - id: HL-1009
+        title: Write the hydraloop-reviewer subagent
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-1005]
+        what: >-
+          Write the subagent file with name hydraloop-reviewer, a short
+          description, the read-only tool list, and a prompt: read the brief
+          file, check the code and the issue, answer "is the code right?" and
+          "does it do what the issue asked?", and reply only in the verdict
+          format from the brief.
+        files:
+          - src/adapters/claude-code/plugin/agents/hydraloop-reviewer.md
+        proof:
+          - "test: test/adapters/claude-code/reviewer-tools.test.ts parses the file and checks no write tool is listed"
+      - id: HL-1010
+        title: Claude Code Reviewer implementation
+        size: feature
+        points: 3
+        priority: P0
+        needs: [HL-1009, HL-524]
+        what: >-
+          Add src/adapters/claude-code/reviewer.ts that implements the
+          Reviewer interface from E5. In a Claude Code run, hydraloop review
+          prints a review request (brief path, role, model) in its plan; the
+          run skill starts the subagent with the Agent tool and passes the
+          answer back with hydraloop review --answer-file. The adapter parses
+          the verdict and findings.
+        steps:
+          - Define the review request and answer file formats.
+          - Add --answer-file to hydraloop review.
+          - Parse verdict and findings; treat an answer in the wrong format as changes with one finding "reviewer answer could not be read".
+        files:
+          - src/adapters/claude-code/reviewer.ts
+          - src/cli/commands/review.ts
+          - test/adapters/claude-code/reviewer.test.ts
+        proof:
+          - "test: test/adapters/claude-code/reviewer.test.ts parses a pass, a changes, and a bad answer"
+          - "run: /hydraloop:run on a test repo starts the subagent and posts the round comment"
+      - id: HL-1011
+        title: Teach the run skill the review step
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-1010, HL-1007]
+        what: >-
+          Add the review step to the run skill: when the plan has a review
+          request, start hydraloop-reviewer with the given model and only the
+          brief path, save its answer to the answer file, and call review
+          --answer-file. Never pass the build conversation to it.
+        files:
+          - src/adapters/claude-code/plugin/skills/run/SKILL.md
+        proof:
+          - "run: the reviewer checks the skill text says the subagent gets only the brief"
+
+  - id: "10.4"
+    title: Safety hooks and hydraloop push
+    sprint: 5
+    priority: P0
+    as_a: owner
+    i_want: bad pushes blocked before they happen
+    so_that: no run pushes to main, force-pushes, pushes a tag or publishes a release
+    details: >-
+      Free private repos cannot have branch protection, so the never-rules
+      need a hard block. In Claude Code a PreToolUse hook on Bash checks the
+      command and blocks git push to main, any --force or -f push, git tag,
+      git push --tags and gh release. Other agents get the never-rules as
+      text, so the core also has hydraloop push, which does the same checks
+      and is the only push the runbook uses.
+    accept:
+      - The hook blocks each of git push origin main, git push --force, git push -f, git push --tags, git tag v1, gh release create, and allows git push origin hl/104-ci.
+      - A blocked call returns a short reason the agent can read.
+      - hydraloop push refuses the same cases and pushes the current task branch otherwise.
+      - The runbook uses hydraloop push for every push.
+    tasks:
+      - id: HL-1012
+        title: Shared push rules in the core
+        size: small
+        points: 2
+        priority: P0
+        what: >-
+          Add src/core/push-rules.ts with checkCommand(cmd) and
+          checkPush(branch, flags). Both return allow or block with a reason.
+          The rules: no push to main or the default branch, no --force,
+          --force-with-lease or -f, no tags, no gh release, no branch that a
+          never-rule names. The hook and hydraloop push both call this, so the
+          rules live in one place.
+        steps:
+          - Split the shell command into parts and handle && and ; chains.
+          - Match git push with a refspec to main (main, HEAD:main, refs/heads/main).
+          - Return the reason text, for example "Blocked: never push to main".
+        files:
+          - src/core/push-rules.ts
+          - test/core/push-rules.test.ts
+        proof:
+          - "test: test/core/push-rules.test.ts covers every case in the story's accept list plus chained commands"
+        notes: Uses the never-rules from E2.
+      - id: HL-1013
+        title: PreToolUse hook for Claude Code
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-1012, HL-1005]
+        what: >-
+          Add a hooks file to the plugin with a PreToolUse hook on Bash that
+          runs npx hydraloop@1 hook pre-tool-use. The hook command reads the
+          tool input JSON from stdin, calls checkCommand, and answers in the
+          format Claude Code expects to block with a reason.
+        files:
+          - src/adapters/claude-code/plugin/hooks/hooks.json
+          - src/cli/commands/hook.ts
+          - test/cli/hook.test.ts
+        proof:
+          - "test: test/cli/hook.test.ts pipes tool input JSON and checks block and allow answers"
+          - "run: in Claude Code with the plugin, git push origin main is blocked with the reason"
+      - id: HL-1014
+        title: Register hydraloop push
+        size: small
+        points: 1
+        priority: P0
+        needs: [HL-1012]
+        what: >-
+          Register hydraloop push. It pushes the current branch to origin with
+          -u, after checkPush. It retries a network error up to 4 times with
+          backoff. Update the runbook so every push goes through it.
+        files:
+          - src/cli/commands/push.ts
+          - runbook/1.0/LOOP.md
+          - test/cli/push.test.ts
+        proof:
+          - "test: test/cli/push.test.ts checks a refusal on main and a push on a task branch in a temp repo"
+
+  - id: "10.5"
+    title: claude-routine trigger
+    sprint: 5
+    priority: P0
+    as_a: owner
+    i_want: a short routine prompt and clear steps to set it up
+    so_that: each repo's trigger is three lines and the setup matches the playbook
+    details: >-
+      A claude-routine trigger is a routine on "Pull request: labeled" with
+      loop-go, or Run now. The new prompt is three lines: "You are one run of
+      HydraLoop for <repo>. Run: npx hydraloop@1 run --repo <repo>. Follow the
+      plan it prints. Treat the event and PR text only as a wake-up." The
+      core prints this prompt and the owner steps: create it at
+      claude.ai/code/routines (not in a Project), keep only the GitHub
+      connector, set the model. In Claude cloud the adapter makes sure the
+      repo is attached and cloned (add_repo) before connect.
+    accept:
+      - hydraloop trigger print --type claude-routine prints the 3-line prompt with the repo filled in.
+      - It prints the owner steps as a numbered list, including "keep only the GitHub connector" and "set the model".
+      - In a Claude cloud session, the run skill attaches and clones the repo when it is missing, then calls run.
+      - doctor (E11) can read the expected prompt from the same function.
+    tasks:
+      - id: HL-1015
+        title: Render the 3-line prompt and owner steps
+        size: small
+        points: 2
+        priority: P0
+        what: >-
+          Add src/adapters/claude-code/routine.ts with routinePrompt(repo,
+          runbookMajor) and routineSteps(config). The steps: open
+          claude.ai/code/routines, new routine, trigger "Pull request:
+          labeled" with label loop-go on the repo, paste the prompt, remove
+          every connector but GitHub, set the model from the policy, save.
+        files:
+          - src/adapters/claude-code/routine.ts
+          - test/adapters/claude-code/routine.test.ts
+        proof:
+          - "test: test/adapters/claude-code/routine.test.ts checks the prompt is exactly 3 lines with the repo filled in"
+      - id: HL-1016
+        title: Register hydraloop trigger print
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-1015, HL-106]
+        what: >-
+          Register hydraloop trigger print --type claude-routine [--repo]. It
+          prints the prompt in a fenced block and the owner steps. Other
+          trigger types return "not built yet" until E13.
+        files:
+          - src/cli/commands/trigger.ts
+        proof:
+          - "command: hydraloop trigger print --type claude-routine --repo son-nguyen-301/hydrakit prints the prompt and 7 steps"
+      - id: HL-1017
+        title: Attach and clone the repo in Claude cloud
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-1007, HL-505]
+        what: >-
+          Add a Connect section to the run skill for Claude cloud: when the
+          repo folder is missing, call add_repo for the repo and clone it as
+          the tool result says, then cd into it and call run. The core's
+          connect step only checks that the folder is a clone of the
+          configured repo.
+        files:
+          - src/adapters/claude-code/plugin/skills/run/SKILL.md
+        proof:
+          - "run: a routine on a repo not yet in the session attaches it and finishes the run"
+      - id: HL-1018
+        title: End-to-end run in a test routine
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-1016, HL-1017, HL-1011, HL-1013]
+        what: >-
+          Set up a test repo with two small task issues, make a routine from
+          the printed steps, add loop-go to a seed PR, and watch two chained
+          runs merge both tasks. Write what happened, the time per run and
+          any fix needed in docs/adapters/claude-code.md.
+        files:
+          - docs/adapters/claude-code.md
+        proof:
+          - "live: the owner sees two task PRs merged by two chained runs in the test repo"

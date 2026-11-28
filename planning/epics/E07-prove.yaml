@@ -1,0 +1,558 @@
+id: E7
+title: Prove and verify
+release: v0.3.0
+priority: P1
+area: prove
+goal: >-
+  A task is done only when every acceptance item has passing evidence, or has
+  become a live check sent to the owner. Reading the code is not enough.
+  After the merge, smoke proofs check main or the deploy.
+why: >-
+  Today a reviewer reads the diff and says it looks right. Nobody starts the
+  app. A builder that misread the task can also write tests that agree with
+  its mistake. Prove fixes both: a tester agent writes the acceptance tests
+  from the spec, and the core runs the app and saves real evidence. Verify
+  catches a broken deploy right after the merge, and the owner's live checks
+  turn into tasks when they fail.
+scope_in:
+  - tests.md and acceptance tests written by a tester agent, approved before the build.
+  - hydraloop prove with the run block, the four proof types, the evidence folder and the PR table.
+  - Screenshots of each ui.md state with Playwright.
+  - hydraloop verify with the after_merge block and smoke proofs.
+  - The ops block with an allow list the core enforces.
+  - Manual issues for live checks, and a P1 task when the owner says one fails.
+scope_out:
+  - The code review itself (E5).
+  - Writing the spec and its acceptance items (E6).
+  - Choosing which model is the tester (E14). Until then the tester uses the default model in a fresh context.
+done_when:
+  - A task with test, command and run proofs gets an evidence folder and a passing table in its PR before review.
+  - A failed proof sends the run back to Build, not to Review.
+  - A merge on a repo with after_merge waits for the deploy, runs the smoke proofs, and on failure stops the chain and opens a P1 task.
+  - An ops command that is not on the allow list is refused.
+  - The owner writes "fails" on a live check issue and a P1 task appears linked to it.
+stories:
+  - id: "7.1"
+    title: Test spec written by a tester agent
+    sprint: 7
+    priority: P1
+    as_a: owner
+    i_want: the acceptance tests written by an agent that is not the builder
+    so_that: a builder that misread the task cannot write tests that agree with its mistake
+    details: >-
+      In Test spec (phase 10) a tester agent, not the builder, writes tests.md
+      and the acceptance tests themselves. tests.md says which test proves
+      which acceptance item, with its inputs and expected results. The tests
+      must fail before the build. A fresh reviewer checks that every item
+      with a test proof has a test, that each test checks behaviour and not
+      code details, and that every test fails before the build. Once
+      approved, the builder must make the tests pass, and any change to an
+      approved test needs the reviewer's OK.
+    accept:
+      - hydraloop shape tester <ID> starts a tester in a fresh context with the spec, plan and rules pack only.
+      - tests.md has one row per acceptance item with a test proof, naming the test file and test name.
+      - hydraloop shape tests-fail <ID> runs the new tests on the task branch and records that each one fails.
+      - The test spec review posts tests-approved only when every test failed before the build.
+      - A later diff that changes an approved test file is flagged and needs the reviewer's OK.
+    tasks:
+      - id: HL-701
+        title: Define the tests.md format and its parser
+        size: small
+        points: 2
+        what: >-
+          Write the tests.md template and parseTests(text). Each row has the
+          acceptance item ID, the test file, the test name, the inputs and the
+          expected result. Rows map back to spec.md items so the core can
+          check that no test item is missing.
+        priority: P1
+        steps:
+          - Write runbook/templates/tests.md with a short example row.
+          - Write the parser and return rows plus errors.
+          - Check that every spec item with proof test has at least one row.
+        files:
+          - runbook/templates/tests.md
+          - src/core/prove/tests-spec.ts
+        notes: >-
+          The spec.md format comes from E6 (HL-605).
+        proof:
+          - "test: test/core/prove/tests-spec.test.ts parses a sample and reports a spec item with no test row"
+      - id: HL-702
+        title: Start the tester agent in a fresh context
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-701]
+        what: >-
+          Add hydraloop shape tester <ID>. It builds the tester brief (spec.md,
+          plan.md, the rules pack, the repo's test conventions and the
+          tests.md template) and starts a fresh agent through the adapter. The
+          tester writes tests.md and the test files on the task branch. The
+          builder's context is never passed in.
+        steps:
+          - Write the tester brief builder and the tester instructions in runbook/roles/tester.md.
+          - Start the tester through the adapter's fresh-agent call.
+          - Record the tester's run ID in tests.md front matter so the review can check it is not the builder.
+        files:
+          - src/core/prove/tester.ts
+          - runbook/roles/tester.md
+        notes: >-
+          Uses the fresh agent start from E5 (story 5.7) and E10 (reviewer subagent).
+        proof:
+          - "test: test/core/prove/tester.test.ts checks the brief has the spec and no builder context"
+      - id: HL-703
+        title: Check that new acceptance tests fail before the build
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-701]
+        what: >-
+          Add hydraloop shape tests-fail <ID>. It runs only the tests listed
+          in tests.md on the task branch before any build code exists, and
+          records the result of each one. A test that passes already proves
+          nothing and is listed for the reviewer.
+        steps:
+          - Read the test command from the config checks (the test entry) and add a filter for the listed tests.
+          - Parse the test runner output for each test result (support Vitest, Jest and pytest JSON reporters first).
+          - Save the result in .hydraloop/specs/<ID>/evidence/tests-before.json.
+          - Return the list of tests that did not fail.
+        files:
+          - src/core/prove/tests-fail.ts
+          - src/core/prove/reporters.ts
+        proof:
+          - "test: test/core/prove/tests-fail.test.ts uses a fixture repo with one failing and one passing test"
+      - id: HL-704
+        title: Review and approve the test spec
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-702, HL-703, HL-610]
+        what: >-
+          Add the test spec checklist and wire it into hydraloop shape review
+          <ID> tests. The reviewer gets tests.md, the test files, spec.md and
+          tests-before.json. It approves only when every test item is covered,
+          each test checks behaviour, and every test failed before the build.
+          The core refuses tests-approved if tests-before.json shows a pass.
+        steps:
+          - Write runbook/review/tests.md with the three checks.
+          - Add the evidence file to the brief.
+          - Block the tests-approved marker when any listed test passed before the build.
+        files:
+          - runbook/review/tests.md
+          - src/core/shape/review.ts
+        proof:
+          - "test: test/core/prove/tests-review.test.ts blocks approval when one test passed before the build"
+      - id: HL-705
+        title: Guard approved tests during the build
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-704]
+        what: >-
+          After tests-approved, save the hash of each approved test file.
+          hydraloop prove and hydraloop review compare the current files with
+          the hashes. A changed file is listed in the PR as "approved test
+          changed" and the code reviewer must OK it in its review.
+        steps:
+          - Save the hashes in .hydraloop/specs/<ID>/evidence/tests-approved.json.
+          - Write a check that lists changed or removed approved test files.
+          - Add the list to the code review brief with a required yes or no.
+        files:
+          - src/core/prove/test-guard.ts
+        proof:
+          - "test: test/core/prove/test-guard.test.ts flags a changed test file and passes when nothing changed"
+
+  - id: "7.2"
+    title: hydraloop prove runs the app and saves evidence
+    sprint: 7
+    priority: P1
+    as_a: reviewer
+    i_want: real evidence for every acceptance item in the PR
+    so_that: I judge what the code does, not only what it looks like
+    details: >-
+      The run block in hydraloop.yaml says how to start the app, which URL
+      to wait for, and how to load test data. hydraloop prove starts the app,
+      runs every proof in spec.md, saves the output and screenshots in
+      .hydraloop/specs/<ID>/evidence/, and posts a table in the PR: item,
+      proof, result. A UI task gets a screenshot of each state in ui.md. A
+      live proof is not run; it becomes a live check for the owner. When
+      every proof passes the core posts the proved marker. A failed proof
+      sends the run back to Build.
+    accept:
+      - hydraloop prove <ID> starts the app from run.start and waits for run.wait_for before running proofs.
+      - test, command and run proofs each save their output in the evidence folder.
+      - The PR gets one table comment with item, proof, result and a link to each evidence file.
+      - Each ui.md state gets a screenshot.
+      - A failed proof returns FAILED and the plan says go back to Build.
+      - The app is always stopped at the end, also on a failure.
+    tasks:
+      - id: HL-706
+        title: Add the run block and start the app
+        size: feature
+        points: 3
+        priority: P1
+        what: >-
+          Add the run block to the config: start (command), wait_for (URL or
+          a log line), timeout (default 120s), seed (command to load test
+          data) and stop (optional command). Write startApp() that runs start
+          in the background, runs seed, waits for wait_for, and returns a
+          handle that stops the process tree.
+        steps:
+          - Extend the config schema with the run block.
+          - Spawn the start command in its own process group and capture its log to evidence/app.log.
+          - Poll the URL every second until 2xx, or watch the log for the line, until the timeout.
+          - Always kill the process group in a finally block.
+        files:
+          - src/core/config/schema.ts
+          - src/core/prove/app.ts
+        notes: >-
+          Builds on the config schema from E2 (story 2.1).
+        proof:
+          - "test: test/core/prove/app.test.ts starts a tiny HTTP server, waits for it and stops it"
+      - id: HL-707
+        title: Run test and command proofs
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-706]
+        what: >-
+          Write runners for two proof types. test runs the named acceptance
+          test and passes when it passes. command runs a shell command and
+          passes when the exit code is 0 and the output matches the expected
+          text (exact, contains or regex). Each saves stdout, stderr and the
+          exit code to evidence/<item>.txt.
+        steps:
+          - Parse the proof column of spec.md into { type, target, expect }.
+          - Run each proof with a timeout and the repo as the working folder.
+          - Save the evidence file and return pass or fail with a short reason.
+        files:
+          - src/core/prove/run-test.ts
+          - src/core/prove/run-command.ts
+        proof:
+          - "test: test/core/prove/run-command.test.ts covers exit code, contains match and timeout"
+      - id: HL-708
+        title: Run run proofs with Playwright and take UI screenshots
+        size: full
+        points: 5
+        priority: P1
+        needs: [HL-706, HL-618]
+        what: >-
+          A run proof uses the app: an HTTP call, a CLI run, or a Playwright
+          script. For UI tasks, take a screenshot of each state listed in
+          ui.md, using the "how to reach" column to drive the app. Save each
+          screenshot as evidence/<screen>-<state>.png. Playwright is an
+          optional dependency; without it, UI proofs fail with a clear message.
+        steps:
+          - Support run proofs written as an HTTP call (method, path, expected status and body part).
+          - Support a Playwright script file named in the proof.
+          - For each ui.md state, open the page, follow the steps, wait for the state and take a screenshot.
+          - Load Playwright with a dynamic import and fail with "install playwright" when it is missing.
+        files:
+          - src/core/prove/run-app.ts
+          - src/core/prove/screenshots.ts
+        notes: >-
+          Uses parseUi from E6 (HL-618).
+        proof:
+          - "test: test/core/prove/run-app.test.ts runs an HTTP proof against a test server"
+          - "run: hydraloop prove on a sample UI repo saves one screenshot per state"
+      - id: HL-709
+        title: Post the proof table and the proved marker
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-707, HL-708]
+        what: >-
+          After all proofs run, post one PR comment with a table (item, proof,
+          result, evidence link) and commit the evidence folder to the task
+          branch. If every non-live proof passed, post the proved marker. If
+          any failed, return FAILED with the list so the agent goes back to
+          Build. Live proofs show "live check, owner" in the table.
+        steps:
+          - Commit evidence/ to the task branch with message "<ID> prove: evidence".
+          - Build the Markdown table, with screenshots shown inline for UI tasks.
+          - Update the same comment on the next prove instead of posting a new one.
+          - Post <!-- hydraloop:proved run=... --> only when all pass.
+        files:
+          - src/core/prove/report.ts
+          - src/cli/commands/prove.ts
+        proof:
+          - "test: test/core/prove/report.test.ts checks the table, the update of an old comment and the marker rule"
+      - id: HL-710
+        title: Ready the PR for review only after prove passes
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-709]
+        what: >-
+          Change hydraloop review so it refuses to start the code review
+          unless the PR has a proved marker newer than the last commit. Add
+          the evidence folder to the review brief, so the reviewer checks the
+          screenshots against ui.md.
+        steps:
+          - Check the proved marker time against the head commit time.
+          - Return NEEDS_PROVE with a short message when it is missing or old.
+          - Add the evidence paths to the review brief.
+        files:
+          - src/core/review/start.ts
+        notes: >-
+          Changes the review command from E5 (story 5.7).
+        proof:
+          - "test: test/core/review/needs-prove.test.ts refuses a review with no proved marker"
+
+  - id: "7.3"
+    title: Verify after the merge
+    sprint: 7
+    priority: P1
+    as_a: owner
+    i_want: the loop to check main or the deploy after every merge
+    so_that: a broken deploy stops the chain at once instead of piling more tasks on top
+    details: >-
+      Verify (phase 17) waits for the release or the deploy if after_merge is
+      set, then runs the smoke proofs on main or on the deploy. after_merge
+      has wait_for (release or deploy), poll (a command), every, timeout,
+      done_when and on_fail. A failure stops the chain (no loop-go), posts
+      the verify-failed marker, alerts the owner and opens a P1 task with the
+      output. Repos with no after_merge still run the smoke proofs on main.
+    accept:
+      - hydraloop verify <PR> polls the after_merge command every N seconds until done_when or the timeout.
+      - Smoke proofs from the smoke block run after the wait.
+      - On a failure the core posts verify-failed, does not add loop-go, alerts, and opens a P1 task linked to the PR.
+      - hydraloop chain refuses to add loop-go when the last merge has verify-failed.
+      - Repos with no after_merge run only the smoke proofs on main.
+    tasks:
+      - id: HL-711
+        title: Add the after_merge and smoke blocks to the config
+        size: small
+        points: 1
+        priority: P1
+        what: >-
+          Add after_merge (wait_for release|deploy, poll, every, timeout,
+          done_when, on_fail stop-and-alert) and smoke (list of proofs in the
+          same form as spec proofs) to the schema. Parse every and timeout as
+          durations like 60s and 30m.
+        steps:
+          - Extend the schema and write a duration parser.
+          - Default on_fail to stop-and-alert; it is the only value for now.
+          - Document both blocks with the Homereel example from the design.
+        files:
+          - src/core/config/schema.ts
+          - src/core/config/duration.ts
+          - docs/config.md
+        proof:
+          - "test: test/core/config/after-merge.test.ts parses the Homereel example"
+      - id: HL-712
+        title: Poll until the release or the deploy is done
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-711]
+        what: >-
+          Write waitAfterMerge(config). For wait_for release, it polls the
+          GitHub releases list for a release newer than the merge. For
+          wait_for deploy, it runs the poll command every N seconds and checks
+          done_when (a command exit code, or an HTTP check with an expected
+          version read from a file). It stops at the timeout.
+        steps:
+          - Support done_when as "command exits 0" or "url answers 200 with version from <file>".
+          - Save each poll result to a verify log.
+          - Return DONE, TIMEOUT or FAILED with the last output.
+        files:
+          - src/core/verify/wait.ts
+        notes: >-
+          Uses the releases read from the GitHub layer (E3, story 3.1). Ops poll commands go through the allow list in story 7.4.
+        proof:
+          - "test: test/core/verify/wait.test.ts covers done, timeout and a failing poll with a fake clock"
+      - id: HL-713
+        title: Run smoke proofs and handle a failure
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-712, HL-707]
+        what: >-
+          Add hydraloop verify <PR>. It waits as set, runs each smoke proof
+          with the prove runners, and posts the result on the merged PR. On a
+          failure it posts <!-- hydraloop:verify-failed run=... -->, sends an
+          alert, and opens a P1 task with the failing output and a link to the
+          PR. It returns VERIFY_FAILED so the run ends without a chain.
+        steps:
+          - Reuse the command and run proof runners from story 7.2.
+          - Open the P1 task through hydraloop issue new so it gets a real ID and labels.
+          - Make hydraloop chain check for verify-failed on the last merged PR.
+        files:
+          - src/core/verify/verify.ts
+          - src/cli/commands/verify.ts
+          - src/core/loop/chain.ts
+        notes: >-
+          Uses hydraloop issue new from E5 (story 5.5) and hydraloop chain from E5 (story 5.9).
+        proof:
+          - "test: test/core/verify/verify.test.ts checks a pass, and a fail that opens a P1 task and blocks the chain"
+
+  - id: "7.4"
+    title: Ops block with an allow list
+    sprint: 7
+    priority: P1
+    as_a: owner
+    i_want: server commands limited to a list I wrote
+    so_that: a run can check and deploy my homelab apps without running anything else on the server
+    details: >-
+      The ops block replaces the HOMELAB text copied into 3 prompts today. It
+      has setup (a command that prepares SSH access), ready_line (the line
+      setup prints when ready), allow (the only commands a run may send, with
+      * as a wildcard) and never (extra rules shown to the agent). The core
+      refuses any ops command not on the allow list. before_build commands run
+      in Investigate on repos with server access. A repo with no server
+      leaves ops, before_build and after_merge out.
+    accept:
+      - hydraloop ops run "<command>" runs a command only when it matches an allow entry.
+      - A command with extra shell parts (;, &&, |, backticks, $( )) never matches.
+      - hydraloop ops setup runs ops.setup and waits for ready_line.
+      - before_build commands run through the same allow list.
+      - Every ops command and its output is saved to the run log.
+    tasks:
+      - id: HL-714
+        title: Write the allow list matcher
+        size: feature
+        points: 3
+        priority: P0
+        what: >-
+          Write matchAllow(command, allow). An allow entry matches when the
+          command equals it, with * matching one or more characters that are
+          not shell control characters. Any command with ;, &, |, `, $(, >, <
+          or a newline is refused before matching. This is a safety rule, so
+          test it hard.
+        steps:
+          - Split the check into reject control characters, then match the pattern.
+          - Convert each allow entry into a safe regex with escaping.
+          - Return the matching entry or a refusal reason.
+        files:
+          - src/core/ops/allow.ts
+        proof:
+          - "test: test/core/ops/allow.test.ts covers exact match, wildcard match, and 15 injection tries that must be refused"
+      - id: HL-715
+        title: Add the ops block and hydraloop ops run
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-714]
+        what: >-
+          Add the ops block to the config (setup, ready_line, allow, never)
+          and the command hydraloop ops run "<command>". It checks the allow
+          list, runs the command with a timeout, saves the command and output
+          in the run log, and prints the output. Refusals exit with a clear
+          error and are logged too.
+        steps:
+          - Extend the config schema with the ops block.
+          - Run allowed commands without a shell wrapper where possible.
+          - Add the ops never list to the plan text the agent reads.
+        files:
+          - src/core/config/schema.ts
+          - src/core/ops/run.ts
+          - src/cli/commands/ops.ts
+        proof:
+          - "test: test/core/ops/run.test.ts runs an allowed echo command and refuses one that is not listed"
+      - id: HL-716
+        title: Run ops setup and before_build in Investigate
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-715]
+        what: >-
+          Add hydraloop ops setup, which runs ops.setup and waits for
+          ready_line in its output (timeout 5 minutes). hydraloop run adds two
+          plan steps for repos with ops: run ops setup, then run each
+          before_build command through hydraloop ops run.
+        steps:
+          - Stream setup output and stop waiting when ready_line shows.
+          - Fail the run with a clear message when ready_line never shows.
+          - Add the steps to the run plan only when ops is set.
+        files:
+          - src/core/ops/setup.ts
+          - src/core/loop/plan.ts
+        notes: >-
+          The run plan comes from E5 (story 5.2).
+        proof:
+          - "test: test/core/ops/setup.test.ts waits for the ready line from a fake script"
+
+  - id: "7.5"
+    title: Live checks loop back to the loop
+    sprint: 7
+    priority: P2
+    as_a: owner
+    i_want: each live check I owe to be an issue, and a failed one to become a task
+    so_that: checks only I can do are not lost, and a failure gets fixed without me writing a new issue
+    details: >-
+      A live proof is one only the owner or a device can check, for example
+      "play a 4K file on the TV". At Land, the core opens one manual issue per
+      live check, linked to its PR. If the owner comments on that issue that
+      it fails, the core opens a P1 task linked to the first one, with the
+      owner's words as the problem, and Learn saves the lesson. A comment that
+      it works closes the manual issue.
+    accept:
+      - Land opens one manual issue per live item, with the PR link and the steps to check.
+      - A comment from the owner with "fails" (or "broken", "does not work") opens a P1 task linked to the manual issue.
+      - The new task body quotes the owner's words and links the PR.
+      - A comment with "works" (or "ok", "done") closes the manual issue as completed.
+      - Each manual issue is handled once; a second "fails" comment does not open a second task.
+    tasks:
+      - id: HL-717
+        title: Open a manual issue per live check at Land
+        size: small
+        points: 2
+        priority: P2
+        needs: [HL-709]
+        what: >-
+          Write openLiveChecks(ID, PR). For each live item in spec.md, open an
+          issue labelled manual with the title "<ID> live check: <item>", the
+          steps from the spec, the PR link and a marker
+          <!-- hydraloop:live item=<n> pr=<PR> -->. Hook it into hydraloop
+          land after the merge.
+        steps:
+          - Read live items from spec.md.
+          - Skip items that already have a manual issue with the same marker.
+          - Add the issue links to the run summary.
+        files:
+          - src/core/prove/live.ts
+          - src/core/loop/land.ts
+        notes: >-
+          Hooks into hydraloop land from E5 (story 5.8).
+        proof:
+          - "test: test/core/prove/live.test.ts opens one issue per live item and skips existing ones"
+      - id: HL-718
+        title: Read owner answers on live check issues
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-717]
+        what: >-
+          Write checkLiveAnswers(). It lists open manual issues with the live
+          marker and reads comments from the owner. "fails" words open a P1
+          task through hydraloop issue new, linked to the manual issue, with
+          the owner's words as the problem; the manual issue gets a comment
+          with the new task link and a handled marker. "works" words close the
+          manual issue. hydraloop run calls it in Wake.
+        steps:
+          - Use a small fixed word list for fails and works; anything else is left alone.
+          - Count only comments from the owner and the approvers.
+          - Write the handled marker so the same issue never opens two tasks.
+          - Add the new P1 task to the run summary.
+        files:
+          - src/core/prove/live-answers.ts
+          - src/core/loop/run.ts
+        notes: >-
+          Uses hydraloop issue new from E5 (story 5.5). The lesson is saved by learn in E8.
+        proof:
+          - "test: test/core/prove/live-answers.test.ts covers fails, works, an unclear comment and a second fails comment"
+      - id: HL-719
+        title: Document proofs, prove and verify for repo owners
+        size: small
+        points: 1
+        priority: P3
+        needs: [HL-713, HL-718]
+        what: >-
+          Write docs/prove.md. It explains the four proof types with an example
+          each, the run block, the evidence folder, what a failed proof does,
+          verify and the after_merge block, the ops allow list rules, and how
+          live checks loop back.
+        files:
+          - docs/prove.md
+        proof:
+          - "run: the reviewer checks each part of the doc against the code and the design doc"

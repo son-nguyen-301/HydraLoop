@@ -1,0 +1,492 @@
+id: E14
+title: Model routing
+release: v1.1.0
+priority: P2
+area: routing
+goal: >-
+  The core picks the model for every step from a policy in hydraloop.yaml:
+  a doer, an advisor at fixed checkpoints, escalation to a stronger model,
+  and a fallback on usage or rate limits. Each run records what it used, and
+  the policy is tuned from measured cost per merged task.
+why: >-
+  Today Photo Editor and Hydrakit have no model set, and no run records
+  which model did what or what it cost. Crypto Auto Trade stopped for good
+  when it hit the usage limit on 2026-11-22. The owner decided that the core
+  picks the model for each step: Sonnet does the work by default, Opus
+  advises at fixed checkpoints and takes over a step on escalation, and
+  another vendor is the fallback on limits.
+scope_in:
+  - The models block in global and repo config, and a resolver that picks the model per step.
+  - hydraloop advise and the fixed advisor checkpoints.
+  - Escalation of one step and fallback on limits.
+  - Run records, the summary lines and hydraloop stats models.
+  - The 10 against 10 trial and routing patterns in memory.
+scope_out:
+  - New agent adapters. Those are in E13.
+  - Picking models outside the policy. Memory can only move a task to a model already listed.
+  - Building on the Anthropic advisor tool by default. It stays an option for API or Managed Agents runs.
+done_when:
+  - Every step of a run has a model chosen by the core, written in the run summary.
+  - A usage limit on the doer moves the step to the fallback, and the run goes on.
+  - hydraloop stats models prints per repo totals of steps, tokens, rounds, escalations and limit hits.
+  - The trial report sets the first policy for one repo.
+stories:
+  - id: "14.1"
+    title: Model policy schema and resolver
+    sprint: 13
+    priority: P2
+    as_a: owner
+    i_want: one policy in hydraloop.yaml that says which model does each step
+    so_that: the agent never picks its own model and every repo is set the same way
+    details: >-
+      Add the models block: default (the doer for all steps), effort by depth
+      (small low, feature medium, full high), roles (override per role:
+      builder, tester, reviewer, security_reviewer, stage reviewer),
+      advisor, escalate and fallback. A model is written as agent/model, for
+      example claude-code/sonnet or codex/default. On a local run the global
+      models block fills what the repo leaves out; a cloud run reads only
+      the repo file. The builder, the tester and the reviewers always run in
+      separate fresh contexts, whatever models fill them. The config loader
+      is in E2; this story adds the models block and the resolver.
+    accept:
+      - The config schema accepts the models block from the design doc and rejects unknown roles and bad agent/model names.
+      - hydraloop models --task <ID> prints the model and effort for every step of that task.
+      - The resolver never gives the builder and a reviewer of the same task the same context.
+      - A role with no entry uses default.
+    tasks:
+      - id: HL-1401
+        title: Add the models block to the config schema
+        size: small
+        points: 2
+        priority: P2
+        what: >-
+          Extend the config schema with the models block: default, effort,
+          roles, advisor (model, when, max_per_run), escalate (to, when) and
+          fallback (a list). Validate agent/model names against the agents
+          block.
+        steps:
+          - Add the zod schema for models in src/core/config/models.ts.
+          - Check each agent name in a model exists in the agents block (global) or in the built-in list.
+          - Merge global and repo models on a local run, repo values win, per key.
+          - Give clear errors with the path of the bad value.
+        files:
+          - src/core/config/models.ts
+          - test/core/config/models.test.ts
+        proof:
+          - "test: test/core/config/models.test.ts loads the design doc's models example and rejects a bad role and a bad agent"
+      - id: HL-1402
+        title: Write the model resolver
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-1401]
+        what: >-
+          Write resolveModel(step, task) that returns { agent, model, effort,
+          context } for each step: investigate, design, spec, plan, test spec,
+          build, prove fix, review, security review, learn, summary. It uses
+          the role override, else default, and the effort from the task depth.
+        steps:
+          - List every step and its role in one table in src/core/routing/steps.ts.
+          - Return the effort from models.effort by the task's depth.
+          - Mark builder, tester and reviewers as separate contexts (fresh subagent or spawn).
+          - Add hydraloop models --task <ID> that prints the table.
+        files:
+          - src/core/routing/resolve.ts
+          - src/core/routing/steps.ts
+          - src/cli/commands/models.ts
+          - test/core/routing/resolve.test.ts
+        proof:
+          - "test: test/core/routing/resolve.test.ts checks role overrides, default, and effort for small, feature and full"
+          - "command: hydraloop models --task HL-1402 --json prints one row per step"
+      - id: HL-1403
+        title: Start each step on its chosen model in Claude Code and by spawn
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-1402, HL-1302]
+        what: >-
+          Make the plan that hydraloop run prints name the model for each
+          step. In Claude Code, a step on another model runs as a subagent
+          with that model, since the Agent tool takes a model per call. For
+          another agent, the step runs through the spawn path from E13.
+        steps:
+          - Add the model per step to the run plan output.
+          - In the Claude Code adapter, start subagents with the step's model.
+          - Use the spawn path when the step's agent is not the running agent.
+          - Write which model did each step into the run record.
+        files:
+          - src/core/run/plan.ts
+          - src/adapters/claude-code/
+          - test/core/run/plan.test.ts
+        proof:
+          - "test: test/core/run/plan.test.ts checks the plan names the model per step"
+          - "run: a test run with reviewer codex/default shows the review round from codex"
+
+  - id: "14.2"
+    title: Advisor at fixed checkpoints
+    sprint: 13
+    priority: P2
+    as_a: owner
+    i_want: a cheap doer to ask a stronger model at hard points
+    so_that: I get most of the stronger model's judgment at the cheaper model's price
+    details: >-
+      hydraloop advise sends one question, the rules pack, the spec and a
+      summary of the diff to the advisor model, and returns plain-text
+      advice. The advisor advises and never edits. A cheaper model often
+      cannot tell when it is out of its depth, so the advisor is called at
+      fixed checkpoints: after-investigate, before-plan-approval,
+      proof-fails-twice, review-round-2, before-ask-owner and
+      decision-change. Between checkpoints the doer may still ask, up to
+      max_per_run. Each question and answer is saved in the PR. In Claude
+      Code the advisor is a subagent with the advisor model; elsewhere it is
+      a headless call. Anthropic's advisor tool (beta advisor_20260301) is an
+      option only when HydraLoop calls the Claude API itself or runs on
+      Managed Agents, and its Opus advice comes back encrypted, so it cannot
+      be logged.
+    accept:
+      - hydraloop advise "<question>" --task <ID> returns advice and posts the question and answer in the PR.
+      - The run plan calls advise at each checkpoint listed in models.advisor.when.
+      - The 6th call in a run with max_per_run 5 is refused with a clear message.
+      - The advisor process has no write tools and cannot push.
+    tasks:
+      - id: HL-1404
+        title: Build hydraloop advise
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-1402]
+        what: >-
+          Add the advise command. It builds a short brief (question, rules
+          pack, spec.md, diff summary), sends it to the advisor model through
+          the adapter (subagent in Claude Code, headless call elsewhere), and
+          prints the plain-text answer.
+        steps:
+          - Write src/core/advise/brief.ts and src/core/advise/index.ts.
+          - Run the advisor read-only: no edit, no push, no GitHub writes.
+          - Post the question and answer as a PR comment with a hydraloop:advice marker.
+          - Count calls per run in the claim state.
+        files:
+          - src/core/advise/index.ts
+          - src/core/advise/brief.ts
+          - src/cli/commands/advise.ts
+          - test/core/advise.test.ts
+        proof:
+          - "test: test/core/advise.test.ts uses a fake advisor and checks the brief, the PR comment and the call count"
+      - id: HL-1405
+        title: Call the advisor at the fixed checkpoints
+        size: small
+        points: 2
+        priority: P2
+        needs: [HL-1404]
+        what: >-
+          Add an advise step to the run plan at each checkpoint in
+          models.advisor.when. The runbook tells the agent what question to
+          ask at each one, for example "Is this plan the simplest one that
+          meets the spec?" before plan approval.
+        steps:
+          - Map each checkpoint name to the phase where it fires.
+          - Add the default question per checkpoint to the runbook.
+          - Skip a checkpoint when max_per_run is used up, and say so in the summary.
+        files:
+          - src/core/run/plan.ts
+          - runbook/LOOP.md
+          - test/core/run/checkpoints.test.ts
+        proof:
+          - "test: test/core/run/checkpoints.test.ts checks each checkpoint adds an advise step at the right phase"
+      - id: HL-1406
+        title: Enforce max_per_run and refuse writes
+        size: small
+        points: 1
+        priority: P2
+        needs: [HL-1404]
+        what: >-
+          Stop the doer from calling the advisor more than max_per_run times
+          in one run, and make sure the advisor cannot change anything.
+        steps:
+          - Refuse the call over the limit with error LIMIT_HIT and a one-line message.
+          - Start the advisor subagent with read-only tools only.
+          - For headless advisors, run in a temp copy with no push credentials.
+        files:
+          - src/core/advise/index.ts
+          - test/core/advise.test.ts
+        proof:
+          - "test: the 6th call with max_per_run 5 fails with LIMIT_HIT"
+          - "test: an advisor that tries to write a file has no effect on the task branch"
+      - id: HL-1407
+        title: Optional Anthropic advisor tool for API runs
+        size: small
+        points: 2
+        priority: P3
+        needs: [HL-1404]
+        what: >-
+          When HydraLoop calls the Claude API itself (a GitHub Actions or
+          local runner) or runs on Managed Agents, allow advisor mode
+          anthropic-tool, which uses the beta advisor tool (advisor_20260301)
+          with Sonnet 5.5 as executor and Opus 5.5 as advisor. Since that
+          advice comes back encrypted, the PR comment says advice was given
+          but cannot show it.
+        steps:
+          - Add advisor.mode with values advise (default) and anthropic-tool.
+          - Refuse anthropic-tool in a Claude routine run, with a clear error.
+          - Check the valid model pairs from the current API docs before building.
+          - Write the limits in docs/model-routing.md.
+        files:
+          - src/core/advise/anthropic-tool.ts
+          - docs/model-routing.md
+        proof:
+          - "test: anthropic-tool mode is refused when the trigger is claude-routine"
+          - "run: a local API run with anthropic-tool finishes a small task and the PR notes the hidden advice"
+
+  - id: "14.3"
+    title: Escalation and fallback
+    sprint: 13
+    priority: P2
+    as_a: owner
+    i_want: a stronger model to take over a hard step, and another model to take over on limits
+    so_that: hard tasks get done and a usage limit no longer stops the chain for good
+    details: >-
+      Escalation hands one step to the stronger model; it does not switch
+      the session. In a Claude routine the session's model is fixed when the
+      run starts, so the routine runs on the default model and the core
+      gives the escalated step to a subagent on the stronger model.
+      escalate.when lists the rules, for example full-depth-on-guard-paths,
+      review-round-3 and advisor-says-escalate. A usage or rate limit moves
+      the role to the next fallback entry. When no entry is left, the run
+      stops and alerts, and the sweep restarts the chain later. doctor checks
+      that each listed agent starts and has a key.
+    accept:
+      - A task that reaches review round 3 has its next build step on the escalate model.
+      - A usage limit error on the doer retries the step on the first fallback.
+      - With no fallback left, the run stops with "limit" and an alert, and the sweep restarts it later.
+      - hydraloop doctor fails when a listed agent does not start or has no key.
+    tasks:
+      - id: HL-1408
+        title: Escalation rules
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-1402]
+        what: >-
+          Check the escalate.when rules before each step and, when one
+          matches, give that step to escalate.to. Write the reason in the PR
+          and the run record.
+        steps:
+          - Write src/core/routing/escalate.ts with one function per rule name.
+          - Read the advisor answer for an "escalate" verdict for advisor-says-escalate.
+          - In Claude Code, run the escalated step as a subagent on the stronger model.
+          - Post "Escalated <step> to <model>: <reason>" in the PR.
+        files:
+          - src/core/routing/escalate.ts
+          - test/core/routing/escalate.test.ts
+        proof:
+          - "test: test/core/routing/escalate.test.ts checks each rule name, and that no rule means no escalation"
+      - id: HL-1409
+        title: Fallback on usage and rate limits
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-1402]
+        what: >-
+          Detect usage and rate limit errors from each agent, and move the role
+          to the next model in fallback. The step starts again from its last
+          saved stage file. With no entry left, end the run with the limit stop
+          and alert.
+        steps:
+          - List the limit error patterns per agent in src/core/routing/limits.ts.
+          - On a match, pick the next fallback entry and restart the step.
+          - Save the switch in the run record and the PR.
+          - With none left, end with a LIMIT_HIT stop that the sweep knows to retry later.
+        files:
+          - src/core/routing/limits.ts
+          - src/core/routing/fallback.ts
+          - test/core/routing/fallback.test.ts
+        proof:
+          - "test: test/core/routing/fallback.test.ts checks first fallback, second fallback, and the stop when none is left"
+          - "test: the sweep treats a LIMIT_HIT stop as a chain to restart after the limit window"
+      - id: HL-1410
+        title: Doctor checks for every listed agent
+        size: small
+        points: 2
+        priority: P2
+        needs: [HL-1401]
+        what: >-
+          Make hydraloop doctor check every agent named in the models block:
+          its command starts, it reports a version, and its API key or login
+          is there.
+        steps:
+          - Run each agent's version command with a short timeout.
+          - Check the key env var or login file per agent; never print the key.
+          - Report one line per agent: ok, missing, or no key.
+        files:
+          - src/core/doctor/checks/agents.ts
+          - test/core/doctor/agents.test.ts
+        proof:
+          - "test: test/core/doctor/agents.test.ts checks ok, missing command and missing key with fake agents"
+
+  - id: "14.4"
+    title: Measure models, tokens and cost
+    sprint: 13
+    priority: P2
+    as_a: owner
+    i_want: to see which model did each step and what it used
+    so_that: I judge cost per merged task, not per call
+    details: >-
+      Each run records which model did each step, the tokens it used, the
+      review rounds, the escalations and the limit hits. The run summary
+      shows them and hydraloop stats models totals them per repo. Sonnet 5.5
+      costs $2 / $10 and Opus 5.5 $4 / $20 per million input / output
+      tokens, so Sonnet saves at most about half per token, and extra review
+      rounds or escalations can use that up. On subscription runs, limit hits
+      may matter more than dollars, so they are counted too.
+    accept:
+      - Each merged task PR has a run record with model, tokens in and out per step.
+      - The run summary has one line per step with model and tokens.
+      - hydraloop stats models --repo <r> prints per model totals and cost per merged task.
+      - Prices live in one config table the owner can update.
+    tasks:
+      - id: HL-1411
+        title: Record model and tokens per step
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-1403]
+        what: >-
+          Save a run record for every run: run ID, task, and for each step the
+          agent, model, effort, tokens in and out, time, escalations and limit
+          hits. Store it as a hidden JSON block in the run summary comment on
+          the PR, so it lives in GitHub with the rest of the live state.
+        steps:
+          - Define the run record type in src/core/stats/record.ts.
+          - Get token counts from each adapter (subagent results, headless JSON output).
+          - Write the record into the summary comment in a hydraloop:stats marker.
+          - Mark counts as unknown when an agent does not report them.
+        files:
+          - src/core/stats/record.ts
+          - test/core/stats/record.test.ts
+        proof:
+          - "test: test/core/stats/record.test.ts writes and reads back a record from a comment body"
+      - id: HL-1412
+        title: Show models and tokens in the run summary
+        size: small
+        points: 1
+        priority: P2
+        needs: [HL-1411]
+        what: >-
+          Add a short table to the run summary: step, model, tokens in, tokens
+          out, and a line for escalations and limit hits.
+        steps:
+          - Render the table from the run record.
+          - Keep it short; merge steps with the same model when the list is long.
+        files:
+          - src/core/summary.ts
+          - test/core/summary.test.ts
+        proof:
+          - "test: test/core/summary.test.ts checks the table for a run with an escalation"
+      - id: HL-1413
+        title: Build hydraloop stats models
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-1411]
+        what: >-
+          Add the stats models command. It reads the run records from merged
+          task PRs in a time range, and prints per model: steps, tokens in and
+          out, cost, review rounds, escalations and limit hits, and the cost
+          per merged task.
+        steps:
+          - List merged PRs with a hydraloop:stats marker in the range (--since, default 30 days).
+          - Sum per model and per repo.
+          - Read prices from a prices table in the global config, with the current prices as default.
+          - Print text and --json.
+        files:
+          - src/cli/commands/stats.ts
+          - src/core/stats/totals.ts
+          - test/core/stats/totals.test.ts
+        proof:
+          - "test: test/core/stats/totals.test.ts checks the totals and the cost per merged task for fixture records"
+          - "command: hydraloop stats models --repo <owner>/hydrakit --json prints one row per model"
+
+  - id: "14.5"
+    title: Routing trial and tuning
+    sprint: 13
+    priority: P3
+    as_a: owner
+    i_want: to set each repo's policy from a real trial and let it improve
+    so_that: the policy fits each repo, not a guess
+    details: >-
+      Before setting a repo's policy, run a trial: 10 tasks on Sonnet with
+      the Opus advisor, and 10 on Opus at medium effort. Compare review
+      rounds, escalations, tokens and limit hits. Opus at low or medium
+      effort may cost less overall than Sonnet with retries. After the trial,
+      Learn saves routing patterns as memory, for example "UI tasks in this
+      repo keep escalating; start them on Opus". The core reads them when it
+      picks the doer, but a pattern can only move a task to a model that is
+      already in the policy. Memory itself is built in E8.
+    accept:
+      - A trial report compares the two setups on one repo with 10 tasks each.
+      - The repo's hydraloop.yaml models block is set from the report.
+      - A routing pattern in memory changes the doer for a matching task, and the summary names the pattern.
+      - A pattern that names a model not in the policy is ignored and reported.
+    tasks:
+      - id: HL-1414
+        title: Add a trial mode
+        size: small
+        points: 2
+        priority: P3
+        needs: [HL-1413]
+        what: >-
+          Add models.trial so a repo can run a set number of tasks on each of
+          two policies, one after the other, and tag each run record with the
+          trial arm.
+        steps:
+          - "Add trial: { arms: [a, b], tasks_per_arm: 10 } to the models schema."
+          - Pick the arm by the count of merged tasks so far.
+          - Tag the run record with the arm name.
+          - Add hydraloop stats models --trial to compare the arms.
+        files:
+          - src/core/config/models.ts
+          - src/core/routing/trial.ts
+          - test/core/routing/trial.test.ts
+        proof:
+          - "test: test/core/routing/trial.test.ts checks arm a for tasks 1 to 10 and arm b for 11 to 20"
+      - id: HL-1415
+        title: Run the trial on one repo and set its policy
+        size: feature
+        points: 3
+        priority: P3
+        needs: [HL-1414]
+        what: >-
+          Run the trial on one moved repo: 10 tasks on Sonnet with the Opus
+          advisor, 10 on Opus at medium. Write the report and set the repo's
+          models block from it.
+        steps:
+          - Turn on the trial in the repo's hydraloop.yaml through a PR.
+          - Let 20 tasks merge.
+          - Run hydraloop stats models --trial and write docs/routing-trial.md with the verdict.
+          - Set the models block from the verdict and turn the trial off.
+        files:
+          - docs/routing-trial.md
+          - <repo>/hydraloop.yaml
+        proof:
+          - "run: docs/routing-trial.md shows both arms with rounds, escalations, tokens, cost and limit hits"
+      - id: HL-1416
+        title: Read routing patterns from memory when picking the doer
+        size: feature
+        points: 3
+        priority: P3
+        needs: [HL-1402]
+        what: >-
+          Let Learn save routing patterns as memory entries with a routing
+          field (scope, from model, to model, reason). The resolver reads
+          matching patterns and moves the doer, but only to a model already
+          in the policy. The summary names each pattern it used.
+        steps:
+          - Add the routing entry type to the memory format.
+          - In resolveModel, read matching routing entries by task scope and paths.
+          - Ignore and report any entry that names a model not in the policy.
+          - Add "Applying routing pattern <heading>" to the run summary.
+        files:
+          - src/core/routing/patterns.ts
+          - test/core/routing/patterns.test.ts
+        proof:
+          - "test: test/core/routing/patterns.test.ts checks a matching pattern moves the doer and an unknown model is ignored"

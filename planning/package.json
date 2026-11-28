@@ -1,0 +1,14 @@
+{
+  "name": "hydraloop-planning",
+  "private": true,
+  "description": "Turns planning/*.yaml into GitHub labels, milestones, draft releases, issues and a project board.",
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/sync.mjs --check",
+    "preview": "node scripts/sync.mjs --preview",
+    "sync": "node scripts/sync.mjs"
+  },
+  "dependencies": {
+    "js-yaml": "4.1.0"
+  }
+}

@@ -1,0 +1,51 @@
+name: Task
+description: One piece of work a run can take from pick to merge
+title: 'HL-<n> - '
+labels: [task]
+body:
+  - type: input
+    id: story
+    attributes:
+      label: Story
+      description: The story issue number. Then add this task as a sub-issue of it.
+      placeholder: '#2'
+    validations:
+      required: true
+  - type: input
+    id: needs
+    attributes:
+      label: Needs
+      description: Issues that must be closed first. Keep the format, HydraLoop reads it.
+      value: '**Needs:** '
+  - type: textarea
+    id: what
+    attributes:
+      label: What to do
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      value: |
+        1.
+  - type: textarea
+    id: files
+    attributes:
+      label: Files
+  - type: textarea
+    id: proof
+    attributes:
+      label: Acceptance checks
+      description: Each check names its proof type: test, command, run or live.
+      value: |
+        | # | Proof | Check |
+        | --- | --- | --- |
+        | 1 | test | |
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      options: [small, feature, full]

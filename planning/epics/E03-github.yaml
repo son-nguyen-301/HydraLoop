@@ -1,0 +1,474 @@
+id: E3
+title: GitHub REST layer
+release: v0.1.0
+priority: P0
+area: github
+goal: >-
+  Give the core one GitHub client that uses only the REST API. It covers
+  issues, labels, pull requests, comments, CI status, issue dependencies and
+  milestones, and has a fake twin for tests.
+why: >-
+  GitHub is the only task list and holds all live state: the queue, claims,
+  parks, questions and live checks. Cloud runs cannot use GraphQL, and today
+  runners waste runs when gh issue fails on GraphQL. So the core must speak
+  REST only, retry on its own, and be easy to test without a network.
+scope_in:
+  - A REST client with token lookup, retries, rate-limit waits and pagination.
+  - Typed calls for issues, labels, PRs, comments, CI status, dependencies and milestones.
+  - ensureLabels for the HydraLoop label set.
+  - A GitHubClient interface with a real and an in-memory fake implementation.
+  - Recorded fixtures of real API answers for the tricky calls.
+scope_out:
+  - Any GraphQL call. GitHub Projects boards are out for the same reason.
+  - The rules for which issue is next. That is E4.
+  - Repo settings, branch protection and secrets. The never-rules forbid them.
+done_when:
+  - Every call the core needs is on the GitHubClient interface, with a real and a fake implementation.
+  - The client code has no GraphQL endpoint in it, and a test checks that.
+  - Unit tests for E4 and E5 can run on the fake with no network.
+  - A smoke script runs the read calls against a real test repo from a cloud session.
+
+stories:
+  - id: "3.1"
+    title: REST client with token lookup, retries and pagination
+    sprint: 2
+    priority: P0
+    as_a: core
+    i_want: one small REST client that finds a token and handles GitHub's limits
+    so_that: every command talks to GitHub the same way and never fails on a short network blip
+    details: >-
+      Use plain fetch on Node 20 (or @octokit/request with no GraphQL plugin).
+      Find the token in this order: GITHUB_TOKEN, GH_TOKEN, then gh auth
+      token. Retry 5xx and network errors up to 4 times with backoff (2, 4, 8,
+      16 seconds). On a 403 or 429 with rate-limit headers, wait until the
+      reset time if it is under 5 minutes, else fail with GITHUB_ERROR. Follow
+      Link headers for pagination. Send a generic User-Agent with no personal
+      details. github.transport: rest is the only transport.
+    accept:
+      - The client finds a token from each of the three sources, in order.
+      - A 502 then a 200 gives a result after one retry.
+      - A rate-limit answer with a reset in 30 seconds waits and then succeeds.
+      - A list call with 3 pages returns all items.
+      - No file under src/ contains the string /graphql.
+    tasks:
+      - id: HL-301
+        title: Find the GitHub token
+        size: small
+        points: 1
+        priority: P0
+        needs: [HL-106]
+        what: >-
+          Write getToken() that returns the first token found in
+          GITHUB_TOKEN, GH_TOKEN, or the output of gh auth token. Never log the
+          token. Fail with GITHUB_ERROR and a plain hint when none is found.
+        steps:
+          - Write src/core/github/token.ts.
+          - Run gh auth token with a 5 second timeout and ignore errors.
+          - Cache the token for the life of the process.
+        files:
+          - src/core/github/token.ts
+        proof:
+          - "test: test/core/github/token.test.ts checks the order of the three sources and the no-token error"
+      - id: HL-302
+        title: Write the request function with retries and rate-limit waits
+        size: feature
+        points: 3
+        priority: P0
+        needs: [HL-301]
+        what: >-
+          Write request(method, path, body?) for api.github.com. Set Accept
+          application/vnd.github+json and X-GitHub-Api-Version. Retry 5xx and
+          network errors with backoff. Wait on rate limits when the reset is
+          close. Turn 4xx answers into HydraError GITHUB_ERROR with the status
+          and GitHub's message.
+        steps:
+          - Write src/core/github/request.ts.
+          - Read x-ratelimit-remaining, x-ratelimit-reset and retry-after headers.
+          - Make the sleep function injectable so tests do not wait.
+          - Log each retry at debug level with the path, never the token.
+        files:
+          - src/core/github/request.ts
+        proof:
+          - "test: test/core/github/request.test.ts uses a mock fetch for 502-then-200, rate-limit wait, and a 404 error"
+      - id: HL-303
+        title: Add pagination
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-302]
+        what: >-
+          Write paginate(path, params) that asks for per_page=100 and follows
+          the next link in the Link header until there is none. Add a limit
+          option so a caller can stop early.
+        steps:
+          - Add paginate to src/core/github/request.ts.
+          - Parse the Link header with a small function and test it on its own.
+        files:
+          - src/core/github/request.ts
+        proof:
+          - "test: test/core/github/paginate.test.ts returns all items from 3 mocked pages and stops at the limit"
+      - id: HL-304
+        title: Add a test that bans GraphQL
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-302]
+        what: >-
+          The design says cloud runs cannot use GraphQL. Add a test that
+          scans src/ and fails if any file has /graphql, gh api graphql or
+          gh issue / gh pr commands (they use GraphQL inside). This keeps the
+          rule checked by a tool, not by the reviewer.
+        steps:
+          - Write test/core/github/no-graphql.test.ts that reads every .ts file under src/.
+          - Allow the word only in comments that start with "no graphql:" so the rule can be explained.
+        files:
+          - test/core/github/no-graphql.test.ts
+        proof:
+          - "test: the test passes on the clean tree and fails when a fake /graphql string is added"
+
+  - id: "3.2"
+    title: Issues and labels
+    sprint: 2
+    priority: P0
+    as_a: core
+    i_want: typed calls to read and change issues and labels
+    so_that: pick, triage and land can work on issues with one line of code each
+    details: >-
+      The core lists open task issues, reads one issue with its labels and
+      body, creates backlog issues in triage, adds and removes labels, edits
+      only issues it wrote, and closes issues when a task lands. It also
+      makes sure the HydraLoop labels exist with fixed colors: loop-go,
+      found-by-loop, task, manual, P0 to P3, pin, size:small, size:feature,
+      size:full and parked.
+    accept:
+      - listIssues filters by state and labels and skips pull requests (the REST list mixes them).
+      - createIssue sets title, body and labels in one call.
+      - addLabels and removeLabel work on issues and PRs; removing a label that is not there is not an error.
+      - ensureLabels creates only missing labels and never changes a label the owner edited.
+      - updateIssue refuses to change the body of an issue the bot did not write.
+    tasks:
+      - id: HL-305
+        title: Define the GitHubClient interface and the Issue type
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-302]
+        what: >-
+          Write the GitHubClient interface that every command uses, and the
+          plain types it returns (Issue, PullRequest, Comment, Label,
+          Milestone, CheckState). The real client and the fake both implement
+          it. Start with the issue and label calls; later stories add theirs.
+        steps:
+          - Write src/core/github/types.ts with the types, keeping only fields the core uses.
+          - Write src/core/github/client.ts with the interface and a createClient(config) factory.
+        files:
+          - src/core/github/types.ts
+          - src/core/github/client.ts
+        proof:
+          - "command: npm run typecheck passes with the interface and an empty real client"
+      - id: HL-306
+        title: Issue calls - list, get, create, update, close
+        size: feature
+        points: 3
+        priority: P0
+        needs: [HL-305, HL-303]
+        what: >-
+          Implement listIssues({ state, labels, milestone }), getIssue(n),
+          createIssue({ title, body, labels, milestone }), updateIssue(n,
+          fields) and closeIssue(n, reason). Drop items that have a
+          pull_request field from list results. Keep the author login so the
+          core can check "did I write this".
+        steps:
+          - Add the calls to src/core/github/rest-client.ts.
+          - Map REST answers to the Issue type in one function.
+          - In updateIssue, refuse a body change when the author is not the bot login and the force flag is not set.
+        files:
+          - src/core/github/rest-client.ts
+        proof:
+          - "test: test/core/github/issues.test.ts checks PRs are dropped from the list and the body guard works"
+      - id: HL-307
+        title: Label calls and ensureLabels
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-306]
+        what: >-
+          Implement addLabels(n, names), removeLabel(n, name),
+          listRepoLabels() and ensureLabels(set). Keep the HydraLoop label set
+          (name, color, description) in one file. A 404 on removeLabel means
+          it was not there and is fine.
+        steps:
+          - Write src/core/github/labels.ts with the label set.
+          - Add the calls to the REST client.
+          - ensureLabels lists repo labels once and creates only missing ones.
+        files:
+          - src/core/github/labels.ts
+          - src/core/github/rest-client.ts
+        proof:
+          - "test: test/core/github/labels.test.ts checks only missing labels are created and an edited color is kept"
+      - id: HL-308
+        title: Read the bot login once
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-305]
+        what: >-
+          Many checks need "who am I": the body guard, trusted markers and
+          claims. Add whoAmI() that calls GET /user, or for a GitHub App
+          token uses the app's bot login. Cache it for the process.
+        steps:
+          - Add whoAmI to the client.
+          - Fall back to the GITHUB_ACTOR env value when GET /user is not allowed for the token.
+        files:
+          - src/core/github/rest-client.ts
+        proof:
+          - "test: test/core/github/whoami.test.ts checks the user call and the GITHUB_ACTOR fallback"
+
+  - id: "3.3"
+    title: Pull requests, comments and CI status
+    sprint: 2
+    priority: P0
+    as_a: core
+    i_want: typed calls for PRs, comments and CI results
+    so_that: pr open, review, land and chain can be built on them
+    details: >-
+      A run opens a draft PR, posts comments with markers, marks the PR ready
+      for review, waits for green CI, squash-merges it, and adds loop-go to
+      start the next run. The PR label calls are the issue label calls,
+      because a PR is an issue in REST. CI status combines check runs and
+      commit statuses for the PR's head commit.
+    accept:
+      - openPullRequest creates a draft PR from the task branch to main.
+      - markReady turns a draft into a ready PR using the REST update call.
+      - mergePullRequest squash-merges with the PR title and fails clearly when GitHub says it is not mergeable.
+      - listComments returns all comments in order; createComment and updateComment work on issues and PRs.
+      - getCiState returns pending, success or failure for the head commit.
+    tasks:
+      - id: HL-309
+        title: PR calls - open, get, list, mark ready, merge
+        size: feature
+        points: 3
+        priority: P0
+        needs: [HL-306]
+        what: >-
+          Implement openPullRequest({ head, base, title, body, draft }),
+          getPullRequest(n), listPullRequests({ state, head }), markReady(n)
+          and mergePullRequest(n, { method: squash, title }). Return the head
+          sha, draft flag, mergeable state and labels.
+        steps:
+          - Add the calls to the REST client.
+          - For markReady, use PATCH /pulls/{n} with draft false; if GitHub refuses, report it so the caller can stop.
+          - On merge, pass sha so a PR that changed since the check is not merged.
+        files:
+          - src/core/github/rest-client.ts
+        proof:
+          - "test: test/core/github/pulls.test.ts checks the request bodies and the not-mergeable error"
+      - id: HL-310
+        title: Comment calls - list, create, update
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-306]
+        what: >-
+          Implement listComments(n), createComment(n, body) and
+          updateComment(id, body) for issues and PRs. listComments
+          paginates and returns author, created_at, updated_at and body, ready
+          for the marker queries from E2.
+        steps:
+          - Add the calls to the REST client.
+          - Sort comments by created_at, oldest first.
+        files:
+          - src/core/github/rest-client.ts
+        proof:
+          - "test: test/core/github/comments.test.ts checks pagination and order"
+      - id: HL-311
+        title: CI state of a PR
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-309]
+        what: >-
+          Implement getCiState(sha) that reads check runs and the combined
+          commit status for the commit and returns pending, success, failure
+          or none (no CI set up). Any failed or cancelled check means failure.
+          Return the names of failed checks for the run summary.
+        steps:
+          - Call GET /commits/{sha}/check-runs and GET /commits/{sha}/status.
+          - Merge both into one state with a list of failed check names.
+        files:
+          - src/core/github/ci.ts
+        proof:
+          - "test: test/core/github/ci.test.ts checks pending, success, failure and none from recorded answers"
+
+  - id: "3.4"
+    title: Issue dependencies and milestones
+    sprint: 2
+    priority: P0
+    as_a: core
+    i_want: to read and add GitHub's built-in blocked-by links, and read milestones
+    so_that: the queue waits on blockers and sprint mode knows the current sprint
+    details: >-
+      GitHub's issue dependencies have a REST API:
+      GET /repos/{owner}/{repo}/issues/{n}/dependencies/blocked_by lists
+      them, and POST to the same path adds one. Each issue carries
+      issue_dependencies_summary.total_blocked_by, so the core can skip the
+      list call when the count is 0. The count lagged a few seconds in the
+      test on Hydrakit, so before the core picks an issue it always calls the
+      list for that one issue. The summary counts only open blockers. In
+      sprint mode the current sprint is a GitHub milestone.
+    accept:
+      - listBlockedBy(n) returns the blocking issues with their state.
+      - addBlockedBy(n, blocker) and removeBlockedBy(n, blocker) work and are safe to repeat.
+      - The Issue type carries totalBlockedBy from the summary.
+      - currentMilestone() returns the open milestone with the nearest due date, or null.
+    tasks:
+      - id: HL-312
+        title: Blocked-by calls
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-306]
+        what: >-
+          Implement listBlockedBy(n), addBlockedBy(n, blockerNumber) and
+          removeBlockedBy(n, blockerNumber). The POST needs the blocker's
+          issue id, not its number, so look it up first. Adding a link that
+          already exists returns ok.
+        steps:
+          - Add the calls to src/core/github/dependencies.ts.
+          - Map the 422 "already exists" answer to ok.
+        files:
+          - src/core/github/dependencies.ts
+        proof:
+          - "test: test/core/github/dependencies.test.ts checks the id lookup and the repeat-add case"
+      - id: HL-313
+        title: Read the blocked-by count from the issue summary
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-312]
+        what: >-
+          Read issue_dependencies_summary.total_blocked_by into the Issue
+          type as totalBlockedBy. Add freshBlockers(n) that always calls the
+          list, for use just before pick, because the count can lag.
+        steps:
+          - Update the issue mapper.
+          - Add a doc comment that says when to use the count and when to call the list.
+        files:
+          - src/core/github/rest-client.ts
+          - src/core/github/dependencies.ts
+        proof:
+          - "test: test/core/github/dependencies.test.ts checks totalBlockedBy is read and freshBlockers calls the list"
+      - id: HL-314
+        title: Milestone calls for sprint mode
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-306]
+        what: >-
+          Implement listMilestones({ state }) and currentMilestone(). The
+          current sprint is the open milestone with the nearest due date that
+          is today or later. Also implement closeMilestone(n) for the end of a
+          sprint (used by land when the last task closes).
+        steps:
+          - Add the calls to src/core/github/milestones.ts.
+          - Use the config timezone to decide "today".
+        files:
+          - src/core/github/milestones.ts
+        proof:
+          - "test: test/core/github/milestones.test.ts checks the nearest open due date wins and a past one is skipped"
+      - id: HL-315
+        title: Smoke script against a real test repo
+        size: small
+        points: 2
+        priority: P2
+        needs: [HL-311, HL-313, HL-314]
+        what: >-
+          Write scripts/smoke-github.ts that runs the read calls (issues,
+          labels, PRs, comments, CI state, blocked-by, milestones) against a
+          repo given by --repo and prints one line per call. Run it from a
+          Claude Code cloud session to prove REST works there.
+        steps:
+          - Write the script with only read calls, so it is safe on any repo.
+          - Add an npm script smoke:github.
+        files:
+          - scripts/smoke-github.ts
+          - package.json
+        proof:
+          - "run: npm run smoke:github -- --repo <test repo> prints ok for every call from a cloud session"
+
+  - id: "3.5"
+    title: Fake GitHub for tests
+    sprint: 2
+    priority: P0
+    as_a: developer of HydraLoop
+    i_want: an in-memory GitHub with the same interface as the real client
+    so_that: every loop step can be tested fast with no network and no real repo
+    details: >-
+      The fake holds issues, PRs, comments, labels, dependencies, milestones
+      and CI states in memory. It enforces the same rules the real API does
+      that matter to the core: PRs show up in the issue list unless filtered,
+      a merged PR is closed, blocked-by counts only open blockers. Tests build
+      a scene with a small builder, run a step, and check the fake's state.
+      Recorded real answers are kept as fixtures for the mapper tests.
+    accept:
+      - FakeGitHub implements every method of GitHubClient, checked by the type system.
+      - A builder can set up a repo with issues, labels, PRs and comments in a few lines.
+      - The fake records every write call, so a test can check "this step wrote nothing".
+      - Fixtures of real answers exist for an issue, a PR, comments, check runs and blocked-by.
+    tasks:
+      - id: HL-316
+        title: Write FakeGitHub
+        size: feature
+        points: 5
+        priority: P0
+        needs: [HL-312, HL-310]
+        what: >-
+          Write an in-memory class that implements GitHubClient. Keep numbers
+          shared by issues and PRs, like GitHub. Closing a blocker updates the
+          totalBlockedBy of the issues it blocks. Merging a PR closes it and
+          sets merged true.
+        steps:
+          - Write test/support/fake-github.ts.
+          - Add a writes array that logs each write call with its arguments.
+          - Add a clock that tests can move, for stale lock and age tests.
+        files:
+          - test/support/fake-github.ts
+        proof:
+          - "test: test/support/fake-github.test.ts checks shared numbers, blocker counts and merge state"
+      - id: HL-317
+        title: Scene builder for tests
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-316]
+        what: >-
+          Write a builder so a test can say
+          scene().issue("HR-031 - Add links", { labels: ["task", "P1"] })
+          .pr(...).comment(...).build(). It returns a FakeGitHub and a map of
+          names to numbers.
+        steps:
+          - Write test/support/scene.ts.
+          - Add short helpers for task issues, a claim comment and a parked PR.
+        files:
+          - test/support/scene.ts
+        proof:
+          - "test: test/support/scene.test.ts builds a scene with 3 issues, a PR and a claim and checks the fake state"
+      - id: HL-318
+        title: Record real API answers as fixtures
+        size: small
+        points: 2
+        priority: P2
+        needs: [HL-315]
+        what: >-
+          Save real JSON answers (with personal data replaced) for one issue,
+          one PR, a comment list, check runs, a combined status and a
+          blocked-by list. Use them in mapper tests, so the core breaks in a
+          test, not in a run, when GitHub adds or renames a field.
+        steps:
+          - Add a --record flag to the smoke script that writes answers to test/fixtures/github/.
+          - Replace logins, emails and repo names with fixed fake values before saving.
+        files:
+          - scripts/smoke-github.ts
+          - test/fixtures/github/
+        proof:
+          - "test: test/core/github/mappers.test.ts maps every fixture with no missing field"

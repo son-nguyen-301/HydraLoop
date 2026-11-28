@@ -1,0 +1,58 @@
+name: Sync planning
+
+# Turns planning/*.yaml into labels, sprint milestones, draft releases,
+# issues (epic > story > task) and, with PLANNING_TOKEN, the project board.
+on:
+  push:
+    paths:
+      - 'planning/**'
+      - '.github/workflows/planning-sync.yml'
+  workflow_dispatch:
+    inputs:
+      update:
+        description: 'Rewrite existing issues from the YAML (titles, bodies, labels, sprint)'
+        type: boolean
+        default: false
+      only:
+        description: 'Parts to sync, comma separated'
+        type: string
+        default: 'labels,milestones,issues,releases,project'
+      dry_run:
+        description: 'Read GitHub and print the writes, but write nothing'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # draft releases
+  issues: write # labels, milestones, issues, sub-issues, links
+
+concurrency:
+  group: planning-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    defaults:
+      run:
+        working-directory: planning
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - name: Check the plan
+        run: npm run check
+      - name: Sync to GitHub
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PLANNING_TOKEN: ${{ secrets.PLANNING_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          ARGS=(--only "${{ inputs.only || 'labels,milestones,issues,releases,project' }}")
+          if [ "${{ inputs.update }}" = "true" ]; then ARGS+=(--update); fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS+=(--dry-run); fi
+          node scripts/sync.mjs "${ARGS[@]}"

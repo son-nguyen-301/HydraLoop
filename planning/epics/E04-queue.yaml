@@ -1,0 +1,372 @@
+id: E4
+title: Task list and queue
+release: v0.1.0
+priority: P0
+area: queue
+goal: >-
+  Compute the task order from GitHub every time it is needed, decide which
+  task is ready, and show it with hydraloop queue and hydraloop status.
+why: >-
+  There is no queue file. A file in the repo could not stay current: its
+  edits reach main only when a task PR merges, and each parked PR would carry
+  its own copy and cause merge conflicts. So the core computes the order from
+  issue labels, the Needs: line, blocked-by links, milestones and issue age.
+  Pick in the main loop and the queue command must use the same code, so what
+  the owner sees is what the run does.
+scope_in:
+  - The order rule - P0 to P3, pin first in its group, then oldest; no priority label counts as P2.
+  - Sprint mode - only issues in the current milestone count.
+  - The ready check - open, Needs issues closed, no open blockers, no fresh claim, no PR waiting on the owner or an approver.
+  - The pick rule - an open task PR first, a parked task first once its approver answered.
+  - hydraloop queue (read only) and hydraloop status (all repos).
+scope_out:
+  - Taking the lock and writing the claim. That is the main loop in E5.
+  - Scouting for new work. HydraLoop does not scout.
+  - Writing any order back to GitHub or the repo.
+done_when:
+  - hydraloop queue prints the design's table for a real repo and writes nothing.
+  - The pick function in E5 can call one function, nextTask(), that this epic provides.
+  - Tests cover each row state in the design's example - in PR, ready, pinned, waiting, no priority label, parked.
+  - hydraloop status shows one line per repo in repos.yaml.
+
+stories:
+  - id: "4.1"
+    title: Compute the task order from labels and age
+    sprint: 3
+    priority: P0
+    as_a: owner
+    i_want: the order of tasks to come only from labels I can set on GitHub
+    so_that: I change the order by changing a label, and the next run follows it at once
+    details: >-
+      Tasks are every open issue labelled task and not manual. The order is:
+      P0, P1, P2, P3; inside each group, issues with the pin label first;
+      then the oldest issue first. An issue with no priority label counts as
+      P2, and the core reports it so the summary can tell the owner. In
+      sprint mode (planning: sprint), only issues in the current milestone
+      count. The order is computed fresh on each call; nothing is cached
+      between runs.
+    accept:
+      - Given P1, P0 and P3 issues, the order is P0, P1, P3.
+      - Inside one priority, a pinned issue comes before an older unpinned one.
+      - An issue with no priority label sorts as P2 and is listed in noPriority.
+      - An issue with the manual label is never in the list.
+      - In sprint mode, an issue outside the current milestone is not in the list.
+    tasks:
+      - id: HL-401
+        title: Read task issues from GitHub into queue rows
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-306, HL-217]
+        what: >-
+          Write loadTaskIssues(gh, config) that lists open issues with the
+          task label, drops manual ones, and turns each into a QueueRow:
+          number, task ID, title, priority, pinned, created_at, labels,
+          milestone, totalBlockedBy and body.
+        steps:
+          - Write src/core/queue/rows.ts with the QueueRow type and the mapper.
+          - Read the priority from the first P0 to P3 label; if there are two, take the higher and note it.
+          - Parse the task ID from the title with parseTaskId.
+        files:
+          - src/core/queue/rows.ts
+        proof:
+          - "test: test/core/queue/rows.test.ts maps a fake scene and checks manual issues are dropped"
+      - id: HL-402
+        title: Sort rows by priority, pin and age
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-401]
+        what: >-
+          Write sortRows(rows) as a pure function: priority rank first (no
+          label = P2), then pinned before not pinned, then created_at oldest
+          first, then issue number as the last tie break so the order is
+          always the same.
+        steps:
+          - Write src/core/queue/order.ts.
+          - Return the sorted rows and the list of rows with no priority label.
+        files:
+          - src/core/queue/order.ts
+        proof:
+          - "test: test/core/queue/order.test.ts has a table of cases for priority, pin, age and the tie break"
+      - id: HL-403
+        title: Sprint mode filter
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-402, HL-314]
+        what: >-
+          When planning is sprint, keep only rows whose milestone is the
+          current milestone. When there is no current milestone, return an
+          empty list with the reason "no open sprint", so the run ends with a
+          clear message instead of picking work outside a sprint.
+        steps:
+          - Add filterSprint(rows, milestone) to src/core/queue/order.ts.
+          - Pass the reason up so queue and run can print it.
+        files:
+          - src/core/queue/order.ts
+        proof:
+          - "test: test/core/queue/sprint.test.ts checks rows outside the sprint are dropped and the no-sprint reason"
+
+  - id: "4.2"
+    title: Ready check and the pick rule
+    sprint: 3
+    priority: P0
+    as_a: core
+    i_want: one function that says which task a run should take next, and why
+    so_that: pick, queue and the sweep always agree
+    details: >-
+      Ready means the issue is open, every issue in its **Needs:** line is
+      closed, it has no open GitHub blocked-by links, no other run holds a
+      fresh claim on it (a claim newer than stale_lock_minutes), and no PR for
+      it waits on the owner or an approver. The pick rule: an open task PR
+      goes first and goes on from its last approved stage; a parked task
+      goes first once its approver has answered; else the first ready issue
+      in the computed order; else nothing ready. Before it returns an issue
+      as next, the core calls the blocked-by list for that one issue, because
+      the summary count can lag.
+    accept:
+      - "**Needs:** #12, #15 in the body makes the issue wait until both are closed."
+      - An issue with an open blocked-by link waits even with no Needs line.
+      - A claim newer than 90 minutes makes the issue held; an older claim is stale and ignored.
+      - An open task PR is returned before any ready issue.
+      - A parked PR with an approver's answer after the parked marker is returned first; with no answer it is skipped.
+      - Each row gets a state (in PR, ready, waiting, held, parked, asked) and a one-line why.
+    tasks:
+      - id: HL-404
+        title: Parse the Needs line
+        size: small
+        points: 1
+        priority: P0
+        needs: [HL-401]
+        what: >-
+          Write parseNeeds(body) that finds a line starting with **Needs:**
+          or Needs: and returns the issue numbers in it. Accept #12, 12 and
+          full issue URLs in the same repo. Ignore numbers in code blocks.
+        steps:
+          - Write src/core/queue/needs.ts.
+          - Return an empty list when there is no Needs line.
+        files:
+          - src/core/queue/needs.ts
+        proof:
+          - "test: test/core/queue/needs.test.ts checks the three number forms, no line, and a code block"
+      - id: HL-405
+        title: Find the PR for a task and its waiting state
+        size: feature
+        points: 3
+        priority: P0
+        needs: [HL-404, HL-309, HL-212]
+        what: >-
+          Write taskPrState(gh, row) that finds the open PR for a task (by
+          branch name or by the task ID in the PR title) and reads its
+          markers. It returns none, active (with the last approved stage),
+          parked (with answered true or false), asked-owner or owner-merge.
+          An answer is a comment by an approver after the parked or needs-ask
+          marker.
+        steps:
+          - Write src/core/queue/pr-state.ts using latestMarker and lastApprovedStage.
+          - Read approvers from config; the owner is an approver by default.
+          - Cache open PRs once per call so a queue of 30 rows makes one list call.
+        files:
+          - src/core/queue/pr-state.ts
+        proof:
+          - "test: test/core/queue/pr-state.test.ts covers no PR, active at plan-approved, parked unanswered, parked answered, asked-owner"
+      - id: HL-406
+        title: Compute row states with the ready check
+        size: feature
+        points: 3
+        priority: P0
+        needs: [HL-405, HL-313]
+        what: >-
+          Write computeStates(gh, config, rows) that gives each row a state
+          and a why: in PR (PR #n, stage), ready, waiting (needs #n or blocked
+          by #n), held (claim by run X, n minutes old), parked (design waits
+          on approver, PR #n), asked (Ask owner in PR #n). Use the issue list
+          state for Needs issues and the summary count for blocked-by, which
+          is enough for the table.
+        steps:
+          - Write src/core/queue/states.ts.
+          - Look up Needs issues in the open list first; only call getIssue for numbers not found.
+          - Read the claim marker from the PR comments, or from the issue comments when there is no PR.
+        files:
+          - src/core/queue/states.ts
+        proof:
+          - "test: test/core/queue/states.test.ts builds the design's example scene and checks each row's state and why"
+      - id: HL-407
+        title: Write nextTask with a fresh blocker check
+        size: small
+        points: 3
+        priority: P0
+        needs: [HL-406, HL-403]
+        what: >-
+          Write nextTask(gh, config) that loads rows, sorts, filters for
+          sprint mode, computes states and applies the pick rule. Before it
+          returns a ready issue, it calls freshBlockers for that issue; if a
+          blocker is open, it marks the row waiting and moves to the next one.
+          It returns { next, reason, rows, noPriority }.
+        steps:
+          - Write src/core/queue/index.ts.
+          - Order of the pick rule - open task PR (active), parked and answered, first ready issue, none.
+          - Return reason "nothing ready" with the count of waiting and held rows when there is no next task.
+        files:
+          - src/core/queue/index.ts
+        proof:
+          - "test: test/core/queue/next.test.ts checks PR first, answered park first, the fresh blocker skip, and nothing ready"
+
+  - id: "4.3"
+    title: hydraloop queue prints the live order
+    sprint: 3
+    priority: P1
+    as_a: owner
+    i_want: to see the order and the next task straight from GitHub
+    so_that: I know what the next run will take without reading a file
+    details: >-
+      hydraloop queue computes the same order as pick and prints the table
+      from the design, then a Next: line. It writes nothing to GitHub or the
+      repo. With --json it prints the rows and the next task as JSON, so the
+      agent and status can use it.
+    accept:
+      - The text output has the columns Pos, Pri, ID, Issue, State, Why and a last line "Next - <ID> (#n)" or "Next - none (<reason>)".
+      - With --json the output is one JSON object with rows, next and noPriority.
+      - Running the command makes no write call (checked on the fake).
+      - --repo owner/name works from any folder; with no --repo it uses the repo in the current folder.
+    tasks:
+      - id: HL-408
+        title: Format the queue table
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-407]
+        what: >-
+          Write formatQueue(result) that prints the rows as a plain fixed
+          width table like the design's example, with the Next line last. A
+          row with no priority label shows "no priority label, counts as P2"
+          in Why.
+        steps:
+          - Write src/cli/format/queue.ts.
+          - Cut long Why text at 60 characters so the table fits a terminal.
+        files:
+          - src/cli/format/queue.ts
+        proof:
+          - "test: test/cli/format/queue.test.ts compares the output for the design's example scene with a saved snapshot"
+      - id: HL-409
+        title: Register the queue command
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-408, HL-203]
+        what: >-
+          Add hydraloop queue [--repo owner/name] [--json]. It loads the
+          config (from the repo folder, or fetches hydraloop.yaml through the
+          contents API when --repo points to a repo not checked out), makes
+          the client, calls nextTask and prints the result.
+        steps:
+          - Write src/cli/commands/queue.ts.
+          - Add getFileContents to the client for reading hydraloop.yaml from the default branch.
+          - Exit 0 even when nothing is ready; this is a read command.
+        files:
+          - src/cli/commands/queue.ts
+          - src/core/github/rest-client.ts
+        proof:
+          - "test: test/cli/queue.test.ts runs the command on the fake and checks no write call was made"
+          - "command: hydraloop queue --repo <test repo> prints a table and a Next line"
+      - id: HL-410
+        title: Add --all and --explain options to queue
+        size: small
+        points: 1
+        priority: P2
+        needs: [HL-409]
+        what: >-
+          By default the table shows task rows only. Add --all to also list
+          manual issues (marked "manual, owner owes it") so the owner sees
+          every open item, and --explain <issue> to print the full ready check
+          for one issue - each Needs issue and its state, each blocked-by link,
+          the latest claim, and the PR state.
+        steps:
+          - Add the two options to src/cli/commands/queue.ts.
+          - Write the explain output as one line per check with ok or the reason it fails.
+        files:
+          - src/cli/commands/queue.ts
+          - src/cli/format/queue.ts
+        proof:
+          - "test: test/cli/queue.test.ts checks --explain lists each failing check for a waiting issue"
+
+  - id: "4.4"
+    title: hydraloop status for every repo
+    sprint: 5
+    release: v0.2.0
+    priority: P2
+    as_a: owner
+    i_want: one command that shows how each of my repos is doing
+    so_that: I see stopped chains, open questions and today's merges without opening GitHub
+    details: >-
+      There is no STATUS.md. History lives in merged PRs and closed issues,
+      and live state in GitHub. hydraloop status reads repos.yaml and, for
+      each repo, shows the last run, the open task PR, the next ready task,
+      the queue length, open questions (Ask owner and Ask approver), today's
+      merge count against the daily limit, and the recently merged tasks.
+      With --repo it shows one repo in more detail.
+    accept:
+      - One line per repo in repos.yaml with last run, next task, open questions and merges today.
+      - --repo shows the full detail, including the last 5 merged tasks.
+      - A repo that cannot be read shows "error - <reason>" and the others still show.
+      - The command writes nothing.
+    tasks:
+      - id: HL-411
+        title: Collect the status of one repo
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-407, HL-208]
+        what: >-
+          Write repoStatus(gh, config) that returns: last run (time and
+          result, from the newest hydraloop marker on any PR), the open task
+          PR and its stage, next ready task, queue length, open questions
+          (needs-ask and parked markers with no answer), merges today (landed
+          markers since midnight in the config timezone) against limits.daily,
+          paused, and the last 5 merged task PRs.
+        steps:
+          - Write src/core/status.ts.
+          - List PRs updated in the last 7 days only, to keep the call count low.
+        files:
+          - src/core/status.ts
+        proof:
+          - "test: test/core/status.test.ts builds a scene with a landed PR today, a parked PR and an open question and checks each field"
+      - id: HL-412
+        title: Register the status command for all repos
+        size: small
+        points: 2
+        priority: P2
+        needs: [HL-411]
+        what: >-
+          Add hydraloop status [--repo owner/name] [--json]. With no --repo,
+          it reads repos.yaml and runs repoStatus for each repo, 4 at a time,
+          and prints one line each. A failed repo prints its error and does
+          not stop the others.
+        steps:
+          - Write src/cli/commands/status.ts and src/cli/format/status.ts.
+          - Show "no repos yet, run hydraloop init" when repos.yaml is empty.
+        files:
+          - src/cli/commands/status.ts
+          - src/cli/format/status.ts
+        proof:
+          - "test: test/cli/status.test.ts checks one failing repo does not hide the others"
+          - "command: hydraloop status prints one line per repo in repos.yaml"
+      - id: HL-413
+        title: Show the run summary fields in status
+        size: small
+        points: 1
+        priority: P3
+        needs: [HL-412]
+        what: >-
+          When a run summary comment exists (written by E5), show its model
+          and token totals for the last run in the --repo detail view. Until
+          E5 lands, the field shows "not recorded".
+        steps:
+          - Parse the summary marker's fields in repoStatus.
+          - Add the line "Last run - models, tokens" to the detail format.
+        files:
+          - src/core/status.ts
+          - src/cli/format/status.ts
+        proof:
+          - "test: test/core/status.test.ts checks the summary fields are shown when the marker exists"

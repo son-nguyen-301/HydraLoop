@@ -1,0 +1,527 @@
+id: E2
+title: Config and state model
+release: v0.1.0
+priority: P0
+area: config
+goal: >-
+  Load, check and merge the two config files (the repo's hydraloop.yaml and
+  the owner's ~/.hydraloop/config.yaml). Give the core one typed config
+  object, the built-in never-rules, the markers it writes on GitHub, and the
+  task ID and naming rules.
+why: >-
+  Today every value sits in a long trigger prompt or in the playbook's
+  placeholder table, copied 9 times with small changes. HydraLoop moves
+  these values into two YAML files. Every later command reads the config,
+  writes markers and names tasks, so these pieces must exist first and must
+  be strict: a bad config must stop a run before it touches GitHub.
+scope_in:
+  - A zod schema for hydraloop.yaml with every block from the design's Homereel example.
+  - A loader that finds hydraloop.yaml in the repo root and reports clear errors.
+  - The global config, style.md and repos.yaml under ~/.hydraloop/, and the merge rule.
+  - The built-in never-rules, extra never-rules from both files, and one checker for them.
+  - Marker write and parse for every hydraloop marker, plus reading the old runner markers.
+  - Task ID prefix, next free ID, branch names and PR titles.
+scope_out:
+  - Writing the config files from questions. That is hydraloop init in E11.
+  - The model routing logic. E14 uses the models block that this epic only checks.
+  - Calling GitHub. E3 builds the client; the next free ID task uses its interface.
+done_when:
+  - hydraloop config check prints "ok" for the design's Homereel example and a clear error for a broken file.
+  - A local run merges global and repo values with the repo value winning; a cloud run ignores the global file.
+  - Every marker in the design round-trips (write, then parse) in tests, and old runner markers parse.
+  - The never-rule checker refuses a push to main, a force-push, a tag push and a release publish.
+
+stories:
+  - id: "2.1"
+    title: Repo config hydraloop.yaml with schema, loader and validation
+    sprint: 1
+    priority: P0
+    as_a: owner
+    i_want: one hydraloop.yaml per repo that the core checks before every run
+    so_that: a typo in the config stops the run with a clear message, not a half-done task
+    details: >-
+      hydraloop.yaml holds every value a cloud run needs, because a cloud run
+      reads nothing else. The schema covers every block in the design's
+      Homereel example: runbook, repo, owner, approvers, notify, id, branch,
+      trigger, setup, checks, rules, guard_paths, live, limits, planning,
+      merge, models, memory, shape, run, smoke, ops, before_build,
+      after_merge, never and paused. Optional blocks get defaults (3 review
+      rounds, daily limit 30, stale lock 90 minutes, at most 3 new issues).
+      A repo with no server leaves ops, before_build and after_merge out.
+    accept:
+      - The design's Homereel example file passes the schema with no change.
+      - A missing required field (repo, owner, id) gives one error line that names the field and the file.
+      - An unknown top-level key gives a warning, not an error, so a newer file still loads in an older core.
+      - Defaults fill limits, merge, memory and shape when they are left out.
+      - hydraloop config check exits 0 for a good file and with CONFIG_INVALID for a bad one.
+    tasks:
+      - id: HL-201
+        title: Write the zod schema for hydraloop.yaml
+        size: feature
+        points: 5
+        priority: P0
+        needs: [HL-101]
+        what: >-
+          Write one zod schema for the whole repo file and export the
+          RepoConfig type from it. Cover every block in the design's example,
+          with the allowed values for the enum fields: trigger
+          (claude-routine, github-actions, local), planning (queue, sprint),
+          notify (agent-push, ntfy, telegram, none) and after_merge.on_fail
+          (stop-and-alert). Keep models as a checked shape only; E14 gives
+          it meaning.
+        steps:
+          - Add zod and yaml as dependencies.
+          - Write src/core/config/schema.ts with one sub-schema per block (rules, limits, merge, models, memory, shape, run, smoke, ops, after_merge).
+          - Add defaults with .default() for limits, merge.wait_for_ci, memory.dir, shape.review_rounds.
+          - Mark repo, owner and id as required; check id is 2 to 5 capital letters and branch is a lower-case word.
+          - Check ops.allow is a list of exact command strings and ops.never a list of text lines.
+          - Export RepoConfig = z.infer<typeof repoConfigSchema>.
+        files:
+          - src/core/config/schema.ts
+          - package.json
+        proof:
+          - "test: test/core/config/schema.test.ts parses the design's Homereel example and gets the default values"
+          - "test: the same file checks that a bad trigger value and a missing owner are both rejected"
+      - id: HL-202
+        title: Load hydraloop.yaml from the repo root with clear errors
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-201]
+        what: >-
+          Write loadRepoConfig(dir) that reads hydraloop.yaml from the repo
+          root, parses YAML, runs the schema and returns the typed config.
+          Turn each zod issue into one line like "hydraloop.yaml: limits.daily
+          must be a number". Warn on unknown top-level keys.
+        steps:
+          - Write src/core/config/load-repo.ts with loadRepoConfig(dir).
+          - Throw HydraError CONFIG_INVALID with all issue lines joined when parsing fails.
+          - Report a YAML syntax error with its line and column.
+          - Collect unknown top-level keys and return them as warnings.
+        files:
+          - src/core/config/load-repo.ts
+          - test/fixtures/config/homereel.yaml
+          - test/fixtures/config/broken.yaml
+        proof:
+          - "test: test/core/config/load-repo.test.ts loads homereel.yaml and checks the error lines for broken.yaml"
+      - id: HL-203
+        title: Add the hydraloop config check command
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-202, HL-106]
+        what: >-
+          Add a CLI command that loads the repo config (and the global config
+          on a local run) and prints ok, the warnings, or the errors. With
+          --json it prints the merged config, so the owner and the agent can
+          see the exact values a run will use.
+        steps:
+          - Register "config check" in the CLI registry.
+          - Print ok plus any warnings, or the error lines and exit with CONFIG_INVALID.
+          - Add "config show" that prints the merged config as YAML, or JSON with --json.
+        files:
+          - src/cli/commands/config.ts
+        proof:
+          - "command: hydraloop config check inside a folder with the Homereel example prints ok"
+          - "command: hydraloop config check with broken.yaml exits with the CONFIG_INVALID code"
+      - id: HL-204
+        title: Publish a JSON Schema for editors
+        size: small
+        points: 1
+        priority: P3
+        needs: [HL-201]
+        what: >-
+          Make a JSON Schema from the zod schema at build time, so editors
+          can check hydraloop.yaml while the owner types. Ship it in the
+          package as schema/hydraloop.schema.json.
+        steps:
+          - Add zod-to-json-schema as a dev dependency.
+          - Add a build step that writes schema/hydraloop.schema.json.
+          - Add the schema to the package files and mention the yaml-language-server comment in the README.
+        files:
+          - scripts/build-schema.ts
+          - schema/hydraloop.schema.json
+          - package.json
+        proof:
+          - "command: npm run build writes schema/hydraloop.schema.json"
+          - "test: test/core/config/json-schema.test.ts checks the Homereel example passes the JSON Schema with ajv"
+
+  - id: "2.2"
+    title: Global config, style file, repo list and the merge rule
+    sprint: 1
+    priority: P0
+    as_a: owner
+    i_want: my name, approvers, alert channel and default limits set once on my machine
+    so_that: I do not repeat them in every repo for local runs
+    details: >-
+      ~/.hydraloop/config.yaml holds the person block (name, github, style,
+      timezone), notify, github.transport, defaults, agents, models and extra
+      never-rules. ~/.hydraloop/style.md holds the owner's writing style.
+      ~/.hydraloop/repos.yaml lists each repo set up with init and its
+      trigger. The merge rule is simple: on a local run, the global file fills
+      any value the repo file leaves out, and a repo value always wins. A
+      cloud run has no global config and reads only hydraloop.yaml.
+    accept:
+      - The design's global example parses with the global schema.
+      - On a local run, a value only in the global file shows up in the merged config.
+      - When both files set a value, the merged config has the repo value.
+      - When HydraLoop runs in a cloud session, the global file is not read, even if it exists.
+      - repos.yaml can be read and written, and keeps comments the owner added.
+    tasks:
+      - id: HL-205
+        title: Write the global config schema and loader
+        size: small
+        points: 3
+        priority: P0
+        needs: [HL-201]
+        what: >-
+          Write the zod schema for ~/.hydraloop/config.yaml (version, person,
+          notify, github.transport, defaults, agents, models, never) and a
+          loader that returns null when the file is missing. Allow
+          HYDRALOOP_HOME to move the folder, so tests never touch the real
+          home folder.
+        steps:
+          - Write src/core/config/global-schema.ts.
+          - Write src/core/config/load-global.ts with loadGlobalConfig() and the HYDRALOOP_HOME override.
+          - Read style.md as plain text when person.style points to it; a missing file is a warning.
+        files:
+          - src/core/config/global-schema.ts
+          - src/core/config/load-global.ts
+          - test/fixtures/config/global.yaml
+        proof:
+          - "test: test/core/config/load-global.test.ts parses the design's global example and returns null for no file"
+      - id: HL-206
+        title: Merge global and repo config, repo value wins
+        size: small
+        points: 3
+        priority: P0
+        needs: [HL-202, HL-205]
+        what: >-
+          Write mergeConfig(global, repo) that maps global fields to repo
+          fields (person.github to owner, defaults.review_rounds to
+          limits.review_rounds, defaults.daily_limit to limits.daily, and so
+          on) and fills only the values the repo leaves out. Lists such as
+          never are joined, not replaced, so no never-rule is lost. Record the
+          source of each value for config show.
+        steps:
+          - Write src/core/config/merge.ts with the field map in one table.
+          - Join never lists from both files and remove exact duplicates.
+          - Return the merged config plus a map of field to source (repo, global, default).
+        files:
+          - src/core/config/merge.ts
+        proof:
+          - "test: test/core/config/merge.test.ts checks repo wins, global fills gaps and never lists are joined"
+      - id: HL-207
+        title: Detect a cloud run and skip the global file
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-206]
+        what: >-
+          Write isCloudRun() and use it in loadConfig(). A cloud run is a
+          Claude Code cloud session (CLAUDE_CODE_REMOTE=true) or a GitHub
+          Actions job (GITHUB_ACTIONS=true). In a cloud run, loadConfig reads
+          only hydraloop.yaml and logs one line that says so.
+        steps:
+          - Write src/core/env.ts with isCloudRun() and the list of env signals.
+          - Write src/core/config/index.ts with loadConfig(dir) that calls the right loaders.
+          - Add HYDRALOOP_LOCAL=true to force a local run for tests and debugging.
+        files:
+          - src/core/env.ts
+          - src/core/config/index.ts
+        proof:
+          - "test: test/core/config/index.test.ts checks that with CLAUDE_CODE_REMOTE=true the global value is not used"
+      - id: HL-208
+        title: Read and write repos.yaml
+        size: small
+        points: 2
+        priority: P2
+        needs: [HL-205]
+        what: >-
+          Write a small module for ~/.hydraloop/repos.yaml: a list of
+          { repo, path, trigger, added }. init adds a repo, status and sync
+          read the list. Use the yaml library's document API so comments the
+          owner wrote stay in the file.
+        steps:
+          - Write src/core/config/repos.ts with listRepos(), addRepo() and removeRepo().
+          - Refuse a duplicate repo with a clear message.
+          - Keep the file's comments and order when writing.
+        files:
+          - src/core/config/repos.ts
+        proof:
+          - "test: test/core/config/repos.test.ts adds two repos, removes one and checks a comment is kept"
+
+  - id: "2.4"
+    title: Markers the core writes and reads on GitHub
+    sprint: 1
+    priority: P0
+    as_a: core
+    i_want: one module that writes and parses every HTML marker
+    so_that: claims, stages, parks and questions can be found on GitHub with no guessing
+    details: >-
+      Live state lives in GitHub, in comments with HTML markers such as
+      <!-- hydraloop:claim run=20261130-ab12 -->. The design lists claim,
+      built, review, fixed, needs-ask, landed, verify-failed, and for shape
+      investigated, design-approved, spec-approved, plan-approved,
+      tests-approved, proved and parked. A marker can carry fields (run, at,
+      round, stage). The core must also read the old runner: markers, so open
+      PRs from the current runners keep working after the move.
+    accept:
+      - Every marker kind in the design can be written and parsed back with the same fields.
+      - A comment with text around the marker still parses.
+      - Old <!-- runner:... --> markers parse into the same kinds.
+      - A comment with no marker, or a broken one, parses to nothing and never throws.
+    tasks:
+      - id: HL-209
+        title: Define marker kinds and their fields
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-101]
+        what: >-
+          Write a typed list of every marker kind from the design and the
+          fields each one carries: claim (run, at), built, review (round),
+          fixed (round), needs-ask (who: owner or approver), landed (pr,
+          decisions), verify-failed, investigated, design-approved,
+          spec-approved, plan-approved, tests-approved, proved, parked
+          (approver). Every marker has run and at.
+        steps:
+          - Write src/core/markers/kinds.ts with a MarkerKind union and a field table.
+          - Add a doc comment for each kind that says which step writes it and which reads it.
+        files:
+          - src/core/markers/kinds.ts
+        proof:
+          - "test: test/core/markers/kinds.test.ts checks every kind named in the design is in the list"
+      - id: HL-210
+        title: Write and parse hydraloop markers
+        size: small
+        points: 3
+        priority: P0
+        needs: [HL-209]
+        what: >-
+          Write writeMarker(kind, fields) that returns
+          <!-- hydraloop:<kind> key=value ... --> with values escaped, and
+          parseMarkers(text) that finds every marker in a comment body and
+          returns typed objects. Values with spaces are quoted.
+        steps:
+          - Write src/core/markers/index.ts with writeMarker and parseMarkers.
+          - Use one regex for the marker frame and a small key=value parser for the fields.
+          - Skip unknown kinds with a debug log instead of failing.
+        files:
+          - src/core/markers/index.ts
+        proof:
+          - "test: test/core/markers/index.test.ts round-trips every kind and checks text around the marker"
+      - id: HL-211
+        title: Read the old runner markers
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-210]
+        what: >-
+          The current runners write <!-- runner:... --> markers. Map each old
+          kind to the new one, so parseMarkers returns the same objects for
+          both. The core never writes old markers.
+        steps:
+          - Add a table oldKind -> newKind in src/core/markers/legacy.ts.
+          - Call it from parseMarkers when the prefix is runner:.
+          - Mark parsed old markers with legacy true, so status can count them.
+        files:
+          - src/core/markers/legacy.ts
+          - test/fixtures/markers/runner-comments.txt
+        proof:
+          - "test: test/core/markers/legacy.test.ts parses real comment text copied from a current runner PR"
+      - id: HL-212
+        title: Find the latest marker of a kind in a comment list
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-210]
+        what: >-
+          Most steps ask "what is the latest claim" or "what is the last
+          approved stage". Write helpers that take a list of comments
+          (author, created_at, body) and return the latest marker of a kind,
+          with the comment it came from. Only count comments by the bot or the
+          owner, so a stranger cannot fake a marker.
+        steps:
+          - Write latestMarker(comments, kind, { trustedAuthors }).
+          - Write lastApprovedStage(comments) that returns investigated, design-approved, spec-approved, plan-approved, tests-approved or none.
+          - Ignore markers from authors not in trustedAuthors.
+        files:
+          - src/core/markers/query.ts
+        proof:
+          - "test: test/core/markers/query.test.ts checks latest wins and an untrusted author's marker is ignored"
+
+  - id: "2.3"
+    title: Built-in never-rules and one checker for them
+    sprint: 2
+    priority: P0
+    as_a: owner
+    i_want: the basic never-rules built into the core so no config can turn them off
+    so_that: a run without a global file is still safe
+    details: >-
+      The never-rules repeated in every prompt today are: never push to main,
+      never force-push, never change repo settings or secrets, never push tags
+      or publish releases, never touch another repo, never edit issue text you
+      did not write, never put a real token in .env. They are built into the
+      core. Extra never-rules come from both config files and are added, never
+      used to remove a built-in one. One checker decides if a git or gh
+      command breaks a rule. hydraloop push and the Claude Code PreToolUse
+      hook both call it.
+    accept:
+      - The built-in list cannot be changed by any config value.
+      - The checker refuses git push to main, git push --force or -f, git push with tags, git tag, and gh release create.
+      - The checker refuses a push or API call to a repo other than the config's repo.
+      - Extra never-rules are listed in the rules pack text; only the built-in ones are checked by code.
+    tasks:
+      - id: HL-213
+        title: Define the built-in never-rules as data and text
+        size: small
+        points: 1
+        priority: P0
+        needs: [HL-201]
+        what: >-
+          Write the built-in never-rules once, as a frozen list with an ID
+          and a plain-text line for each. The text goes into prompts and the
+          rules pack. The ID lets the checker say which rule a command broke.
+        steps:
+          - Write src/core/never/builtin.ts with the 7 rules from the design.
+          - Freeze the list and export neverRulesText(config) that adds the extra rules from config after the built-in ones.
+        files:
+          - src/core/never/builtin.ts
+        proof:
+          - "test: test/core/never/builtin.test.ts checks the 7 rules are present and an empty config still has them"
+      - id: HL-214
+        title: Write the command checker for git and gh
+        size: feature
+        points: 3
+        priority: P0
+        needs: [HL-213]
+        what: >-
+          Write checkCommand(cmd, ctx) that parses a shell command line and
+          returns ok or the broken rule. It must catch git push to main or
+          HEAD:main, --force, -f, --force-with-lease, --tags, git push origin
+          <tag>, git tag, gh release, gh repo edit, gh secret, and any push or
+          gh call that names another owner/repo. Commands joined with &&, ;
+          or | are each checked.
+        steps:
+          - Write src/core/never/check.ts with a small shell word splitter (use shell-quote).
+          - Add one rule function per built-in rule.
+          - Return { ok: false, rule, reason } with a plain message.
+        files:
+          - src/core/never/check.ts
+          - package.json
+        proof:
+          - "test: test/core/never/check.test.ts has a table of at least 30 commands, allowed and refused, and checks each"
+      - id: HL-215
+        title: Add hydraloop push that refuses broken never-rules
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-214, HL-106]
+        what: >-
+          Agents with no hooks get the never-rules as text only. hydraloop
+          push gives them a safe way to push: it only pushes the current task
+          branch to origin, runs checkCommand on the git command it builds,
+          and refuses main, tags and force.
+        steps:
+          - Register the push command with an optional --branch.
+          - Refuse when the current branch is main or does not match the config's branch prefix.
+          - Run git push -u origin <branch> and retry network errors up to 4 times with backoff.
+        files:
+          - src/cli/commands/push.ts
+        proof:
+          - "test: test/cli/push.test.ts checks main is refused and a task branch builds the right git command"
+      - id: HL-216
+        title: Scan for real tokens before a commit
+        size: small
+        points: 2
+        priority: P2
+        needs: [HL-213]
+        what: >-
+          The rule "never put a real token in .env" needs a check by code.
+          Write scanSecrets(files) that looks for common token shapes
+          (ghp_, github_pat_, sk-, xoxb-, AKIA, long hex next to KEY or TOKEN)
+          in changed files. hydraloop push runs it on the diff and refuses
+          when it finds one.
+        steps:
+          - Write src/core/never/secrets.ts with a list of token patterns.
+          - Only scan added lines of the diff against origin/main.
+          - Allow obvious placeholders such as your-token-here and xxx.
+        files:
+          - src/core/never/secrets.ts
+        proof:
+          - "test: test/core/never/secrets.test.ts finds a fake ghp_ token and allows a placeholder"
+
+  - id: "2.5"
+    title: Task IDs, branch names and PR titles
+    sprint: 2
+    priority: P1
+    as_a: owner
+    i_want: every task to have a short ID like HR-031 that is used the same way everywhere
+    so_that: I can find a task's issue, branch, PR and spec folder from its ID
+    details: >-
+      The config sets id (HR) and branch (hr). A task's title is
+      "HR-031 - Title". Its branch is hr/031-short-slug. Its spec folder is
+      .hydraloop/specs/HR-031/. Its PR title is the same as the issue title.
+      The next free ID is one more than the highest ID found in any issue or
+      PR title in the repo, open or closed. hydraloop issue new uses it.
+    accept:
+      - parseTaskId("HR-031 - Add links") returns HR-031; a title with no ID returns null.
+      - The branch for HR-031 "Add a link checker" is hr/031-add-a-link-checker, at most 50 characters.
+      - nextFreeId reads issue and PR titles from GitHub and returns the highest number plus one.
+      - The spec folder path is built by one function used everywhere.
+    tasks:
+      - id: HL-217
+        title: Parse and format task IDs
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-201]
+        what: >-
+          Write parseTaskId(title, prefix) and formatTaskId(prefix, n). Numbers
+          are padded to 3 digits and grow past 999 with no padding change.
+          The prefix comes from config id.
+        steps:
+          - Write src/core/ids.ts with parseTaskId, formatTaskId and taskTitle(id, title).
+          - Accept "HR-031 - Title", "HR-031: Title" and "[HR-031] Title" when parsing; always write the first form.
+        files:
+          - src/core/ids.ts
+        proof:
+          - "test: test/core/ids.test.ts checks the three title forms and padding"
+      - id: HL-218
+        title: Build branch names, spec paths and PR titles
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-217]
+        what: >-
+          Write branchFor(config, id, title), specDir(id) and prTitle(issue).
+          The slug is lower case, ASCII only, words joined by -, cut at a word
+          boundary so the whole branch is at most 50 characters.
+        steps:
+          - Add the functions to src/core/ids.ts.
+          - Strip accents (for example Vietnamese letters) before making the slug.
+        files:
+          - src/core/ids.ts
+        proof:
+          - "test: test/core/ids.test.ts checks a long title, a title with accents and a title with symbols"
+      - id: HL-219
+        title: Find the next free task ID from GitHub
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-218]
+        what: >-
+          Write nextFreeId(gh, config) that lists every issue and PR in the
+          repo (open and closed, through the GitHub client interface), parses
+          the IDs, and returns the highest number plus one. Use the fake
+          GitHub in tests. Two runs never number at the same time because of
+          the lock, so no extra locking is needed here.
+        steps:
+          - Write src/core/next-id.ts against the GitHubClient interface from E3.
+          - Use the search-free list call with state all and paginate.
+          - Return formatTaskId(prefix, max + 1), or 001 when none exist.
+        files:
+          - src/core/next-id.ts
+        proof:
+          - "test: test/core/next-id.test.ts uses a fake with HR-007 and HR-031 and gets HR-032"

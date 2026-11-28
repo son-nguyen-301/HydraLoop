@@ -1,0 +1,550 @@
+id: E8
+title: Memory
+release: v0.4.0
+priority: P1
+area: memory
+goal: >-
+  Give HydraLoop its own memory in each repo, copied from hydra-claude. A run
+  recalls before it acts and learns before it merges. Fresh reviewers get the
+  same entries as the builder.
+why: >-
+  Today a run reads memory only when its prompt says so, and a fresh reviewer
+  gets none at all. So the same review finding comes back, and the owner is
+  asked the same question twice. Memory in the repo works in cloud runs too,
+  and one file per entry means two PRs never conflict on it. Moving the
+  hydra-claude skills in lets the owner turn hydra-claude off.
+scope_in:
+  - The store in .hydraloop/memory/, one file per entry, with front matter and an archive.
+  - hydraloop recall with scope, anchor, file and question matching, and stale answers.
+  - hydraloop learn with the task PR or a memory-only PR, at most 3 entries per run.
+  - Claude Code hooks for the index at session start and matching entries on prompts and tool calls.
+  - The learn, seed-memory and enhance-prompt skills, hydraloop memory seed, and import from .claude/memory/plugin/.
+scope_out:
+  - Principles and the rules pack (E9). Memory holds lessons and traps; principles hold how code is written.
+  - Routing patterns that change the model choice (E14). They use this store but the logic is there.
+  - Memory hooks for agents other than Claude Code (E13). They call hydraloop recall as a runbook step.
+done_when:
+  - A run on a repo with entries lists the matching entries after Pick and names each one it applies.
+  - A reviewer brief holds the same entries as the builder's.
+  - The owner's answer to an Ask owner question is saved and reused, not asked again, until it is stale.
+  - A memory-only PR merges at once and does not count toward the daily limit.
+  - A repo with .claude/memory/plugin/ is imported into .hydraloop/memory/ with one file per entry.
+stories:
+  - id: "8.1"
+    title: Memory store with one file per entry
+    sprint: 8
+    priority: P1
+    as_a: run
+    i_want: memory stored as one small file per entry, in a folder per area
+    so_that: two PRs that each learn something never conflict, and cloud runs have the memory too
+    details: >-
+      Memory lives in .hydraloop/memory/ in the repo. Each entry is one file
+      in a folder per area, for example deploy/health-check-timeout.md. An
+      entry is a pattern (what to do and why) or a saved answer from the
+      owner (type qa, with captured, freshness and anchor files). There is no
+      stored index file: the core builds the index from the entry files each
+      time it reads, the same way it builds the queue. archive/ holds
+      replaced entries and recall never reads it.
+    accept:
+      - Each entry file has front matter with type (pattern or qa), title, scope (list of paths or globs), anchor (files), captured (date) and freshness (days, qa only).
+      - The body has "What to do" and "Why" for a pattern, and "Question" and "Answer" for a qa.
+      - hydraloop memory list prints the index built from the files, grouped by area.
+      - hydraloop memory check reports every file with a bad format and exits non-zero.
+      - Files under archive/ never show in the index.
+    tasks:
+      - id: HL-801
+        title: Define the entry format and its parser
+        size: feature
+        points: 3
+        priority: P1
+        what: >-
+          Write the memory entry type and parseEntry(path, text). Front
+          matter: type, title, scope, anchor, captured, freshness (qa only),
+          source (run ID or owner). Body sections: What to do and Why for a
+          pattern; Question and Answer for a qa. The area is the folder name.
+          Return clear errors for missing keys and bad dates.
+        steps:
+          - Use a YAML front matter parser already in the deps, or add yaml.
+          - Write the TypeScript type and a zod schema for the front matter.
+          - Read the body sections by heading.
+          - Return { entry, errors } so check and list can share it.
+        files:
+          - src/core/memory/entry.ts
+          - docs/memory.md
+        notes: >-
+          Uses the same YAML library as the config loader from E2 (story 2.1).
+        proof:
+          - "test: test/core/memory/entry.test.ts parses a pattern and a qa, and reports a missing title and a bad date"
+      - id: HL-802
+        title: Build the index from the entry files
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-801]
+        what: >-
+          Write loadIndex(dir). It walks .hydraloop/memory/, skips archive/,
+          parses each .md file, and returns the entries with their area and
+          path. It never writes an index file. Bad files are returned in an
+          errors list, not thrown, so one bad file does not hide the rest.
+        steps:
+          - Walk the folder with a stable sort by area then file name.
+          - Skip archive/ and any file starting with a dot.
+          - Read the dir path from memory.dir in the config (default .hydraloop/memory).
+        files:
+          - src/core/memory/index.ts
+        proof:
+          - "test: test/core/memory/index.test.ts loads a fixture folder, skips archive/ and lists one bad file"
+      - id: HL-803
+        title: Add hydraloop memory list and memory check
+        size: small
+        points: 2
+        priority: P2
+        needs: [HL-802]
+        what: >-
+          Add two commands. memory list prints the index grouped by area: one
+          line per entry with type, title and path. memory check prints every
+          bad file with its errors and exits non-zero if there is one. The
+          core uses check before it merges a memory-only PR.
+        steps:
+          - Register both commands in the CLI and the MCP server.
+          - Support --json for both.
+          - Add memory check to this repo's CI as an example.
+        files:
+          - src/cli/commands/memory.ts
+        proof:
+          - "command: hydraloop memory check on a fixture with one bad file exits 1 and names the file"
+          - "test: test/cli/memory-list.test.ts checks the grouped text output"
+      - id: HL-804
+        title: Archive a replaced entry
+        size: small
+        points: 1
+        priority: P2
+        needs: [HL-802]
+        what: >-
+          Write archiveEntry(path, replacedBy). It moves the file to
+          archive/<area>/<slug>-<date>.md and adds replaced_by to its front
+          matter. learn uses it when a new answer replaces an old one, so the
+          history stays but recall never sees the old entry.
+        steps:
+          - Move with git mv semantics so history follows the file.
+          - Add replaced_by and archived dates to the front matter.
+        files:
+          - src/core/memory/archive.ts
+        proof:
+          - "test: test/core/memory/archive.test.ts moves a file and checks loadIndex no longer returns it"
+
+  - id: "8.2"
+    title: Recall before acting
+    sprint: 8
+    priority: P1
+    as_a: builder or reviewer
+    i_want: the memory entries that match my task, before I start
+    so_that: I start with the known traps and conventions, and the owner is not asked the same thing twice
+    details: >-
+      hydraloop recall returns the entries that match a task, a file list or a
+      question. It runs after Pick (entries whose scope or anchor files match
+      the issue and the files the task touches), before any Ask owner (a
+      saved answer to the same question), in each review round (the same
+      entries pasted into the brief), and before a new D-entry (entries in
+      that area plus draft decisions in open PRs, shown as pending). A saved
+      answer past its freshness, or with anchor files changed since it was
+      captured, is stale and shown as "still true?". When the code and an
+      entry disagree, the code wins and the run reports the stale entry. The
+      agent names every entry it applies.
+    accept:
+      - hydraloop recall --task <ID> returns entries whose scope matches the task's planned files or whose anchor files are among them.
+      - hydraloop recall --question "<text>" returns qa entries with a close question.
+      - A qa entry past captured plus freshness, or whose anchor files have a commit after captured, is marked stale.
+      - The output tells the agent to name each entry it applies, in the form "Applying saved pattern <title> from <area>".
+      - hydraloop recall --decisions <area> lists draft decisions in open PRs as "pending in PR #n".
+    tasks:
+      - id: HL-805
+        title: Match entries by scope, anchor and files
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-802]
+        what: >-
+          Write matchEntries(index, { files, area, text }). An entry matches
+          when a scope glob matches a file, an anchor file is in the list, or
+          its area is named. Rank by number of hits, then by newest captured.
+          Cap at 10 entries so the brief stays small.
+        steps:
+          - Use picomatch (or minimatch) for scope globs.
+          - Score scope hits, anchor hits and area hits.
+          - Return the entries with the reason each one matched.
+        files:
+          - src/core/memory/match.ts
+        proof:
+          - "test: test/core/memory/match.test.ts covers a scope hit, an anchor hit, ranking and the cap"
+      - id: HL-806
+        title: Mark stale saved answers
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-801]
+        what: >-
+          Write isStale(entry, git). A qa entry is stale when today is after
+          captured plus freshness days, or when any anchor file has a commit
+          newer than captured (git log -1 --format=%cI -- <anchors>). A stale
+          entry is returned with stale true and the reason, so the agent asks
+          "still true?" instead of using it.
+        steps:
+          - Read the last commit time of the anchor files with one git call.
+          - Use an injected clock so tests do not depend on today.
+          - Patterns are never stale by date; only by anchor change.
+        files:
+          - src/core/memory/stale.ts
+        proof:
+          - "test: test/core/memory/stale.test.ts covers a fresh entry, an expired one and one with a changed anchor"
+      - id: HL-807
+        title: Match a question to saved answers
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-805]
+        what: >-
+          Write matchQuestion(index, text). Normalise both questions (lower
+          case, no punctuation, drop common words) and score the word overlap.
+          Return qa entries above a fixed score. hydraloop ask calls it first:
+          a fresh match is reused and named in the PR; a stale match is shown
+          to the owner as "Last time you said X. Still true?".
+        steps:
+          - Write the normaliser and a simple overlap score.
+          - Pick a score cut-off from a small set of test questions.
+          - Wire the check into hydraloop ask before it posts.
+        files:
+          - src/core/memory/question.ts
+          - src/core/loop/ask.ts
+        notes: >-
+          Changes hydraloop ask from E5 (story 5.6).
+        proof:
+          - "test: test/core/memory/question.test.ts matches a reworded question and skips an unrelated one"
+      - id: HL-808
+        title: Add hydraloop recall and put entries in every brief
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-805, HL-806, HL-807]
+        what: >-
+          Add hydraloop recall with --task, --files, --question and --decisions.
+          It prints each entry with its reason, marks stale ones, and ends with
+          the naming rule. The review brief (code and shape stages) gets the
+          same entries as the builder. --decisions also lists draft decisions
+          from open PRs' .hydraloop/specs/<ID>/decisions.md as pending.
+        steps:
+          - Register the command in the CLI and the MCP server.
+          - Add recall output to the run plan after Pick.
+          - Add the entries to the code review brief and the stage review brief.
+          - Read draft decisions from open task PR branches through the GitHub contents API.
+        files:
+          - src/core/memory/recall.ts
+          - src/cli/commands/recall.ts
+          - src/core/shape/brief.ts
+        notes: >-
+          The code review brief comes from E5 (story 5.7). Draft decisions come from E5 (story 5.8).
+        proof:
+          - "test: test/core/memory/recall.test.ts checks the task match, the naming rule text and pending decisions"
+          - "run: a review brief for a sample task holds the same entries as the builder's plan"
+
+  - id: "8.3"
+    title: Learn before the merge
+    sprint: 8
+    priority: P1
+    as_a: owner
+    i_want: each run to save what it learned, in the right place
+    so_that: lessons reach every later run, and I can review or revert them like code
+    details: >-
+      In Learn (phase 15), before the merge, the agent writes what the run
+      taught: a review finding that came back, a correction the owner wrote
+      in the PR, the owner's answer to an Ask owner question, or a step that
+      worked after a failure. One entry per lesson, at most 3 per run. A
+      lesson from the task's own work rides the task PR, so the reviewer
+      checks it with the code. The owner's answers, lessons from a parked PR
+      or a PR that will not merge, and lessons found after a merge go into a
+      memory-only PR. That PR may change only files under .hydraloop/memory/.
+      The core checks the entry format and merges it at once. It does not
+      count toward the daily limit.
+    accept:
+      - hydraloop learn writes one entry file from the given fields and refuses a 4th entry in one run.
+      - With --pr task, the entry is committed to the task branch.
+      - With --pr memory, the core opens a PR on a memory/ branch, runs memory check, and merges it.
+      - The core refuses to merge a memory-only PR that changes any file outside .hydraloop/memory/.
+      - Memory-only merges do not count toward the daily limit.
+      - A new qa entry for the same question archives the old one.
+    tasks:
+      - id: HL-809
+        title: Write an entry file from learn fields
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-801]
+        what: >-
+          Write writeEntry(fields). It takes type, area, title, scope, anchor,
+          what or question, why or answer, and the run ID, makes a slug from
+          the title, refuses a slug that already exists unless it is a qa
+          replace, and writes the file in the entry format.
+        steps:
+          - Make the slug from the title (lower case, dashes, max 60 chars).
+          - Fill captured with today and freshness with 365 days for qa unless given.
+          - Run parseEntry on the result so a bad entry is never written.
+        files:
+          - src/core/memory/write.ts
+        proof:
+          - "test: test/core/memory/write.test.ts writes a pattern and a qa and refuses a duplicate slug"
+      - id: HL-810
+        title: Add hydraloop learn with the per-run limit
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-809, HL-804]
+        what: >-
+          Add hydraloop learn. It takes the fields as options or as JSON on
+          stdin, counts entries already learned in this run (by run ID in the
+          PR's learn markers), refuses a 4th, writes the entry, and either
+          commits it to the task branch (--pr task) or hands it to the
+          memory-only PR flow (--pr memory). A qa that replaces an older one
+          archives the old file.
+        steps:
+          - Post <!-- hydraloop:learned run=... entry=<path> --> for each entry.
+          - Count markers for the current run ID to enforce the limit of 3.
+          - Commit on the task branch with message "<ID> learn: <title>".
+        files:
+          - src/core/memory/learn.ts
+          - src/cli/commands/learn.ts
+        proof:
+          - "test: test/core/memory/learn.test.ts checks the task PR path, the limit and the qa replace"
+      - id: HL-811
+        title: Open and merge memory-only PRs
+        size: feature
+        points: 5
+        priority: P1
+        needs: [HL-810, HL-803]
+        what: >-
+          Write the memory-only PR flow. The core makes a branch
+          memory/<run ID>, commits the entry files, opens a PR titled
+          "memory: <titles>", checks that every changed file is under
+          .hydraloop/memory/, runs memory check on the branch, and merges at
+          once. It does not add loop-go and does not count toward the daily
+          limit. The owner can revert it like any PR.
+        steps:
+          - Refuse the merge if any file outside .hydraloop/memory/ changed.
+          - Run the format check on the branch content, not the local folder.
+          - Mark the PR with <!-- hydraloop:memory-only run=... --> so the daily count skips it.
+          - Make the daily count in hydraloop chain skip PRs with this marker.
+        files:
+          - src/core/memory/memory-pr.ts
+          - src/core/loop/limits.ts
+        notes: >-
+          Uses PR open and merge from E3 (story 3.3) and the daily limit from E5 (story 5.9).
+        proof:
+          - "test: test/core/memory/memory-pr.test.ts merges a good PR, refuses one with an outside file, and checks the daily count"
+      - id: HL-812
+        title: Write the learn step in the runbook
+        size: small
+        points: 1
+        priority: P2
+        needs: [HL-810]
+        what: >-
+          Add the Learn phase to the runbook: what counts as a lesson (a
+          finding that came back, an owner correction, an owner answer, a step
+          that worked after a failure), what does not (one-off facts about
+          this task), where each kind goes (task PR or memory-only PR), and the
+          limit of 3.
+        files:
+          - runbook/LOOP.md
+        notes: >-
+          The runbook itself comes from E5 (story 5.1).
+        proof:
+          - "run: the reviewer checks the runbook text against the Memory section of the design doc"
+
+  - id: "8.4"
+    title: Claude Code memory hooks
+    sprint: 8
+    priority: P2
+    as_a: Claude Code session working in a repo
+    i_want: the memory index at session start and matching entries when I touch an area
+    so_that: I use memory even when nobody tells me to call recall
+    details: >-
+      The Claude Code adapter adds hooks like hydra-claude. At session start
+      a hook prints the memory index (area, type and title of each entry).
+      When a prompt or a tool call touches an area (a file path in an Edit,
+      Write or Read call, or words that match an area), a hook prints the
+      matching entries. Other agents call hydraloop recall as a runbook step
+      or through the recall MCP tool.
+    accept:
+      - The plugin's hooks.json has a SessionStart hook that prints the index as additional context.
+      - A UserPromptSubmit hook prints matching entries for the prompt words.
+      - A PreToolUse hook on Edit, Write and Read prints entries whose scope matches the file path.
+      - The same entry is not printed twice in one session.
+      - Hooks finish in under 1 second on a repo with 200 entries.
+    tasks:
+      - id: HL-813
+        title: Add hydraloop memory hook commands
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-805]
+        what: >-
+          Add hydraloop memory hook session-start, hook prompt and hook tool.
+          Each reads the hook JSON from stdin in the Claude Code hook format,
+          finds the entries (index, prompt match or file path match), and
+          prints the hook JSON with additionalContext. A small state file in
+          the temp folder, keyed by session ID, stops repeats.
+        steps:
+          - Parse the stdin JSON for session_id, prompt and tool_input.file_path.
+          - Reuse matchEntries for paths and a word match on areas and titles for prompts.
+          - Print nothing when there is no match, so the hook adds no noise.
+          - Keep the index load fast; cache by folder mtime.
+        files:
+          - src/adapters/claude-code/memory-hooks.ts
+          - src/cli/commands/memory.ts
+        proof:
+          - "test: test/adapters/claude-code/memory-hooks.test.ts feeds sample hook JSON and checks the output and no repeats"
+          - "command: time hydraloop memory hook session-start < fixture.json finishes under 1 second with 200 entries"
+      - id: HL-814
+        title: Register the memory hooks in the Claude Code plugin
+        size: small
+        points: 1
+        priority: P2
+        needs: [HL-813]
+        what: >-
+          Add the three hooks to the plugin's hooks.json, calling the hydraloop
+          memory hook commands. Mention in the plugin README how to turn them
+          off.
+        files:
+          - plugins/claude-code/hooks/hooks.json
+          - plugins/claude-code/README.md
+        notes: >-
+          The plugin itself comes from E10 (story 10.2).
+        proof:
+          - "run: start Claude Code with the plugin in a repo with entries and see the index at session start"
+
+      - id: HL-815
+        title: Turn the hooks off when hydra-claude is still on
+        size: small
+        points: 1
+        priority: P2
+        needs: [HL-813]
+        what: >-
+          If the hydra-claude plugin is still on in the same session, both
+          plugins would print memory twice. The HydraLoop hooks check for
+          .claude/memory/plugin/ and an enabled hydra-claude plugin, and print
+          one warning line at session start instead of the index, telling the
+          owner to run hydraloop memory import and turn hydra-claude off.
+        steps:
+          - Detect the old store folder and the hydra-claude entry in the Claude Code settings files.
+          - Print the warning once per session and skip the other hooks.
+          - Add HYDRALOOP_MEMORY_HOOKS=off as a way to turn the hooks off by hand.
+        files:
+          - src/adapters/claude-code/memory-hooks.ts
+        proof:
+          - "test: test/adapters/claude-code/memory-hooks-conflict.test.ts prints the warning when the old store exists"
+
+  - id: "8.5"
+    title: Port hydra-claude into HydraLoop
+    sprint: 8
+    priority: P2
+    as_a: owner
+    i_want: the learn, seed-memory and enhance-prompt skills inside HydraLoop
+    so_that: I can turn hydra-claude off and keep one memory system
+    details: >-
+      The skills learn, seed-memory and enhance-prompt move from hydra-claude
+      into the HydraLoop Claude Code plugin, using .hydraloop/memory/ instead
+      of .claude/memory/plugin/. enhance-prompt stays manual: it runs only
+      when the user types it. hydraloop memory seed scans a repo and writes
+      the first entries. hydraloop memory import splits an existing
+      .claude/memory/plugin/ store (topic files with many entries) into one
+      file per entry.
+    accept:
+      - The plugin has skills hydraloop:learn, hydraloop:seed-memory and hydraloop:enhance-prompt.
+      - enhance-prompt's description says it runs only when the user types it.
+      - hydraloop memory seed writes entries for the build, test and lint commands and the main folders, with no more than 10 entries.
+      - hydraloop memory import turns each entry in a topic file into its own file, keeps qa fields, and skips archive/.
+      - After import, the entry count in .hydraloop/memory/ equals the entry count in the old store.
+    tasks:
+      - id: HL-816
+        title: Import .claude/memory/plugin/ into one file per entry
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-809]
+        what: >-
+          Add hydraloop memory import. It reads each topic file in
+          .claude/memory/plugin/ (not archive/), splits it into entries by
+          heading, maps the hydra-claude fields (type qa, captured, freshness,
+          anchor) to the HydraLoop format, and writes one file per entry under
+          an area named after the topic file. It prints a count per area.
+        steps:
+          - Write a parser for the hydra-claude topic file format.
+          - Map each entry with writeEntry so the output is always valid.
+          - Print a table of topic file, entries found, entries written.
+          - Leave the old store in place; repo setup deletes it later in its PR.
+        files:
+          - src/core/memory/import.ts
+          - src/cli/commands/memory.ts
+        notes: >-
+          Repo setup (E11, story 11.5) calls this when it moves the old files.
+        proof:
+          - "test: test/core/memory/import.test.ts imports a fixture store with 2 topic files and checks the counts"
+      - id: HL-817
+        title: Add hydraloop memory seed
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-809]
+        what: >-
+          Add hydraloop memory seed for a repo with no memory. It reads the
+          package scripts, the CI config and the top folders, and writes a
+          few pattern entries: how to build, test and lint, and what each main
+          folder holds. Facts that need judgment are left to the seed-memory
+          skill, which the agent runs after this.
+        steps:
+          - Read package.json scripts, Makefile targets and CI job steps.
+          - Write at most 10 entries, under areas build and layout.
+          - Do nothing and say so when .hydraloop/memory/ already has entries.
+        files:
+          - src/core/memory/seed.ts
+          - src/cli/commands/memory.ts
+        proof:
+          - "test: test/core/memory/seed.test.ts seeds a fixture repo and checks the entries and the 10 cap"
+      - id: HL-818
+        title: Port the learn, seed-memory and enhance-prompt skills
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-810, HL-817]
+        what: >-
+          Copy the three skills into plugins/claude-code/skills/ and change
+          them to use HydraLoop: learn calls hydraloop learn, seed-memory calls
+          hydraloop memory seed and then adds entries from reading the code,
+          and enhance-prompt reads entries through hydraloop recall. Keep
+          enhance-prompt manual only.
+        steps:
+          - Write SKILL.md for each skill with the new paths and commands.
+          - Remove every mention of .claude/memory/plugin/ from them.
+          - Mark enhance-prompt "invoke only when the user types it" in its description.
+        files:
+          - plugins/claude-code/skills/learn/SKILL.md
+          - plugins/claude-code/skills/seed-memory/SKILL.md
+          - plugins/claude-code/skills/enhance-prompt/SKILL.md
+        notes: >-
+          The plugin folder comes from E10 (story 10.2).
+        proof:
+          - "command: grep -r 'claude/memory/plugin' plugins/claude-code/skills prints nothing"
+          - "run: run /hydraloop:learn in a test repo and see a new file in .hydraloop/memory/"
+      - id: HL-819
+        title: Write docs/memory.md and the hydra-claude switch-off steps
+        size: small
+        points: 1
+        priority: P3
+        needs: [HL-816, HL-818]
+        what: >-
+          Finish docs/memory.md: the entry format, areas, recall moments, the
+          stale rules, learn and the memory-only PR, the hooks, and the steps
+          to move a repo from hydra-claude (import, check, remove the
+          "Memory (hydra-claude)" section, turn the old plugin off).
+        files:
+          - docs/memory.md
+        proof:
+          - "run: the owner follows the switch-off steps on a test repo"

@@ -1,0 +1,83 @@
+# HydraLoop project plan: the project, releases and sprints.
+# Epics, stories and tasks live in planning/epics/E*.yaml.
+# The "Sync planning" workflow turns these files into GitHub labels,
+# milestones (sprints), draft releases, issues and the project board.
+
+project:
+  title: HydraLoop
+  key: HL                       # task IDs: HL-101, HL-102, ...
+  description: >-
+    HydraLoop turns the task runner flow into one plugin that works in any
+    coding agent. A small core (a CLI and an MCP server) does the fixed steps:
+    lock, pick, label, merge, chain. The agent does only the thinking steps:
+    build, triage and review.
+  design_doc: https://claude.ai/code/artifact/a14891a2-9485-4b29-bf29-a4291b30ccc4
+  playbook: https://claude.ai/artifact/6taQa3aZewDqoNXK8ssmwT
+  # Board columns (the Status field of the GitHub Project).
+  statuses: [Backlog, Ready, In progress, In review, Done]
+
+# Each sprint is 2 weeks, Monday to Friday of the next week.
+# A sprint becomes a GitHub milestone with this title and due date.
+sprints:
+  - { number: 1,  start: 2026-11-30, end: 2026-12-11, goal: "The repo builds and tests in CI. The CLI runs. Config files load and markers parse." }
+  - { number: 2,  start: 2026-12-14, end: 2026-12-25, goal: "The core talks to GitHub through REST only, with a fake GitHub for tests. The package can be published." }
+  - { number: 3,  start: 2026-12-28, end: 2027-01-08, goal: "hydraloop queue prints the live order. hydraloop run locks, picks and prints the plan. The MCP server serves the commands." }
+  - { number: 4,  start: 2027-01-11, end: 2027-01-22, goal: "A run can open a task PR, triage, ask the owner, review in rounds and land a PR." }
+  - { number: 5,  start: 2027-01-25, end: 2027-02-05, goal: "The chain runs by itself in Claude Code cloud: chain, sweep, summary, plugin, hooks and the routine trigger." }
+  - { number: 6,  start: 2027-02-08, end: 2027-02-19, goal: "Shape turns an issue into a reviewed spec, plan and test spec, with approvers and park." }
+  - { number: 7,  start: 2027-02-22, end: 2027-03-05, goal: "Every acceptance item has evidence. Prove runs the app. Verify runs smoke proofs after merge." }
+  - { number: 8,  start: 2027-03-08, end: 2027-03-19, goal: "Runs recall before they act and learn before they merge. hydra-claude skills move into HydraLoop." }
+  - { number: 9,  start: 2027-03-22, end: 2027-04-02, goal: "Every role gets the same rules pack. Each repo has its own principles." }
+  - { number: 10, start: 2027-04-05, end: 2027-04-16, goal: "init --global, repo init (config, checks, labels) and doctor work on a real repo." }
+  - { number: 11, start: 2027-04-19, end: 2027-04-30, goal: "init moves the old runner files and opens the setup PR. Hydrakit runs on HydraLoop." }
+  - { number: 12, start: 2027-05-03, end: 2027-05-14, goal: "All 9 task runners run on HydraLoop. The sweep is on everywhere. Old prompts are gone." }
+  - { number: 13, start: 2027-05-17, end: 2027-05-28, goal: "The core picks the model for each step: doer, advisor, escalation and fallback, with stats." }
+  - { number: 14, start: 2027-05-31, end: 2027-06-11, goal: "Codex, Gemini CLI and Antigravity can run HydraLoop. GitHub Actions and local triggers work." }
+
+# Each release becomes a draft GitHub release (no tag is pushed) and a
+# release:<version> label. "target" is the last day of its last sprint.
+releases:
+  - version: v0.1.0
+    name: Core foundation
+    target: 2027-01-08
+    goal: The core CLI, config, GitHub REST layer and the live task queue. No loop yet.
+  - version: v0.2.0
+    name: Main loop in Claude Code
+    target: 2027-02-05
+    goal: One run takes one task from pick to merge and chains the next run, in Claude Code cloud.
+  - version: v0.3.0
+    name: Shape and prove
+    target: 2027-03-05
+    goal: Tasks get a reviewed design, spec, plan and test spec before code, and evidence before merge.
+  - version: v0.4.0
+    name: Memory, rules and principles
+    target: 2027-04-02
+    goal: Runs recall and learn. Every role gets the same rules pack.
+  - version: v0.5.0
+    name: Setup and Hydrakit pilot
+    target: 2027-04-30
+    goal: hydraloop init sets up a repo end to end. Hydrakit moves to HydraLoop.
+  - version: v1.0.0
+    name: All runners on HydraLoop
+    target: 2027-05-14
+    goal: The 9 task runners run on HydraLoop. The copied prompts and hydra-claude are retired.
+  - version: v1.1.0
+    name: Any agent, any model
+    target: 2027-06-11
+    goal: Model routing, cross-agent review, and adapters for Codex, Gemini CLI and Antigravity.
+
+# Areas group work by part of the system. Each becomes an area:<name> label.
+areas:
+  infra: Repo, build, CI and packaging
+  config: Config files, never-rules, markers and IDs
+  github: The GitHub REST layer
+  queue: The task list and its order
+  loop: The main loop steps
+  shape: Investigate, design, spec, plan, test spec
+  prove: Proofs, evidence and verify
+  memory: Memory store, recall and learn
+  rules: Rules pack and principles
+  adapters: Agent adapters, MCP server and triggers
+  setup: init, doctor, sync and upgrade
+  migration: Moving the current runners
+  routing: Model routing

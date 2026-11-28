@@ -1,0 +1,1090 @@
+id: E5
+title: Main loop
+release: v0.2.0
+priority: P0
+area: loop
+goal: >-
+  One run takes exactly one task from pick to merge, and the merge starts
+  the next run. The core does every step that has one right answer: wake,
+  lock, pick, open the PR, number issues, ask, land, chain and sweep. The
+  agent does only the steps that need judgment: build, triage and review.
+why: >-
+  Today the model does fixed work on every run: clearing labels, the lock
+  math, the daily count and the merge call. It spends tokens on them and
+  can get them wrong. The runner prompt is copied 9 times with small
+  changes, and a failed run stops the chain for good (Crypto Auto Trade has
+  not run since 2026-11-22). Moving the fixed steps into the core and adding
+  a sweep fixes all three.
+scope_in:
+  - The runbook v1 (the agent instructions for the thinking steps), shipped and versioned in the package.
+  - hydraloop run (phases 1 to 4) and the plan it prints.
+  - hydraloop claim, pr open, issue new, ask, review, land, chain, pause, resume, kick, sweep.
+  - The run summary and alerts through agent-push, ntfy and Telegram.
+  - The sweep workflow that runs on a GitHub Actions cron with no model.
+scope_out:
+  - Shape stages (design, spec, plan, test spec) and park. Those are E6.
+  - Prove and verify with evidence. Those are E7. This epic only leaves the hook points.
+  - Memory recall and learn (E8) and the rules pack (E9). This epic passes an empty pack until they exist.
+  - Agent adapters. The Claude Code adapter is E10.
+done_when:
+  - On a test repo, one run picks a ready task issue, opens a draft PR, gets reviewed, lands, and adds loop-go so the next run starts.
+  - Each of the 8 no-merge endings (lock held, nothing ready, Ask owner, owner-merge path, daily limit, sprint end, failed verify, crash) stops the chain and says why in one line.
+  - hydraloop sweep restarts a chain that stopped with no reason, and does nothing when the stop has a reason.
+  - Every step the core does writes its marker with the run ID.
+stories:
+  - id: "5.1"
+    title: Runbook v1 shipped in the package with a version
+    sprint: 3
+    priority: P0
+    as_a: owner
+    i_want: one runbook that ships inside the plugin with a version number
+    so_that: a fix to the runbook reaches every repo through hydraloop upgrade, not by copying head/LOOP.md
+    details: >-
+      Today each repo has its own copy of head/LOOP.md, so a fix in one repo
+      does not reach the others. The runbook becomes a set of markdown files
+      under runbook/ in the package. It holds only the agent's part: how to
+      investigate, build, triage and review, and when to call which core
+      command. hydraloop.yaml pins the version with runbook: 1.0. A repo can
+      add its own lines in .hydraloop/LOOP.local.md, which the core appends
+      after the pinned runbook. The local file can add steps but never remove
+      a never-rule.
+    accept:
+      - runbook/1.0/ exists in the package and is listed in package.json files.
+      - hydraloop run loads the version named in hydraloop.yaml and fails with CONFIG_INVALID when that version is not in the package.
+      - .hydraloop/LOOP.local.md, when present, is added after the runbook in the plan.
+      - The runbook names a core command for every fixed step, and never tells the agent to do a fixed step itself.
+    tasks:
+      - id: HL-501
+        title: Write runbook v1.0 from the playbook
+        size: feature
+        points: 5
+        priority: P0
+        what: >-
+          Turn the Event-driven task runner playbook into runbook/1.0/LOOP.md.
+          Keep only the thinking steps (investigate, build, triage, review
+          fixes, summary). Replace every fixed step with the core command that
+          does it now (claim, pr open, issue new, ask, review, land, chain).
+          Keep the triage rules from the playbook: blocker, small fix, or
+          backlog issue.
+        steps:
+          - Read the playbook and list every step it has.
+          - Mark each step as fixed (core) or thinking (agent), using the phase table in the design doc.
+          - Write LOOP.md with one section per phase, in phase order, each naming the command to call.
+          - Add the Ask owner rules, the triage rules and the 3-issue limit in plain words.
+          - Add a front matter block with version 1.0 and the date.
+        files:
+          - runbook/1.0/LOOP.md
+        proof:
+          - "run: the reviewer checks every phase in the design doc table has a section in LOOP.md"
+          - "command: grep -c 'hydraloop ' runbook/1.0/LOOP.md shows every core command from the commands table"
+      - id: HL-502
+        title: Load the pinned runbook and LOOP.local.md
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-501]
+        what: >-
+          Add src/core/runbook.ts with loadRunbook(config, repoDir). It reads
+          the version from the runbook key in hydraloop.yaml, loads
+          runbook/<version>/LOOP.md from the package folder, and appends
+          .hydraloop/LOOP.local.md if the repo has it, under a heading
+          "Repo additions".
+        steps:
+          - Find the package root from import.meta.url so it works from npx.
+          - Return { version, text, localAdded } from loadRunbook.
+          - Throw HydraError CONFIG_INVALID with the list of shipped versions when the pinned one is missing.
+          - Cap LOOP.local.md at 200 lines and warn when it is longer.
+        files:
+          - src/core/runbook.ts
+          - test/core/runbook.test.ts
+        proof:
+          - "test: test/core/runbook.test.ts loads 1.0, appends a local file, and fails on version 9.9"
+        notes: Uses the hydraloop.yaml loader from E2.
+      - id: HL-503
+        title: Ship the runbook in the package and list its versions
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-502, HL-111]
+        what: >-
+          Make sure runbook/ is packed and add hydraloop runbook --list and
+          hydraloop runbook --show <version> so the owner and doctor can see
+          which versions ship with this package.
+        steps:
+          - Add runbook to the package.json files field.
+          - Register the runbook command with --list and --show options.
+          - Add a check to pack:check that the tarball has runbook/1.0/LOOP.md.
+        files:
+          - package.json
+          - src/cli/commands/runbook.ts
+          - scripts/pack-check.sh
+        proof:
+          - "command: hydraloop runbook --list --json prints [\"1.0\"]"
+          - "command: npm run pack:check passes and lists runbook/1.0/LOOP.md in the tarball"
+
+  - id: "5.2"
+    title: "hydraloop run: wake, connect, clear and lock, pick, then print the plan"
+    sprint: 3
+    priority: P0
+    as_a: agent started by a trigger
+    i_want: one command that does phases 1 to 4 and tells me what to do next
+    so_that: I spend no tokens on fixed steps and the trigger prompt shrinks to three lines
+    details: >-
+      hydraloop run is the first command of every run. Phase 1 (wake) reads
+      what started the run: loop-go on a PR, Run now, the sweep, or a GitHub
+      Actions job. Phase 2 (connect) fetches origin/main, loads
+      hydraloop.yaml and the pinned runbook. Phase 3 (clear and lock) removes
+      loop-go from every PR, reads claims, and ends with one line when another
+      run was active in the last 90 minutes or the repo is paused. Phase 4
+      (pick) takes an open task PR first, then the first ready issue in the
+      order from the queue module. It prints a plan: the task, its stage, the
+      runbook text and the next command to call.
+    accept:
+      - hydraloop run prints a plan with the task ID, issue number, open PR (if any), stage and the runbook.
+      - It removes loop-go from every open PR before it picks.
+      - paused true in hydraloop.yaml ends the run at phase 3 with exit code PAUSED.
+      - A fresh claim from another run ends the run with LOCK_HELD and one line.
+      - No ready task ends the run with NOTHING_READY and sends an alert.
+      - --json prints the same plan as one JSON object.
+    tasks:
+      - id: HL-504
+        title: Read the wake reason
+        size: small
+        points: 2
+        priority: P1
+        what: >-
+          Add src/core/run/wake.ts. It reads the event that started the run
+          from env and arguments: --event-path (the GitHub event JSON), a PR
+          number with loop-go, a sweep flag, or none (Run now). It returns
+          { reason, prNumber? } for the plan and the summary. The event text is
+          only a wake-up; the core never takes instructions from it.
+        steps:
+          - Support GITHUB_EVENT_PATH for GitHub Actions and --pr <n> for routines.
+          - Map each case to a reason enum: label, run-now, sweep, actions.
+          - Ignore the PR title and body of the event; keep only numbers and label names.
+        files:
+          - src/core/run/wake.ts
+          - test/core/run/wake.test.ts
+        proof:
+          - "test: test/core/run/wake.test.ts covers label, run-now, sweep and actions events"
+      - id: HL-505
+        title: "Connect: fetch origin/main and load the config and runbook"
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-502]
+        what: >-
+          Add src/core/run/connect.ts. In the repo folder it runs git fetch
+          origin main, checks that the work tree is clean, loads hydraloop.yaml
+          and the pinned runbook. In Claude cloud the adapter attaches and
+          clones the repo before this step; the core only checks that the
+          folder is a clone of the configured repo.
+        steps:
+          - Run git fetch origin main with a 60 second timeout.
+          - Check git remote get-url origin matches repo in hydraloop.yaml.
+          - Load the config and runbook and return them in a RunContext object.
+          - Fail with a clear one-line error when the folder is not a clone or the tree is dirty.
+        files:
+          - src/core/run/connect.ts
+          - test/core/run/connect.test.ts
+        proof:
+          - "test: test/core/run/connect.test.ts uses a temp git repo and checks a dirty tree fails"
+        notes: Uses the config loader from E2 and the git helper from E1.
+      - id: HL-506
+        title: "Clear and lock: remove loop-go and check claims"
+        size: feature
+        points: 3
+        priority: P0
+        needs: [HL-505]
+        what: >-
+          Add src/core/run/lock.ts. It removes the loop-go label from every
+          open and recently merged PR, then reads claim markers on open task
+          PRs and issues. A claim newer than limits.stale_lock_minutes (90 by
+          default) from another run ID ends the run with LOCK_HELD. A repo with
+          paused true ends with PAUSED. Otherwise it writes this run's claim.
+        steps:
+          - List PRs with the loop-go label and remove the label from each.
+          - Read claim markers with the markers module and find the newest per item.
+          - Compare the newest claim time with now and the stale limit.
+          - Check paused in hydraloop.yaml before taking the lock.
+          - Print one line for each ending, for example "Lock held by run 20261130-ab12 since 10:42".
+        files:
+          - src/core/run/lock.ts
+          - test/core/run/lock.test.ts
+        proof:
+          - "test: test/core/run/lock.test.ts uses the fake GitHub and covers fresh claim, stale claim, paused and free"
+        notes: Uses the markers module from E2 and the GitHub REST layer and fake from E3.
+      - id: HL-507
+        title: "Pick: open task PR first, then the first ready issue"
+        size: feature
+        points: 3
+        priority: P0
+        needs: [HL-506]
+        what: >-
+          Add src/core/run/pick.ts. It first looks for an open task PR that
+          is not waiting on the owner. That PR goes on from its last approved
+          stage. A parked PR whose approver has answered goes first. Otherwise
+          it takes the first ready issue from the queue module. Nothing ready
+          ends the run with NOTHING_READY and an alert.
+        steps:
+          - List open PRs whose head branch starts with the branch prefix from hydraloop.yaml.
+          - Skip PRs with a needs-ask marker that has no owner reply after it.
+          - Read the last stage marker on the PR to set the stage.
+          - Call the queue module for the first ready issue when no PR is picked.
+          - Return { task, issue, pr?, stage }.
+        files:
+          - src/core/run/pick.ts
+          - test/core/run/pick.test.ts
+        proof:
+          - "test: test/core/run/pick.test.ts covers open PR first, parked PR answered, ready issue, nothing ready"
+        notes: Uses the queue order and ready check from E4.
+      - id: HL-508
+        title: Wire the run command and print the plan
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-504, HL-507, HL-106]
+        what: >-
+          Register hydraloop run. It calls wake, connect, lock and pick in
+          order and prints the plan. The text form starts with one line ("Run
+          20261130-ab12: HL-104 #12, stage build"), then the next command to
+          call, then the runbook. The JSON form has the same fields.
+        steps:
+          - Write src/cli/commands/run.ts that calls the four steps.
+          - Map each expected stop to its exit code from the errors table.
+          - Put the run ID in HYDRALOOP_RUN_ID for child commands and print it.
+        files:
+          - src/cli/commands/run.ts
+          - test/cli/run.test.ts
+        proof:
+          - "test: test/cli/run.test.ts checks text and --json plans with the fake GitHub"
+          - "run: on a test repo with one ready task, hydraloop run prints the plan for that task"
+
+  - id: "5.3"
+    title: Claims and the stale lock
+    sprint: 3
+    priority: P0
+    as_a: owner
+    i_want: only one run to work on a repo at a time
+    so_that: two runs never build the same task or merge over each other
+    details: >-
+      A run holds the lock by posting a claim comment with the marker
+      <!-- hydraloop:claim run=<id> at=<time> --> on its task PR or issue.
+      hydraloop claim posts it the first time and edits the same comment to
+      refresh the time after that. The build step calls it during long work.
+      A claim older than 90 minutes (limits.stale_lock_minutes) is stale and
+      another run may take over. The core does the time math, not the model.
+    accept:
+      - hydraloop claim posts one claim comment, and later calls edit that same comment.
+      - A claim older than the stale limit does not block a new run.
+      - The claim comment says in plain words which run holds the task and since when.
+      - hydraloop claim --release removes the claim at the end of a run.
+    tasks:
+      - id: HL-509
+        title: Write and refresh the claim comment
+        size: small
+        points: 2
+        priority: P0
+        what: >-
+          Add src/core/claim.ts with claim(item, runId) and release(item,
+          runId). It finds this run's claim comment by marker, edits it if
+          found, or posts a new one. The body is one plain line plus the
+          marker, for example "Run 20261130-ab12 is working on this. Last
+          seen 10:42 UTC."
+        steps:
+          - Find comments with a hydraloop:claim marker and the same run ID.
+          - Edit the time in place, or post a new comment.
+          - On release, delete the comment or change it to "Run ... ended".
+        files:
+          - src/core/claim.ts
+          - test/core/claim.test.ts
+        proof:
+          - "test: test/core/claim.test.ts checks post, refresh (one comment only) and release"
+        notes: Uses the markers module from E2.
+      - id: HL-510
+        title: Stale lock math in one place
+        size: small
+        points: 1
+        priority: P0
+        needs: [HL-509]
+        what: >-
+          Add isFresh(claim, now, staleMinutes) and newestClaim(comments) in
+          src/core/claim.ts. Lock (HL-506) and sweep (5.11) both use them, so
+          the rule is the same everywhere. Old runner:claim markers count too,
+          so open PRs from the current runners keep working.
+        steps:
+          - Parse both hydraloop:claim and runner:claim markers.
+          - Treat a claim with no time as stale.
+          - Use the server time of the comment when the marker time is missing.
+        files:
+          - src/core/claim.ts
+          - test/core/claim-stale.test.ts
+        proof:
+          - "test: test/core/claim-stale.test.ts covers 89 minutes fresh, 91 minutes stale, old runner marker, no time"
+      - id: HL-511
+        title: Register the claim command
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-510, HL-106]
+        what: >-
+          Register hydraloop claim [--release] [--pr <n> | --issue <n>]. With
+          no target it uses the task from the current run plan. It prints the
+          claim time and exits 0.
+        files:
+          - src/cli/commands/claim.ts
+          - test/cli/claim.test.ts
+        proof:
+          - "test: test/cli/claim.test.ts runs claim twice and checks only one comment exists"
+
+  - id: "5.4"
+    title: hydraloop pr open and the task folder
+    sprint: 4
+    priority: P0
+    as_a: agent that finished investigating
+    i_want: the core to open the draft PR with the right title, body and marker
+    so_that: every task PR looks the same and the next run can find and resume it
+    details: >-
+      After Investigate, the agent saves investigation.md in
+      .hydraloop/specs/<ID>/ and calls hydraloop pr open. The core makes the
+      branch (<branch prefix>/<number>-<slug>, for example hl/104-ci), commits
+      the task folder, pushes, and opens a draft PR titled "<ID> - <issue
+      title>". The body has fixed sections (Issue, Stage, Spec, Plan,
+      Evidence, Review rounds, Decisions, Principle changes for approval,
+      Live checks) and the investigated marker. Later stages fill their
+      section by calling the core, not by editing the body by hand.
+    accept:
+      - pr open creates the branch, pushes and opens a draft PR that links the issue with "Closes #n".
+      - The PR title is "<ID> - <issue title>" and the body has every fixed section.
+      - The body ends with the investigated marker and the run ID.
+      - Calling pr open again for the same task returns the open PR and does not open a second one.
+      - .hydraloop/specs/<ID>/investigation.md is in the first commit.
+    tasks:
+      - id: HL-512
+        title: Create the task folder and branch
+        size: small
+        points: 2
+        priority: P0
+        what: >-
+          Add src/core/task-folder.ts. It makes .hydraloop/specs/<ID>/ and
+          returns the paths for investigation.md, design.md, ui.md, spec.md,
+          plan.md, tests.md, decisions.md and evidence/. Add a branch helper
+          that builds <prefix>/<number>-<slug> from the ID and issue title.
+        steps:
+          - Build the slug from the title (lower case, a to z and 0 to 9, dashes, at most 40 chars).
+          - Create the branch from origin/main.
+          - Refuse a branch name that matches a never-rule (for example deploy/...).
+        files:
+          - src/core/task-folder.ts
+          - src/core/branch.ts
+          - test/core/branch.test.ts
+        proof:
+          - "test: test/core/branch.test.ts checks slugs and the refusal of deploy/ names"
+        notes: Uses the ID and naming module and the never-rules from E2.
+      - id: HL-513
+        title: PR body template with fixed sections
+        size: small
+        points: 2
+        priority: P0
+        what: >-
+          Add src/core/pr-body.ts that renders the PR body from a TaskState
+          object and can update one section without touching the others. Each
+          section sits between <!-- hydraloop:section name --> markers so the
+          core can find and replace it.
+        steps:
+          - Define the sections in one ordered list.
+          - Write render(state) and replaceSection(body, name, text).
+          - Keep any text the owner added outside the section markers.
+        files:
+          - src/core/pr-body.ts
+          - test/core/pr-body.test.ts
+        proof:
+          - "test: test/core/pr-body.test.ts replaces one section and keeps owner text outside the markers"
+      - id: HL-514
+        title: Register hydraloop pr open
+        size: feature
+        points: 3
+        priority: P0
+        needs: [HL-512, HL-513]
+        what: >-
+          Register hydraloop pr open. It commits the task folder on the task
+          branch, pushes through the safe push helper, and opens a draft PR
+          with the title, the body and the investigated marker. If a PR for
+          the branch is open, it returns that PR instead.
+        steps:
+          - Find an open PR with the same head branch first.
+          - Commit .hydraloop/specs/<ID>/ with message "<ID>: investigate".
+          - Push with the safe push helper (never to main, never --force).
+          - Open the draft PR through the REST layer with "Closes #n" in the Issue section.
+          - Print the PR number and URL.
+        files:
+          - src/cli/commands/pr-open.ts
+          - test/cli/pr-open.test.ts
+        proof:
+          - "test: test/cli/pr-open.test.ts opens once, and a second call returns the same PR"
+          - "run: on a test repo, pr open makes a draft PR with every fixed section"
+        notes: Uses the PR API from E3 and the safe push rules from E2.
+
+  - id: "5.5"
+    title: "Triage: hydraloop issue new"
+    sprint: 4
+    priority: P0
+    as_a: agent that found a problem while building
+    i_want: to decide what the problem is and let the core write the issue
+    so_that: issues get the right number, labels and priority and a run never floods the repo
+    details: >-
+      The agent decides if a finding is a blocker, a small fix or a backlog
+      issue, using the playbook rules. For a backlog issue it calls hydraloop
+      issue new with a title, body, priority and optional needs. The core
+      gives the next free ID, adds the labels task and found-by-loop and the
+      P label, writes the "**Needs:** #n" line and adds the GitHub blocked_by
+      link. It refuses a 4th new issue in one run (limits.max_new_issues).
+    accept:
+      - The new issue title is "<ID> - <title>" with the next free ID.
+      - It has the labels task, found-by-loop and the given P label.
+      - With --needs 12, the body has "**Needs:** #12" and the issue is blocked by #12 through the REST API.
+      - A 4th call in the same run exits LIMIT_HIT and opens nothing.
+      - The run summary lists each issue opened.
+    tasks:
+      - id: HL-515
+        title: Count new issues per run
+        size: small
+        points: 1
+        priority: P1
+        what: >-
+          Add src/core/run-state.ts that keeps a small JSON file per run
+          (.hydraloop/.run/<run ID>.json, git-ignored) with counters such as
+          new issues opened and the models used. issue new and the summary
+          read it.
+        steps:
+          - Write get, increment and list functions.
+          - Add .hydraloop/.run/ to the .gitignore template.
+          - Fall back to counting found-by-loop issues with this run ID marker when the file is missing.
+        files:
+          - src/core/run-state.ts
+          - test/core/run-state.test.ts
+        proof:
+          - "test: test/core/run-state.test.ts counts across two calls and falls back to GitHub markers"
+      - id: HL-516
+        title: Write the backlog issue with ID, labels and needs
+        size: feature
+        points: 3
+        priority: P0
+        needs: [HL-515]
+        what: >-
+          Add src/core/issue-new.ts. It takes { title, body, priority, needs,
+          size? } and opens the issue with the next free ID, the labels task,
+          found-by-loop and the P label, a "**Needs:**" line and a run marker.
+          For each needs issue it calls POST
+          /repos/{owner}/{repo}/issues/{n}/dependencies/blocked_by.
+        steps:
+          - Get the next free ID from the ID module.
+          - Default priority to P2 and say so in the result.
+          - Add the Needs line at the top of the body.
+          - Add each blocked_by link and report any that fail.
+          - Refuse when the run count is at max_new_issues.
+        files:
+          - src/core/issue-new.ts
+          - test/core/issue-new.test.ts
+        proof:
+          - "test: test/core/issue-new.test.ts checks labels, Needs line, blocked_by calls and the 4th-issue refusal"
+        notes: Uses the ID module from E2 and the issues and dependencies API from E3.
+      - id: HL-517
+        title: Register hydraloop issue new
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-516, HL-106]
+        what: >-
+          Register hydraloop issue new --title --body-file --priority
+          [--needs 12,15] [--size small|feature|full]. Print the new issue
+          number and ID.
+        files:
+          - src/cli/commands/issue-new.ts
+        proof:
+          - "command: hydraloop issue new --title x --body-file b.md --priority P2 --json prints the number and ID on the fake GitHub"
+      - id: HL-518
+        title: Write the triage rules in the runbook
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-501]
+        what: >-
+          Add a Triage section to runbook/1.0/LOOP.md: what a blocker, a small
+          fix and a backlog issue are, that a blocker is fixed in this PR, a
+          small fix too when it is small, and only backlog issues go through
+          issue new. Say that the limit is 3 per run and that the run does not
+          scout for new work.
+        files:
+          - runbook/1.0/LOOP.md
+        proof:
+          - "run: the reviewer checks the Triage section matches the playbook rules"
+
+  - id: "5.6"
+    title: "Ask owner: hydraloop ask"
+    sprint: 4
+    priority: P0
+    as_a: agent that cannot go on without the owner
+    i_want: one command that asks, alerts and ends the run
+    so_that: the question is easy to find, the owner gets a push, and no run spins on it
+    details: >-
+      hydraloop ask posts a comment on the task PR (or the issue when there is
+      no PR yet) that starts with "Ask owner:" and ends with the needs-ask
+      marker. It sends the alert on the configured channel and ends the run
+      with the stop recorded. Before it posts, it calls a saved-answer hook.
+      In this epic the hook returns nothing. In E8 recall fills it, so the
+      owner is not asked the same thing twice. Pick skips a PR with an
+      unanswered needs-ask marker; an owner reply after the marker makes it
+      ready again.
+    accept:
+      - ask posts one comment that starts with "Ask owner:" and has the needs-ask marker with the run ID.
+      - The alert is sent once, with the repo, the task and the question.
+      - The run ends with a stop reason of ask.
+      - A reply from the owner after the marker makes pick take the PR again.
+      - The saved-answer hook is called before the post, and a hit skips the post and returns the answer.
+    tasks:
+      - id: HL-519
+        title: Post the question with the needs-ask marker
+        size: small
+        points: 2
+        priority: P0
+        what: >-
+          Add src/core/ask.ts with ask({ item, question, options? }). It
+          writes "Ask owner: <question>" with numbered options when given, and
+          the marker <!-- hydraloop:needs-ask run=<id> -->. It uses the
+          owner's name from hydraloop.yaml in the text.
+        files:
+          - src/core/ask.ts
+          - test/core/ask.test.ts
+        proof:
+          - "test: test/core/ask.test.ts checks the comment text and marker"
+      - id: HL-520
+        title: Saved-answer hook point
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-519]
+        what: >-
+          Add a findSavedAnswer(question, context) hook that ask calls first.
+          The default returns null. E8 replaces it with recall. When it
+          returns an answer, ask does not post, and returns { answered: true,
+          answer, source } so the agent can name the saved answer it used.
+        files:
+          - src/core/ask.ts
+          - test/core/ask-hook.test.ts
+        proof:
+          - "test: test/core/ask-hook.test.ts checks a hook hit skips the post"
+      - id: HL-521
+        title: Detect an owner reply after the marker
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-519]
+        what: >-
+          Add isAnswered(comments, owner) that finds the last needs-ask marker
+          and checks for a comment by the owner (or an approver) after it.
+          Pick uses it to skip or take a PR.
+        files:
+          - src/core/ask.ts
+          - test/core/ask-answered.test.ts
+        proof:
+          - "test: test/core/ask-answered.test.ts covers no reply, a reply from someone else, and an owner reply"
+      - id: HL-522
+        title: Register hydraloop ask and end the run
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-520, HL-521]
+        what: >-
+          Register hydraloop ask --question-file [--pr n | --issue n]. It
+          posts, sends the alert through the notify module from story 5.10
+          once it exists (a log line before that), records stop reason ask in
+          the run state, and exits with the ASKED code so the agent stops.
+        files:
+          - src/cli/commands/ask.ts
+        proof:
+          - "test: test/cli/ask.test.ts checks the exit code and the stop reason in the run state"
+
+  - id: "5.7"
+    title: Review rounds with a fresh reviewer
+    sprint: 4
+    priority: P0
+    as_a: owner
+    i_want: every task reviewed by a reviewer that did not write the code
+    so_that: mistakes are caught before merge and the review is the main gate on free private repos
+    details: >-
+      When the build is done, the core marks the PR ready and starts a fresh
+      reviewer with a brief: the original issue text, the spec, the plan, the
+      evidence, the diff and the rules pack. The reviewer answers two
+      questions: is the code right, and does it do what the issue asked? It
+      posts its answer as a round comment with the review marker. The agent
+      fixes and calls review again, up to limits.review_rounds (3 by
+      default). A second, security-only reviewer joins when the diff touches
+      guard_paths. A check that still fails after the last round ends with Ask
+      owner. In this epic the reviewer is started through an adapter
+      interface; E10 gives the Claude Code subagent and E13 gives review
+      --spawn.
+    accept:
+      - review builds the brief from GitHub and the task folder, and the brief holds the original issue text.
+      - Each round posts one comment with the round number, the verdict (pass or changes) and the review marker.
+      - After a fix, the agent calls review again, and the core adds the fixed marker.
+      - A diff touching guard_paths starts a second, security-only reviewer.
+      - After the last round with changes still asked, review calls ask and the run ends.
+    tasks:
+      - id: HL-523
+        title: Build the review brief
+        size: feature
+        points: 3
+        priority: P0
+        what: >-
+          Add src/core/review/brief.ts. It collects the original issue text,
+          spec.md and plan.md if they exist, the evidence table if it exists,
+          the diff against main, and the rules pack (empty until E9). It writes
+          the brief as one markdown file in the run folder and returns its
+          path. The brief asks the two questions and the verdict format.
+        steps:
+          - Read the issue body through the REST layer, not from the PR.
+          - Get the diff with git diff origin/main...HEAD, cut at 3000 lines with a note.
+          - Add a fixed "Answer in this format" block (verdict, findings with file and line).
+        files:
+          - src/core/review/brief.ts
+          - test/core/review/brief.test.ts
+        proof:
+          - "test: test/core/review/brief.test.ts checks the brief holds the issue text and the two questions"
+      - id: HL-524
+        title: Reviewer interface for adapters
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-523]
+        what: >-
+          Add src/core/review/reviewer.ts with a Reviewer interface:
+          review(briefPath, role) returns { verdict, findings, model, tokens }.
+          Roles are reviewer and security_reviewer. Adapters register an
+          implementation. Add a test fake that returns set answers.
+        files:
+          - src/core/review/reviewer.ts
+          - test/fakes/reviewer.ts
+        proof:
+          - "test: test/core/review/reviewer.test.ts registers the fake and gets its verdict"
+      - id: HL-525
+        title: Rounds, markers and the round limit
+        size: feature
+        points: 3
+        priority: P0
+        needs: [HL-524]
+        what: >-
+          Add src/core/review/rounds.ts. It counts past review markers on the
+          PR, starts the next round, posts the round comment with the review
+          marker, and adds the fixed marker when called after a fix. When the
+          round number passes limits.review_rounds with changes still asked,
+          it calls ask with the open findings.
+        steps:
+          - Mark the PR ready for review before the first round.
+          - Post "Review round 2 of 3: changes" plus the findings list.
+          - Keep the verdict and findings in the run state for the summary.
+        files:
+          - src/core/review/rounds.ts
+          - test/core/review/rounds.test.ts
+        proof:
+          - "test: test/core/review/rounds.test.ts covers pass in round 1, pass in round 2, and ask after round 3"
+      - id: HL-526
+        title: Security reviewer on guard paths
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-525]
+        what: >-
+          When any changed file matches a glob in guard_paths, start a second
+          reviewer with role security_reviewer and a brief that asks only about
+          security. Both must pass for the round to pass.
+        files:
+          - src/core/review/rounds.ts
+          - test/core/review/security.test.ts
+        proof:
+          - "test: test/core/review/security.test.ts checks the second reviewer runs only when a guard path changed"
+      - id: HL-527
+        title: Register hydraloop review
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-526, HL-106]
+        what: >-
+          Register hydraloop review [--pr n]. It prints the round, the verdict
+          and the findings. Exit 0 on pass, a CHANGES code on changes, ASKED
+          after the last round.
+        files:
+          - src/cli/commands/review.ts
+        proof:
+          - "test: test/cli/review.test.ts checks the three exit codes with the fake reviewer"
+
+  - id: "5.8"
+    title: "Land: CI, owner paths, decisions, merge and close upward"
+    sprint: 4
+    priority: P0
+    as_a: owner
+    i_want: the merge done the same safe way every time
+    so_that: no PR merges red, no owner-only path merges without me, and decisions never clash
+    details: >-
+      hydraloop land runs after a passing review. It waits for green CI when
+      merge.wait_for_ci is true. If the diff touches merge.owner_paths, it
+      asks the owner to merge and stops. Otherwise it takes the draft
+      decisions from .hydraloop/specs/<ID>/decisions.md, gives each the next
+      free D-number, adds them to .hydraloop/DECISIONS.md on the up-to-date
+      branch, and squash-merges. Only one land runs at a time, so two PRs
+      never take the same number. After the merge it opens one manual issue
+      per live check the owner owes, linked to the PR, and closes upward: the
+      task issue, then the story when all its tasks are closed, then the epic,
+      and in sprint mode the sprint milestone when it has no open issues.
+    accept:
+      - land waits for CI and stops with a clear line when CI fails.
+      - A diff in owner_paths posts "Ask owner: please merge" and stops without merging.
+      - Draft decisions get the next free D-numbers and are added to DECISIONS.md in the merged commit.
+      - The PR is squash-merged and the landed marker is posted.
+      - Each live check from the spec becomes a manual issue that links the PR.
+      - The parent story and epic close when they have no open sub-issues; in sprint mode the milestone closes when it has no open issues.
+    tasks:
+      - id: HL-528
+        title: Wait for green CI
+        size: small
+        points: 2
+        priority: P0
+        what: >-
+          Add src/core/land/ci.ts. It polls the combined status and check runs
+          of the PR head every 30 seconds up to 30 minutes. It returns green,
+          red (with the failed check names) or timeout.
+        files:
+          - src/core/land/ci.ts
+          - test/core/land/ci.test.ts
+        proof:
+          - "test: test/core/land/ci.test.ts covers green, red and timeout with the fake GitHub"
+      - id: HL-529
+        title: Owner-merge paths stop and ask
+        size: small
+        points: 1
+        priority: P0
+        needs: [HL-528]
+        what: >-
+          Compare the changed files with merge.owner_paths globs. On a match,
+          call ask with "Ask owner: this PR changes <paths>. Please merge it
+          yourself." and end with stop reason owner-merge.
+        files:
+          - src/core/land/owner-paths.ts
+          - test/core/land/owner-paths.test.ts
+        proof:
+          - "test: test/core/land/owner-paths.test.ts checks a match stops and no merge call is made"
+      - id: HL-530
+        title: Number draft decisions and add them to DECISIONS.md
+        size: feature
+        points: 3
+        priority: P0
+        needs: [HL-528]
+        what: >-
+          Add src/core/land/decisions.ts. It reads the drafts in
+          .hydraloop/specs/<ID>/decisions.md, rebases the branch on
+          origin/main, finds the highest D-number in DECISIONS.md, gives each
+          draft the next number, appends the rows, commits and pushes. A land
+          lock (a claim on a fixed "land" key) makes sure only one land runs at
+          a time.
+        steps:
+          - Parse the draft format (title, decision, why, source PR).
+          - Rebase on origin/main and stop with a conflict line if it fails.
+          - Append rows in the DECISIONS.md table format.
+          - Skip all of this when there are no drafts.
+        files:
+          - src/core/land/decisions.ts
+          - test/core/land/decisions.test.ts
+        proof:
+          - "test: test/core/land/decisions.test.ts numbers two drafts after D-12 as D-13 and D-14"
+      - id: HL-531
+        title: Merge, manual issues and close upward
+        size: feature
+        points: 5
+        priority: P0
+        needs: [HL-529, HL-530]
+        what: >-
+          Add src/core/land/merge.ts. It squash-merges the PR with the title
+          "<ID> - <title> (#n)", posts the landed marker, opens one manual
+          issue per live check listed in spec.md (labels manual and the P
+          label of the task, body links the PR), and closes upward through the
+          sub-issue tree: the task, its story when all sub-issues are closed,
+          then the epic. In sprint mode it closes the milestone when it has no
+          open issues.
+        steps:
+          - Merge through the REST layer with merge_method squash.
+          - Read live checks from spec.md items with proof type live.
+          - Walk parents with the sub-issues API and close each with state_reason completed.
+          - Close the milestone only when planning is sprint.
+        files:
+          - src/core/land/merge.ts
+          - test/core/land/merge.test.ts
+        proof:
+          - "test: test/core/land/merge.test.ts checks merge, two manual issues, story and epic closed, milestone closed in sprint mode"
+        notes: Uses the PR, issues, sub-issues and milestones API from E3.
+      - id: HL-532
+        title: Register hydraloop land
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-531, HL-106]
+        what: >-
+          Register hydraloop land [--pr n]. It runs CI wait, owner-path check,
+          decisions and merge in order, and prints what it did. It refuses to
+          run when the last review round did not pass.
+        files:
+          - src/cli/commands/land.ts
+        proof:
+          - "test: test/cli/land.test.ts checks the refusal without a passing review"
+          - "run: on a test repo, land merges a reviewed PR and closes its issue"
+
+  - id: "5.9"
+    title: Chain, limits, pause, resume and kick
+    sprint: 5
+    priority: P0
+    as_a: owner
+    i_want: the chain to start the next run by itself, and stop for a clear reason
+    so_that: tasks keep landing while I am away, but the loop never runs past a limit
+    details: >-
+      hydraloop chain is always the last step. It adds loop-go to the merged
+      PR (or to the parked PR after a park) unless the daily merge limit is
+      hit, the sprint has ended, verify failed or the repo is paused. The core
+      counts today's merges from landed markers, in the owner's time zone.
+      hydraloop pause sets paused true through a small PR and hydraloop
+      resume sets it back. hydraloop kick adds loop-go to the newest merged
+      task PR to start a stopped chain by hand.
+    accept:
+      - chain adds loop-go once and prints why it did, or prints the one reason it did not.
+      - The daily count uses landed markers from today in the configured time zone.
+      - In sprint mode, chain stops when the sprint milestone due date has passed.
+      - A verify-failed marker on the PR stops the chain.
+      - pause and resume open and merge a one-line config PR; the next run ends at phase 3 while paused.
+      - kick adds loop-go to the newest merged task PR.
+    tasks:
+      - id: HL-533
+        title: Count today's merges and check the limits
+        size: small
+        points: 2
+        priority: P0
+        what: >-
+          Add src/core/limits.ts with checkLimits(ctx). It counts landed
+          markers from today (the time zone from config), compares with
+          limits.daily, checks the sprint milestone due date in sprint mode,
+          and checks for a verify-failed marker on the PR. It returns ok or the
+          first reason that stops the chain.
+        files:
+          - src/core/limits.ts
+          - test/core/limits.test.ts
+        proof:
+          - "test: test/core/limits.test.ts covers under limit, at limit, sprint ended, verify failed, and a time zone edge at midnight"
+      - id: HL-534
+        title: Register hydraloop chain
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-533]
+        what: >-
+          Register hydraloop chain [--pr n]. It calls checkLimits, then adds
+          loop-go to the target PR. It writes the stop reason into the run
+          state when it does not chain. It never chains twice for the same run.
+        files:
+          - src/cli/commands/chain.ts
+          - test/cli/chain.test.ts
+        proof:
+          - "test: test/cli/chain.test.ts checks the label is added once and not added at the limit"
+      - id: HL-535
+        title: Pause and resume
+        size: small
+        points: 2
+        priority: P2
+        what: >-
+          Register hydraloop pause and hydraloop resume. Each opens a PR that
+          only changes paused in hydraloop.yaml and merges it at once (it does
+          not count toward the daily limit). Lock (HL-506) already ends a run
+          when paused is true.
+        files:
+          - src/cli/commands/pause.ts
+          - test/cli/pause.test.ts
+        proof:
+          - "test: test/cli/pause.test.ts checks the PR changes only the paused line"
+      - id: HL-536
+        title: Kick a stopped chain
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-534]
+        what: >-
+          Register hydraloop kick. It finds the newest merged task PR (landed
+          marker) and adds loop-go to it. It refuses when a fresh claim exists,
+          so a kick never starts a second run.
+        files:
+          - src/cli/commands/kick.ts
+          - test/cli/kick.test.ts
+        proof:
+          - "test: test/cli/kick.test.ts checks the newest PR is picked and a fresh claim blocks it"
+
+  - id: "5.10"
+    title: Run summary and alerts
+    sprint: 5
+    priority: P1
+    as_a: owner
+    i_want: a short summary of each run and a push only when I need to act
+    so_that: I know what happened without reading the whole PR, and I am not spammed
+    details: >-
+      At the end of every run the agent writes the summary in the owner's
+      style (style file in config), and the core adds the facts: task, result,
+      stop reason, issues opened, and which model did each step with its
+      tokens. The core posts it as the run's last PR comment and prints it.
+      It sends an alert only on a stop that needs the owner (ask,
+      owner-merge, nothing ready, verify failed, crash) or on a park. The
+      channel comes from notify: agent-push (the agent's own push tool,
+      through the adapter), ntfy or telegram.
+    accept:
+      - The summary has the task, the result, the stop reason and a table of steps with model and tokens.
+      - A clean merge with chain sends no alert.
+      - An ask, owner-merge, nothing ready, verify fail or crash sends one alert.
+      - ntfy and telegram send with a topic or chat ID from config and a token from env, never from the repo.
+      - agent-push hands the alert text to the adapter.
+    tasks:
+      - id: HL-537
+        title: Build the summary facts
+        size: small
+        points: 2
+        priority: P1
+        what: >-
+          Add src/core/summary.ts. It reads the run state (task, stop reason,
+          issues opened, steps with model and tokens) and renders a facts
+          block in markdown. The agent writes the short story part; the core
+          adds the facts below it.
+        files:
+          - src/core/summary.ts
+          - test/core/summary.test.ts
+        proof:
+          - "test: test/core/summary.test.ts renders a merge run and an ask run"
+      - id: HL-538
+        title: Notify module with ntfy and Telegram
+        size: feature
+        points: 3
+        priority: P1
+        what: >-
+          Add src/core/notify/ with send(alert) and three channels: ntfy (POST
+          to the topic URL), telegram (Bot API sendMessage) and agent-push (the
+          adapter callback). Tokens come from env (HYDRALOOP_NTFY_TOKEN,
+          HYDRALOOP_TELEGRAM_TOKEN). none does nothing. Alerts are one short
+          line plus the PR link.
+        steps:
+          - Define the channel interface and the alert type.
+          - Read notify from config and pick the channel.
+          - Retry once on a network error, then log and go on; an alert failure never fails the run.
+        files:
+          - src/core/notify/index.ts
+          - src/core/notify/ntfy.ts
+          - src/core/notify/telegram.ts
+          - test/core/notify.test.ts
+        proof:
+          - "test: test/core/notify.test.ts mocks fetch and checks the request for ntfy and telegram"
+          - "live: the owner gets a real ntfy push from hydraloop notify --test"
+      - id: HL-539
+        title: Decide when to alert
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-537, HL-538]
+        what: >-
+          Add shouldAlert(stopReason) with the fixed list: ask, owner-merge,
+          nothing-ready, verify-failed, crash, park. Every other ending sends
+          nothing.
+        files:
+          - src/core/summary.ts
+          - test/core/should-alert.test.ts
+        proof:
+          - "test: test/core/should-alert.test.ts checks every stop reason"
+      - id: HL-540
+        title: Register hydraloop summary
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-539, HL-106]
+        what: >-
+          Register hydraloop summary --text-file <agent part>. It joins the
+          agent's text and the facts, posts the comment on the task PR, prints
+          it, and sends the alert when needed.
+        files:
+          - src/cli/commands/summary.ts
+        proof:
+          - "test: test/cli/summary.test.ts checks the comment and that an alert is sent only for ask"
+
+  - id: "5.11"
+    title: Sweep restarts a chain that stopped with no reason
+    sprint: 5
+    priority: P0
+    as_a: owner
+    i_want: a stopped chain to restart by itself when nothing explains the stop
+    so_that: a crash or a usage limit does not stop a repo for good
+    details: >-
+      A run that crashes leaves no loop-go, so nothing runs again. Crypto
+      Auto Trade has been stuck this way since 2026-11-22. hydraloop sweep
+      looks for a chain that stopped with no reason: a ready task, no open
+      Ask owner question, no fresh claim, no limit stop, not paused. Then it
+      adds loop-go once to the newest merged task PR and alerts the owner. It
+      needs no model, so it runs as a plain GitHub Actions cron workflow
+      (.github/workflows/hydraloop-sweep.yml) every 6 hours.
+    accept:
+      - sweep does nothing when there is an open Ask owner question, a fresh claim, a limit stop, a pause, or nothing ready.
+      - sweep adds loop-go once and alerts when the chain stopped with no reason.
+      - sweep never adds loop-go twice for the same stop (it writes a swept marker).
+      - The workflow runs every 6 hours on a cron and needs only GITHUB_TOKEN plus a token that can start workflows.
+    tasks:
+      - id: HL-541
+        title: Find a chain that stopped with no reason
+        size: feature
+        points: 3
+        priority: P0
+        needs: [HL-510, HL-533]
+        what: >-
+          Add src/core/sweep.ts with findStall(ctx). It checks, in order:
+          paused, a fresh claim, an unanswered needs-ask on any task PR, the
+          last run's stop reason (limit, sprint end, verify failed), and a
+          ready task in the queue. It returns stalled with the evidence, or
+          the reason it is not stalled.
+        files:
+          - src/core/sweep.ts
+          - test/core/sweep.test.ts
+        proof:
+          - "test: test/core/sweep.test.ts covers each not-stalled reason and one stalled case"
+        notes: Uses the queue ready check from E4.
+      - id: HL-542
+        title: Register hydraloop sweep with a swept marker
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-541, HL-536]
+        what: >-
+          Register hydraloop sweep [--repo]. When stalled, it posts a swept
+          marker on the newest merged task PR, adds loop-go (the same call as
+          kick) and sends an alert ("Sweep restarted the chain on <repo>").
+          It skips when a swept marker newer than the last landed marker
+          exists.
+        files:
+          - src/cli/commands/sweep.ts
+          - test/cli/sweep.test.ts
+        proof:
+          - "test: test/cli/sweep.test.ts checks one restart and no second restart for the same stop"
+      - id: HL-543
+        title: Sweep workflow template
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-542]
+        what: >-
+          Add templates/hydraloop-sweep.yml, which repo setup copies to
+          .github/workflows/hydraloop-sweep.yml. It runs on cron every 6 hours
+          and on workflow_dispatch, sets up Node 20, and runs npx hydraloop@1
+          sweep. A label added with the default GITHUB_TOKEN does not start a
+          new workflow run, so the template reads a HYDRALOOP_CHAIN_TOKEN
+          secret (a fine-grained token or GitHub App token) for the label call.
+        files:
+          - templates/hydraloop-sweep.yml
+          - docs/sweep.md
+        proof:
+          - "command: npx -y @action-validator/cli templates/hydraloop-sweep.yml exits 0"
+          - "run: on a test repo with a stalled chain, a manual dispatch of the workflow restarts it"

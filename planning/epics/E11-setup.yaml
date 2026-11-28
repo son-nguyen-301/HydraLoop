@@ -1,0 +1,907 @@
+id: E11
+title: Setup, doctor and upgrade
+release: v0.5.0
+priority: P1
+area: setup
+goal: >-
+  Make setup two short commands: hydraloop init --global once per machine,
+  and hydraloop init once per repo. Repo init reads the repo, fills
+  hydraloop.yaml, proves the checks, creates labels, moves the old runner
+  files and opens one setup PR. doctor finds what is wrong, sync fixes
+  copied values, and upgrade moves a repo to a new runbook version.
+why: >-
+  Today each runner is set up by hand with steps 1 to 8 of the playbook's
+  "set it up in this order", and the setup drifted: every runner has 12 or
+  13 connectors instead of only GitHub, two have no model set, and work
+  folders differ. The runner prompt is copied 9 times and the HOMELAB block
+  3 times, so a fix in one place does not reach the others. Setup must be a
+  command that asks only what it cannot find, and drift must be something a
+  command can report and fix.
+scope_in:
+  - hydraloop init --global with the global config, style file, repos list and adapters.
+  - hydraloop init in a repo with hydraloop.yaml, proven checks, labels, priorities, memory, rules and principles.
+  - Moving head/, QUEUE.md, STATUS.md and hydra-claude memory into the new layout.
+  - The contract paragraph and memory section in the agent files, in versioned marked blocks.
+  - Trigger output (the 3-line routine prompt, or the GitHub Actions workflow files) and the setup PR on hydraloop/setup.
+  - hydraloop doctor (global and repo), hydraloop sync and hydraloop upgrade.
+scope_out:
+  - Moving the 9 real runners. That is E12; this epic builds the tools it uses.
+  - The adapters themselves. init installs them, but they are built in E10 and E13.
+  - The memory seed and principles derive logic. Those are in E8 and E9; init calls them.
+done_when:
+  - On a fresh test repo, hydraloop init opens one setup PR with hydraloop.yaml, .hydraloop/, the agent file blocks and the trigger files.
+  - On a copy of a repo with head/, init moves every old file and leaves no QUEUE.md, STATUS.md or head/LOOP.md.
+  - hydraloop doctor reports every copied value that differs from its source, and hydraloop sync fixes it with one PR per repo.
+  - hydraloop upgrade opens a PR that changes the pinned runbook version and the marked blocks.
+stories:
+  - id: "11.1"
+    title: Global setup with hydraloop init --global
+    sprint: 10
+    priority: P1
+    as_a: owner
+    i_want: one command that sets who I am and how to reach me on this machine
+    so_that: every local run knows the owner, the approvers, the style and the alert channel without asking again
+    details: >-
+      Run once on each machine where the owner starts an agent by hand.
+      Cloud runs skip it. It checks the install (Node 20 or newer and gh),
+      asks only what it cannot find (the owner's name used in Ask owner:,
+      the GitHub login, the approvers, the writing style file, where push
+      alerts go: the agent's push tool, ntfy, Telegram or none, and the
+      default model policy), sets the defaults (3 review rounds, a daily
+      limit of 30 merges, a stale lock after 90 minutes, at most 3 new
+      issues per run), writes the global never-rules, and finds the agents
+      (Claude Code, Codex, Gemini CLI, Antigravity) and installs an adapter
+      for each. It writes ~/.hydraloop/config.yaml, ~/.hydraloop/style.md
+      and an empty ~/.hydraloop/repos.yaml.
+    accept:
+      - It stops with a clear message when Node is older than 20 or gh is missing.
+      - It reads the GitHub login from gh auth status and asks for it only when gh is not logged in.
+      - It asks only for values it could not find, and --yes takes every proposed value.
+      - It writes ~/.hydraloop/config.yaml that passes the global config schema, with the defaults set.
+      - It lists the agents it found and installs an adapter for each one the owner picks.
+      - Running it again keeps existing values unless the owner changes them.
+    tasks:
+      - id: HL-1101
+        title: Check Node, gh and auth before global setup
+        size: small
+        points: 1
+        priority: P1
+        what: >-
+          Write the first step of init --global. It checks the Node version,
+          that gh is on the PATH, and that gh is logged in. It reads the
+          login from gh. Each failed check prints one line with the fix, for
+          example "Run gh auth login".
+        steps:
+          - Write src/core/setup/preflight.ts with checkNode, checkGh and readGhLogin.
+          - Run gh auth status and gh api user through a small exec wrapper that can be faked in tests.
+          - Return a list of results with ok, message and fix.
+        files:
+          - src/core/setup/preflight.ts
+          - src/core/exec.ts
+        proof:
+          - "test: test/core/setup/preflight.test.ts checks Node 18 fails, a missing gh fails, and a logged-in gh returns the login"
+      - id: HL-1102
+        title: Ask only for the global values it cannot find
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-1101]
+        what: >-
+          Build the question flow for the global values: owner name, GitHub
+          login, approvers (default the owner), the style file, the alert
+          channel (agent-push, ntfy, telegram or none, with the ntfy topic or
+          Telegram chat when picked), the time zone, and the default model
+          policy. Each value is proposed from what the machine already has
+          (git config user.name, gh login, the system time zone, an existing
+          config file). The owner only confirms or types the rest.
+        steps:
+          - Write a small prompt helper with text, confirm and select, that can be driven by a script in tests.
+          - Propose values from git config, gh, Intl time zone and the old config file.
+          - Add --yes to accept every proposed value and fail if a needed value has no proposal.
+          - Copy a starter style.md into ~/.hydraloop/style.md when none exists, and tell the owner to edit it.
+        files:
+          - src/core/setup/global-questions.ts
+          - src/cli/prompt.ts
+          - runbook/templates/style.md
+        proof:
+          - "test: test/core/setup/global-questions.test.ts checks only missing values are asked"
+          - "test: test/core/setup/global-questions.test.ts checks --yes fails when the owner name cannot be found"
+      - id: HL-1103
+        title: Write the global config with defaults and never-rules
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-1102]
+        what: >-
+          Write ~/.hydraloop/config.yaml from the answers, with the defaults
+          (review_rounds 3, daily_limit 30, stale_lock_minutes 90,
+          max_new_issues 3) and the global never-rules the owner adds on top
+          of the built-in ones. Keep comments and values the owner already
+          had. Create an empty ~/.hydraloop/repos.yaml.
+        steps:
+          - Use the yaml package's document API so comments survive a rewrite.
+          - Validate the result with the global config schema before writing.
+          - Write the file with mode 600, since it can hold an ntfy topic or a Telegram chat id.
+          - Print the path and a short summary of what changed.
+        files:
+          - src/core/setup/global-write.ts
+        proof:
+          - "test: test/core/setup/global-write.test.ts writes defaults and keeps an existing comment"
+        notes: >-
+          Uses the global config schema and the built-in never-rules from E2 (stories 2.2 and 2.3).
+      - id: HL-1104
+        title: Find installed agents and install their adapters
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-1103]
+        what: >-
+          Look for Claude Code (claude), Codex (codex), Gemini CLI (gemini)
+          and Antigravity on the PATH and in their usual config folders.
+          List what was found and install the adapter for each agent the
+          owner picks. Write each agent's headless command into the agents
+          block of the global config.
+        steps:
+          - Write src/core/setup/agents.ts with one detector per agent.
+          - Call each adapter's install function from a registry, so a missing adapter is skipped with a message.
+          - Write the agents block (for example claude-code with command claude -p).
+          - Add --no-adapters to skip this step.
+        files:
+          - src/core/setup/agents.ts
+          - src/adapters/registry.ts
+        proof:
+          - "test: test/core/setup/agents.test.ts finds a fake claude on the PATH and skips a missing codex"
+          - "run: run hydraloop init --global on a machine with Claude Code and see the plugin installed"
+        notes: >-
+          The Claude Code adapter is built in E10; Codex, Gemini CLI and Antigravity in E13.
+      - id: HL-1105
+        title: Add the init --global command and its docs
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-1104]
+        what: >-
+          Wire the steps into hydraloop init --global: preflight, questions,
+          write, agents, then run hydraloop doctor --global at the end. Write
+          docs/setup.md with the global setup section.
+        steps:
+          - Register init with a --global flag in the CLI.
+          - Run the steps in order and stop at the first failed step with its fix.
+          - Print a final summary with the files written and the doctor result.
+        files:
+          - src/cli/commands/init.ts
+          - docs/setup.md
+        proof:
+          - "test: test/cli/init-global.test.ts runs the full flow against a temp home folder"
+
+  - id: "11.2"
+    title: Repo setup fills hydraloop.yaml
+    sprint: 10
+    priority: P1
+    as_a: owner
+    i_want: hydraloop init to read my repo and propose every value it can find
+    so_that: I only answer what the repo cannot tell it
+    details: >-
+      This replaces steps 1 to 8 of the playbook's "set it up in this
+      order". init reads the repo: CLAUDE.md, AGENTS.md or GEMINI.md, the
+      package scripts, the CI config, the labels and the open issues. It
+      proposes every value it can find and asks the owner only for the rest:
+      ID prefix, daily limit, guard paths, live checks, paths only the owner
+      merges, the approvers, the planning mode (queue or sprint), the UI
+      paths that make a task full depth, the rules block, and the agents and
+      models for each role. For a cloud trigger it also copies the owner's
+      name, the approvers, the alert channel and any extra never-rules from
+      the global file into a marked block, because a cloud run reads nothing
+      else.
+    accept:
+      - init proposes setup and checks from package scripts and the CI config.
+      - init proposes an ID prefix and branch prefix from the repo name.
+      - init proposes rules entries from the agent files and docs it finds.
+      - The written hydraloop.yaml passes the repo config schema.
+      - For a cloud trigger, the copied global values sit in a block marked "# hydraloop:global v<N>".
+      - Re-running init on a repo with hydraloop.yaml keeps the owner's values and only fills gaps.
+    tasks:
+      - id: HL-1106
+        title: Scan the repo for facts init can use
+        size: feature
+        points: 3
+        priority: P1
+        what: >-
+          Write a repo scanner that returns facts, not config: the agent
+          files present, the package manager and scripts (lint, typecheck,
+          test, build, dev), the CI workflow steps, the folder tree (top two
+          levels), existing labels, open issues count, whether head/ and
+          .claude/memory/plugin/ exist, and docs that look like architecture
+          docs, contributing guides or a design system.
+        steps:
+          - Read package.json, lock files and nested package.json files (for repos like Homereel with backend/).
+          - Parse .github/workflows/*.yml and collect the run steps.
+          - Read labels and open issues through the GitHub REST layer.
+          - Return one typed RepoFacts object.
+        files:
+          - src/core/setup/scan.ts
+          - test/fixtures/repos/
+        proof:
+          - "test: test/core/setup/scan.test.ts scans a fixture repo with backend/ and finds its npm scripts"
+        notes: >-
+          Labels and issues come from the GitHub REST layer in E3 (story 3.2).
+      - id: HL-1107
+        title: Propose hydraloop.yaml values from the facts
+        size: feature
+        points: 5
+        priority: P1
+        needs: [HL-1106]
+        what: >-
+          Turn RepoFacts into a proposed hydraloop.yaml. Setup comes from the
+          install step (npm ci, with cd when the package is nested). Checks
+          come from lint, typecheck, test and build scripts that CI already
+          runs. The ID prefix comes from the repo name initials. Rules come
+          from the agent files and docs found. ui_paths are proposed from
+          folders that hold pages or screens. The run block is proposed from
+          a dev or start script.
+        steps:
+          - Write src/core/setup/propose.ts with one function per config block.
+          - Mark each value as found (with the source) or missing.
+          - Add a reason to each proposal so the owner sees where it came from.
+          - Never propose ops, before_build or after_merge; those are only asked.
+        files:
+          - src/core/setup/propose.ts
+        proof:
+          - "test: test/core/setup/propose.test.ts proposes checks only for scripts CI runs"
+          - "test: test/core/setup/propose.test.ts proposes ID prefix HR for homereel"
+      - id: HL-1108
+        title: Ask the owner for the missing repo values
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-1107]
+        what: >-
+          Show the proposals as a short list and ask only for the missing
+          values: guard paths, live checks, owner-merge paths, approvers,
+          planning mode, the trigger type, and the agents and models for each
+          role. Allow the owner to change any proposal. Support an answers
+          file (--answers file.yaml) so init can run with no prompts in tests
+          and in cloud sessions.
+        steps:
+          - Reuse the prompt helper from global setup.
+          - Ask the trigger first (claude-routine, github-actions or local), since it decides what is copied.
+          - Read --answers and fail with a list when it misses a needed value.
+        files:
+          - src/core/setup/repo-questions.ts
+        proof:
+          - "test: test/core/setup/repo-questions.test.ts asks only for missing values"
+          - "test: test/core/setup/repo-questions.test.ts runs with an answers file and no prompts"
+      - id: HL-1109
+        title: Write hydraloop.yaml with the copied global block
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-1108]
+        what: >-
+          Write hydraloop.yaml from the proposals and answers, with comments
+          that say where each value came from. When the trigger is a cloud
+          trigger, copy the owner's name, the approvers, the alert channel and
+          the extra never-rules from the global config into a block that
+          starts with "# hydraloop:global v<N>" and ends with
+          "# /hydraloop:global", so doctor and sync can find it later.
+        steps:
+          - Write the file with the yaml document API and keep the owner's values on a re-run.
+          - Write the marked block with the global config's version number.
+          - Validate with the repo config schema and pin the current runbook version.
+        files:
+          - src/core/setup/repo-write.ts
+          - src/core/copies/blocks.ts
+        proof:
+          - "test: test/core/setup/repo-write.test.ts writes a valid file with the global block for a cloud trigger"
+          - "test: test/core/setup/repo-write.test.ts keeps an owner value on a second run"
+        notes: >-
+          Uses the repo config schema from E2 (story 2.1).
+
+  - id: "11.3"
+    title: Prove the checks where runs will run
+    sprint: 10
+    priority: P1
+    as_a: owner
+    i_want: init to run every check on main in the same place the runs will use
+    so_that: no run finds out later that a check cannot run there
+    details: >-
+      init runs the setup and every check on main in the same place the runs
+      will use: a cloud session for a Claude routine, or a GitHub Actions
+      runner for the github-actions trigger. It writes the real counts (for
+      example tests passed) and times into the setup PR's description. A
+      check that cannot run there becomes a live check, never a silent skip.
+    accept:
+      - init runs setup and each check on a clean checkout of main and records the exit code, time and test count.
+      - A check that fails because a tool or service is missing is moved to the live list with the reason.
+      - A check that fails because the code is broken on main stops init with a clear message.
+      - The setup PR description has a table with each check, its result, time and count.
+    tasks:
+      - id: HL-1110
+        title: Run setup and checks on a clean checkout of main
+        size: feature
+        points: 3
+        priority: P1
+        what: >-
+          Write the check runner. It makes a clean worktree of origin/main,
+          runs the setup commands, then each check, with a time limit per
+          command. It records the exit code, the time, and the last lines of
+          output.
+        steps:
+          - Create a git worktree of origin/main in a temp folder.
+          - Run each command through the exec wrapper with a 20 minute default limit.
+          - Save each result and remove the worktree at the end.
+        files:
+          - src/core/setup/prove-checks.ts
+        proof:
+          - "test: test/core/setup/prove-checks.test.ts runs a passing and a failing fake check and records both"
+      - id: HL-1111
+        title: Read test counts from check output
+        size: small
+        points: 2
+        priority: P2
+        needs: [HL-1110]
+        what: >-
+          Parse the test count from common runners (Vitest, Jest, node:test,
+          pytest, go test) so the setup PR can say "312 passed" and not only
+          "ok". When no count is found, show only the result and time.
+        steps:
+          - Write one small parser per runner from their summary lines.
+          - Try each parser on the last output lines and take the first match.
+        files:
+          - src/core/setup/test-counts.ts
+          - test/fixtures/test-output/
+        proof:
+          - "test: test/core/setup/test-counts.test.ts reads counts from saved output of each runner"
+      - id: HL-1112
+        title: Turn checks that cannot run into live checks
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-1110]
+        what: >-
+          Tell a check that cannot run in this place (command not found, a
+          missing service or device, no network to a host) from a check that
+          fails because the code is broken. The first kind is moved from
+          checks to live in hydraloop.yaml, with the reason. The second kind
+          stops init, because main must be green before the loop starts.
+        steps:
+          - Match "command not found", connection refused, missing env vars and similar signs.
+          - Ask the owner to confirm each move when not running with --yes.
+          - Update the proposed config and record each move for the setup PR.
+        files:
+          - src/core/setup/classify-check.ts
+        proof:
+          - "test: test/core/setup/classify-check.test.ts moves a missing-tool check to live and stops on a failing test"
+      - id: HL-1113
+        title: Write the check results into the setup PR description
+        size: small
+        points: 1
+        priority: P2
+        needs: [HL-1111, HL-1112]
+        what: >-
+          Render a "Checks on main" section for the setup PR: one table row
+          per check with command, result, time and count, and a list of
+          checks moved to live with their reasons. Say where the checks ran
+          (cloud session or GitHub Actions runner).
+        files:
+          - src/core/setup/checks-section.ts
+        proof:
+          - "test: test/core/setup/checks-section.test.ts renders the table from saved results"
+
+  - id: "11.4"
+    title: Create labels and set priorities
+    sprint: 10
+    priority: P1
+    as_a: owner
+    i_want: init to create the loop's labels and give every open task a priority
+    so_that: the queue has a clear order from the first run
+    details: >-
+      init creates the labels loop-go, found-by-loop, task, manual, P0 to P3
+      and pin if they are missing, with fixed colors and descriptions. Each
+      open task issue gets a P0 to P3 label, with a one-line reason in a
+      comment. It asks before it relabels an issue it did not open. An issue
+      with no priority label counts as P2, so skipping one is safe.
+    accept:
+      - Missing labels are created; existing labels are left as they are.
+      - Each open task issue without a priority label gets a proposed priority with a one-line reason.
+      - Issues the loop did not open are relabelled only after the owner says yes (or with --yes).
+      - Each relabel adds one comment with the reason and a hydraloop marker.
+    tasks:
+      - id: HL-1114
+        title: Create the loop labels when missing
+        size: small
+        points: 1
+        priority: P1
+        what: >-
+          Define the label set in one place (name, color, description) and
+          create the ones the repo does not have. Also add size:small,
+          size:feature and size:full, which the owner uses to set a task's
+          depth.
+        steps:
+          - Write src/core/labels.ts with the label list.
+          - List the repo's labels and create only the missing ones.
+          - Report created and existing labels.
+        files:
+          - src/core/labels.ts
+          - src/core/setup/labels.ts
+        proof:
+          - "test: test/core/setup/labels.test.ts creates only missing labels against the fake GitHub"
+        notes: >-
+          Uses the labels API from E3 (story 3.2).
+      - id: HL-1115
+        title: Propose a priority for each open task issue
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-1114]
+        what: >-
+          For each open task issue with no priority label, the agent proposes
+          P0 to P3 with a one-line reason, from the issue text and the repo's
+          docs. The core checks the answer and keeps the list in the order of
+          the issues. P0 is only for broken main or security.
+        steps:
+          - Collect open task issues with no P label.
+          - Write the prompt the agent follows to rank them, in the runbook.
+          - Check each answer has a valid label and a reason under 120 characters.
+        files:
+          - src/core/setup/priorities.ts
+          - runbook/setup-priorities.md
+        proof:
+          - "test: test/core/setup/priorities.test.ts rejects an answer with no reason"
+      - id: HL-1116
+        title: Apply priorities and ask before relabelling others' issues
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-1115]
+        what: >-
+          Apply each proposed priority label and add a comment with the
+          reason and a <!-- hydraloop:priority --> marker. For an issue the
+          loop did not open (no found-by-loop label), ask the owner first.
+          Never edit the issue body.
+        steps:
+          - Show the list of issues the loop did not open and ask once for all, or per issue.
+          - Apply labels and comments through the REST layer.
+          - Write the list of changes for the setup PR description.
+        files:
+          - src/core/setup/priorities.ts
+        proof:
+          - "test: test/core/setup/priorities-apply.test.ts asks before relabelling an owner issue and comments once"
+
+  - id: "11.5"
+    title: hydraloop doctor
+    sprint: 10
+    priority: P1
+    as_a: owner
+    i_want: one command that checks everything a run needs
+    so_that: I find a broken setup before a run fails on it
+    details: >-
+      hydraloop doctor --global tests gh auth and the REST API. If GraphQL
+      is blocked, it saves github.transport rest, so no run tries gh issue
+      again. In a repo, doctor checks access, the labels, the config, the
+      trigger, the runbook version, every copied value that differs from
+      its source (the global block in hydraloop.yaml and the contract and
+      memory blocks in the agent files), and that each listed agent starts
+      and has a key.
+    accept:
+      - doctor --global reports gh auth, REST access and GraphQL access, and saves github.transport rest when GraphQL is blocked.
+      - doctor in a repo reports one line per check with ok, warn or fail and a fix.
+      - doctor reports each copied block that differs from its source, with the file and the version.
+      - doctor checks each agent in the models policy starts and has a key, without spending tokens.
+      - doctor exits non-zero when any check fails, and prints JSON with --json.
+    tasks:
+      - id: HL-1117
+        title: Doctor checks for GitHub access and transport
+        size: small
+        points: 2
+        priority: P1
+        what: >-
+          Check gh auth, a REST call to the repo, and a small GraphQL call.
+          When REST works and GraphQL is blocked, write github.transport rest
+          to the global config (local) and tell the owner to keep it in
+          hydraloop.yaml (cloud).
+        steps:
+          - Write src/core/doctor/github.ts with checkAuth, checkRest, checkGraphql.
+          - Tell a blocked GraphQL call (403 or proxy refusal) from a network error.
+          - Save the transport only when the owner runs --global.
+        files:
+          - src/core/doctor/github.ts
+        proof:
+          - "test: test/core/doctor/github.test.ts saves transport rest when GraphQL returns 403"
+      - id: HL-1118
+        title: Doctor checks for labels, config, trigger and runbook version
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-1117]
+        what: >-
+          Check the repo has every loop label, hydraloop.yaml passes the
+          schema, the trigger files exist for the trigger type (the workflow
+          file for github-actions, the sweep workflow), the pinned runbook
+          version is one the installed package has, and paused is reported.
+        steps:
+          - Write one check function per item, each returning ok, warn or fail with a fix.
+          - Warn when a newer runbook version exists, and fail when the pinned one is unknown.
+          - For claude-routine, print the manual checks (one GitHub connector, model set) as reminders.
+        files:
+          - src/core/doctor/repo.ts
+        proof:
+          - "test: test/core/doctor/repo.test.ts fails on a missing label and warns on an old runbook"
+      - id: HL-1119
+        title: Doctor finds copied values that differ from their source
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-1118]
+        what: >-
+          Read each marked copy: the "# hydraloop:global v<N>" block in
+          hydraloop.yaml, and the "<!-- hydraloop:contract v<N> -->" and
+          memory blocks in CLAUDE.md, AGENTS.md and GEMINI.md. Compare each
+          with its source (the global config, or the plugin's current block
+          text). Report every copy whose version or text differs.
+        steps:
+          - Write src/core/copies/read.ts that finds marked blocks and their versions.
+          - Write src/core/copies/compare.ts that compares a block with its source.
+          - Report the file, the block, the copy version and the source version.
+        files:
+          - src/core/copies/read.ts
+          - src/core/copies/compare.ts
+          - src/core/doctor/copies.ts
+        proof:
+          - "test: test/core/copies/compare.test.ts reports a contract block at v2 when the plugin has v3"
+      - id: HL-1120
+        title: Doctor checks agents start and have a key
+        size: small
+        points: 2
+        priority: P2
+        needs: [HL-1118]
+        what: >-
+          For each agent named in the models policy, check its command is on
+          the PATH (or in the runner image) and that a key or login exists,
+          with a version call that spends no tokens.
+        steps:
+          - Run "<agent> --version" with a short time limit.
+          - Check the expected key env var or login file for each agent.
+          - Report a missing key as fail for local runs and as a reminder for cloud triggers.
+        files:
+          - src/core/doctor/agents.ts
+        proof:
+          - "test: test/core/doctor/agents.test.ts fails a missing agent and passes a fake one"
+      - id: HL-1121
+        title: Add the doctor command
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-1119, HL-1120]
+        what: >-
+          Register hydraloop doctor with --global, run the right checks, print
+          one line per check grouped by area, and exit non-zero on any fail.
+          With --json, print every check result.
+        files:
+          - src/cli/commands/doctor.ts
+          - docs/setup.md
+        proof:
+          - "command: hydraloop doctor --json in a set-up test repo prints only ok results and exits 0"
+
+  - id: "11.6"
+    title: Move the old runner files
+    sprint: 11
+    priority: P1
+    as_a: owner
+    i_want: init to move my current runner's files into the new layout
+    so_that: no state is lost and nothing is left in two places
+    details: >-
+      If the repo has head/, init moves DECISIONS.md into .hydraloop/. It
+      turns each QUEUE.md row into labels on its issue: the priority label,
+      and pin for rows the owner added. It turns each open item in the live
+      checks section of STATUS.md into a manual issue. If the repo has
+      hydra-claude memory in .claude/memory/plugin/, it splits it into one
+      file per entry in .hydraloop/memory/. Then it deletes QUEUE.md,
+      STATUS.md and head/LOOP.md. It does this only when no task PR is open,
+      so no open PR still edits the old paths.
+    accept:
+      - init refuses the move and says why when a task PR is open.
+      - head/DECISIONS.md is moved to .hydraloop/DECISIONS.md with its D-numbers kept.
+      - Each QUEUE.md row gives its issue the matching priority label, and pin for owner-added rows.
+      - Each open live check in STATUS.md becomes one manual issue linked to its PR when a PR is named.
+      - hydra-claude memory is split into one file per entry under .hydraloop/memory/<area>/.
+      - QUEUE.md, STATUS.md and head/LOOP.md are deleted in the setup PR.
+    tasks:
+      - id: HL-1122
+        title: Refuse the move while a task PR is open
+        size: small
+        points: 1
+        priority: P1
+        what: >-
+          Before any move, list open PRs with the task runner markers (new
+          hydraloop markers or old runner: markers). If one is open, stop the
+          move with a message that names the PR and says to run init again
+          after it merges or closes. The rest of init can still run.
+        files:
+          - src/core/migrate/guard.ts
+        proof:
+          - "test: test/core/migrate/guard.test.ts stops when an open PR has an old runner marker"
+        notes: >-
+          Old runner: markers are parsed by the markers module from E2 (story 2.4).
+      - id: HL-1123
+        title: Move DECISIONS.md and turn QUEUE.md rows into labels
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-1122]
+        what: >-
+          Move head/DECISIONS.md to .hydraloop/DECISIONS.md with git mv and
+          keep every D-number. Parse QUEUE.md: each row names an issue and a
+          place. Map the rows to priority labels (keep an existing label;
+          else set one from the row's place) and add pin to rows the owner
+          added. Record each change for the setup PR.
+        steps:
+          - Write a tolerant QUEUE.md parser for the table formats the current runners use.
+          - Find rows the owner added by the marker or note the runners leave.
+          - Apply labels through the REST layer and list rows whose issue is closed or missing.
+        files:
+          - src/core/migrate/decisions.ts
+          - src/core/migrate/queue.ts
+          - test/fixtures/head/
+        proof:
+          - "test: test/core/migrate/queue.test.ts maps a fixture QUEUE.md to labels and pins"
+          - "test: test/core/migrate/decisions.test.ts keeps every D-number after the move"
+      - id: HL-1124
+        title: Turn STATUS.md live checks into manual issues
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-1122]
+        what: >-
+          Parse the live checks section of STATUS.md. For each open item,
+          open a manual issue with the check text, the PR it belongs to (as a
+          link) and the label manual. Skip done items. Do not open a second
+          issue for an item when init runs again.
+        steps:
+          - Parse open and done items from the live checks list.
+          - Open each issue with a <!-- hydraloop:live-check --> marker holding a hash of the text.
+          - Search for the marker before opening, so re-runs make no duplicates.
+        files:
+          - src/core/migrate/status.ts
+        proof:
+          - "test: test/core/migrate/status.test.ts opens one issue per open item and none on a re-run"
+      - id: HL-1125
+        title: Split hydra-claude memory into one file per entry
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-1122]
+        what: >-
+          Read .claude/memory/plugin/MEMORY.md and its topic files. Split each
+          entry into its own file under .hydraloop/memory/<area>/<slug>.md,
+          keeping type, captured, freshness and anchor for qa entries. Do not
+          copy archive/. If the repo has no hydra-claude memory, call memory
+          seed instead.
+        steps:
+          - Map each topic file to an area folder.
+          - Write each entry with the HydraLoop memory format.
+          - Remove .claude/memory/plugin/ in the setup PR after the split.
+        files:
+          - src/core/migrate/memory.ts
+        proof:
+          - "test: test/core/migrate/memory.test.ts splits a fixture topic file into one file per entry"
+        notes: >-
+          The memory format and memory seed come from E8 (stories 8.1 and 8.5).
+      - id: HL-1126
+        title: Delete the old runner files
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-1123, HL-1124, HL-1125]
+        what: >-
+          After every move worked, delete QUEUE.md, STATUS.md and head/LOOP.md
+          (and head/ when it is empty) on the setup branch. If any step
+          failed, delete nothing and report what is left, so no state is lost.
+        files:
+          - src/core/migrate/cleanup.ts
+        proof:
+          - "test: test/core/migrate/cleanup.test.ts deletes nothing when one move failed"
+
+  - id: "11.7"
+    title: Agent file blocks, trigger files and the setup PR
+    sprint: 11
+    priority: P1
+    as_a: owner
+    i_want: init to put everything in one setup PR that I review and merge
+    so_that: setup is one review, and the first run starts right after the merge
+    details: >-
+      init adds the "Exception: the task runner" contract paragraph to each
+      agent file the repo has (CLAUDE.md, AGENTS.md, GEMINI.md). A "Memory
+      (hydra-claude)" section in those files is replaced with a short
+      HydraLoop memory section. Both sit in versioned marked blocks, for
+      example <!-- hydraloop:contract v3 -->. For a Claude routine, init
+      prints the 3-line prompt and the steps the owner does by hand. For
+      GitHub Actions, it writes .github/workflows/hydraloop.yml and the
+      sweep workflow. All files go on branch hydraloop/setup. The owner
+      merges it and does the trigger steps. Then hydraloop kick adds loop-go
+      and the first run starts.
+    accept:
+      - Each agent file gets the contract block and the memory block, and an old hydra-claude memory section is removed.
+      - For claude-routine, init prints the 3-line prompt and a numbered list of manual steps.
+      - For github-actions, init writes hydraloop.yml and hydraloop-sweep.yml and lists the secrets to add.
+      - All changes are on branch hydraloop/setup in one PR with sections for checks, labels, priorities, moves, principles and trigger steps.
+      - The repo is added to ~/.hydraloop/repos.yaml with its trigger.
+      - After the merge, hydraloop kick starts the first run.
+    tasks:
+      - id: HL-1127
+        title: Write the contract and memory blocks into agent files
+        size: feature
+        points: 3
+        priority: P1
+        what: >-
+          Ship the block texts in the package (runbook/blocks/contract.md and
+          runbook/blocks/memory.md) with a version number. Insert or replace
+          each block in CLAUDE.md, AGENTS.md and GEMINI.md between its
+          start and end markers. Find and remove a "Memory (hydra-claude)"
+          section. Leave all other text as it is.
+        steps:
+          - Write the block texts with the version in the start marker.
+          - Write insertBlock(file, block) that replaces an old block or appends a new one.
+          - Remove the hydra-claude memory section by its heading.
+        files:
+          - runbook/blocks/contract.md
+          - runbook/blocks/memory.md
+          - src/core/copies/write.ts
+        proof:
+          - "test: test/core/copies/write.test.ts replaces a v2 block with v3 and keeps other text"
+          - "test: test/core/copies/write.test.ts removes a Memory (hydra-claude) section"
+      - id: HL-1128
+        title: Make the trigger output for each trigger type
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-1127]
+        what: >-
+          For claude-routine, build the 3-line prompt ("You are one run of
+          HydraLoop for <repo>. Run: npx hydraloop@1 run --repo <repo>. Follow
+          the plan it prints.") and the manual steps: create it at
+          claude.ai/code/routines, not in a Project, on "Pull request:
+          labeled" with loop-go, keep only the GitHub connector, set the
+          model. For github-actions, write .github/workflows/hydraloop.yml
+          and the secrets list. For every type, write
+          .github/workflows/hydraloop-sweep.yml.
+        steps:
+          - Write the templates in runbook/templates/.
+          - Fill the repo name, model and pinned version.
+          - Print the manual steps as a numbered list and add them to the setup PR.
+        files:
+          - src/core/setup/trigger.ts
+          - runbook/templates/hydraloop.yml
+          - runbook/templates/hydraloop-sweep.yml
+        proof:
+          - "test: test/core/setup/trigger.test.ts writes both workflow files for github-actions"
+          - "test: test/core/setup/trigger.test.ts prints the 3-line prompt for claude-routine"
+        notes: >-
+          The sweep command is in E5 (story 5.11); the github-actions trigger itself is in E13.
+      - id: HL-1129
+        title: Open the setup PR on hydraloop/setup
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-1128]
+        what: >-
+          Commit every setup file on branch hydraloop/setup and open one PR.
+          The description has sections: what init found, checks on main,
+          labels created, priorities set, files moved, principles (edit
+          before merge), memory, and the trigger steps for the owner. Add
+          the repo to ~/.hydraloop/repos.yaml.
+        steps:
+          - Collect the section texts from each step.
+          - Commit with a clear message and push the branch.
+          - Open the PR through the REST layer, or update it when init runs again.
+          - Write the repos.yaml entry with the repo, the trigger and the config path.
+        files:
+          - src/core/setup/setup-pr.ts
+          - src/core/setup/repos-list.ts
+        proof:
+          - "test: test/core/setup/setup-pr.test.ts builds the PR body with all sections"
+          - "run: run hydraloop init on a test repo and see one PR on hydraloop/setup"
+        notes: >-
+          Uses the principles setup function from E9 (HL-912) and the PR layer from E3 (story 3.3).
+      - id: HL-1130
+        title: Wire repo init end to end
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-1129]
+        what: >-
+          Wire every repo step into hydraloop init in this order: scan,
+          propose, ask, prove checks, labels, priorities, memory and rules,
+          move old files, agent file blocks, trigger, setup PR. Stop at a
+          failed step and say how to resume. Print the next step: merge the
+          PR, do the trigger steps, then run hydraloop kick.
+        files:
+          - src/cli/commands/init.ts
+          - docs/setup.md
+        proof:
+          - "test: test/cli/init-repo.test.ts runs init on a fixture repo against the fake GitHub"
+          - "live: the owner merges a setup PR on a test repo, runs hydraloop kick, and the first run starts"
+
+  - id: "11.8"
+    title: hydraloop sync and hydraloop upgrade
+    sprint: 11
+    priority: P2
+    as_a: owner
+    i_want: one command that fixes copied values in every repo and one that moves a repo to a new runbook
+    so_that: a fix reaches every repo without copying files by hand
+    details: >-
+      A few values must sit in more than one place, because a cloud run
+      reads only its own repo. hydraloop sync opens one PR per registered
+      repo that brings every copied block back in line with its source. A
+      run never edits a copy by itself. The runbook ships inside the plugin
+      with a version number and hydraloop.yaml pins it; hydraloop upgrade
+      moves a repo to a new runbook version through a PR, and updates the
+      marked blocks that changed with it.
+    accept:
+      - sync reads ~/.hydraloop/repos.yaml and opens one PR per repo with drift, and none for a repo with no drift.
+      - Each sync PR changes only the marked blocks and lists each block with its old and new version.
+      - upgrade changes the pinned runbook version in hydraloop.yaml and updates blocks tied to that version.
+      - upgrade lists the runbook changes between the two versions in the PR description.
+      - Both commands have --dry-run that prints what they would change.
+    tasks:
+      - id: HL-1131
+        title: Build sync from doctor's copy check
+        size: feature
+        points: 3
+        priority: P2
+        what: >-
+          For each repo in repos.yaml, run the copy compare, then rewrite
+          each block that differs with its source text and new version. Open
+          one PR per repo on branch hydraloop/sync-<date>. Skip repos with no
+          drift. With --dry-run, print the diff only.
+        steps:
+          - Clone or fetch each repo into a cache folder.
+          - Reuse the compare and write functions for the blocks.
+          - Open the PR with a list of blocks and versions.
+        files:
+          - src/core/copies/sync.ts
+          - src/cli/commands/sync.ts
+        proof:
+          - "test: test/core/copies/sync.test.ts opens a PR for a drifted repo and skips a clean one"
+      - id: HL-1132
+        title: Version the runbook and list changes between versions
+        size: small
+        points: 2
+        priority: P2
+        what: >-
+          Keep each runbook version in the package as runbook/<version>/ with
+          a CHANGES.md entry. Write a function that returns the runbook for a
+          pinned version and the change list between two versions.
+        steps:
+          - Store runbook versions in folders and a versions index.
+          - Write loadRunbook(version) and changesBetween(a, b).
+        files:
+          - src/core/runbook/versions.ts
+          - runbook/CHANGES.md
+        proof:
+          - "test: test/core/runbook/versions.test.ts loads a pinned version and lists changes between two"
+        notes: >-
+          The runbook itself is written in E5 (story 5.1).
+      - id: HL-1133
+        title: Add hydraloop upgrade
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-1131, HL-1132]
+        what: >-
+          hydraloop upgrade [--to <version>] opens a PR that changes the
+          pinned runbook version in hydraloop.yaml, updates the marked blocks
+          tied to the new version, and adds any new config keys with their
+          defaults. The description lists the runbook changes. It refuses to
+          run while a task PR is open, so a run does not switch runbooks in
+          the middle of a task.
+        steps:
+          - Default --to to the newest version in the installed package.
+          - Add new config keys with defaults and a comment.
+          - Open the PR on hydraloop/upgrade-<version>.
+        files:
+          - src/core/runbook/upgrade.ts
+          - src/cli/commands/upgrade.ts
+        proof:
+          - "test: test/core/runbook/upgrade.test.ts changes the pin and blocks and refuses with an open task PR"
+          - "command: hydraloop upgrade --dry-run prints the planned changes and exits 0"

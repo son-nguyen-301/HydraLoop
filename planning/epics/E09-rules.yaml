@@ -1,0 +1,583 @@
+id: E9
+title: Rules and principles
+release: v0.4.0
+priority: P1
+area: rules
+goal: >-
+  Give every role the same rules, whichever agent fills it. The core
+  collects the rules from the files the repo names, adds the repo's
+  principles and matching memory, and puts one rules pack into every
+  prompt and review brief.
+why: >-
+  Today the runner prompts name the rule files by hand, and an agent only
+  sees the rules in its own instructions file (CLAUDE.md or AGENTS.md). So a
+  Codex reviewer cannot check a Claude build against the rules Claude
+  followed. Each repo also has its own way of writing code that is not
+  written down anywhere. Principles fix that, and they must change as the
+  repo changes without the loop ever overriding what the owner wrote.
+scope_in:
+  - The rules block in hydraloop.yaml, with the levels hard, convention, principle and memory pattern.
+  - What a run does when a PR breaks a rule at each level.
+  - The rules pack builder and the hydraloop rules command.
+  - The .hydraloop/principles.md format and hydraloop principles derive (with --refresh).
+  - The principle change flow for derived and owner principles.
+  - Turning a rule that reviews keep finding into a lint rule or a test (as a backlog issue).
+scope_out:
+  - The memory store, recall and learn themselves. Those are in E8; this epic only adds rules and principles to them.
+  - Repo setup questions about the rules block. Those are in E11 (repo init); this epic gives init the functions to call.
+done_when:
+  - hydraloop rules <ID> and hydraloop rules <path> print the same pack the builder and the reviewers get.
+  - The builder, the shape reviewers and the code reviewer all get one pack, checked by a test.
+  - hydraloop principles derive writes a first set of derived principles with evidence files.
+  - An owner principle is never changed without an approver's OK in a comment.
+stories:
+  - id: "9.1"
+    title: Rules block and rule levels
+    sprint: 9
+    priority: P1
+    as_a: owner
+    i_want: to list my rule files in hydraloop.yaml by how strict they are
+    so_that: every run knows which rules are hard and what to do when a PR breaks one
+    details: >-
+      The rules block in hydraloop.yaml lists the repo's files by level:
+      hard (CLAUDE.md hard rules and the never-rules), convention
+      (architecture doc, contributing guide, design system), principle
+      (.hydraloop/principles.md) and memory pattern (.hydraloop/memory/).
+      A file can point to one section with a # anchor, for example
+      CLAUDE.md#hard-rules. Each level says what happens when a PR breaks a
+      rule: hard is a blocker fixed in this PR with no size limit; a
+      convention is fixed in this PR; a principle is fixed in this PR when
+      small, else it becomes a backlog issue; a memory pattern is a note from
+      the reviewer. When two sources disagree, the stricter level wins. When
+      two hard rules clash, the run asks the owner.
+    accept:
+      - The config schema accepts rules.hard, rules.conventions, rules.design_system and rules.principles, with file#section anchors.
+      - A rule loader reads each listed file or section and tags each rule with its level.
+      - One function returns the action for a broken rule at each level (blocker, fix, fix-or-backlog, note).
+      - When two rules conflict, the stricter level wins; two hard rules in conflict return an Ask owner result.
+    tasks:
+      - id: HL-901
+        title: Add the rules block to the hydraloop.yaml schema
+        size: small
+        points: 2
+        priority: P1
+        what: >-
+          Extend the repo config schema with the rules block. Each entry is a
+          path, or a path with a #section anchor that names one heading in a
+          Markdown file. design_system may be null. principles defaults to
+          .hydraloop/principles.md.
+        steps:
+          - Add rules to the zod schema with hard, conventions, design_system and principles.
+          - Parse entries like CLAUDE.md#hard-rules into { path, section }.
+          - Give a clear config error when a listed file does not exist on main.
+          - Add the block to the example hydraloop.yaml in the docs.
+        files:
+          - src/core/config/schema.ts
+          - src/core/rules/ref.ts
+          - docs/config.md
+        proof:
+          - "test: test/core/rules/ref.test.ts parses plain paths and path#section entries"
+          - "test: test/core/config/rules-schema.test.ts rejects a rules entry that is not a string"
+        notes: >-
+          Builds on the repo config schema and loader from E2 (story 2.1).
+      - id: HL-902
+        title: Load rules from files and sections with their level
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-901]
+        what: >-
+          Write the rule loader. It reads each file in the rules block, cuts
+          out the named section when there is an anchor, and returns a list
+          of rules, each with its level, source file, section and text. The
+          built-in never-rules always come first at level hard, even when the
+          repo lists no files.
+        steps:
+          - Write src/core/rules/load.ts with loadRules(config, repoDir).
+          - Find a Markdown section by heading slug and take its text up to the next heading of the same or higher level.
+          - Split a section into single rules at list items, so each rule can be named on its own.
+          - Add the built-in never-rules and the repo's extra never-rules at level hard.
+          - Return a clear error that names the file when a section anchor is not found.
+        files:
+          - src/core/rules/load.ts
+          - src/core/rules/markdown.ts
+          - test/fixtures/rules/
+        proof:
+          - "test: test/core/rules/load.test.ts loads a fixture repo and gets the right level for each rule"
+          - "test: test/core/rules/load.test.ts checks the never-rules are present with an empty rules block"
+        notes: >-
+          The built-in never-rules come from E2 (story 2.3).
+      - id: HL-903
+        title: Decide the action when a PR breaks a rule
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-902]
+        what: >-
+          Write one function that takes a broken rule and the size of the fix
+          and returns what the run must do. Hard: blocker, fixed in this PR,
+          no size limit. Convention: fixed in this PR. Principle: fixed in
+          this PR when small, else a backlog issue. Memory pattern: the
+          reviewer notes it.
+        steps:
+          - Write src/core/rules/actions.ts with actionFor(level, fixSize).
+          - Return one of blocker, fix, backlog or note.
+          - Use the same small rule as triage (one area, no new route, page or migration).
+          - Put the table in docs/rules.md so agents and reviewers read the same rules.
+        files:
+          - src/core/rules/actions.ts
+          - docs/rules.md
+        proof:
+          - "test: test/core/rules/actions.test.ts checks every level and fix size"
+        notes: >-
+          Triage writes the backlog issue through hydraloop issue new from E5 (story 5.5).
+      - id: HL-904
+        title: Resolve conflicts between rules
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-902]
+        what: >-
+          When two sources disagree about the same thing, the stricter level
+          wins (hard over convention over principle over memory pattern).
+          When two hard rules clash, the run must not guess: it returns an
+          Ask owner result that names both rules and their files.
+        steps:
+          - Let a rule carry an optional topic key, set by the agent when it reports a conflict.
+          - Write resolveConflict(a, b) that returns the winner, or an ask result for two hard rules.
+          - Format the Ask owner text with both rules quoted and their source files.
+          - Write the conflict rules into docs/rules.md and the runbook.
+        files:
+          - src/core/rules/conflict.ts
+          - docs/rules.md
+          - runbook/LOOP.md
+        proof:
+          - "test: test/core/rules/conflict.test.ts checks the stricter level wins for each pair"
+          - "test: test/core/rules/conflict.test.ts checks two hard rules return an ask result"
+        notes: >-
+          The ask result is posted by hydraloop ask from E5 (story 5.6).
+
+  - id: "9.2"
+    title: The rules pack and hydraloop rules
+    sprint: 9
+    priority: P1
+    as_a: reviewer agent
+    i_want: the same rules pack the builder got
+    so_that: I check the build against the rules it was built to, whichever agent built it
+    details: >-
+      At Recall (phase 5) the core builds one pack for the task: every hard
+      rule in full, the conventions and principles whose scope matches the
+      paths the task touches, the design system for UI tasks, and the
+      matching memory entries. The builder, the shape reviewers and the code
+      reviewer all get this same pack. hydraloop rules <ID> prints the pack
+      for a task, and hydraloop rules <path> prints it for a path, so the
+      owner can see what an agent was told.
+    accept:
+      - The pack holds every hard rule in full, even when the task touches no path the rule names.
+      - Conventions and principles are included only when their paths match the task's paths.
+      - The design system is added only for UI tasks (a file in ui_paths).
+      - Matching memory entries are added through recall.
+      - The builder brief, the shape reviewer brief and the code reviewer brief contain the same pack text.
+      - hydraloop rules <ID> and hydraloop rules <path> print the pack as text and as JSON with --json.
+    tasks:
+      - id: HL-905
+        title: Match rules to the paths a task touches
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-902]
+        what: >-
+          Give each convention and principle a list of path globs (its
+          scope). A rule with no scope applies everywhere. Write the matcher
+          that keeps only the rules whose scope matches at least one path the
+          task will touch.
+        steps:
+          - Read scope from principle entries and from an optional paths list next to a convention in the rules block.
+          - Use picomatch for glob matching.
+          - Write matchRules(rules, paths) that never drops a hard rule.
+          - Add a reason to each kept rule (which path matched which glob).
+        files:
+          - src/core/rules/match.ts
+        proof:
+          - "test: test/core/rules/match.test.ts keeps hard rules and drops a convention scoped to another folder"
+      - id: HL-906
+        title: Build the rules pack
+        size: feature
+        points: 5
+        priority: P1
+        needs: [HL-903, HL-905]
+        what: >-
+          Write buildRulesPack(task) that puts together the hard rules, the
+          matching conventions and principles, the design system for UI
+          tasks, and the memory entries recall returns. The pack is plain
+          Markdown with one section per level, and each item names its source
+          file, so an agent can say which rule it applied.
+        steps:
+          - Get the task's paths from plan.md when it exists, else from investigation.md, else from the issue text.
+          - Mark the task as UI when a path matches shape.ui_paths, and add the design system files.
+          - Call recall for the memory entries that match the task.
+          - Render the pack in a fixed order (hard, conventions, principles, design system, memory) with source names.
+          - Keep the pack under a size limit; when it is too big, keep hard rules in full and list the rest by title and file.
+        files:
+          - src/core/rules/pack.ts
+          - src/core/rules/render.ts
+        proof:
+          - "test: test/core/rules/pack.test.ts builds a pack for a UI task and a non-UI task from a fixture repo"
+          - "test: test/core/rules/pack.test.ts checks hard rules stay in full when the pack is cut"
+        notes: >-
+          Uses recall from E8 (story 8.2) and ui_paths from E6 (story 6.1).
+      - id: HL-907
+        title: Put the same pack into every brief
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-906]
+        what: >-
+          Make the builder plan, every shape stage reviewer brief and the
+          code reviewer brief include the same rules pack. Build the pack
+          once per run at Recall and save it as rules-pack.md in the task's
+          spec folder, so all roles read the same file and a later run can
+          see what was used.
+        steps:
+          - Save the pack to .hydraloop/specs/<ID>/rules-pack.md at Recall.
+          - Read that file when building each brief; rebuild it only when the plan changes the paths.
+          - Add a test that compares the pack text in the three briefs.
+        files:
+          - src/core/rules/pack.ts
+          - src/core/review/brief.ts
+          - src/core/shape/brief.ts
+        proof:
+          - "test: test/core/rules/same-pack.test.ts checks the builder, shape reviewer and code reviewer briefs hold the same pack"
+        notes: >-
+          The brief builders come from E5 (story 5.7, review) and E6 (story 6.3, stage reviewers).
+      - id: HL-908
+        title: Add the hydraloop rules command
+        size: small
+        points: 2
+        priority: P2
+        needs: [HL-906]
+        what: >-
+          Add hydraloop rules <ID|path>. With a task ID it prints the pack for
+          that task. With a path it prints the pack for a task that touches
+          only that path. It writes nothing. It also works as the rules MCP
+          tool.
+        steps:
+          - Register the rules command in the CLI registry with one argument.
+          - Tell an ID (HL-123 or #45) from a path by its form.
+          - Print the pack as text, or as JSON with sections and sources with --json.
+          - Expose the same handler as an MCP tool.
+        files:
+          - src/cli/commands/rules.ts
+          - src/mcp/tools/rules.ts
+        proof:
+          - "command: hydraloop rules src/core prints the hard rules and the conventions scoped to src/"
+          - "test: test/cli/rules.test.ts checks text and --json output"
+        notes: >-
+          The MCP tool list comes from E10 (story 10.1).
+
+  - id: "9.3"
+    title: Principles file and hydraloop principles derive
+    sprint: 9
+    priority: P1
+    as_a: owner
+    i_want: each repo to have its own written principles, found from the code or written by me
+    so_that: runs write code the way this repo already writes it
+    details: >-
+      Each repo has .hydraloop/principles.md with one entry per principle:
+      what to do, why, which paths it covers, and where it came from.
+      source owner means the owner wrote it and the loop never changes it on
+      its own. source derived means the loop found it in the code, for
+      example "errors are returned as values, never thrown, in server/", and
+      it names 2 or 3 files as evidence. hydraloop principles derive reads
+      the code, the docs and the lint configs and writes a first set as
+      derived. At setup they go in the setup PR so the owner can edit,
+      delete or mark each one owner. With --refresh, for example after a big
+      refactor, it opens a PR that shows what changed.
+    accept:
+      - The principles file format is written down and parsed into entries with what, why, paths, source and evidence.
+      - A derived entry without 2 or 3 evidence files is rejected by the parser.
+      - hydraloop principles derive writes derived entries and never touches owner entries.
+      - hydraloop principles derive --refresh opens a PR that adds, changes and removes derived entries, with a short reason for each.
+    tasks:
+      - id: HL-909
+        title: Define and parse the principles file format
+        size: small
+        points: 2
+        priority: P1
+        what: >-
+          Define the format of .hydraloop/principles.md. Each principle is a
+          level-2 heading (the principle in one line) followed by fields:
+          why, paths, source (owner or derived) and evidence (2 or 3 files,
+          for derived only). Write the parser and a writer that keeps owner
+          entries byte for byte.
+        steps:
+          - Write the format with an example in docs/principles.md.
+          - Write src/core/principles/parse.ts that returns entries with a stable id from the heading.
+          - Reject a derived entry with fewer than 2 or more than 3 evidence files, and an unknown source.
+          - Write src/core/principles/write.ts that rewrites only derived entries.
+        files:
+          - docs/principles.md
+          - src/core/principles/parse.ts
+          - src/core/principles/write.ts
+        proof:
+          - "test: test/core/principles/parse.test.ts parses owner and derived entries and rejects bad ones"
+          - "test: test/core/principles/write.test.ts checks owner entries are unchanged after a write"
+      - id: HL-910
+        title: Derive principles from the code, docs and lint configs
+        size: full
+        points: 5
+        priority: P1
+        needs: [HL-909]
+        what: >-
+          Add hydraloop principles derive. The core collects the inputs (the
+          folder tree, the docs, the lint and format configs, and a sample of
+          source files per folder). The agent reads them and proposes
+          principles. The core checks each one has paths and real evidence
+          files that exist, then writes them as derived.
+        steps:
+          - Write the input collector with a size limit per folder.
+          - Write the prompt the agent follows to propose principles, in the runbook.
+          - Check each proposed principle: paths match real files, each evidence file exists and is inside the paths.
+          - Write the checked principles as derived; drop any that fail and list them in the output.
+          - Print a summary with the number of principles per folder.
+        files:
+          - src/core/principles/derive.ts
+          - src/cli/commands/principles.ts
+          - runbook/principles.md
+        proof:
+          - "test: test/core/principles/derive.test.ts drops a proposal whose evidence file does not exist"
+          - "run: run hydraloop principles derive on the HydraLoop repo and read the derived entries"
+      - id: HL-911
+        title: Add --refresh that opens a PR with what changed
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-910]
+        what: >-
+          hydraloop principles derive --refresh runs derive again and compares
+          the result with the current file. It opens a PR on a new branch
+          that adds new derived entries, changes ones whose evidence no longer
+          holds, and removes ones the code no longer follows. Owner entries
+          are never in the diff. The PR description lists each change with a
+          one-line reason.
+        steps:
+          - Compare old and new derived entries by id and by paths.
+          - Build the PR description with added, changed and removed sections.
+          - Open the PR on branch hydraloop/principles-refresh-<date> through the PR API.
+          - Do nothing and print "no change" when the sets are the same.
+        files:
+          - src/core/principles/refresh.ts
+          - src/cli/commands/principles.ts
+        proof:
+          - "test: test/core/principles/refresh.test.ts builds the right diff and description for a fixture"
+          - "run: run --refresh after renaming a folder in a test repo and see one PR"
+        notes: >-
+          Opens the PR through the PR layer from E3 (story 3.3).
+      - id: HL-912
+        title: Put derived principles in the setup PR
+        size: small
+        points: 1
+        priority: P2
+        needs: [HL-910]
+        what: >-
+          Give repo init one function it calls to derive the first principles
+          and add .hydraloop/principles.md to the setup PR. The setup PR
+          description tells the owner they can edit, delete or mark any entry
+          as owner before merging. The owner can also skip derive and write
+          them all.
+        steps:
+          - Export derivePrinciplesForSetup(repo) that returns the file and a summary.
+          - Add a --skip-principles option for init to pass through.
+          - Write the text for the setup PR section "Principles".
+        files:
+          - src/core/principles/setup.ts
+        proof:
+          - "test: test/core/principles/setup.test.ts returns a file and a PR section"
+        notes: >-
+          repo init calls this from E11 (story 11.7, the setup PR).
+
+  - id: "9.4"
+    title: Principle change flow
+    sprint: 9
+    priority: P1
+    as_a: owner
+    i_want: the loop to keep derived principles up to date but only propose changes to mine
+    so_that: principles follow the code without the loop ever overriding what I wrote
+    details: >-
+      In Learn, a run proposes a principle change when the same review
+      finding comes back twice, when the owner corrects the same thing in a
+      PR, or when the code it touched no longer matches a derived principle.
+      A change to a derived principle rides the task PR, so the reviewer
+      checks it with the code. A change to an owner principle is only
+      proposed under "Principle changes for approval" in the PR description.
+      The task still merges. The principle stays as it is until an approver
+      approves the change in a comment, and the next run applies it.
+    accept:
+      - Learn finds the three triggers (finding twice, owner correction twice, code no longer matches) and proposes a change.
+      - A derived change is written to principles.md on the task branch.
+      - An owner change is never written by the run; it appears only in the PR description section.
+      - An approver comment that approves the change makes the next run apply it in a small PR.
+      - A comment from someone who is not an approver is ignored.
+    tasks:
+      - id: HL-913
+        title: Find when a principle change is needed
+        size: feature
+        points: 3
+        priority: P1
+        needs: [HL-909]
+        what: >-
+          Write the checks Learn calls. A finding counts as "came back" when a
+          review round raises the same rule or principle id as an earlier
+          round or an earlier merged PR. An owner correction counts when the
+          owner's PR comments point at the same principle twice. A mismatch
+          counts when the task's diff breaks a derived principle in the paths
+          it covers.
+        steps:
+          - Store the rule or principle id with each review finding in the round comment marker.
+          - Read past findings from round markers in this PR and the last merged PRs.
+          - Return a list of proposals with the trigger, the principle id and the evidence.
+        files:
+          - src/core/principles/triggers.ts
+          - src/core/review/findings.ts
+        proof:
+          - "test: test/core/principles/triggers.test.ts finds a finding that came back twice across two PRs"
+        notes: >-
+          Learn itself is in E8 (story 8.3). Round markers come from E5 (story 5.7).
+      - id: HL-914
+        title: Write derived principle changes on the task branch
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-913]
+        what: >-
+          For a proposal on a derived principle, update .hydraloop/principles.md
+          on the task branch, so the change merges with the code and the code
+          reviewer checks it. Update the evidence files too.
+        steps:
+          - Apply the change with the principles writer, leaving owner entries untouched.
+          - Add a line to the PR description under "Principle changes" with the trigger.
+          - Add the changed principle to the reviewer brief so it is checked.
+        files:
+          - src/core/principles/apply.ts
+        proof:
+          - "test: test/core/principles/apply.test.ts changes a derived entry and leaves owner entries as they were"
+      - id: HL-915
+        title: Propose owner principle changes for approval
+        size: small
+        points: 2
+        priority: P1
+        needs: [HL-913]
+        what: >-
+          For a proposal on an owner principle, the run writes nothing to
+          principles.md. It adds the proposal under "Principle changes for
+          approval" in the PR description, with the current text, the
+          proposed text and the reason. The task merges as normal.
+        steps:
+          - Render the section with a hidden marker that holds the principle id and proposed text.
+          - Make sure land does not wait on this section.
+          - Write a guard that fails the run if an owner entry changed on the task branch.
+        files:
+          - src/core/principles/propose.ts
+          - src/core/principles/guard.ts
+        proof:
+          - "test: test/core/principles/guard.test.ts fails when an owner entry changed in the diff"
+          - "test: test/core/principles/propose.test.ts renders the section with its marker"
+      - id: HL-916
+        title: Apply an approved owner principle change
+        size: feature
+        points: 3
+        priority: P2
+        needs: [HL-915]
+        what: >-
+          At the start of a run, look for merged PRs with a pending owner
+          principle proposal and a comment from an approver that approves it
+          (for example "approve principle P-3"). Apply the approved change in
+          a small principles-only PR that the core merges at once, like a
+          memory-only PR. Ignore comments from people not in approvers.
+        steps:
+          - Read the proposal markers from recently merged PR descriptions.
+          - Read PR comments and match approvals from logins in approvers.
+          - Open and merge a principles-only PR that changes only .hydraloop/principles.md.
+          - Mark the proposal as applied with a marker comment so it is not applied twice.
+        files:
+          - src/core/principles/approve.ts
+        proof:
+          - "test: test/core/principles/approve.test.ts applies a change approved by an approver and ignores others"
+        notes: >-
+          The quick-merge path is the same as the memory-only PR in E8 (story 8.3).
+
+  - id: "9.5"
+    title: Turn repeated rule findings into tool checks
+    sprint: 9
+    priority: P2
+    as_a: owner
+    i_want: a rule that reviews keep finding to become a lint rule or a test
+    so_that: a tool checks it, not the model
+    details: >-
+      When reviews keep finding the same broken rule, Learn opens a backlog
+      issue to turn it into a lint rule or a test. From then on a tool
+      checks it. The issue follows the normal triage limits (at most 3 new
+      issues per run) and is not opened twice for the same rule.
+    accept:
+      - A rule broken in 3 or more review findings across merged PRs makes Learn propose a backlog issue.
+      - The issue names the rule, the PRs where it was found, and a proposed lint rule or test.
+      - The issue is opened through hydraloop issue new and counts toward the 3 per run limit.
+      - A second issue for the same rule is not opened while the first one is open.
+    tasks:
+      - id: HL-917
+        title: Count broken-rule findings across PRs
+        size: small
+        points: 2
+        priority: P2
+        needs: [HL-913]
+        what: >-
+          Use the stored rule ids from review findings to count how many
+          times each rule was broken in the last merged PRs. Return the rules
+          at or above a threshold (default 3, set by rules.tool_check_after).
+        steps:
+          - Add rules.tool_check_after to the config schema with default 3.
+          - Write countFindings(prs) that groups findings by rule id.
+          - Return each rule over the threshold with the PR numbers.
+        files:
+          - src/core/rules/repeat.ts
+          - src/core/config/schema.ts
+        proof:
+          - "test: test/core/rules/repeat.test.ts returns a rule found in 3 PRs and not one found in 2"
+      - id: HL-918
+        title: Open a backlog issue to make the rule a tool check
+        size: small
+        points: 2
+        priority: P2
+        needs: [HL-917]
+        what: >-
+          For each rule over the threshold, Learn opens a task issue titled
+          "Check rule <name> with a tool". The body names the rule and its
+          file, links the PRs where it was found, and proposes a lint rule or
+          a test. A hidden marker with the rule id stops a duplicate.
+        steps:
+          - Search open issues for the rule id marker before opening one.
+          - Open the issue through hydraloop issue new with priority P3 and found-by-loop.
+          - Respect the per-run issue limit; skip and report when it is reached.
+        files:
+          - src/core/rules/tool-check-issue.ts
+        proof:
+          - "test: test/core/rules/tool-check-issue.test.ts opens one issue and skips the duplicate"
+        notes: >-
+          hydraloop issue new comes from E5 (story 5.5).
+      - id: HL-919
+        title: Document rules and principles for agents
+        size: small
+        points: 1
+        priority: P2
+        needs: [HL-904, HL-916, HL-918]
+        what: >-
+          Add the rules and principles steps to the runbook: name each rule
+          you apply, what to do at each level, the conflict rule, how to
+          propose principle changes, and when a tool check issue is opened.
+          Update docs/rules.md and docs/principles.md with the full flow.
+        files:
+          - runbook/LOOP.md
+          - docs/rules.md
+          - docs/principles.md
+        proof:
+          - "run: the reviewer checks the runbook text against stories 9.1 to 9.5"

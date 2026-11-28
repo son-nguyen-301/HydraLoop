@@ -1,0 +1,366 @@
+id: E1
+title: Project foundation
+release: v0.1.0
+priority: P0
+area: infra
+goal: >-
+  Set up the HydraLoop repo so every later task has a place to go: a
+  TypeScript package on Node 20, a CLI shell, tests, lint, CI and the
+  project docs.
+why: >-
+  The owner decided the core is TypeScript on Node 20. Nothing else can be
+  built until the package, the test runner and CI exist. The repo also needs
+  its own CLAUDE.md, AGENTS.md and DECISIONS.md so agents that build
+  HydraLoop follow the same rules as the agents that will run it.
+scope_in:
+  - One npm package named hydraloop, with folders for the core library, the CLI and the MCP server.
+  - TypeScript strict mode, ESLint, Prettier and Vitest.
+  - A CI workflow that runs lint, typecheck, test and build on every PR.
+  - A CLI shell with a command router and plain text and --json output.
+  - Packaging so npx hydraloop@1 works.
+  - README, CONTRIBUTING, architecture doc, agent files and DECISIONS.md.
+scope_out:
+  - Any real loop command. Those come in E3 to E5.
+  - Adapters for agents other than the CLI itself.
+done_when:
+  - npm ci, npm run lint, npm run typecheck, npm test and npm run build pass on main in CI.
+  - hydraloop --help and hydraloop --version work from a packed tarball.
+  - The docs say how to build, test and add a command.
+stories:
+  - id: "1.1"
+    title: Repo scaffold for a TypeScript package on Node 20
+    sprint: 1
+    priority: P0
+    as_a: developer of HydraLoop
+    i_want: a ready TypeScript package with lint, format and tests
+    so_that: every later task only adds code and tests, not tooling
+    details: >-
+      Create the package layout that the design needs: src/core (fixed steps,
+      no agent code), src/cli (the hydraloop command), src/mcp (the MCP
+      server) and src/adapters (one folder per agent). Use ES modules,
+      TypeScript strict mode and Node 20 as the lowest supported version.
+    accept:
+      - npm ci and npm run build pass on a clean clone.
+      - npm test runs Vitest and passes with at least one sample test.
+      - npm run lint and npm run typecheck pass.
+      - 'package.json sets "engines" to { "node": ">=20" }.'
+    tasks:
+      - id: HL-101
+        title: Create package.json, tsconfig and the folder layout
+        size: small
+        points: 2
+        priority: P0
+        what: >-
+          Create the npm package hydraloop with the folders src/core,
+          src/cli, src/mcp and src/adapters, plus test/. Set up TypeScript in
+          strict mode with ES module output to dist/.
+        steps:
+          - Run npm init and set name hydraloop, type module, license MIT, engines node >=20.
+          - Add typescript and @types/node as dev dependencies.
+          - Write tsconfig.json with strict true, module NodeNext, target ES2022, outDir dist, rootDir src.
+          - Add one index.ts per folder that exports nothing yet, so the build has inputs.
+          - Add scripts build (tsc -p .), typecheck (tsc --noEmit) and clean.
+          - Add .gitignore for node_modules, dist and coverage, and .nvmrc with 20.
+        files:
+          - package.json
+          - tsconfig.json
+          - src/core/index.ts
+          - src/cli/index.ts
+          - src/mcp/index.ts
+          - src/adapters/index.ts
+          - .gitignore
+          - .nvmrc
+        proof:
+          - "command: npm ci && npm run build exits 0 and writes dist/core/index.js"
+          - "command: npm run typecheck exits 0"
+      - id: HL-102
+        title: Add Vitest with a coverage report
+        size: small
+        points: 1
+        priority: P0
+        needs: [HL-101]
+        what: >-
+          Add Vitest as the test runner so every later task can add tests the
+          same way. Add coverage through @vitest/coverage-v8.
+        steps:
+          - Add vitest and @vitest/coverage-v8 as dev dependencies.
+          - Write vitest.config.ts that finds test/**/*.test.ts.
+          - Add scripts test (vitest run) and test:watch (vitest).
+          - Add test/sample.test.ts that imports from src/core and passes.
+        files:
+          - vitest.config.ts
+          - test/sample.test.ts
+          - package.json
+        proof:
+          - "command: npm test exits 0 and prints 1 passed"
+          - "command: npx vitest run --coverage writes coverage/index.html"
+      - id: HL-103
+        title: Add ESLint and Prettier
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-101]
+        what: >-
+          Add ESLint (flat config with typescript-eslint) and Prettier so code
+          style is checked by a tool, not by the reviewer.
+        steps:
+          - Add eslint, typescript-eslint, prettier and eslint-config-prettier.
+          - Write eslint.config.js with the recommended type-checked rules.
+          - Write .prettierrc (single quotes, no semicolons, width 100) and .prettierignore.
+          - Add scripts lint (eslint .) and format (prettier --write .).
+          - Fix any lint errors in the existing files.
+        files:
+          - eslint.config.js
+          - .prettierrc
+          - .prettierignore
+          - package.json
+        proof:
+          - "command: npm run lint exits 0"
+          - "command: npx prettier --check . exits 0"
+
+  - id: "1.2"
+    title: CI pipeline on every pull request
+    sprint: 1
+    priority: P0
+    as_a: owner
+    i_want: every PR checked by CI before it can merge
+    so_that: the loop can wait for green CI before it lands a task
+    details: >-
+      One GitHub Actions workflow runs the same four checks a run will use:
+      lint, typecheck, test and build. Later, hydraloop land waits for this
+      workflow when merge.wait_for_ci is true.
+    accept:
+      - A PR to main runs the CI workflow.
+      - The workflow fails when any of lint, typecheck, test or build fails.
+      - The workflow uses Node 20 and caches npm.
+    tasks:
+      - id: HL-104
+        title: Write the CI workflow
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-102, HL-103]
+        what: >-
+          Add .github/workflows/ci.yml that runs on pull_request and on push
+          to main. One job on ubuntu-latest with Node 20 runs npm ci, lint,
+          typecheck, test and build.
+        steps:
+          - Use actions/checkout and actions/setup-node with node-version 20 and cache npm.
+          - Run npm ci, npm run lint, npm run typecheck, npm test, npm run build as separate steps.
+          - Set permissions to contents read.
+          - Add a matrix entry for Node 22 so newer Node versions also work.
+        files:
+          - .github/workflows/ci.yml
+        proof:
+          - "run: open a PR and see the CI check go green"
+          - "run: push a commit with a lint error on a test branch and see CI fail"
+
+  - id: "1.3"
+    title: CLI shell with commands, plain text and JSON output
+    sprint: 1
+    priority: P0
+    as_a: agent running HydraLoop
+    i_want: every command to print plain text, or JSON with --json
+    so_that: I can read the result of a command without guessing its format
+    details: >-
+      The design says every command prints plain text and a JSON form
+      (--json) so an agent can read it. Build the command router once, with
+      shared output, exit codes and error handling, so each command later is
+      only one handler function.
+    accept:
+      - hydraloop --help lists the commands and hydraloop <cmd> --help shows its options.
+      - hydraloop --version prints the package version.
+      - Every command returns one result object; the CLI prints it as text or, with --json, as one JSON line.
+      - Errors print one line to stderr and exit with a non-zero code from a fixed list.
+    tasks:
+      - id: HL-105
+        title: Build the command router and the bin entry
+        size: feature
+        points: 3
+        priority: P0
+        needs: [HL-101]
+        what: >-
+          Add the hydraloop bin. Use a small argument parser (commander or
+          cac) and a registry where each command declares its name, options
+          and a handler that returns a result object.
+        steps:
+          - 'Add "bin" to package.json as { "hydraloop": "dist/cli/main.js" }, with a node shebang in main.ts.'
+          - Write src/cli/registry.ts with a Command type (name, summary, options, handler).
+          - Write src/cli/main.ts that builds the parser from the registry.
+          - Add global options --json, --repo <owner/name>, --verbose.
+          - Add a stub command "version" and wire --version and --help.
+        files:
+          - src/cli/main.ts
+          - src/cli/registry.ts
+          - package.json
+        proof:
+          - "test: test/cli/registry.test.ts checks that a registered command is called with parsed options"
+          - "command: node dist/cli/main.js --version prints the version from package.json"
+      - id: HL-106
+        title: Shared output, exit codes and error format
+        size: small
+        points: 2
+        priority: P0
+        needs: [HL-105]
+        what: >-
+          Every handler returns { ok, text, data }. The CLI prints text by
+          default and JSON with --json. Define exit codes so the agent and the
+          trigger can tell an expected stop (lock held, nothing ready, limit)
+          from a crash.
+        steps:
+          - Write src/cli/output.ts with printResult(result, { json }).
+          - Write src/core/errors.ts with HydraError(code, message) and the codes LOCK_HELD, NOTHING_READY, LIMIT_HIT, PAUSED, CONFIG_INVALID, GITHUB_ERROR, INTERNAL.
+          - Map each code to an exit code (0 ok, 10 to 19 expected stops, 20+ errors) in one table.
+          - Catch errors in main.ts, print one line to stderr, exit with the mapped code.
+        files:
+          - src/cli/output.ts
+          - src/core/errors.ts
+          - src/cli/main.ts
+        proof:
+          - "test: test/cli/output.test.ts checks text and --json output for the same result"
+          - "test: test/core/errors.test.ts checks each error code maps to its exit code"
+      - id: HL-107
+        title: Logger with a run ID
+        size: small
+        points: 1
+        priority: P2
+        needs: [HL-106]
+        what: >-
+          Add a small logger that writes to stderr, so stdout stays clean for
+          --json. Each process gets a run ID (date plus short random part)
+          that later goes into every marker the core writes.
+        steps:
+          - Write src/core/log.ts with debug, info, warn, error; debug only with --verbose.
+          - Write src/core/run-id.ts that makes IDs like 20261130-ab12.
+          - Allow HYDRALOOP_RUN_ID to set the ID, so the agent and the core share one ID in a run.
+        files:
+          - src/core/log.ts
+          - src/core/run-id.ts
+        proof:
+          - "test: test/core/run-id.test.ts checks the format and the env override"
+
+  - id: "1.5"
+    title: Project docs and agent files for the HydraLoop repo
+    sprint: 1
+    priority: P1
+    as_a: agent building HydraLoop
+    i_want: a CLAUDE.md, AGENTS.md, architecture doc and DECISIONS.md in this repo
+    so_that: I follow the owner's decisions without being told each time
+    details: >-
+      Write the docs that every later task reads. DECISIONS.md is seeded with
+      the decisions in the design doc's "Decisions from the owner" section,
+      one row each with a D-number. The architecture doc explains core,
+      CLI, MCP server, adapters and triggers, and the rule that the core does
+      fixed steps and the agent does thinking steps.
+    accept:
+      - README says what HydraLoop is, how to install, build and test.
+      - CONTRIBUTING says how to add a command, a test and a PR.
+      - docs/architecture.md matches the design doc's parts.
+      - .hydraloop/DECISIONS.md lists the owner's decisions with D-numbers.
+      - CLAUDE.md and AGENTS.md hold the same hard rules.
+    tasks:
+      - id: HL-108
+        title: Write README and CONTRIBUTING
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-101]
+        what: >-
+          Write README.md (what it is, the parts, install, quick start, links
+          to the design doc and the planning folder) and CONTRIBUTING.md (set
+          up, scripts, how to add a command, test rules, PR rules). Use the
+          owner's writing style: short sentences, plain words.
+        files:
+          - README.md
+          - CONTRIBUTING.md
+        proof:
+          - "run: a new reader can build and test the repo by following README only"
+      - id: HL-109
+        title: Write docs/architecture.md
+        size: small
+        points: 2
+        priority: P1
+        what: >-
+          Describe the parts: the core (fixed steps, no model), the CLI and
+          the MCP server (two front doors to the same core), adapters (thin,
+          one per agent), triggers (claude-routine, github-actions, local) and
+          the state model (live state in GitHub, history in merged PRs, the
+          repo keeps only DECISIONS.md, specs and memory).
+        files:
+          - docs/architecture.md
+        proof:
+          - "run: the reviewer checks each part against the design doc"
+      - id: HL-110
+        title: Seed DECISIONS.md, CLAUDE.md and AGENTS.md
+        size: small
+        points: 2
+        priority: P1
+        what: >-
+          Create .hydraloop/DECISIONS.md with one row per owner decision
+          (TypeScript on Node 20, global config for local runs only,
+          .hydraloop/ folder, cross-agent review, own memory, design approval,
+          no scouting, no queue file, no STATUS.md, per-repo principles,
+          checking results, model routing). Create CLAUDE.md and AGENTS.md
+          with the hard rules: the built-in never-rules, REST only for GitHub,
+          tests for every change, and the writing style.
+        files:
+          - .hydraloop/DECISIONS.md
+          - CLAUDE.md
+          - AGENTS.md
+        proof:
+          - "command: grep -c '^| D-' .hydraloop/DECISIONS.md prints 12 or more"
+          - "run: the reviewer checks CLAUDE.md and AGENTS.md hold the same hard rules"
+
+  - id: "1.4"
+    title: Packaging and the release process
+    sprint: 2
+    priority: P1
+    as_a: owner
+    i_want: HydraLoop published to npm with a clear version
+    so_that: a trigger prompt can run npx hydraloop@1 run and get a known version
+    details: >-
+      The 3-line trigger prompt runs npx hydraloop@1. So the package must
+      install fast, have no build step at install time, and follow semver.
+      The runbook ships inside the package and its version is pinned by
+      hydraloop.yaml, so the release process must show both versions.
+    accept:
+      - npm pack makes a tarball with only dist/, runbook/, README and LICENSE.
+      - npx ./hydraloop-x.y.z.tgz --version works on Node 20.
+      - CHANGELOG.md exists and the release steps are written down.
+      - Publishing is a manual step by the owner; no workflow publishes on its own.
+    tasks:
+      - id: HL-111
+        title: Set package files, bin and LICENSE
+        size: small
+        points: 1
+        priority: P1
+        needs: [HL-105]
+        what: >-
+          Limit the published files with the "files" field, add LICENSE (MIT)
+          and check the bin works from a packed tarball.
+        steps:
+          - Set "files" to dist, runbook, README.md, LICENSE.
+          - Add a prepack script that runs the build.
+          - Add a test script pack:check that packs, installs the tarball in a temp folder and runs --version.
+        files:
+          - package.json
+          - LICENSE
+          - scripts/pack-check.sh
+        proof:
+          - "command: npm run pack:check prints the version and exits 0"
+      - id: HL-112
+        title: Write CHANGELOG and the release steps
+        size: small
+        points: 1
+        priority: P2
+        needs: [HL-111]
+        what: >-
+          Add CHANGELOG.md (Keep a Changelog format) and docs/releasing.md.
+          The steps: bump the version, update the changelog, tag on main,
+          npm publish by the owner, publish the GitHub release that matches
+          the milestone. The loop never pushes tags or publishes releases.
+        files:
+          - CHANGELOG.md
+          - docs/releasing.md
+        proof:
+          - "run: the owner reads docs/releasing.md and can follow it"
