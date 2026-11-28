@@ -1,0 +1,81 @@
+HL-106 item 7 (command): npm run build; node dist/cli/main.js version exits 0, nosuch exits 23, a package.json with no version exits 22
+date: 2026-11-28T17:57:37Z
+commit: ec684822740b1184b557614da1f11b33cb788e29
+node: v22.23.5  npm: 10.9.9
+
+package.json version: 0.0.0
+$ rm -rf dist
+[exit 0]
+$ npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p .
+
+[exit 0]
+$ node dist/cli/main.js version
+[stdout]
+0.0.0
+[stderr]
+[exit 0]
+$ node dist/cli/main.js nosuch
+[stdout]
+[stderr]
+hydraloop: USAGE: unknown command 'nosuch'
+[exit 23]
+stderr ok: one line, starts with "hydraloop: USAGE: ", no stack trace
+$ node dist/cli/main.js nosuch --json
+[stdout]
+[stderr]
+{"ok":false,"text":"unknown command 'nosuch'","data":{"code":"USAGE","exitCode":23}}
+[exit 23]
+stderr ok: one line, starts with "{\"ok\":false,", no stack trace
+$ (scratch) copy of dist/ next to a package.json with no version field
+$ cat /tmp/hl106-proofs.REY0jf/copy/package.json
+{
+  "name": "hydraloop",
+  "description": "One plugin that runs the HydraLoop task flow in any coding agent.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "hydraloop": "dist/cli/main.js"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\""
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@vitest/coverage-v8": "~4.1.12",
+    "typescript": "~6.0.3",
+    "vitest": "~4.1.12"
+  },
+  "dependencies": {
+    "commander": "~14.0.3"
+  }
+}
+[exit 0]
+$ node /tmp/hl106-proofs.REY0jf/copy/dist/cli/main.js version
+[stdout]
+[stderr]
+hydraloop: INTERNAL: package.json has no version
+[exit 22]
+stderr ok: one line, starts with "hydraloop: INTERNAL: ", no stack trace
+$ node /tmp/hl106-proofs.REY0jf/copy/dist/cli/main.js --version
+[stdout]
+[stderr]
+hydraloop: INTERNAL: package.json has no version
+[exit 22]
+stderr ok: one line, starts with "hydraloop: INTERNAL: ", no stack trace
+$ node /tmp/hl106-proofs.REY0jf/copy/dist/cli/main.js --json version
+[stdout]
+[stderr]
+{"ok":false,"text":"package.json has no version","data":{"code":"INTERNAL","exitCode":22}}
+[exit 22]
+stderr ok: one line, starts with "{\"ok\":false,", no stack trace
+RESULT: PASS

@@ -1,0 +1,83 @@
+HL-106 item 3 (test)
+date: 2026-11-28T17:57:34Z
+commit: ec684822740b1184b557614da1f11b33cb788e29
+$ npx vitest run test/cli/errors-run.test.ts -t "item 3" --reporter=verbose
+
+ RUN  v4.1.12 .
+
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > LOCK_HELD: text exits 10 with one stderr line and an empty stdout 4ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > LOCK_HELD: fail --json exits 10 with one JSON line on stderr and an empty stdout 1ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > LOCK_HELD: --json fail exits 10 with one JSON line on stderr and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > LOCK_HELD: an async handler that rejects exits 10 too 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > NOTHING_READY: text exits 11 with one stderr line and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > NOTHING_READY: fail --json exits 11 with one JSON line on stderr and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > NOTHING_READY: --json fail exits 11 with one JSON line on stderr and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > NOTHING_READY: an async handler that rejects exits 11 too 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > LIMIT_HIT: text exits 12 with one stderr line and an empty stdout 1ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > LIMIT_HIT: fail --json exits 12 with one JSON line on stderr and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > LIMIT_HIT: --json fail exits 12 with one JSON line on stderr and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > LIMIT_HIT: an async handler that rejects exits 12 too 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > PAUSED: text exits 13 with one stderr line and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > PAUSED: fail --json exits 13 with one JSON line on stderr and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > PAUSED: --json fail exits 13 with one JSON line on stderr and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > PAUSED: an async handler that rejects exits 13 too 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > CONFIG_INVALID: text exits 20 with one stderr line and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > CONFIG_INVALID: fail --json exits 20 with one JSON line on stderr and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > CONFIG_INVALID: --json fail exits 20 with one JSON line on stderr and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > CONFIG_INVALID: an async handler that rejects exits 20 too 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > GITHUB_ERROR: text exits 21 with one stderr line and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > GITHUB_ERROR: fail --json exits 21 with one JSON line on stderr and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > GITHUB_ERROR: --json fail exits 21 with one JSON line on stderr and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > GITHUB_ERROR: an async handler that rejects exits 21 too 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > INTERNAL: text exits 22 with one stderr line and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > INTERNAL: fail --json exits 22 with one JSON line on stderr and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > INTERNAL: --json fail exits 22 with one JSON line on stderr and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > INTERNAL: an async handler that rejects exits 22 too 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > USAGE: text exits 23 with one stderr line and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > USAGE: fail --json exits 23 with one JSON line on stderr and an empty stdout 1ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > USAGE: --json fail exits 23 with one JSON line on stderr and an empty stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > USAGE: an async handler that rejects exits 23 too 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > a message with new lines is still one stderr line, with spaces for the new lines 0ms
+ ✓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > a message with new lines is still one JSON line with --json 1ms
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > a plain Error thrown by a handler exits 22 with one stderr line
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > a plain Error thrown by a handler with --json gives one INTERNAL JSON line
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > a TypeError thrown by a handler exits 22 with one stderr line
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > a TypeError thrown by a handler with --json gives one INTERNAL JSON line
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > a string thrown by a handler exits 22 with one stderr line
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > a string thrown by a handler with --json gives one INTERNAL JSON line
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > a number thrown by a handler exits 22 with one stderr line
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > a number thrown by a handler with --json gives one INTERNAL JSON line
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > a result with ok false exits 22 and prints its text on stderr
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > a result with ok false and --json exits 22 and prints its JSON line on stderr
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > an unknown command (nosuch) exits 23 with one stderr line
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > an unknown option (version --no-such-option) exits 23 with one stderr line
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > too many arguments (version extra) exits 23 with one stderr line
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > a misspelt command (verison) exits 23 with one stderr line
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > an option with its value missing (version --repo) exits 23 with one stderr line
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > a usage error with --json (nosuch --json) gives one USAGE JSON line
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > a usage error with --json (--json nosuch) gives one USAGE JSON line
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > a usage error with --json (--json version --no-such-option) gives one USAGE JSON line
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > no command (no arguments) exits 23 with the help on stderr
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > no command (--json) exits 23 with the help on stderr
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > --help still exits 0 with the help on stdout
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > -h still exits 0 with the help on stdout
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > help still exits 0 with the help on stdout
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > help version still exits 0 with the help on stdout
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > version --help still exits 0 with the help on stdout
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > --version still exits 0 with the version on stdout
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > -V still exits 0 with the version on stdout
+ ↓ test/cli/errors-run.test.ts > item 4: other failures > a handler that succeeds still exits 0 with its text on stdout
+ ↓ test/cli/errors-run.test.ts > item 5: a version function that throws > --version exits 22 with one stderr line, the message and no stack trace
+ ↓ test/cli/errors-run.test.ts > item 5: a version function that throws > --json --version gives one INTERNAL JSON line with the message
+ ↓ test/cli/errors-run.test.ts > item 5: a version function that throws > a version function that throws a SyntaxError with new lines still gives one line
+ ↓ test/cli/errors-run.test.ts > item 5: a version function that throws > a version function that works is called for --version
+ ↓ test/cli/errors-run.test.ts > item 6: help text is lower case > every command summary and option description in --help starts lower case
+ ↓ test/cli/errors-run.test.ts > item 6: help text is lower case > every command's own --help has lower case option descriptions and summary
+ ↓ test/cli/errors-run.test.ts > item 6: help text is lower case > every command in the default registry has a lower case summary and option descriptions
+
+ Test Files  1 passed (1)
+      Tests  34 passed | 35 skipped (69)
+   Start at  17:57:34
+   Duration  226ms (transform 76ms, setup 0ms, import 99ms, tests 16ms, environment 0ms)
+
+[exit 0]

@@ -15,7 +15,7 @@ export function readVersion(): string {
 
 export const versionCommand: Command = {
   name: "version",
-  summary: "Print the HydraLoop version",
+  summary: "print the HydraLoop version",
   handler: () => {
     const version = readVersion();
     return { ok: true, text: version, data: { version } };

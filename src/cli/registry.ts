@@ -15,7 +15,7 @@ export interface OptionSpec {
   default?: string | boolean;
 }
 
-/** What a handler returns. HL-106 prints it; until then run.ts does. */
+/** What a handler returns. src/cli/output.ts prints it. */
 export interface CommandResult {
   ok: boolean;
   text: string;
