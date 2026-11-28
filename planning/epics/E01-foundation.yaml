@@ -296,20 +296,25 @@ stories:
         points: 2
         priority: P1
         what: >-
-          Create .hydraloop/DECISIONS.md with one row per owner decision
+          CLAUDE.md and .hydraloop/DECISIONS.md already exist from the task
+          runner setup (D-001 to D-003, the hard rules, the runner exception).
+          Add one draft decision per owner decision in the design doc
           (TypeScript on Node 20, global config for local runs only,
           .hydraloop/ folder, cross-agent review, own memory, design approval,
           no scouting, no queue file, no STATUS.md, per-repo principles,
-          checking results, model routing). Create CLAUDE.md and AGENTS.md
-          with the hard rules: the built-in never-rules, REST only for GitHub,
-          tests for every change, and the writing style.
+          checking results, model routing). They get D-004 onward when the
+          task lands. Create AGENTS.md with the same hard rules as CLAUDE.md,
+          so Codex and other agents follow them too.
+        steps:
+          - Write the 12 owner decisions as drafts in .hydraloop/specs/HL-110/decisions.md, with the date 2026-11-27 and the reason from the design doc.
+          - Create AGENTS.md with the "Hard rules" and "Who may merge" sections copied from CLAUDE.md, and a line that says CLAUDE.md is the source.
+          - Do not change the existing rows D-001 to D-003.
         files:
-          - .hydraloop/DECISIONS.md
-          - CLAUDE.md
+          - .hydraloop/specs/HL-110/decisions.md
           - AGENTS.md
         proof:
-          - "command: grep -c '^| D-' .hydraloop/DECISIONS.md prints 12 or more"
-          - "run: the reviewer checks CLAUDE.md and AGENTS.md hold the same hard rules"
+          - "command: grep -c '^| D-' .hydraloop/DECISIONS.md prints 15 or more after Land numbers the drafts"
+          - "command: the Hard rules section of AGENTS.md and of CLAUDE.md are the same (diff of the two sections is empty)"
 
   - id: "1.4"
     title: Packaging and the release process
