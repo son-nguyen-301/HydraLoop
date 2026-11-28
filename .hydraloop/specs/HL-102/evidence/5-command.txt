@@ -1,0 +1,21 @@
+HL-102 item 5: npm run typecheck exits 0; a type error in test/typecheck-probe.test.ts makes it fail
+date: 2026-11-28T17:03:22Z
+commit: ab3905a9fd8631ba9d4808135c61d39d08e2dde6
+node: v22.23.5  npm: 10.9.9
+
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+[exit 0]
+$ (scratch) wrote test/typecheck-probe.test.ts with a type error
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+test/typecheck-probe.test.ts(1,7): error TS2322: Type 'string' is not assignable to type 'number'.
+[exit 2]
+test/typecheck-probe.test.ts removed
+RESULT: PASS

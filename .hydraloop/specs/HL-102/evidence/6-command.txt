@@ -1,0 +1,32 @@
+HL-102 item 6: npm run build exits 0; dist/ has no test/ and no vitest.config.*; node dist/core/index.js exits 0
+date: 2026-11-28T17:03:24Z
+commit: ab3905a9fd8631ba9d4808135c61d39d08e2dde6
+node: v22.23.5  npm: 10.9.9
+
+$ rm -rf dist
+[exit 0]
+$ npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p .
+
+[exit 0]
+$ find dist -type f
+dist/cli/index.js.map
+dist/cli/index.js
+dist/cli/index.d.ts
+dist/core/index.js.map
+dist/core/index.js
+dist/core/index.d.ts
+dist/adapters/index.js.map
+dist/adapters/index.js
+dist/adapters/index.d.ts
+dist/mcp/index.js.map
+dist/mcp/index.js
+dist/mcp/index.d.ts
+[exit 0]
+$ find dist for test/, vitest.config.*, *.test.*
+(none)
+$ node dist/core/index.js
+[exit 0]
+RESULT: PASS

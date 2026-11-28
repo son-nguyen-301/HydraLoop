@@ -1,0 +1,45 @@
+HL-102 item 3: package.json scripts and Vitest pins; package-lock.json resolves 4.1.x
+date: 2026-11-28T17:03:21Z
+commit: ab3905a9fd8631ba9d4808135c61d39d08e2dde6
+node: v22.23.5  npm: 10.9.9
+
+$ node -e 
+const fs = require("fs");
+const bad = [];
+const show = (k, v) => console.log(k + " = " + JSON.stringify(v));
+const p = JSON.parse(fs.readFileSync("package.json", "utf8"));
+const s = p.scripts || {};
+const dev = p.devDependencies || {};
+const deps = p.dependencies || {};
+for (const [k, got, want] of [
+  ["scripts.test", s.test, "vitest run"],
+  ["scripts.test:watch", s["test:watch"], "vitest"],
+  ["devDependencies.vitest", dev.vitest, "~4.1.12"],
+  ["devDependencies[@vitest/coverage-v8]", dev["@vitest/coverage-v8"], "~4.1.12"],
+]) {
+  show(k, got);
+  if (got !== want) bad.push(k + " is " + JSON.stringify(got) + ", want " + JSON.stringify(want));
+}
+for (const name of ["vitest", "@vitest/coverage-v8"]) {
+  if (name in deps) bad.push(name + " is in dependencies, want devDependencies only");
+}
+if (!fs.existsSync("package-lock.json")) bad.push("package-lock.json not found");
+else {
+  const lock = JSON.parse(fs.readFileSync("package-lock.json", "utf8"));
+  const pk = lock.packages || {};
+  for (const name of ["vitest", "@vitest/coverage-v8"]) {
+    const v = (pk["node_modules/" + name] || {}).version;
+    show("package-lock node_modules/" + name, v);
+    if (typeof v !== "string" || !/^4\.1\.\d+$/.test(v)) bad.push("lock resolves " + name + " to " + JSON.stringify(v) + ", want 4.1.x");
+  }
+}
+if (bad.length) { console.log("BAD: " + bad.join("; ")); process.exit(1); }
+
+scripts.test = "vitest run"
+scripts.test:watch = "vitest"
+devDependencies.vitest = "~4.1.12"
+devDependencies[@vitest/coverage-v8] = "~4.1.12"
+package-lock node_modules/vitest = "4.1.12"
+package-lock node_modules/@vitest/coverage-v8 = "4.1.12"
+[exit 0]
+RESULT: PASS
