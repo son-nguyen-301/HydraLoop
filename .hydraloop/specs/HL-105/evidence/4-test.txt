@@ -1,0 +1,13 @@
+HL-105 item 4: test
+date: 2026-11-28T17:29:20Z
+commit: 7cad2ef63a6780882ce572e1f26fdb0b8f895b27
+node: v22.23.5
+$ npx vitest run --reporter=verbose   (lines for this item)
+ ✓ test/cli/run.test.ts > item 4: the version flag > readVersion gives the package.json version 0ms
+ ✓ test/cli/run.test.ts > item 4: the version flag > --version exits 0 and prints the package.json version and a new line 1ms
+ ✓ test/cli/run.test.ts > item 4: the version flag > -V exits 0 and prints the package.json version and a new line 1ms
+ ✓ test/cli/run.test.ts > item 4: the version flag > --version prints the version runCli is given 0ms
+ Test Files  3 passed (3)
+      Tests  35 passed (35)
+passed: 4, failed: 0
+RESULT: PASS
