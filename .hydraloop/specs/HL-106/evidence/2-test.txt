@@ -1,0 +1,41 @@
+HL-106 item 2 (test)
+date: 2026-11-28T17:49:43Z
+commit: 4f4c4c0c10e895f8b109a7cd13f0de376846e1ea
+$ npx vitest run test/core/errors.test.ts -t "item 2" --reporter=verbose
+
+ RUN  v4.1.12 .
+
+ ✓ test/core/errors.test.ts > item 2: the exit code table > has the 8 codes of the spec table, in table order 3ms
+ ✓ test/core/errors.test.ts > item 2: the exit code table > EXIT_CODES has exactly the 8 codes 0ms
+ ✓ test/core/errors.test.ts > item 2: the exit code table > ok is 0 0ms
+ ✓ test/core/errors.test.ts > item 2: the exit code table > LOCK_HELD maps to 10 (expected stop) 1ms
+ ✓ test/core/errors.test.ts > item 2: the exit code table > NOTHING_READY maps to 11 (expected stop) 0ms
+ ✓ test/core/errors.test.ts > item 2: the exit code table > LIMIT_HIT maps to 12 (expected stop) 0ms
+ ✓ test/core/errors.test.ts > item 2: the exit code table > PAUSED maps to 13 (expected stop) 0ms
+ ✓ test/core/errors.test.ts > item 2: the exit code table > CONFIG_INVALID maps to 20 (error) 0ms
+ ✓ test/core/errors.test.ts > item 2: the exit code table > GITHUB_ERROR maps to 21 (error) 1ms
+ ✓ test/core/errors.test.ts > item 2: the exit code table > INTERNAL maps to 22 (error) 0ms
+ ✓ test/core/errors.test.ts > item 2: the exit code table > USAGE maps to 23 (error) 0ms
+ ✓ test/core/errors.test.ts > item 2: the exit code table > stops are 10 to 19 and errors are 20 or more 1ms
+ ✓ test/core/errors.test.ts > item 2: the exit code table > no two codes share an exit code, and none is 0 1ms
+ ✓ test/core/errors.test.ts > item 2: the exit code table > every exit code fits in a process exit status (1 to 255) 1ms
+ ✓ test/core/errors.test.ts > item 2: HydraError > keeps its code and message and is an Error 0ms
+ ✓ test/core/errors.test.ts > item 2: HydraError > keeps a cause when one is given 0ms
+ ✓ test/core/errors.test.ts > item 2: HydraError > can be thrown and caught as an Error 0ms
+ ✓ test/core/errors.test.ts > item 2: HydraError > the core index exports the same HydraError and toHydraError 0ms
+ ✓ test/core/errors.test.ts > item 2: toHydraError > gives back a HydraError as it is 0ms
+ ✓ test/core/errors.test.ts > item 2: toHydraError > keeps the code of every HydraError 2ms
+ ✓ test/core/errors.test.ts > item 2: toHydraError > turns a plain Error into INTERNAL with its message and the error as cause 0ms
+ ✓ test/core/errors.test.ts > item 2: toHydraError > turns an Error subclass into INTERNAL with its message 0ms
+ ✓ test/core/errors.test.ts > item 2: toHydraError > turns a string into INTERNAL with String(value) as the message 0ms
+ ✓ test/core/errors.test.ts > item 2: toHydraError > turns a number into INTERNAL with String(value) as the message 0ms
+ ✓ test/core/errors.test.ts > item 2: toHydraError > turns undefined into INTERNAL with String(value) as the message 0ms
+ ✓ test/core/errors.test.ts > item 2: toHydraError > turns null into INTERNAL with String(value) as the message 0ms
+ ✓ test/core/errors.test.ts > item 2: toHydraError > turns a plain object into INTERNAL with String(value) as the message 0ms
+
+ Test Files  1 passed (1)
+      Tests  27 passed (27)
+   Start at  17:49:44
+   Duration  187ms (transform 39ms, setup 0ms, import 55ms, tests 15ms, environment 0ms)
+
+[exit 0]

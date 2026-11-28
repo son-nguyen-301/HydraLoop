@@ -1,0 +1,36 @@
+HL-106 item 1 (test)
+date: 2026-11-28T17:49:42Z
+commit: 4f4c4c0c10e895f8b109a7cd13f0de376846e1ea
+$ npx vitest run test/cli/output.test.ts -t "item 1|the error line" --reporter=verbose
+
+ RUN  v4.1.12 .
+
+ ✓ test/cli/output.test.ts > item 1: an ok result > prints its text and a new line on stdout 2ms
+ ✓ test/cli/output.test.ts > item 1: an ok result > with json prints one JSON line on stdout, with data kept 1ms
+ ✓ test/cli/output.test.ts > item 1: an ok result > text and JSON print the same result 0ms
+ ✓ test/cli/output.test.ts > item 1: an ok result > with json and no data leaves data out 0ms
+ ✓ test/cli/output.test.ts > item 1: an ok result > with json and data set to undefined leaves data out 0ms
+ ✓ test/cli/output.test.ts > item 1: an ok result > with json keeps ok, text and data in that order, whatever order the result has 0ms
+ ✓ test/cli/output.test.ts > item 1: an ok result > text with new lines stays as it is in text, and is still one line in JSON 0ms
+ ✓ test/cli/output.test.ts > item 1: a failed result > prints its text and a new line on stderr, nothing on stdout 0ms
+ ✓ test/cli/output.test.ts > item 1: a failed result > with json prints one JSON line on stderr, with data kept, nothing on stdout 0ms
+ ✓ test/cli/output.test.ts > item 1: a failed result > with json and no data leaves data out 0ms
+ ✓ test/cli/output.test.ts > item 1: formatResult > gives the same text printResult writes (ok true, json false) 0ms
+ ✓ test/cli/output.test.ts > item 1: formatResult > gives the same text printResult writes (ok true, json true) 0ms
+ ✓ test/cli/output.test.ts > item 1: formatResult > gives the same text printResult writes (ok false, json false) 0ms
+ ✓ test/cli/output.test.ts > item 1: formatResult > gives the same text printResult writes (ok false, json true) 0ms
+ ✓ test/cli/output.test.ts > item 1: printResult with no io > writes an ok result to process.stdout and a failed one to process.stderr 1ms
+ ✓ test/cli/output.test.ts > the error line > text is hydraloop: <CODE>: <message> and a new line 0ms
+ ✓ test/cli/output.test.ts > the error line > json is one line with ok false, the message, the code and the exit code 0ms
+ ✓ test/cli/output.test.ts > the error line > text turns new lines in the message into spaces 0ms
+ ✓ test/cli/output.test.ts > the error line > json stays one line when the message has new lines 0ms
+ ✓ test/cli/output.test.ts > the error line > printError always writes to stderr (json false) 0ms
+ ✓ test/cli/output.test.ts > the error line > printError always writes to stderr (json true) 0ms
+ ✓ test/cli/output.test.ts > the error line > the cli index exports printResult and printError 0ms
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  17:49:43
+   Duration  296ms (transform 86ms, setup 0ms, import 125ms, tests 9ms, environment 0ms)
+
+[exit 0]

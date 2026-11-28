@@ -1,0 +1,50 @@
+HL-106 item 8 (command): npm ci, npm run lint (if added), npm run typecheck, npm test, npm run build; planning npm ci and npm run check
+date: 2026-11-28T17:49:24Z
+commit: c4b468da30a3909be83e1e076967faec73aa48d1
+node: v22.23.5  npm: 10.9.9
+
+$ npm ci
+
+added 67 packages in 1s
+[exit 0]
+npm run lint: not added yet
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+[exit 0]
+$ npm test
+
+> hydraloop@0.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-106-output-and-errors
+
+
+ Test Files  6 passed (6)
+      Tests  153 passed (153)
+   Start at  17:49:28
+   Duration  460ms (transform 248ms, setup 0ms, import 431ms, tests 111ms, environment 1ms)
+
+[exit 0]
+$ npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p .
+
+[exit 0]
+$ cd planning
+$ npm ci
+
+added 2 packages in 252ms
+[exit 0]
+$ npm run check
+
+> check
+> node scripts/sync.mjs --check
+
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+[exit 0]
+RESULT: PASS
