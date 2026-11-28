@@ -1,0 +1,17 @@
+HL-105 item 2: test
+date: 2026-11-28T17:29:20Z
+commit: 7cad2ef63a6780882ce572e1f26fdb0b8f895b27
+node: v22.23.5
+$ npx vitest run --reporter=verbose   (lines for this item)
+ ✓ test/cli/registry.test.ts > item 2: global options before and after the command name > --json version gives {"json":true} 2ms
+ ✓ test/cli/registry.test.ts > item 2: global options before and after the command name > version --json gives {"json":true} 1ms
+ ✓ test/cli/registry.test.ts > item 2: global options before and after the command name > --repo a/b version gives {"repo":"a/b"} 1ms
+ ✓ test/cli/registry.test.ts > item 2: global options before and after the command name > version --repo a/b gives {"repo":"a/b"} 0ms
+ ✓ test/cli/registry.test.ts > item 2: global options before and after the command name > --verbose version gives {"verbose":true} 1ms
+ ✓ test/cli/registry.test.ts > item 2: global options before and after the command name > version --verbose gives {"verbose":true} 1ms
+ ✓ test/cli/registry.test.ts > item 2: global options before and after the command name > with no flags, json and verbose are false and repo is not set 1ms
+ ✓ test/cli/registry.test.ts > item 2: global options before and after the command name > does not carry options from one run to the next 1ms
+ Test Files  3 passed (3)
+      Tests  35 passed (35)
+passed: 8, failed: 0
+RESULT: PASS

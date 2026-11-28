@@ -1,0 +1,49 @@
+HL-105 item 11 (command): npm ci, npm run typecheck, npm test, npm run build; planning npm ci and npm run check
+date: 2026-11-28T17:29:01Z
+commit: 7cad2ef63a6780882ce572e1f26fdb0b8f895b27
+node: v22.23.5  npm: 10.9.9
+
+$ npm ci
+
+added 67 packages in 1s
+[exit 0]
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+[exit 0]
+$ npm test
+
+> hydraloop@0.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-105-command-router
+
+
+ Test Files  3 passed (3)
+      Tests  35 passed (35)
+   Start at  17:29:04
+   Duration  279ms (transform 181ms, setup 0ms, import 260ms, tests 49ms, environment 0ms)
+
+[exit 0]
+$ npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p .
+
+[exit 0]
+$ cd planning
+$ npm ci
+
+added 2 packages in 309ms
+[exit 0]
+$ npm run check
+
+> check
+> node scripts/sync.mjs --check
+
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+[exit 0]
+RESULT: PASS

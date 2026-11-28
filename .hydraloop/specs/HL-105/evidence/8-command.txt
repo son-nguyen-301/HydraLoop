@@ -1,0 +1,36 @@
+HL-105 item 8 (command): npm run build; node dist/cli/main.js --version and -V print exactly the version
+date: 2026-11-28T17:28:59Z
+commit: 7cad2ef63a6780882ce572e1f26fdb0b8f895b27
+node: v22.23.5  npm: 10.9.9
+
+package.json version: 0.0.0
+$ rm -rf dist
+[exit 0]
+$ npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p .
+
+[exit 0]
+$ node dist/cli/main.js --version
+[stdout]
+0.0.0
+[stderr]
+[exit 0]
+$ node dist/cli/main.js -V
+[stdout]
+0.0.0
+[stderr]
+[exit 0]
+$ (scratch) copy of dist/ next to a package.json with version 7.7.7-hl105-probe
+$ node /tmp/hl105-proofs.2ibYZ2/copy/dist/cli/main.js --version
+[stdout]
+7.7.7-hl105-probe
+[stderr]
+[exit 0]
+$ node /tmp/hl105-proofs.2ibYZ2/copy/dist/cli/main.js version
+[stdout]
+7.7.7-hl105-probe
+[stderr]
+[exit 0]
+RESULT: PASS

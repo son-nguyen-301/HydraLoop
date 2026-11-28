@@ -1,0 +1,46 @@
+HL-105 item 10 (run): npm install -g --prefix <temp> . then hydraloop --version, --help and version --json
+date: 2026-11-28T17:29:00Z
+commit: 7cad2ef63a6780882ce572e1f26fdb0b8f895b27
+node: v22.23.5  npm: 10.9.9
+
+real global hydraloop (/opt/node22/lib/node_modules/hydraloop): absent
+temp prefix: /tmp/hl105-prefix.stBYRt
+$ npm install -g --prefix /tmp/hl105-prefix.stBYRt --offline --install-links=false .
+
+added 1 package in 211ms
+[exit 0]
+$ ls -la /tmp/hl105-prefix.stBYRt/bin
+total 8
+drwxr-xr-x 2 root root 4096 Nov 28 17:29 .
+drwx------ 4 root root 4096 Nov 28 17:29 ..
+lrwxrwxrwx 1 root root   46 Nov 28 17:29 hydraloop -> ../lib/node_modules/hydraloop/dist/cli/main.js
+[exit 0]
+$ /tmp/hl105-prefix.stBYRt/bin/hydraloop --version
+[stdout]
+0.0.0
+[stderr]
+[exit 0]
+$ /tmp/hl105-prefix.stBYRt/bin/hydraloop --help
+[stdout]
+Usage: hydraloop [options] [command]
+
+Options:
+  -V, --version        output the version number
+  --json               print the result as one JSON line
+  --repo <owner/name>  the GitHub repo to act on
+  --verbose            print more detail
+  -h, --help           display help for command
+
+Commands:
+  version              Print the HydraLoop version
+  help [command]       display help for command
+[stderr]
+[exit 0]
+$ /tmp/hl105-prefix.stBYRt/bin/hydraloop version --json
+[stdout]
+{"ok":true,"text":"0.0.0","data":{"version":"0.0.0"}}
+[stderr]
+[exit 0]
+JSON line ok: ok true, data.version "0.0.0"
+real global hydraloop after: absent
+RESULT: PASS

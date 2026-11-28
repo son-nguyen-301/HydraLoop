@@ -1,0 +1,26 @@
+HL-105 item 9 (command): package.json bin and commander pin; lock resolves commander 14.0.x; main.js shebang
+date: 2026-11-28T17:29:00Z
+commit: 7cad2ef63a6780882ce572e1f26fdb0b8f895b27
+node: v22.23.5  npm: 10.9.9
+
+$ node -p require('./package.json').bin?.hydraloop
+[stdout]
+dist/cli/main.js
+[stderr]
+[exit 0]
+$ node -p require('./package.json').dependencies?.commander
+[stdout]
+~14.0.3
+[stderr]
+[exit 0]
+$ node -p require('./package-lock.json').packages['node_modules/commander']?.version
+[stdout]
+14.0.3
+[stderr]
+[exit 0]
+$ head -1 dist/cli/main.js
+[stdout]
+#!/usr/bin/env node
+[stderr]
+[exit 0]
+RESULT: PASS
