@@ -165,3 +165,14 @@ The copy is not part of this PR.
 ## Memory
 
 `cli/bin-proofs.md` (scope `src/cli/`, `package.json`): applied. Item 7 runs the built bin with `node dist/cli/main.js`, which needs no exec bit, so no npm link is needed.
+
+## Approved test files
+
+At small depth the code reviewer checks this test spec (LOOP.md section 8). A change to one of these files needs a reason in the PR.
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/errors.test.ts` | `168e88b41ee9fc7f1cb8691afc09b79ade2aa2fc` |
+| `test/cli/output.test.ts` | `195c1c2c4fb886063e922438c6f3d2fb3f68e313` |
+| `test/cli/errors-run.test.ts` | `bb57e40466eb407c6b8edbe42393f10c5cc4ee1a` |
+| `.hydraloop/specs/HL-106/proofs.sh` | `8e2108c0e820451d4d431f275bd356faf2c7d3bb` |
