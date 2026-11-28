@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Acceptance proofs for HL-101. Checks items 1 to 7 of spec.md.
+# Acceptance proofs for HL-101. Checks items 1 to 8 of spec.md.
 # Run from anywhere: bash .hydraloop/specs/HL-101/proofs.sh
 # Prints one line per item. Saves each item's full output to evidence/<n>-command.txt.
 # Exits 0 only when every item passes.
@@ -177,5 +177,113 @@ if ! (cd planning && run "../$F" npm ci && run "../$F" npm run check); then
   reason="planning npm ci or npm run check failed"
 fi
 result 7 "$reason"
+
+# Item 8: tsconfig.json, package.json and .nvmrc fields.
+F="$EVIDENCE/8-command.txt"
+start 8 "tsconfig.json, package.json and .nvmrc fields"
+reason=""
+CHECK8='
+const fs = require("fs");
+const bad = [];
+const show = (k, v) => console.log(k + " = " + JSON.stringify(v));
+
+// tsconfig.json may hold comments and trailing commas. Use the typescript
+// parser when it is installed. Otherwise strip them, skipping string text.
+function strip(text) {
+  let out = "", i = 0, inStr = false;
+  while (i < text.length) {
+    const c = text[i], n = text[i + 1];
+    if (inStr) {
+      out += c;
+      if (c === "\\") { out += n ?? ""; i += 2; continue; }
+      if (c === "\"") inStr = false;
+      i++;
+    } else if (c === "\"") { inStr = true; out += c; i++; }
+    else if (c === "/" && n === "/") { while (i < text.length && text[i] !== "\n") i++; }
+    else if (c === "/" && n === "*") { i += 2; while (i < text.length && !(text[i] === "*" && text[i + 1] === "/")) i++; i += 2; }
+    else { out += c; i++; }
+  }
+  let res = ""; inStr = false;
+  for (let j = 0; j < out.length; j++) {
+    const c = out[j];
+    if (inStr) {
+      res += c;
+      if (c === "\\") { res += out[++j] ?? ""; continue; }
+      if (c === "\"") inStr = false;
+    } else if (c === "\"") { inStr = true; res += c; }
+    else if (c === ",") { if (!/^\s*[}\]]/.test(out.slice(j + 1))) res += c; }
+    else res += c;
+  }
+  return res;
+}
+function readTsconfig() {
+  const text = fs.readFileSync("tsconfig.json", "utf8");
+  // Only the project copy, never one found further up the tree.
+  let ts = null;
+  const local = require("path").resolve("node_modules/typescript");
+  if (fs.existsSync(local + "/package.json")) { try { ts = require(local); } catch {} }
+  if (ts) {
+    const r = ts.parseConfigFileTextToJson("tsconfig.json", text);
+    if (r.error) throw new Error("typescript could not parse it");
+    console.log("parser: typescript " + ts.version);
+    return r.config;
+  }
+  console.log("parser: comment strip + JSON.parse (typescript not installed)");
+  return JSON.parse(strip(text));
+}
+
+let t = null;
+if (!fs.existsSync("tsconfig.json")) bad.push("tsconfig.json not found");
+else {
+  try { t = readTsconfig(); } catch (e) { bad.push("tsconfig.json not readable: " + e.message); }
+}
+if (t) {
+  const o = t.compilerOptions || {};
+  if (t.extends) show("extends", t.extends);
+  show("compilerOptions.strict", o.strict);
+  if (o.strict !== true) bad.push("strict is not true");
+  // TypeScript reads these values in any case, so compare without case.
+  for (const [k, want] of [["module", "NodeNext"], ["moduleResolution", "NodeNext"], ["target", "ES2022"]]) {
+    show("compilerOptions." + k, o[k]);
+    if (typeof o[k] !== "string" || o[k].toLowerCase() !== want.toLowerCase()) bad.push(k + " is " + JSON.stringify(o[k]) + ", want " + JSON.stringify(want));
+  }
+  // Compare paths without a leading ./ or a trailing slash.
+  const norm = (p) => typeof p === "string" ? p.replace(/^\.\//, "").replace(/\/+$/, "") : p;
+  for (const [k, want] of [["outDir", "dist"], ["rootDir", "src"]]) {
+    show("compilerOptions." + k, o[k]);
+    if (norm(o[k]) !== want) bad.push(k + " is " + JSON.stringify(o[k]) + ", want " + JSON.stringify(want));
+  }
+  show("compilerOptions.types", o.types);
+  if (!Array.isArray(o.types) || !o.types.includes("node")) bad.push("types does not include \"node\"");
+}
+
+if (!fs.existsSync("package.json")) bad.push("package.json not found");
+else {
+  const p = JSON.parse(fs.readFileSync("package.json", "utf8"));
+  const dev = p.devDependencies || {};
+  show("version", p.version);
+  if (p.version !== "0.0.0") bad.push("version is " + JSON.stringify(p.version) + ", want \"0.0.0\"");
+  show("devDependencies.typescript", dev.typescript);
+  if (dev.typescript !== "~6.0.3") bad.push("typescript is " + JSON.stringify(dev.typescript) + ", want \"~6.0.3\"");
+  show("devDependencies[@types/node]", dev["@types/node"]);
+  if (typeof dev["@types/node"] !== "string" || !dev["@types/node"].startsWith("^20")) bad.push("@types/node is " + JSON.stringify(dev["@types/node"]) + ", want ^20...");
+  show("scripts.test", (p.scripts || {}).test);
+  if (p.scripts && "test" in p.scripts) bad.push("scripts.test exists");
+}
+
+if (!fs.existsSync(".nvmrc")) bad.push(".nvmrc not found");
+else {
+  const v = fs.readFileSync(".nvmrc", "utf8").trim();
+  show(".nvmrc (trimmed)", v);
+  if (v !== "20") bad.push(".nvmrc is " + JSON.stringify(v) + ", want \"20\"");
+}
+
+if (bad.length) { console.log("BAD: " + bad.join("; ")); process.exit(1); }
+'
+if ! run "$F" node -e "$CHECK8"; then
+  reason="$(grep '^BAD: ' "$F" | tail -1 | sed 's/^BAD: //')"
+  [ -n "$reason" ] || reason="the field check could not run"
+fi
+result 8 "$reason"
 
 exit $FAILED
