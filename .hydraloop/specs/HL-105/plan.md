@@ -7,7 +7,7 @@ Builds `spec.md`. Commander 14.0.3 behaviour below was checked in this run with 
 | File | Change |
 | --- | --- |
 | `package.json` | Add `"bin": { "hydraloop": "dist/cli/main.js" }` and `"dependencies": { "commander": "~14.0.3" }`. |
-| `package-lock.json` | Updated by `npm install commander@~14.0.3 --save --save-prefix='~'` (it worked with npm 10.9 here; the memory entry's npm 11 fallback was not needed). Then check a plain `npm ci`. |
+| `package-lock.json` | Updated by `npx -y npm@11 install commander@~14.0.3 --save --save-prefix='~'`. npm 10.9 also works, but it drops the `libc` fields npm 11 wrote for the optional native packages. Then check a plain `npm ci`. |
 | `src/cli/registry.ts` | New. Types and the `Registry` class. |
 | `src/cli/run.ts` | New. `runCli`. |
 | `src/cli/version.ts` | New. `readVersion()` and the `version` command. |
