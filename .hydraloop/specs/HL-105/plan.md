@@ -55,7 +55,7 @@ export function runCli(argv: string[], options: RunOptions): Promise<number>; //
 
 ## Steps
 
-1. Install commander (see Files). Add `bin` to `package.json`.
+1. Commander is already installed (commits b6fa790 and 43bcd78). Add `bin` to `package.json`. Relative imports use `.js` extensions (`./registry.js`), as NodeNext needs.
 2. `registry.ts`: the types above. `Registry` keeps a `Map<string, Command>`; `register` throws `Error("command already registered: <name>")` on a duplicate.
 3. `run.ts`, `runCli`:
    - Import commander as `import { Command as Program, CommanderError } from "commander"`, so its class does not clash with the registry's `Command` type.
@@ -63,7 +63,7 @@ export function runCli(argv: string[], options: RunOptions): Promise<number>; //
    - `exitOverride()` so commander throws a `CommanderError` in place of calling `process.exit`.
    - `configureOutput({ writeOut: io.stdout, writeErr: io.stderr })`, and `configureHelp({ showGlobalOptions: true })` so `<cmd> --help` also lists the global options.
    - `.version(version)` (gives `-V, --version`), `.option("--json", ...)`, `.option("--repo <owner/name>", ...)`, `.option("--verbose", ...)`. Commander reads program options before and after the command name by default.
-   - For each command in `registry.list()`: `program.command(name).description(summary)`, each `OptionSpec` as `.option(flags, description, default)`, and an action `(opts, cmd) => { result = await handler({ options: opts, global: toGlobal(cmd.optsWithGlobals()) }) }`. `toGlobal` gives `json: v.json === true`, `verbose: v.verbose === true`, and `repo` only when it is a string.
+   - For each command in `registry.list()`: `program.command(name).description(summary)`, each `OptionSpec` as `.option(flags, description, default)`, and an action `async (opts, cmd) => { result = await handler({ options: opts, global: toGlobal(cmd.optsWithGlobals()) }) }`. `toGlobal` gives `json: v.json === true`, `verbose: v.verbose === true`, and `repo` only when it is a string.
    - `await program.parseAsync(argv, { from: "user" })` inside `try`.
    - Catch `CommanderError`: return `err.exitCode`. Commander has already written its output. This one rule covers `--help`, `-h`, `help` and `help <cmd>` (stdout, 0), `--version` and `-V` (stdout, 0), bare `hydraloop` (help on stderr, 1) and parse errors (stderr, 1).
    - Any other thrown value: write `hydraloop: <message>\n` to stderr, where the message is `err.message` for an `Error` and `String(err)` otherwise. Return 1.
@@ -71,7 +71,7 @@ export function runCli(argv: string[], options: RunOptions): Promise<number>; //
    - After a handler: `ok: true` writes `JSON.stringify(result) + "\n"` with `--json`, else `text + "\n"`, to stdout, return 0. `ok: false` writes its `text + "\n"` to stderr, with or without `--json` (spec.md), and returns 1.
 4. `version.ts`: `readVersion()` reads `new URL("../../package.json", import.meta.url)` with `readFileSync` and `JSON.parse`, checks that `version` is a string (it throws `Error("package.json has no version")` if not), and returns it. The path works from both `src/cli/` (tests) and `dist/cli/` (the bin). The `version` command (summary "Print the HydraLoop version") returns `{ ok: true, text: v, data: { version: v } }`.
 5. `commands.ts`: `defaultRegistry()` returns a new `Registry` with `version` registered.
-6. `main.ts`: first line `#!/usr/bin/env node` (tsc keeps it). Body: `process.exitCode = await runCli(process.argv.slice(2), { registry: defaultRegistry(), version: readVersion(), io: { stdout: (t) => process.stdout.write(t), stderr: (t) => process.stderr.write(t) } })`. Top-level await is fine with `module: NodeNext` and ES2022.
+6. `main.ts`: first line `#!/usr/bin/env node` (tsc keeps it). Body: `process.exitCode = await runCli(process.argv.slice(2), { registry: defaultRegistry(), version: readVersion(), io: { stdout: (t) => process.stdout.write(t), stderr: (t) => process.stderr.write(t) } })`. Top-level await is fine with `module: NodeNext` and ES2022. `readVersion()` runs before `runCli`, so a broken `package.json` gives a stack trace, not the `hydraloop: <message>` line. Accepted: HL-106 owns the error output.
 7. `index.ts`: re-exports.
 8. Run the approved tests until they pass, then every check, then the proofs.
 
