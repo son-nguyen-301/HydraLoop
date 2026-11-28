@@ -5,6 +5,7 @@
 # Exits 0 only when every item passes and the git tree is left as it was found.
 # Network: only npm ci (audit, fund and update checks are off). Item 10 links the
 # local folder into a temp prefix with --offline. No token is read or printed.
+# Items 8 and 11 delete and rebuild the git-ignored dist/ and node_modules/.
 
 set -u
 
@@ -48,7 +49,7 @@ trap 'exit 130' INT TERM
 
 # The tree as found, without the evidence folder. Checked again at the end.
 tree_state() {
-  git status --porcelain --untracked-files=all | grep -v " $EVIDENCE/" || true
+  git status --porcelain --untracked-files=all | grep -vF " $EVIDENCE/" || true
 }
 TREE_BEFORE="$(tree_state)"
 

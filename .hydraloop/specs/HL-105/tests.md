@@ -104,3 +104,13 @@ Each time `/tmp` held no temp folder after the run. The clone is not part of thi
 ## Memory
 
 `npm/install-edgesout-crash.md` (scope `package.json`, `package-lock.json`): not applied. The tests and the script change neither file. Item 10's `npm install -g --prefix` links a folder and does not touch the lockfile.
+
+## Approved test files
+
+Approved by the test spec reviewer in run 20261128-1708-3b97. The build must not change these files. `git hash-object` of each:
+
+| File | Hash |
+| --- | --- |
+| `test/cli/registry.test.ts` | `b50d5f953c2e5f4d471cf49a0cf7c30b0f8c0a4c` |
+| `test/cli/run.test.ts` | `4c79f590f547cb8aafe3626f79c79495c01bbc4d` |
+| `.hydraloop/specs/HL-105/proofs.sh` | `eb0d0aee4eb99538918600f1deda66e2f357c7e9` |
