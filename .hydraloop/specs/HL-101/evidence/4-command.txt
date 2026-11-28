@@ -1,0 +1,14 @@
+HL-101 item 4: npm run clean exits 0 and removes dist/
+date: 2026-11-28T16:49:10Z
+commit: ffb845c5986dbfd1738bc2f326fc1fb7a577f16d
+node: v22.23.5  npm: 10.9.9
+
+$ npm run clean
+
+> hydraloop@0.0.0 clean
+> node -e "require('node:fs').rmSync('dist', { recursive: true, force: true })"
+
+[exit 0]
+$ test ! -e dist
+[exit 0]
+RESULT: PASS

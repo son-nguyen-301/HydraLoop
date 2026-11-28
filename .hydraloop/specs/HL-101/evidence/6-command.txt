@@ -1,0 +1,21 @@
+HL-101 item 6: node dist/<folder>/index.js exits 0 for core, cli, mcp, adapters
+date: 2026-11-28T16:49:10Z
+commit: ffb845c5986dbfd1738bc2f326fc1fb7a577f16d
+node: v22.23.5  npm: 10.9.9
+
+dist/ was removed by item 4, so build it again
+$ npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p .
+
+[exit 0]
+$ node dist/core/index.js
+[exit 0]
+$ node dist/cli/index.js
+[exit 0]
+$ node dist/mcp/index.js
+[exit 0]
+$ node dist/adapters/index.js
+[exit 0]
+RESULT: PASS

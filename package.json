@@ -1,0 +1,19 @@
+{
+  "name": "hydraloop",
+  "version": "0.0.0",
+  "description": "One plugin that runs the HydraLoop task flow in any coding agent.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "typecheck": "tsc --noEmit",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\""
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "~6.0.3"
+  }
+}

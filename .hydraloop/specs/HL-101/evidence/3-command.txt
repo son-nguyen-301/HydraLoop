@@ -1,0 +1,35 @@
+HL-101 item 3: package.json fields
+date: 2026-11-28T16:49:10Z
+commit: ffb845c5986dbfd1738bc2f326fc1fb7a577f16d
+node: v22.23.5  npm: 10.9.9
+
+$ node -e 
+const fs = require("fs");
+const p = JSON.parse(fs.readFileSync("package.json", "utf8"));
+const s = p.scripts || {};
+const want = [
+  ["name", p.name, "hydraloop"],
+  ["type", p.type, "module"],
+  ["license", p.license, "MIT"],
+  ["engines.node", (p.engines || {}).node, ">=20"],
+  ["scripts.build", s.build, "tsc -p ."],
+  ["scripts.typecheck", s.typecheck, "tsc --noEmit"],
+];
+const bad = [];
+for (const [k, got, exp] of want) {
+  console.log(k + " = " + JSON.stringify(got));
+  if (got !== exp) bad.push(k + " is " + JSON.stringify(got) + ", want " + JSON.stringify(exp));
+}
+console.log("scripts.clean = " + JSON.stringify(s.clean));
+if (typeof s.clean !== "string" || s.clean.trim() === "") bad.push("scripts.clean is missing");
+if (bad.length) { console.log("BAD: " + bad.join("; ")); process.exit(1); }
+
+name = "hydraloop"
+type = "module"
+license = "MIT"
+engines.node = ">=20"
+scripts.build = "tsc -p ."
+scripts.typecheck = "tsc --noEmit"
+scripts.clean = "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\""
+[exit 0]
+RESULT: PASS
