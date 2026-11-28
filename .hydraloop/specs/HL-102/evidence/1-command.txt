@@ -1,0 +1,25 @@
+HL-102 item 1: npm ci, then npm test exits 0 and says Tests 1 passed (1)
+date: 2026-11-28T17:03:18Z
+commit: ab3905a9fd8631ba9d4808135c61d39d08e2dde6
+node: v22.23.5  npm: 10.9.9
+
+$ npm ci
+
+added 66 packages in 1s
+[exit 0]
+$ npm test
+
+> hydraloop@0.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-102-vitest-coverage
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:03:20
+   Duration  188ms (transform 40ms, setup 0ms, import 55ms, tests 4ms, environment 0ms)
+
+[exit 0]
+RESULT: PASS

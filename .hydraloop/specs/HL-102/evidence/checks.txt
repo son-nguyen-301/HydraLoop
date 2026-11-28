@@ -1,0 +1,36 @@
+HL-102 checks from hydraloop.yaml, run at ab3905a.
+
+$ npm run lint   (not added yet: the script comes in HL-103)
+npm error Did you mean this?
+npm error   npm link # Symlink a package folder
+npm error
+npm error To see a list of scripts, run:
+npm error   npm run
+npm error A complete log of this run can be found in: /root/.npm/_logs/2026-11-28T17_03_32_503Z-debug-0.log
+[exit 1]
+
+$ npm run typecheck
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+[exit 0]
+
+$ npm test
+> vitest run
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-102-vitest-coverage
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:03:34
+   Duration  176ms (transform 35ms, setup 0ms, import 47ms, tests 3ms, environment 0ms)
+[exit 0]
+
+$ npm run build
+> hydraloop@0.0.0 build
+> tsc -p .
+[exit 0]
+
+$ cd planning && npm run check
+> check
+> node scripts/sync.mjs --check
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+[exit 0]
+

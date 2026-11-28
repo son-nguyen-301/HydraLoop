@@ -1,0 +1,49 @@
+HL-102 item 2: rm -rf coverage, then npx vitest run --coverage writes coverage/index.html
+date: 2026-11-28T17:03:20Z
+commit: ab3905a9fd8631ba9d4808135c61d39d08e2dde6
+node: v22.23.5  npm: 10.9.9
+
+$ rm -rf coverage
+[exit 0]
+$ npx --no --offline vitest run --coverage
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-102-vitest-coverage
+      Coverage enabled with v8
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:03:21
+   Duration  199ms (transform 28ms, setup 0ms, import 42ms, tests 3ms, environment 0ms)
+
+ % Coverage report from v8
+-----------|---------|----------|---------|---------|-------------------
+File       | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------|---------|----------|---------|---------|-------------------
+-----------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 0/0 )
+Branches     : 100% ( 0/0 )
+Functions    : 100% ( 0/0 )
+Lines        : 100% ( 0/0 )
+================================================================================
+[exit 0]
+$ ls -la coverage
+total 84
+drwxr-xr-x  6 root root  4096 Nov 28 17:03 .
+drwxr-xr-x 10 root root  4096 Nov 28 17:03 ..
+drwxr-xr-x  2 root root  4096 Nov 28 17:03 adapters
+-rw-r--r--  1 root root  5394 Nov 28 17:03 base.css
+-rw-r--r--  1 root root  2655 Nov 28 17:03 block-navigation.js
+drwxr-xr-x  2 root root  4096 Nov 28 17:03 cli
+drwxr-xr-x  2 root root  4096 Nov 28 17:03 core
+-rw-r--r--  1 root root   445 Nov 28 17:03 favicon.png
+-rw-r--r--  1 root root  6247 Nov 28 17:03 index.html
+drwxr-xr-x  2 root root  4096 Nov 28 17:03 mcp
+-rw-r--r--  1 root root   676 Nov 28 17:03 prettify.css
+-rw-r--r--  1 root root 17590 Nov 28 17:03 prettify.js
+-rw-r--r--  1 root root   138 Nov 28 17:03 sort-arrow-sprite.png
+-rw-r--r--  1 root root  6731 Nov 28 17:03 sorter.js
+[exit 0]
+RESULT: PASS

@@ -1,0 +1,54 @@
+HL-102 item 4: a src/core/index.ts that throws on import makes npm test fail; restored, it passes
+date: 2026-11-28T17:03:21Z
+commit: ab3905a9fd8631ba9d4808135c61d39d08e2dde6
+node: v22.23.5  npm: 10.9.9
+
+$ (scratch) src/core/index.ts now throws: HL-102 probe: src/core was loaded
+$ npm test
+
+> hydraloop@0.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-102-vitest-coverage
+
+ ❯ test/sample.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/sample.test.ts [ test/sample.test.ts ]
+Error: HL-102 probe: src/core was loaded
+ ❯ src/core/index.ts:2:7
+      1| export {};
+      2| throw new Error("HL-102 probe: src/core was loaded");
+       |       ^
+      3|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  17:03:21
+   Duration  161ms (transform 28ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+
+[exit 1]
+$ cmp /tmp/hl102-proofs.OdtBzA/core-index.ts src/core/index.ts
+[exit 0]
+src/core/index.ts restored byte for byte
+$ npm test
+
+> hydraloop@0.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-102-vitest-coverage
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:03:22
+   Duration  192ms (transform 29ms, setup 0ms, import 47ms, tests 3ms, environment 0ms)
+
+[exit 0]
+RESULT: PASS
