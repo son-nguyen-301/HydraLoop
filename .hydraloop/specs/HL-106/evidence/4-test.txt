@@ -1,6 +1,6 @@
 HL-106 item 4 (test)
-date: 2026-11-28T17:49:45Z
-commit: 4f4c4c0c10e895f8b109a7cd13f0de376846e1ea
+date: 2026-11-28T17:53:54Z
+commit: 269aa5a6d1301b1668a8142c28799417ac3dcabf
 $ npx vitest run test/cli/errors-run.test.ts -t "item 4" --reporter=verbose
 
  RUN  v4.1.12 .
@@ -39,31 +39,31 @@ $ npx vitest run test/cli/errors-run.test.ts -t "item 4" --reporter=verbose
  ↓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > USAGE: an async handler that rejects exits 23 too
  ↓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > a message with new lines is still one stderr line, with spaces for the new lines
  ↓ test/cli/errors-run.test.ts > item 3: a handler that throws a HydraError > a message with new lines is still one JSON line with --json
- ✓ test/cli/errors-run.test.ts > item 4: other failures > a plain Error thrown by a handler exits 22 with one stderr line 6ms
+ ✓ test/cli/errors-run.test.ts > item 4: other failures > a plain Error thrown by a handler exits 22 with one stderr line 4ms
  ✓ test/cli/errors-run.test.ts > item 4: other failures > a plain Error thrown by a handler with --json gives one INTERNAL JSON line 1ms
  ✓ test/cli/errors-run.test.ts > item 4: other failures > a TypeError thrown by a handler exits 22 with one stderr line 1ms
- ✓ test/cli/errors-run.test.ts > item 4: other failures > a TypeError thrown by a handler with --json gives one INTERNAL JSON line 1ms
- ✓ test/cli/errors-run.test.ts > item 4: other failures > a string thrown by a handler exits 22 with one stderr line 1ms
- ✓ test/cli/errors-run.test.ts > item 4: other failures > a string thrown by a handler with --json gives one INTERNAL JSON line 1ms
- ✓ test/cli/errors-run.test.ts > item 4: other failures > a number thrown by a handler exits 22 with one stderr line 1ms
+ ✓ test/cli/errors-run.test.ts > item 4: other failures > a TypeError thrown by a handler with --json gives one INTERNAL JSON line 0ms
+ ✓ test/cli/errors-run.test.ts > item 4: other failures > a string thrown by a handler exits 22 with one stderr line 0ms
+ ✓ test/cli/errors-run.test.ts > item 4: other failures > a string thrown by a handler with --json gives one INTERNAL JSON line 0ms
+ ✓ test/cli/errors-run.test.ts > item 4: other failures > a number thrown by a handler exits 22 with one stderr line 0ms
  ✓ test/cli/errors-run.test.ts > item 4: other failures > a number thrown by a handler with --json gives one INTERNAL JSON line 0ms
  ✓ test/cli/errors-run.test.ts > item 4: other failures > a result with ok false exits 22 and prints its text on stderr 1ms
- ✓ test/cli/errors-run.test.ts > item 4: other failures > a result with ok false and --json exits 22 and prints its JSON line on stderr 1ms
- ✓ test/cli/errors-run.test.ts > item 4: other failures > an unknown command (nosuch) exits 23 with one stderr line 2ms
+ ✓ test/cli/errors-run.test.ts > item 4: other failures > a result with ok false and --json exits 22 and prints its JSON line on stderr 0ms
+ ✓ test/cli/errors-run.test.ts > item 4: other failures > an unknown command (nosuch) exits 23 with one stderr line 1ms
  ✓ test/cli/errors-run.test.ts > item 4: other failures > an unknown option (version --no-such-option) exits 23 with one stderr line 1ms
- ✓ test/cli/errors-run.test.ts > item 4: other failures > too many arguments (version extra) exits 23 with one stderr line 1ms
- ✓ test/cli/errors-run.test.ts > item 4: other failures > a misspelt command (verison) exits 23 with one stderr line 1ms
+ ✓ test/cli/errors-run.test.ts > item 4: other failures > too many arguments (version extra) exits 23 with one stderr line 0ms
+ ✓ test/cli/errors-run.test.ts > item 4: other failures > a misspelt command (verison) exits 23 with one stderr line 0ms
  ✓ test/cli/errors-run.test.ts > item 4: other failures > an option with its value missing (version --repo) exits 23 with one stderr line 0ms
- ✓ test/cli/errors-run.test.ts > item 4: other failures > a usage error with --json (nosuch --json) gives one USAGE JSON line 2ms
+ ✓ test/cli/errors-run.test.ts > item 4: other failures > a usage error with --json (nosuch --json) gives one USAGE JSON line 1ms
  ✓ test/cli/errors-run.test.ts > item 4: other failures > a usage error with --json (--json nosuch) gives one USAGE JSON line 1ms
  ✓ test/cli/errors-run.test.ts > item 4: other failures > a usage error with --json (--json version --no-such-option) gives one USAGE JSON line 1ms
- ✓ test/cli/errors-run.test.ts > item 4: other failures > no command (no arguments) exits 23 with the help on stderr 3ms
+ ✓ test/cli/errors-run.test.ts > item 4: other failures > no command (no arguments) exits 23 with the help on stderr 2ms
  ✓ test/cli/errors-run.test.ts > item 4: other failures > no command (--json) exits 23 with the help on stderr 1ms
  ✓ test/cli/errors-run.test.ts > item 4: other failures > --help still exits 0 with the help on stdout 1ms
- ✓ test/cli/errors-run.test.ts > item 4: other failures > -h still exits 0 with the help on stdout 1ms
+ ✓ test/cli/errors-run.test.ts > item 4: other failures > -h still exits 0 with the help on stdout 0ms
  ✓ test/cli/errors-run.test.ts > item 4: other failures > help still exits 0 with the help on stdout 1ms
- ✓ test/cli/errors-run.test.ts > item 4: other failures > help version still exits 0 with the help on stdout 1ms
- ✓ test/cli/errors-run.test.ts > item 4: other failures > version --help still exits 0 with the help on stdout 1ms
+ ✓ test/cli/errors-run.test.ts > item 4: other failures > help version still exits 0 with the help on stdout 0ms
+ ✓ test/cli/errors-run.test.ts > item 4: other failures > version --help still exits 0 with the help on stdout 0ms
  ✓ test/cli/errors-run.test.ts > item 4: other failures > --version still exits 0 with the version on stdout 0ms
  ✓ test/cli/errors-run.test.ts > item 4: other failures > -V still exits 0 with the version on stdout 0ms
  ✓ test/cli/errors-run.test.ts > item 4: other failures > a handler that succeeds still exits 0 with its text on stdout 0ms
@@ -77,7 +77,7 @@ $ npx vitest run test/cli/errors-run.test.ts -t "item 4" --reporter=verbose
 
  Test Files  1 passed (1)
       Tests  28 passed | 41 skipped (69)
-   Start at  17:49:46
-   Duration  309ms (transform 81ms, setup 0ms, import 114ms, tests 34ms, environment 0ms)
+   Start at  17:53:54
+   Duration  223ms (transform 63ms, setup 0ms, import 87ms, tests 23ms, environment 0ms)
 
 [exit 0]

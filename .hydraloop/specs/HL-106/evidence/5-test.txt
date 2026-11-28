@@ -1,6 +1,6 @@
 HL-106 item 5 (test)
-date: 2026-11-28T17:49:46Z
-commit: 4f4c4c0c10e895f8b109a7cd13f0de376846e1ea
+date: 2026-11-28T17:53:54Z
+commit: 269aa5a6d1301b1668a8142c28799417ac3dcabf
 $ npx vitest run test/cli/errors-run.test.ts -t "item 5" --reporter=verbose
 
  RUN  v4.1.12 .
@@ -67,8 +67,8 @@ $ npx vitest run test/cli/errors-run.test.ts -t "item 5" --reporter=verbose
  ↓ test/cli/errors-run.test.ts > item 4: other failures > --version still exits 0 with the version on stdout
  ↓ test/cli/errors-run.test.ts > item 4: other failures > -V still exits 0 with the version on stdout
  ↓ test/cli/errors-run.test.ts > item 4: other failures > a handler that succeeds still exits 0 with its text on stdout
- ✓ test/cli/errors-run.test.ts > item 5: a version function that throws > --version exits 22 with one stderr line, the message and no stack trace 3ms
- ✓ test/cli/errors-run.test.ts > item 5: a version function that throws > --json --version gives one INTERNAL JSON line with the message 1ms
+ ✓ test/cli/errors-run.test.ts > item 5: a version function that throws > --version exits 22 with one stderr line, the message and no stack trace 2ms
+ ✓ test/cli/errors-run.test.ts > item 5: a version function that throws > --json --version gives one INTERNAL JSON line with the message 0ms
  ✓ test/cli/errors-run.test.ts > item 5: a version function that throws > a version function that throws a SyntaxError with new lines still gives one line 0ms
  ✓ test/cli/errors-run.test.ts > item 5: a version function that throws > a version function that works is called for --version 2ms
  ↓ test/cli/errors-run.test.ts > item 6: help text is lower case > every command summary and option description in --help starts lower case
@@ -77,7 +77,7 @@ $ npx vitest run test/cli/errors-run.test.ts -t "item 5" --reporter=verbose
 
  Test Files  1 passed (1)
       Tests  4 passed | 65 skipped (69)
-   Start at  17:49:46
-   Duration  278ms (transform 82ms, setup 0ms, import 112ms, tests 9ms, environment 0ms)
+   Start at  17:53:55
+   Duration  203ms (transform 65ms, setup 0ms, import 88ms, tests 6ms, environment 0ms)
 
 [exit 0]

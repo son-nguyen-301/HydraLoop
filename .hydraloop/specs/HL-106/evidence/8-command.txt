@@ -1,6 +1,6 @@
 HL-106 item 8 (command): npm ci, npm run lint (if added), npm run typecheck, npm test, npm run build; planning npm ci and npm run check
-date: 2026-11-28T17:49:24Z
-commit: c4b468da30a3909be83e1e076967faec73aa48d1
+date: 2026-11-28T17:53:58Z
+commit: 269aa5a6d1301b1668a8142c28799417ac3dcabf
 node: v22.23.5  npm: 10.9.9
 
 $ npm ci
@@ -23,10 +23,10 @@ $ npm test
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-106-output-and-errors
 
 
- Test Files  6 passed (6)
-      Tests  153 passed (153)
-   Start at  17:49:28
-   Duration  460ms (transform 248ms, setup 0ms, import 431ms, tests 111ms, environment 1ms)
+ Test Files  7 passed (7)
+      Tests  159 passed (159)
+   Start at  17:54:01
+   Duration  534ms (transform 230ms, setup 0ms, import 427ms, tests 97ms, environment 1ms)
 
 [exit 0]
 $ npm run build
@@ -38,7 +38,7 @@ $ npm run build
 $ cd planning
 $ npm ci
 
-added 2 packages in 252ms
+added 2 packages in 190ms
 [exit 0]
 $ npm run check
 

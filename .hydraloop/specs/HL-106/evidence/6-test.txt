@@ -1,6 +1,6 @@
 HL-106 item 6 (test)
-date: 2026-11-28T17:49:47Z
-commit: 4f4c4c0c10e895f8b109a7cd13f0de376846e1ea
+date: 2026-11-28T17:53:55Z
+commit: 269aa5a6d1301b1668a8142c28799417ac3dcabf
 $ npx vitest run test/cli/errors-run.test.ts -t "item 6" --reporter=verbose
 
  RUN  v4.1.12 .
@@ -71,13 +71,13 @@ $ npx vitest run test/cli/errors-run.test.ts -t "item 6" --reporter=verbose
  ↓ test/cli/errors-run.test.ts > item 5: a version function that throws > --json --version gives one INTERNAL JSON line with the message
  ↓ test/cli/errors-run.test.ts > item 5: a version function that throws > a version function that throws a SyntaxError with new lines still gives one line
  ↓ test/cli/errors-run.test.ts > item 5: a version function that throws > a version function that works is called for --version
- ✓ test/cli/errors-run.test.ts > item 6: help text is lower case > every command summary and option description in --help starts lower case 7ms
+ ✓ test/cli/errors-run.test.ts > item 6: help text is lower case > every command summary and option description in --help starts lower case 6ms
  ✓ test/cli/errors-run.test.ts > item 6: help text is lower case > every command's own --help has lower case option descriptions and summary 1ms
  ✓ test/cli/errors-run.test.ts > item 6: help text is lower case > every command in the default registry has a lower case summary and option descriptions 0ms
 
  Test Files  1 passed (1)
       Tests  3 passed | 66 skipped (69)
-   Start at  17:49:47
-   Duration  275ms (transform 73ms, setup 0ms, import 100ms, tests 10ms, environment 0ms)
+   Start at  17:53:56
+   Duration  217ms (transform 75ms, setup 0ms, import 98ms, tests 9ms, environment 0ms)
 
 [exit 0]
