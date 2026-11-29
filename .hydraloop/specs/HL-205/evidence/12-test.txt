@@ -1,0 +1,14 @@
+Commit 831accb. npx vitest run test/core/config/global-exports.test.ts test/core/config/load-repo.test.ts test/core/config/schema.test.ts test/core/config/schema-review.test.ts test/core/config/issue-lines.test.ts test/core/config/exports.test.ts --reporter verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-205-global-config
+
+ ✓ test/core/config/global-exports.test.ts > core exports for the global config > exports the global API 1ms
+ ✓ test/core/config/global-exports.test.ts > core exports for the global config > does not export the shared YAML parser or the value kinds 1ms
+ ✓ test/core/config/global-exports.test.ts > core exports for the global config > still exports the repo API 0ms
+ ✓ test/core/config/global-exports.test.ts > core exports for the global config > exports the types 2ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  05:31:31
+   Duration  198ms (transform 62ms, setup 0ms, import 116ms, tests 6ms, environment 0ms)
+

@@ -1,0 +1,15 @@
+Commit 831accb. npx vitest run test/core/config/global-schema.test.ts test/core/config/load-global.test.ts -t "item 1:" --reporter verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-205-global-config
+
+ ✓ test/core/config/load-global.test.ts > item 1: parseGlobalConfig parses the fixture > gives no warnings and the fixture's values as written 22ms
+ ✓ test/core/config/load-global.test.ts > item 1: parseGlobalConfig parses the fixture > holds the values the design names 2ms
+ ✓ test/core/config/load-global.test.ts > item 1: parseGlobalConfig parses the fixture > the fixture has every key in the issue's list, and approvers 2ms
+ ✓ test/core/config/load-global.test.ts > item 1: parseGlobalConfig parses the fixture > fills no defaults 1ms
+ ✓ test/core/config/load-global.test.ts > item 1: parseGlobalConfig parses the fixture > reads no style file 0ms
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  5 passed | 159 skipped (164)
+   Start at  05:31:43
+   Duration  272ms (transform 187ms, setup 0ms, import 318ms, tests 28ms, environment 0ms)
+

@@ -1,0 +1,12 @@
+Commit 831accb. npx vitest run test/core/config/global-schema.test.ts test/core/config/load-global.test.ts -t "item 5:" --reporter verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-205-global-config
+
+ ✓ test/core/config/load-global.test.ts > item 5: a file that cannot be read > a folder named config.yaml throws cannot read it (EISDIR) 5ms
+ ✓ test/core/config/load-global.test.ts > item 5: a file that cannot be read > a home folder that is a file throws cannot read it (ENOTDIR), not null 2ms
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  2 passed | 162 skipped (164)
+   Start at  05:31:46
+   Duration  262ms (transform 168ms, setup 0ms, import 315ms, tests 9ms, environment 0ms)
+

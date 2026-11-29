@@ -1,0 +1,15 @@
+Commit 831accb. npx vitest run test/core/config/global-schema.test.ts test/core/config/load-global.test.ts -t "item 2:" --reporter verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-205-global-config
+
+ ✓ test/core/config/load-global.test.ts > item 2: loadGlobalConfig loads a copy of the fixture > returns the config, path, home, style and stylePath 27ms
+ ✓ test/core/config/load-global.test.ts > item 2: loadGlobalConfig loads a copy of the fixture > the fixture's ~/ style path reads from userHome even when the home folder is elsewhere 4ms
+ ✓ test/core/config/load-global.test.ts > item 2: loadGlobalConfig loads a copy of the fixture > with no style file the fixture loads with one warning 5ms
+ ✓ test/core/config/load-global.test.ts > item 2: loadGlobalConfig loads a copy of the fixture > a file with no person.style gives null for style and stylePath 2ms
+ ✓ test/core/config/load-global.test.ts > item 2: loadGlobalConfig loads a copy of the fixture > GLOBAL_CONFIG_FILE is config.yaml 0ms
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  5 passed | 159 skipped (164)
+   Start at  05:31:44
+   Duration  282ms (transform 149ms, setup 0ms, import 293ms, tests 39ms, environment 0ms)
+

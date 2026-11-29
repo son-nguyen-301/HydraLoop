@@ -1,0 +1,24 @@
+Commit 831accb. npx vitest run test/core/config/global-schema.test.ts test/core/config/load-global.test.ts -t "item 11:" --reporter verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-205-global-config
+
+ ✓ test/core/config/global-schema.test.ts > item 11: a custom issue with params.phrase > reads <path> <message>, with no colon 3ms
+ ✓ test/core/config/global-schema.test.ts > item 11: a custom issue with params.phrase > works at a deeper path 1ms
+ ✓ test/core/config/global-schema.test.ts > item 11: a custom issue with params.phrase > a custom issue without the phrase flag keeps <path>: <message> 0ms
+ ✓ test/core/config/global-schema.test.ts > item 11: a custom issue with params.phrase > a custom issue with phrase false keeps <path>: <message> 0ms
+ ✓ test/core/config/global-schema.test.ts > item 11: a custom issue with params.phrase > a custom issue with other params and no phrase keeps <path>: <message> 0ms
+ ✓ test/core/config/global-schema.test.ts > item 11: a custom issue with params.phrase > a phrase issue at the root reads the message alone 0ms
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  6 passed | 158 skipped (164)
+   Start at  05:31:50
+   Duration  260ms (transform 176ms, setup 0ms, import 324ms, tests 6ms, environment 0ms)
+
+
+Commit 831accb. HL-201 and HL-202 test files, unchanged:
+(no diff above means unchanged)
+
+ Test Files  5 passed (5)
+      Tests  346 passed (346)
+   Start at  05:31:32
+   Duration  509ms (transform 275ms, setup 0ms, import 705ms, tests 254ms, environment 0ms)

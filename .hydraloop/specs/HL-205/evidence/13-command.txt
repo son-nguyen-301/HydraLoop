@@ -1,0 +1,46 @@
+Commit 831accb. Checks from hydraloop.yaml.
+npm run lint: not added yet (HL-103 is open), so its "Missing script" is not a failure (LOOP.md section 10).
+
+$ npm run lint
+npm error Missing script: "lint"
+npm error
+npm error Did you mean this?
+npm error   npm link # Symlink a package folder
+npm error
+npm error To see a list of scripts, run:
+npm error   npm run
+npm error A complete log of this run can be found in: /root/.npm/_logs/2026-11-29T05_31_50_519Z-debug-0.log
+exit: 1
+
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+exit: 0
+
+$ npm test
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-205-global-config
+
+
+ Test Files  15 passed (15)
+      Tests  675 passed (675)
+   Start at  05:31:52
+   Duration  1.20s (transform 455ms, setup 0ms, import 1.29s, tests 540ms, environment 1ms)
+
+exit: 0
+
+$ npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p .
+
+exit: 0
+
+$ cd planning && npm run check
+
+> check
+> node scripts/sync.mjs --check
+
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+exit: 0

@@ -1,0 +1,4 @@
+Live check for Son. This session cannot read the design doc, so the design's own global example is not checked here.
+Steps: paste the global example from the design doc over test/fixtures/config/global.yaml, then run:
+  npx vitest run test/core/config/load-global.test.ts
+Expected: the "item 1" and "item 2" tests pass. Unknown keys only warn (D-012); a warning makes "no warnings" fail, which shows which key the schema does not know yet.
