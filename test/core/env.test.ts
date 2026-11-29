@@ -59,11 +59,11 @@ describe("item 5: the value rule", () => {
         expectPlace({ [name]: value }, LOCAL);
       },
     );
+  });
 
-    it("unset does not count", () => {
-      expectPlace({}, LOCAL);
-      expectPlace({ PATH: "/usr/bin", HOME: "/home/son" }, LOCAL);
-    });
+  it("unset does not count", () => {
+    expectPlace({}, LOCAL);
+    expectPlace({ PATH: "/usr/bin", HOME: "/home/son" }, LOCAL);
   });
 
   describe("HYDRALOOP_LOCAL", () => {
