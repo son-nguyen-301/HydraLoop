@@ -425,10 +425,10 @@ describe('item 6: help text is lower case', () => {
     const terms = entries.map((entry) => entry.term)
 
     // The parser must find every line it is meant to check, or the test proves nothing.
+    // A two-word name ("config check") is listed under its group's first word.
     for (const command of defaultRegistry().list()) {
-      expect(
-        terms.some((term) => term === command.name || term.startsWith(`${command.name} `)),
-      ).toBe(true)
+      const top = command.name.split(' ')[0] ?? command.name
+      expect(terms.some((term) => term === top || term.startsWith(`${top} `))).toBe(true)
     }
     for (const want of [
       'help [command]',
@@ -445,7 +445,7 @@ describe('item 6: help text is lower case', () => {
 
   it("every command's own --help has lower case option descriptions and summary", async () => {
     for (const command of defaultRegistry().list()) {
-      const ran = await runReal([command.name, '--help'])
+      const ran = await runReal([...command.name.split(' '), '--help'])
       expect(ran.code).toBe(0)
       const entries = helpEntries(ran.out)
 

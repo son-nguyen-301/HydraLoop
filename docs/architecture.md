@@ -52,7 +52,7 @@ Planned: the logger with a run ID (E1), the never-rules checker and task IDs (E2
 
 The CLI and the MCP server are two front doors to the same core. Neither holds fixed-step logic of its own (P-001). As planned, both give the same result: the MCP server runs the CLI's own handlers (E10, story 10.1).
 
-- **CLI** (`src/cli/`): the `hydraloop` command. Each command is a `Command` in a registry (`src/cli/registry.ts`). A handler returns `{ ok, text, data }`. Plain output prints `text`; `--json` prints one JSON line. An error prints one line on stderr and exits with its code (D-008, D-009). Today it has one command, `version`. [CONTRIBUTING](../CONTRIBUTING.md) says how to add one.
+- **CLI** (`src/cli/`): the `hydraloop` command. Each command is a `Command` in a registry (`src/cli/registry.ts`). A handler returns `{ ok, text, data }`. Plain output prints `text`; `--json` prints one JSON line. An error prints one line on stderr and exits with its code (D-008, D-009). Today it has `version`, `config check` and `config show`. A two-word name such as `config check` puts the command in a group. [CONTRIBUTING](../CONTRIBUTING.md) says how to add one.
 - **MCP server** (`src/mcp/`, not built yet, E10): `hydraloop mcp` starts a stdio MCP server with one tool per run command. As planned in story 10.1, each tool returns the same JSON as the command's `--json`. Any agent that speaks MCP gets the same tools, so the server is built once and every adapter reuses it.
 
 ## Adapters

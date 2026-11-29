@@ -1,0 +1,30 @@
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-203-config-check
+
+ ✓ test/cli/config-check.test.ts > item 3: config check on a good config > prints exactly ok for the Homereel file on a local run with no global file 33ms
+ ✓ test/cli/config-check.test.ts > item 3: config check on a good config > prints one warning line per warning, in order, for a file with unknown keys 11ms
+ ✓ test/cli/config-check.test.ts > item 3: config check on a good config > prints the note line on a cloud run, and writes nothing to process.stderr 9ms
+ ✓ test/cli/config-check.test.ts > item 3: config check on a good config > puts the note before the warnings on a cloud run 8ms
+ ✓ test/cli/config-check.test.ts > item 3: config check on a good config > puts the global warnings after the repo ones on a local run with a global file 17ms
+ ✓ test/cli/config-check.test.ts > item 3: config check on a good config > reads the global file from deps.userHome when HYDRALOOP_HOME is not set 10ms
+ ✓ test/cli/config-check.test.ts > item 3: config check on a good config > reads the global file from deps.home when it is given 8ms
+ ✓ test/cli/config-check.test.ts > item 4: config check on a bad config > broken.yaml exits 20 with the error lines joined on one stderr line 10ms
+ ✓ test/cli/config-check.test.ts > item 4: config check on a bad config > broken.yaml gives the same line on a cloud run 8ms
+ ✓ test/cli/config-check.test.ts > item 4: config check on a bad config > config check --json on broken.yaml prints the D-009 JSON line on stderr 6ms
+ ✓ test/cli/config-check.test.ts > item 4: config check on a bad config > --json config check on broken.yaml prints the D-009 JSON line on stderr 6ms
+ ✓ test/cli/config-check.test.ts > item 4: config check on a bad config > a folder with no hydraloop.yaml exits 20 with the not found line 2ms
+ ✓ test/cli/config-check.test.ts > item 4: config check on a bad config > a bad global file on a local run exits 20 with its error line 13ms
+ ✓ test/cli/config-check.test.ts > item 4: config check on a bad config > a bad global file on a cloud run is not read, so the check is ok 6ms
+ ✓ test/cli/config-check.test.ts > item 5: config check --json > prints one JSON line with the loadConfig data: the Homereel file, local, no global file 15ms
+ ✓ test/cli/config-check.test.ts > item 5: config check --json > prints one JSON line with the loadConfig data: unknown keys, local, a global file with unknown keys 13ms
+ ✓ test/cli/config-check.test.ts > item 5: config check --json > prints one JSON line with the loadConfig data: the Homereel file, local, the good global fixture 41ms
+ ✓ test/cli/config-check.test.ts > item 5: config check --json > prints one JSON line with the loadConfig data: unknown keys, cloud, a global file that is not read 14ms
+ ✓ test/cli/config-check.test.ts > item 5: config check --json > gives run cloud true with its reason, and the cloud line as a note 6ms
+ ✓ test/cli/config-check.test.ts > item 5: config check --json > gives run cloud false with reason HYDRALOOP_LOCAL, and no notes, on a local run 6ms
+ ✓ test/cli/config-check.test.ts > item 5: config check --json > shows a global value in config and marks its source global 6ms
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  15:53:26
+   Duration  622ms (transform 162ms, setup 0ms, import 259ms, tests 251ms, environment 0ms)
+
