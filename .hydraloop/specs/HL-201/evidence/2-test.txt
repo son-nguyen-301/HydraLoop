@@ -1,0 +1,13 @@
+$ npx vitest run test/core/config/schema.test.ts -t 'item 2:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-201-config-schema
+
+ ✓ test/core/config/schema.test.ts > item 2: this repo's own hydraloop.yaml parses > parses with no change and keeps its values 9ms
+ ✓ test/core/config/schema.test.ts > item 2: this repo's own hydraloop.yaml parses > runbook: 1.0 gives the number 1 1ms
+ ✓ test/core/config/schema.test.ts > item 2: this repo's own hydraloop.yaml parses > runbook: "1.0" gives the string "1.0" 0ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 217 skipped (220)
+   Start at  03:02:03
+   Duration  226ms (transform 53ms, setup 0ms, import 121ms, tests 12ms, environment 0ms)
+

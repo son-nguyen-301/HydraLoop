@@ -1,0 +1,5 @@
+Live check for Son. This cloud session cannot read the design doc (it lives in Claude Docs).
+Steps:
+1. Paste the design's Homereel example over test/fixtures/config/homereel.yaml with no change.
+2. Run npm test.
+3. Item 1 (a) must pass. A failure names the block whose value kind the schema does not know.

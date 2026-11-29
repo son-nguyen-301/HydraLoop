@@ -1,0 +1,49 @@
+$ npx vitest run test/core/config/schema.test.ts -t 'item 6b:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-201-config-schema
+
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > run without start fails 6ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > run with start passes 1ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge without wait_for fails 1ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.wait_for accepts release 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.wait_for accepts deploy 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.wait_for rejects "merge" 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.wait_for rejects "Deploy" 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.wait_for rejects "" 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.wait_for rejects 1 1ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > run.timeout accepts 60s and keeps it as written 1ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > run.timeout accepts 30m and keeps it as written 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > run.timeout accepts 2h and keeps it as written 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > run.timeout accepts 120 and keeps it as written 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > run.timeout rejects 1h30m 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > run.timeout rejects 0 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > run.timeout rejects 0s 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > run.timeout rejects -5 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > run.timeout rejects 10d 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > run.timeout rejects 1.5 1ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.every accepts 60s and keeps it as written 1ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.every accepts 30m and keeps it as written 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.every accepts 2h and keeps it as written 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.every accepts 120 and keeps it as written 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.every rejects 1h30m 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.every rejects 0 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.every rejects 0s 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.every rejects -5 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.every rejects 10d 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.every rejects 1.5 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.timeout accepts 60s and keeps it as written 3ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.timeout accepts 30m and keeps it as written 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.timeout accepts 2h and keeps it as written 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.timeout accepts 120 and keeps it as written 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.timeout rejects 1h30m 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.timeout rejects 0 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.timeout rejects 0s 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.timeout rejects -5 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.timeout rejects 10d 0ms
+ ✓ test/core/config/schema.test.ts > item 6b: run, after_merge and durations > after_merge.timeout rejects 1.5 0ms
+
+ Test Files  1 passed (1)
+      Tests  39 passed | 181 skipped (220)
+   Start at  03:02:06
+   Duration  284ms (transform 66ms, setup 0ms, import 170ms, tests 22ms, environment 0ms)
+

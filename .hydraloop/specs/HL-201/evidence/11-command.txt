@@ -1,0 +1,37 @@
+$ npm run lint
+exit 1
+
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+exit 0
+
+$ npm test
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-201-config-schema
+
+
+ Test Files  8 passed (8)
+      Tests  381 passed (381)
+   Start at  03:02:19
+   Duration  539ms (transform 320ms, setup 0ms, import 609ms, tests 157ms, environment 1ms)
+
+exit 0
+
+$ npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p .
+
+exit 0
+
+$ cd planning && npm run check
+
+> check
+> node scripts/sync.mjs --check
+
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+exit 0
+
+npm run lint: not added yet (HL-103 adds it).

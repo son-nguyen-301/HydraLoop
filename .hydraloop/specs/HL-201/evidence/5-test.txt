@@ -1,0 +1,36 @@
+$ npx vitest run test/core/config/schema.test.ts -t 'item 5:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-201-config-schema
+
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > ops.allow takes a command 6ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > ops.allow rejects a two-line entry 1ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > ops.allow rejects an empty entry 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > ops.allow rejects an entry of only spaces 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > ops.allow rejects a non-string 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > ops.allow rejects a space at the start 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > ops.allow rejects a space at the end 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > checks takes a command 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > checks rejects a two-line entry 1ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > checks rejects an empty entry 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > checks rejects an entry of only spaces 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > checks rejects a non-string 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > checks rejects a space at the start 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > checks rejects a space at the end 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > before_build takes a command 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > before_build rejects a two-line entry 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > before_build rejects an empty entry 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > before_build rejects an entry of only spaces 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > before_build rejects a non-string 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > before_build rejects a space at the start 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > before_build rejects a space at the end 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > ops.never takes a line 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > ops.never rejects a two-line entry 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > ops.never rejects an empty entry 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > ops.never rejects an entry of only spaces 0ms
+ ✓ test/core/config/schema.test.ts > item 5: command lists and line lists > ops.never rejects a non-string 0ms
+
+ Test Files  1 passed (1)
+      Tests  26 passed | 194 skipped (220)
+   Start at  03:02:05
+   Duration  218ms (transform 47ms, setup 0ms, import 110ms, tests 12ms, environment 0ms)
+

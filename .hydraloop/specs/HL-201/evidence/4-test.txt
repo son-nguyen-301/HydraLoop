@@ -1,0 +1,27 @@
+$ npx vitest run test/core/config/schema.test.ts -t 'item 4:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-201-config-schema
+
+ ✓ test/core/config/schema.test.ts > item 4: id, branch and repo > id "HL" passes 5ms
+ ✓ test/core/config/schema.test.ts > item 4: id, branch and repo > id "ABCDE" passes 0ms
+ ✓ test/core/config/schema.test.ts > item 4: id, branch and repo > id "H" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 4: id, branch and repo > id "ABCDEF" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 4: id, branch and repo > id "hl" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 4: id, branch and repo > id "H1" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 4: id, branch and repo > branch "hl" passes 0ms
+ ✓ test/core/config/schema.test.ts > item 4: id, branch and repo > branch "HL" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 4: id, branch and repo > branch "h l" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 4: id, branch and repo > branch "hl/x" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 4: id, branch and repo > branch "hl-2" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 4: id, branch and repo > branch "" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 4: id, branch and repo > repo "son-nguyen-301/HydraLoop" passes 0ms
+ ✓ test/core/config/schema.test.ts > item 4: id, branch and repo > repo "HydraLoop" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 4: id, branch and repo > repo "a/b/c" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 4: id, branch and repo > repo "/x" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 4: id, branch and repo > repo "" fails 0ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed | 203 skipped (220)
+   Start at  03:02:04
+   Duration  220ms (transform 49ms, setup 0ms, import 115ms, tests 11ms, environment 0ms)
+

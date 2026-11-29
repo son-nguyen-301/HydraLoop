@@ -1,0 +1,75 @@
+$ npx vitest run test/core/config/schema.test.ts -t 'item 7:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-201-config-schema
+
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > an unknown top-level key passes and stays in the result 5ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > an unknown key inside limits passes and stays in the result 1ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > an unknown key inside shape passes and stays in the result 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > an unknown key inside run passes and stays in the result 1ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > an unknown key inside models passes and stays in the result 1ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > REPO_CONFIG_KEYS is exactly the story 2.1 blocks plus runner, person, workdir, base and found_id_start 1ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key runbook is checked 1ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key repo is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key owner is checked 1ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key approvers is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key notify is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key id is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key branch is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key trigger is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key setup is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key checks is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key rules is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key guard_paths is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key live is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key limits is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key planning is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key merge is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key models is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key memory is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key shape is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key run is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key smoke is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key ops is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key before_build is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key after_merge is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key never is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key paused is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key runner is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key person is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key workdir is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key base is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key found_id_start is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > REPO_CONFIG_KEYS equals the keys of repoConfigSchema 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > BLOCK_KEYS has one entry per object block 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > the notify sub-schema keys equal BLOCK_KEYS.notify 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > each key in BLOCK_KEYS.notify is checked 1ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > the rules sub-schema keys equal BLOCK_KEYS.rules 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > each key in BLOCK_KEYS.rules is checked 1ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > the limits sub-schema keys equal BLOCK_KEYS.limits 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > each key in BLOCK_KEYS.limits is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > the merge sub-schema keys equal BLOCK_KEYS.merge 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > each key in BLOCK_KEYS.merge is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > the models sub-schema keys equal BLOCK_KEYS.models 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > each key in BLOCK_KEYS.models is checked 1ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > the memory sub-schema keys equal BLOCK_KEYS.memory 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > each key in BLOCK_KEYS.memory is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > the shape sub-schema keys equal BLOCK_KEYS.shape 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > each key in BLOCK_KEYS.shape is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > the run sub-schema keys equal BLOCK_KEYS.run 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > each key in BLOCK_KEYS.run is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > the ops sub-schema keys equal BLOCK_KEYS.ops 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > each key in BLOCK_KEYS.ops is checked 1ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > the after_merge sub-schema keys equal BLOCK_KEYS.after_merge 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > each key in BLOCK_KEYS.after_merge is checked 1ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > BLOCK_KEYS.limits is exactly daily, review_rounds, stale_lock_minutes, max_new_issues 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > BLOCK_KEYS.shape is exactly review_rounds, ui_paths, approver_approves, migration_paths, service_paths 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > BLOCK_KEYS.ops is exactly setup, ready_line, allow, never 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > rules.tool_check_after is a known key 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > shape.migration_paths and shape.service_paths are checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > rules.tool_check_after is checked 0ms
+
+ Test Files  1 passed (1)
+      Tests  65 passed | 155 skipped (220)
+   Start at  03:02:07
+   Duration  239ms (transform 48ms, setup 0ms, import 116ms, tests 26ms, environment 0ms)
+

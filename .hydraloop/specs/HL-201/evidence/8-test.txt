@@ -1,0 +1,32 @@
+$ npx vitest run test/core/config/schema.test.ts -t 'item 8:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-201-config-schema
+
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > default, roles and fallback take agent/model 7ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > default "sonnet" fails 1ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > a role "sonnet" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > a fallback entry "sonnet" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > default "claude-code/" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > a role "claude-code/" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > a fallback entry "claude-code/" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > default "/sonnet" fails 1ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > a role "/sonnet" fails 1ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > a fallback entry "/sonnet" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > default "a/b/c" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > a role "a/b/c" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > a fallback entry "a/b/c" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > default "claude code/sonnet" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > a role "claude code/sonnet" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > a fallback entry "claude code/sonnet" fails 0ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > roles as a list fails 0ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > advisor as a model passes 0ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > advisor as a block with model, when and max_per_run passes 1ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > advisor.max_per_run 0 fails 0ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > escalate with to claude-code/opus passes 1ms
+ ✓ test/core/config/schema.test.ts > item 8: models is a checked shape > escalate with to opus fails 0ms
+
+ Test Files  1 passed (1)
+      Tests  22 passed | 198 skipped (220)
+   Start at  03:02:07
+   Duration  222ms (transform 43ms, setup 0ms, import 114ms, tests 16ms, environment 0ms)
+
