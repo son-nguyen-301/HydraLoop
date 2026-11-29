@@ -1,0 +1,12 @@
+HL-210 review round 1 fix, run on 784b0e4
+$ npx vitest run test/core/markers/index-review.test.ts
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-210-write-parse-markers
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  10:34:33
+   Duration  169ms (transform 53ms, setup 0ms, import 68ms, tests 4ms, environment 0ms)
+
+exit: 0
