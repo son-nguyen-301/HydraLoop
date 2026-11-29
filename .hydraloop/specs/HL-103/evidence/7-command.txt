@@ -1,0 +1,71 @@
+HL-103 item 7: typecheck, test, build and planning check pass; npm test counts match origin/main
+date: 2026-11-29T11:04:54Z
+commit: 806b9524f42f180a5ba89ba93fb751548cd934b2
+node: v22.23.5  npm: 10.9.9
+
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+[exit 0]
+$ npm test
+
+> hydraloop@0.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-103-eslint-prettier
+
+
+ Test Files  35 passed (35)
+      Tests  2319 passed (2319)
+   Start at  11:04:57
+   Duration  3.47s (transform 948ms, setup 0ms, import 3.47s, tests 2.08s, environment 3ms)
+
+[exit 0]
+$ npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p .
+
+[exit 0]
+$ cd planning
+$ npm ci
+
+added 2 packages in 215ms
+[exit 0]
+$ npm run check
+
+> check
+> node scripts/sync.mjs --check
+
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+[exit 0]
+$ (base) counts from origin/main in a temporary worktree
+$ git worktree add --detach /tmp/hl103-proofs.tqcUro/base origin/main
+Preparing worktree (detached HEAD 0519f51)
+HEAD is now at 0519f51 HL-210: Write and parse hydraloop markers (#406)
+[exit 0]
+$ npm ci
+
+added 69 packages in 1s
+[exit 0]
+$ npm test
+
+> hydraloop@0.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /tmp/hl103-proofs.tqcUro/base
+
+
+ Test Files  35 passed (35)
+      Tests  2319 passed (2319)
+   Start at  11:05:05
+   Duration  3.24s (transform 925ms, setup 0ms, import 3.24s, tests 2.01s, environment 3ms)
+
+[exit 0]
+base worktree removed
+test files and tests: head 35 2319, origin/main 35 2319
+RESULT: PASS

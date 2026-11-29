@@ -1,0 +1,35 @@
+HL-103 item 3: a floating promise in src/hl103-lint-probe.ts and test/hl103-lint-probe.ts makes npm run lint fail with @typescript-eslint/no-floating-promises on each
+date: 2026-11-29T11:04:29Z
+commit: 806b9524f42f180a5ba89ba93fb751548cd934b2
+node: v22.23.5  npm: 10.9.9
+
+$ (probe) wrote src/hl103-lint-probe.ts:
+    export function hl103Probe(): Promise<number> {
+      return Promise.resolve(1)
+    }
+    
+    hl103Probe()
+$ (probe) wrote test/hl103-lint-probe.ts:
+    export function hl103Probe(): Promise<number> {
+      return Promise.resolve(1)
+    }
+    
+    hl103Probe()
+$ npm run lint
+
+> hydraloop@0.0.0 lint
+> eslint .
+
+
+/home/user/HydraLoop.worktrees/hl-103-eslint-prettier/src/hl103-lint-probe.ts
+  5:1  error  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator  @typescript-eslint/no-floating-promises
+
+/home/user/HydraLoop.worktrees/hl-103-eslint-prettier/test/hl103-lint-probe.ts
+  5:1  error  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator  @typescript-eslint/no-floating-promises
+
+✖ 2 problems (2 errors, 0 warnings)
+
+[exit 1]
+probe src/hl103-lint-probe.ts removed
+probe test/hl103-lint-probe.ts removed
+RESULT: PASS

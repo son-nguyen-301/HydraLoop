@@ -1,0 +1,90 @@
+HL-103 item 8: git diff --name-only origin/main...HEAD touches no planning/, .github/, .hydraloop/ (outside specs/HL-103/) or hydraloop.yaml
+date: 2026-11-29T11:05:09Z
+commit: 806b9524f42f180a5ba89ba93fb751548cd934b2
+node: v22.23.5  npm: 10.9.9
+
+$ git diff --name-only origin/main...HEAD
+.hydraloop/specs/HL-103/decisions.md
+.hydraloop/specs/HL-103/evidence/1-command.txt
+.hydraloop/specs/HL-103/evidence/2-command.txt
+.hydraloop/specs/HL-103/evidence/3-command.txt
+.hydraloop/specs/HL-103/evidence/4-command.txt
+.hydraloop/specs/HL-103/evidence/5-command.txt
+.hydraloop/specs/HL-103/evidence/6-command.txt
+.hydraloop/specs/HL-103/evidence/7-command.txt
+.hydraloop/specs/HL-103/evidence/8-command.txt
+.hydraloop/specs/HL-103/evidence/review1-command.txt
+.hydraloop/specs/HL-103/investigation.md
+.hydraloop/specs/HL-103/plan.md
+.hydraloop/specs/HL-103/proofs.sh
+.hydraloop/specs/HL-103/rules-pack.md
+.hydraloop/specs/HL-103/spec.md
+.hydraloop/specs/HL-103/tests.md
+.prettierignore
+.prettierrc
+eslint.config.js
+package-lock.json
+package.json
+src/adapters/index.ts
+src/cli/commands.ts
+src/cli/index.ts
+src/cli/main.ts
+src/cli/output.ts
+src/cli/registry.ts
+src/cli/run.ts
+src/cli/version.ts
+src/core/config/global-schema.ts
+src/core/config/index.ts
+src/core/config/issue-lines.ts
+src/core/config/kinds.ts
+src/core/config/load-global.ts
+src/core/config/load-repo.ts
+src/core/config/merge.ts
+src/core/config/parse-yaml.ts
+src/core/config/schema.ts
+src/core/env.ts
+src/core/errors.ts
+src/core/index.ts
+src/core/markers/index.ts
+src/core/markers/kinds.ts
+src/mcp/index.ts
+test/cli/errors-escape.test.ts
+test/cli/errors-run.test.ts
+test/cli/output.test.ts
+test/cli/registry.test.ts
+test/cli/run.test.ts
+test/core/config/exports.test.ts
+test/core/config/global-exports.test.ts
+test/core/config/global-review.test.ts
+test/core/config/global-schema.test.ts
+test/core/config/index-no-read.test.ts
+test/core/config/index.test.ts
+test/core/config/issue-lines.test.ts
+test/core/config/load-global.test.ts
+test/core/config/load-repo.test.ts
+test/core/config/merge-loaders.test.ts
+test/core/config/merge-review.test.ts
+test/core/config/merge.test.ts
+test/core/config/schema-review.test.ts
+test/core/config/schema.test.ts
+test/core/env.test.ts
+test/core/errors.test.ts
+test/core/markers/index-exports.test.ts
+test/core/markers/index-fields.test.ts
+test/core/markers/index-frame.test.ts
+test/core/markers/index-parser.test.ts
+test/core/markers/index-quoting.test.ts
+test/core/markers/index-review.test.ts
+test/core/markers/index-types.test.ts
+test/core/markers/index-values.test.ts
+test/core/markers/index-writer.test.ts
+test/core/markers/index.test.ts
+test/core/markers/kinds-guards.test.ts
+test/core/markers/kinds-types.test.ts
+test/core/markers/kinds.test.ts
+test/sample.test.ts
+vitest.config.ts
+[exit 0]
+$ (check) files under the forbidden paths:
+(none)
+RESULT: PASS

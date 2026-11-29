@@ -1,0 +1,8 @@
+# Review round 1 follow-up. eslint-config-prettier is in effect (curly and no-unexpected-multiline are off, 0), typed rules are on, test/fixtures/ is ignored, and .cjs files get no type info.
+$ npx --no --offline eslint --print-config src/core/index.ts | node -e (rules curly, no-unexpected-multiline, @typescript-eslint/no-floating-promises)
+curly [0,"all"]
+no-unexpected-multiline [0]
+@typescript-eslint/no-floating-promises [2]
+$ node: ESLint isPathIgnored("test/fixtures/x.ts"), and the parser options for a .cjs file
+test/fixtures/x.ts ignored: true
+x.cjs parserOptions.project: false projectService: false
