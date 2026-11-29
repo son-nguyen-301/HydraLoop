@@ -1,4 +1,4 @@
- ✓ test/core/markers/kinds.test.ts > item 5: field rules > claim: values is there and non-empty only on a choice field 2ms
+ ✓ test/core/markers/kinds.test.ts > item 5: field rules > claim: values is there and non-empty only on a choice field 1ms
  ✓ test/core/markers/kinds.test.ts > item 5: field rules > investigated: values is there and non-empty only on a choice field 0ms
  ✓ test/core/markers/kinds.test.ts > item 5: field rules > design-approved: values is there and non-empty only on a choice field 0ms
  ✓ test/core/markers/kinds.test.ts > item 5: field rules > spec-approved: values is there and non-empty only on a choice field 0ms
@@ -42,8 +42,8 @@
  ✓ test/core/markers/kinds.test.ts > item 5: field rules > verify-failed: no own field is named run, at, kind or legacy 0ms
  ✓ test/core/markers/kinds.test.ts > item 5: field rules > claim: every field has a name, a known type and a non-empty what 1ms
  ✓ test/core/markers/kinds.test.ts > item 5: field rules > investigated: every field has a name, a known type and a non-empty what 2ms
- ✓ test/core/markers/kinds.test.ts > item 5: field rules > design-approved: every field has a name, a known type and a non-empty what 1ms
- ✓ test/core/markers/kinds.test.ts > item 5: field rules > spec-approved: every field has a name, a known type and a non-empty what 1ms
+ ✓ test/core/markers/kinds.test.ts > item 5: field rules > design-approved: every field has a name, a known type and a non-empty what 0ms
+ ✓ test/core/markers/kinds.test.ts > item 5: field rules > spec-approved: every field has a name, a known type and a non-empty what 0ms
  ✓ test/core/markers/kinds.test.ts > item 5: field rules > plan-approved: every field has a name, a known type and a non-empty what 0ms
  ✓ test/core/markers/kinds.test.ts > item 5: field rules > tests-approved: every field has a name, a known type and a non-empty what 0ms
  ✓ test/core/markers/kinds.test.ts > item 5: field rules > built: every field has a name, a known type and a non-empty what 0ms

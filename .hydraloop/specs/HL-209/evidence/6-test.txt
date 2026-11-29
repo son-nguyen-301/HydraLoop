@@ -1,8 +1,8 @@
  ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > has one row per kind, keyed by kind, in MARKER_KINDS order 2ms
- ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > claim: the row's kind is its key 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > claim: the row's kind is its key 1ms
  ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > investigated: the row's kind is its key 0ms
  ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > design-approved: the row's kind is its key 0ms
- ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > spec-approved: the row's kind is its key 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > spec-approved: the row's kind is its key 1ms
  ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > plan-approved: the row's kind is its key 0ms
  ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > tests-approved: the row's kind is its key 0ms
  ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > built: the row's kind is its key 0ms
@@ -51,8 +51,8 @@
  ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > proved: readers holds one or more lines of text 0ms
  ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > review: readers holds one or more lines of text 0ms
  ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > fixed: readers holds one or more lines of text 0ms
- ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > needs-ask: readers holds one or more lines of text 6ms
- ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > parked: readers holds one or more lines of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > needs-ask: readers holds one or more lines of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > parked: readers holds one or more lines of text 2ms
  ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > landed: readers holds one or more lines of text 0ms
  ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > verify-failed: readers holds one or more lines of text 0ms
  ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > has no row for stop, note or a prototype key 0ms

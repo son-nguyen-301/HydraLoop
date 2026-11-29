@@ -124,3 +124,7 @@ Approved by run 20261129-0941-0357 (small depth: the code reviewer checks the te
 | --- | --- |
 | `test/core/markers/kinds.test.ts` | `2bf5b7db2bd23d52f2db3be66043e5286b55de3b` |
 | `test/core/markers/kinds-types.test.ts` | `bda037598606daa0b156442d8e171a6f7cbe8886` |
+
+## Added in review round 1
+
+`test/core/markers/kinds-guards.test.ts` is a new file, not an approved one. It covers two guards the round 1 reviewers asked for: `MARKER_TABLE` has no prototype, so `__proto__` and `toString` give undefined; and `markerFields` with a value that is not a kind throws `TypeError("not a marker kind")`, a fixed message, also for a BigInt, a symbol and a cyclic object. It failed on the code before the fix (prototype keys gave inherited values, BigInt and cyclic values threw their own errors, the message echoed the value). Evidence: `evidence/review-1-guards-test.txt`. The two approved files are unchanged.

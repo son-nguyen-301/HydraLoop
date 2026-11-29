@@ -8,10 +8,10 @@ $ npm run typecheck
 exit 0
 $ npm test
 
- Test Files  24 passed (24)
-      Tests  1249 passed (1249)
-   Start at  09:49:13
-   Duration  2.13s (transform 674ms, setup 0ms, import 2.49s, tests 1.35s, environment 2ms)
+ Test Files  25 passed (25)
+      Tests  1264 passed (1264)
+   Start at  09:53:16
+   Duration  2.60s (transform 733ms, setup 0ms, import 2.85s, tests 1.80s, environment 2ms)
 
 exit 0
 $ npm run build

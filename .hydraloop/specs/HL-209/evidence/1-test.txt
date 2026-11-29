@@ -1,4 +1,4 @@
- ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > holds exactly the 14 kinds of the issue, in the design's order 2ms
+ ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > holds exactly the 14 kinds of the issue, in the design's order 3ms
  ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > names each kind once 0ms
  ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > has claim 0ms
  ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > has investigated 0ms

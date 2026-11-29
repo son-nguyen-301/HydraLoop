@@ -111,159 +111,167 @@ function row(
   return Object.freeze({ kind, writer, readers: Object.freeze([...readers]), fields });
 }
 
-/** One row per kind, keyed by kind, in MARKER_KINDS order. Deep frozen. */
-export const MARKER_TABLE: Readonly<Record<MarkerKind, MarkerKindInfo>> = Object.freeze({
-  /**
-   * Written by lock: hydraloop run, when it takes a task and to keep it fresh.
-   * Read by the lock check (hydraloop run) and the ready check (hydraloop queue).
-   */
-  claim: row("claim", "lock: hydraloop run, when it takes a task and to keep it fresh", [
-    "lock check (hydraloop run)",
-    "ready check (hydraloop queue)",
-  ]),
-  /**
-   * Written by investigate: hydraloop pr open.
-   * Read by resume, which finds the last approved stage (hydraloop queue).
-   */
-  investigated: row("investigated", "investigate: hydraloop pr open", [RESUME_STAGE]),
-  /**
-   * Written by shape: hydraloop shape, when the design is approved.
-   * Read by resume, which finds the last approved stage (hydraloop queue).
-   */
-  "design-approved": row("design-approved", "shape: hydraloop shape, when the design is approved", [
-    RESUME_STAGE,
-  ]),
-  /**
-   * Written by shape: hydraloop shape, when the spec is approved.
-   * Read by resume, which finds the last approved stage (hydraloop queue).
-   */
-  "spec-approved": row("spec-approved", "shape: hydraloop shape, when the spec is approved", [RESUME_STAGE]),
-  /**
-   * Written by shape: hydraloop shape, when the plan is approved.
-   * Read by resume, which finds the last approved stage (hydraloop queue).
-   */
-  "plan-approved": row("plan-approved", "shape: hydraloop shape, when the plan is approved", [RESUME_STAGE]),
-  /**
-   * Written by shape: hydraloop shape, when the test spec is approved.
-   * Read by resume, which finds the last approved stage (hydraloop queue).
-   */
-  "tests-approved": row("tests-approved", "shape: hydraloop shape, when the test spec is approved", [
-    RESUME_STAGE,
-  ]),
-  /**
-   * Written by build: the agent, when the build is done.
-   * Read by resume, which goes on from Prove (hydraloop queue).
-   */
-  built: row("built", "build: the agent, when the build is done", ["resume, goes on from Prove (hydraloop queue)"]),
-  /**
-   * Written by prove: hydraloop prove.
-   * Read by resume, which goes on to Review (hydraloop queue).
-   */
-  proved: row("proved", "prove: hydraloop prove", ["resume, goes on to Review (hydraloop queue)"]),
-  /**
-   * Written by review: hydraloop review, once per code review round; and by shape:
-   * hydraloop shape review, once per stage round, with stage.
-   * Read by the round count (hydraloop review), the round count per stage
-   * (hydraloop shape review), and resume, with the verdict from the comment text (hydraloop queue).
-   */
-  review: row(
-    "review",
-    "review: hydraloop review, once per code review round; shape: hydraloop shape review, once per stage round, with stage",
-    [
-      "round count (hydraloop review)",
-      "round count per stage (hydraloop shape review)",
-      "resume, with the verdict from the comment text (hydraloop queue)",
-    ],
-    Object.freeze([
-      field("round", "count", true, "the review round, 1 or more, counted within one stage"),
-      field(
-        "stage",
-        "choice",
-        false,
-        "the shape stage under review; left out for a code review",
-        STAGE_VALUES,
-      ),
+/**
+ * One row per kind, keyed by kind, in MARKER_KINDS order. Deep frozen. It has no prototype,
+ * so a key such as "__proto__" or "toString" gives undefined, never an inherited value.
+ */
+export const MARKER_TABLE: Readonly<Record<MarkerKind, MarkerKindInfo>> = Object.freeze(
+  Object.assign(Object.create(null) as Record<MarkerKind, MarkerKindInfo>, {
+    /**
+     * Written by lock: hydraloop run, when it takes a task and to keep it fresh.
+     * Read by the lock check (hydraloop run) and the ready check (hydraloop queue).
+     */
+    claim: row("claim", "lock: hydraloop run, when it takes a task and to keep it fresh", [
+      "lock check (hydraloop run)",
+      "ready check (hydraloop queue)",
     ]),
-  ),
-  /**
-   * Written by review: hydraloop review, after a fix.
-   * Read by the round count (hydraloop review) and resume, which goes on from Prove (hydraloop queue).
-   */
-  fixed: row(
-    "fixed",
-    "review: hydraloop review, after a fix",
-    ["round count (hydraloop review)", "resume, goes on from Prove (hydraloop queue)"],
-    Object.freeze([field("round", "count", true, "the round whose findings were fixed")]),
-  ),
-  /**
-   * Written by ask: hydraloop ask; and by land, for owner paths, with for=merge (hydraloop land).
-   * Read by pick, which waits for an answer (hydraloop queue), hydraloop status, and the sweep.
-   */
-  "needs-ask": row(
-    "needs-ask",
-    "ask: hydraloop ask; land, for owner paths, with for=merge (hydraloop land)",
-    ["pick, waits for an answer (hydraloop queue)", "hydraloop status", "the sweep"],
-    Object.freeze([
-      field("who", "choice", true, "who was asked; an answer from any approver counts", WHO_VALUES),
-      field(
-        "for",
-        "choice",
-        false,
-        "merge when land asks the owner to merge (owner paths); left out for a question",
-        FOR_VALUES,
-      ),
+    /**
+     * Written by investigate: hydraloop pr open.
+     * Read by resume, which finds the last approved stage (hydraloop queue).
+     */
+    investigated: row("investigated", "investigate: hydraloop pr open", [RESUME_STAGE]),
+    /**
+     * Written by shape: hydraloop shape, when the design is approved.
+     * Read by resume, which finds the last approved stage (hydraloop queue).
+     */
+    "design-approved": row("design-approved", "shape: hydraloop shape, when the design is approved", [
+      RESUME_STAGE,
     ]),
-  ),
-  /**
-   * Written by design: hydraloop park.
-   * Read by pick, where an answered park goes first (hydraloop queue), and hydraloop status.
-   */
-  parked: row(
-    "parked",
-    "design: hydraloop park",
-    ["pick, an answered park goes first (hydraloop queue)", "hydraloop status"],
-    Object.freeze([
-      field(
-        "approver",
-        "login",
-        true,
-        "the approver who was asked; with more than one, the first in approvers",
-      ),
+    /**
+     * Written by shape: hydraloop shape, when the spec is approved.
+     * Read by resume, which finds the last approved stage (hydraloop queue).
+     */
+    "spec-approved": row("spec-approved", "shape: hydraloop shape, when the spec is approved", [RESUME_STAGE]),
+    /**
+     * Written by shape: hydraloop shape, when the plan is approved.
+     * Read by resume, which finds the last approved stage (hydraloop queue).
+     */
+    "plan-approved": row("plan-approved", "shape: hydraloop shape, when the plan is approved", [RESUME_STAGE]),
+    /**
+     * Written by shape: hydraloop shape, when the test spec is approved.
+     * Read by resume, which finds the last approved stage (hydraloop queue).
+     */
+    "tests-approved": row("tests-approved", "shape: hydraloop shape, when the test spec is approved", [
+      RESUME_STAGE,
     ]),
-  ),
-  /**
-   * Written by land: hydraloop land.
-   * Read by the daily limit (hydraloop chain), hydraloop status, and the sweep.
-   */
-  landed: row(
-    "landed",
-    "land: hydraloop land",
-    ["daily limit (hydraloop chain)", "hydraloop status", "the sweep"],
-    Object.freeze([
-      field("pr", "count", true, "the merged PR number"),
-      field("decisions", "decisions", false, "the D-numbers this land added; left out when it added none"),
+    /**
+     * Written by build: the agent, when the build is done.
+     * Read by resume, which goes on from Prove (hydraloop queue).
+     */
+    built: row("built", "build: the agent, when the build is done", ["resume, goes on from Prove (hydraloop queue)"]),
+    /**
+     * Written by prove: hydraloop prove.
+     * Read by resume, which goes on to Review (hydraloop queue).
+     */
+    proved: row("proved", "prove: hydraloop prove", ["resume, goes on to Review (hydraloop queue)"]),
+    /**
+     * Written by review: hydraloop review, once per code review round; and by shape:
+     * hydraloop shape review, once per stage round, with stage.
+     * Read by the round count (hydraloop review), the round count per stage
+     * (hydraloop shape review), and resume, with the verdict from the comment text (hydraloop queue).
+     */
+    review: row(
+      "review",
+      "review: hydraloop review, once per code review round; shape: hydraloop shape review, once per stage round, with stage",
+      [
+        "round count (hydraloop review)",
+        "round count per stage (hydraloop shape review)",
+        "resume, with the verdict from the comment text (hydraloop queue)",
+      ],
+      Object.freeze([
+        field("round", "count", true, "the review round, 1 or more, counted within one stage"),
+        field(
+          "stage",
+          "choice",
+          false,
+          "the shape stage under review; left out for a code review",
+          STAGE_VALUES,
+        ),
+      ]),
+    ),
+    /**
+     * Written by review: hydraloop review, after a fix.
+     * Read by the round count (hydraloop review) and resume, which goes on from Prove (hydraloop queue).
+     */
+    fixed: row(
+      "fixed",
+      "review: hydraloop review, after a fix",
+      ["round count (hydraloop review)", "resume, goes on from Prove (hydraloop queue)"],
+      Object.freeze([field("round", "count", true, "the round whose findings were fixed")]),
+    ),
+    /**
+     * Written by ask: hydraloop ask; and by land, for owner paths, with for=merge (hydraloop land).
+     * Read by pick, which waits for an answer (hydraloop queue), hydraloop status, and the sweep.
+     */
+    "needs-ask": row(
+      "needs-ask",
+      "ask: hydraloop ask; land, for owner paths, with for=merge (hydraloop land)",
+      ["pick, waits for an answer (hydraloop queue)", "hydraloop status", "the sweep"],
+      Object.freeze([
+        field("who", "choice", true, "who was asked; an answer from any approver counts", WHO_VALUES),
+        field(
+          "for",
+          "choice",
+          false,
+          "merge when land asks the owner to merge (owner paths); left out for a question",
+          FOR_VALUES,
+        ),
+      ]),
+    ),
+    /**
+     * Written by design: hydraloop park.
+     * Read by pick, where an answered park goes first (hydraloop queue), and hydraloop status.
+     */
+    parked: row(
+      "parked",
+      "design: hydraloop park",
+      ["pick, an answered park goes first (hydraloop queue)", "hydraloop status"],
+      Object.freeze([
+        field(
+          "approver",
+          "login",
+          true,
+          "the approver who was asked; with more than one, the first in approvers",
+        ),
+      ]),
+    ),
+    /**
+     * Written by land: hydraloop land.
+     * Read by the daily limit (hydraloop chain), hydraloop status, and the sweep.
+     */
+    landed: row(
+      "landed",
+      "land: hydraloop land",
+      ["daily limit (hydraloop chain)", "hydraloop status", "the sweep"],
+      Object.freeze([
+        field("pr", "count", true, "the merged PR number"),
+        field("decisions", "decisions", false, "the D-numbers this land added; left out when it added none"),
+      ]),
+    ),
+    /**
+     * Written by verify: hydraloop verify.
+     * Read by the chain stop (hydraloop chain) and the sweep.
+     */
+    "verify-failed": row("verify-failed", "verify: hydraloop verify", [
+      "chain stop (hydraloop chain)",
+      "the sweep",
     ]),
-  ),
-  /**
-   * Written by verify: hydraloop verify.
-   * Read by the chain stop (hydraloop chain) and the sweep.
-   */
-  "verify-failed": row("verify-failed", "verify: hydraloop verify", [
-    "chain stop (hydraloop chain)",
-    "the sweep",
-  ]),
-});
+  }),
+);
 
 /** All fields of each kind, made once at load, so markerFields gives the same frozen list on each call. */
 const ALL_FIELDS = new Map<MarkerKind, readonly MarkerField[]>(
   MARKER_KINDS.map((kind) => [kind, Object.freeze([...COMMON_MARKER_FIELDS, ...MARKER_TABLE[kind].fields])]),
 );
 
-/** All fields of a kind: COMMON_MARKER_FIELDS, then its own fields. Frozen, the same list on each call. */
+/**
+ * All fields of a kind: COMMON_MARKER_FIELDS, then its own fields. Frozen, the same list on each call.
+ * A value that is not a kind throws a TypeError with a fixed message, which never echoes the value.
+ */
 export function markerFields(kind: MarkerKind): readonly MarkerField[] {
   const fields = ALL_FIELDS.get(kind);
   if (fields === undefined) {
-    throw new TypeError(`not a marker kind: ${JSON.stringify(kind)}`);
+    throw new TypeError("not a marker kind");
   }
   return fields;
 }

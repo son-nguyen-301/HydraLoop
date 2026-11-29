@@ -1,12 +1,12 @@
- ✓ test/core/markers/kinds-types.test.ts > item 8: the types > MarkerKind is the 14 kinds, and keyof MarkerFieldValues is MarkerKind 1ms
- ✓ test/core/markers/kinds-types.test.ts > item 8: the types > the exports have the design's types 0ms
+ ✓ test/core/markers/kinds-types.test.ts > item 8: the types > MarkerKind is the 14 kinds, and keyof MarkerFieldValues is MarkerKind 2ms
+ ✓ test/core/markers/kinds-types.test.ts > item 8: the types > the exports have the design's types 1ms
  ✓ test/core/markers/kinds-types.test.ts > item 8: the types > the own field values have the design's types 0ms
  ✓ test/core/markers/kinds-types.test.ts > item 8: the types > the choice consts list every member of their type 0ms
  ✓ test/core/markers/kinds-types.test.ts > item 8: the types > the choice consts match the values in MARKER_TABLE 0ms
  ✓ test/core/markers/kinds-types.test.ts > item 8: the types > EXPECTED matches MARKER_TABLE: the same own fields and the same required split 1ms
  ✓ test/core/markers/kinds-types.test.ts > item 8: the types > Marker<K> needs every required field, and ParsedMarker<K> needs only kind and run 1ms
  ✓ test/core/markers/kinds-types.test.ts > item 8: the types > a field value of the wrong type does not compile 0ms
- ✓ test/core/markers/kinds-types.test.ts > item 8: the types > Marker<"claim"> has no round, and a field of another kind does not compile 0ms
+ ✓ test/core/markers/kinds-types.test.ts > item 8: the types > Marker<"claim"> has no round, and a field of another kind does not compile 1ms
  ✓ test/core/markers/kinds-types.test.ts > item 8: the types > ParsedMarker accepts legacy: true, and Marker does not 0ms
  ✓ test/core/markers/kinds-types.test.ts > item 8: the types > ParsedMarker makes every field but kind and run optional 0ms
  ✓ test/core/markers/kinds-types.test.ts > item 8: the types > Marker and ParsedMarker with no argument are unions keyed by kind 0ms
