@@ -48,13 +48,16 @@ Every line starts with the file name (`hydraloop.yaml`, or the `file` argument) 
 
 **The whole file.** Empty or only comments (null): `hydraloop.yaml: the file is empty`. Not a map (a list, a number, text): `hydraloop.yaml: must be a map of keys, not <kind>`.
 
-**Schema issues.** The path is written with dots, and a list index in brackets: `limits.daily`, `checks[1]`, `notify.channel`. A key that is not a plain word (`^[A-Za-z0-9_-]+$`) is written as a JSON string in brackets: `models.effort["a.b c"]`, `models.effort["  "]`, `x["a\nb"]`. So a key with a dot, a space or a line break never looks like a deeper path and never splits a line. The same path form is used in the warnings. Kinds in plain words: string is "text", number "a number", int "a whole number", boolean "true or false", array "a list", object "a map of keys", null "empty". Per issue code:
+**Schema issues.** The path is written with dots, and a list index in brackets: `limits.daily`, `checks[1]`, `notify.channel`. A key that is not a plain word (`^[A-Za-z0-9_-]+$`) is written as a JSON string in brackets: `models.effort["a.b c"]`, `models.effort["  "]`, `x["a\nb"]`. So a key with a dot, a space or a line break never looks like a deeper path and never splits a line. The same path form is used in the warnings. Kinds in plain words: string is "text", number "a number", int "a whole number", boolean "true or false", array "a list", object and record "a map of keys", null "empty".
+
+Before the issue code, look at the input at the issue path. Undefined: `<path> is required`. Null: the empty line (below). This holds whatever the code is, because zod reports a missing or null enum key (`after_merge.wait_for`, `notify.channel`) as `invalid_value`, not `invalid_type`.
+
+The empty line is `<path> is empty; give it <kind>`, and adds ` or remove the line` only when the key may be left out. That is read from the schema: the field's `_zod.optin` is `"optional"` for optional, default and prefault keys. To find the field, walk the schema along the issue path (an object's shape, a list's element, a record's value, the union branch picked below). So `limits:` gives `limits is empty; give it keys or remove the line`, and `owner:` gives `owner is empty; give it text`. "give it keys" stands for "give it a map of keys".
+
+Then per issue code:
 
 | zod issue | line |
 | --- | --- |
-| `invalid_type`, value missing | `<path> is required` |
-| `invalid_type`, value null, a map expected | `<path> is empty; give it keys or remove the line` |
-| `invalid_type`, value null, other | `<path> is empty; give it <kind> or remove the line` |
 | `invalid_type`, a whole number expected, a number found (1.5) | `<path> must be a whole number` |
 | `invalid_type`, other | `<path> must be <kind>, not <found kind>` |
 | `invalid_value` | `<path> must be one of: a, b, c` |
@@ -66,9 +69,9 @@ Every line starts with the file name (`hydraloop.yaml`, or the `file` argument) 
 
 The found kind comes from the input value at the issue path, so the line says what was there. A number that is not finite is named by its YAML form: `.inf`, `-.inf` or `.nan` (`limits.daily: .inf` gives `limits.daily must be a number, not .inf`).
 
-**Unions.** zod gives one issue at the union path, with each branch's issues. First, if the input at the union path is null, write the null line: `<path> is empty; give it keys or remove the line` when a branch is a map, else `<path> is empty; give it <kind 1> or <kind 2> or remove the line`. So `notify:` with no value is an empty block, as note 3 on #22 asks. Otherwise pick one branch:
+**Unions.** zod gives one issue at the union path, with each branch's issues. First, the undefined and null checks above run at the union path too. The kind in the empty line is "keys" when a branch is an object or a record, else `<kind 1> or <kind 2>`: `run.timeout:` gives `run.timeout is empty; give it a whole number or text or remove the line`. So `notify:` with no value is an empty block, as note 3 on #22 asks. Otherwise pick one branch:
 1. a branch with no issue at its own root (the value had the right shape, a field inside it is wrong), else
-2. a branch whose root issue is not `invalid_type` (the value had the right kind, the wrong content), else
+2. a branch whose root issue is not `invalid_type` (the value had the right kind, the wrong content), or is an `invalid_type` that expects `int` where a finite number was found (`run.timeout: 1.5` gives `run.timeout must be a whole number`), else
 3. none: write `<path> must be <kind of branch 1> or <kind of branch 2>, not <found kind>` (`runbook: true` gives `runbook must be text or a number, not true or false`).
 Then write that branch's issues with the union path in front, using the same table (a nested union recurses). So `notify: { channel: email }` gives `notify.channel must be one of: agent-push, ntfy, telegram, none`; `run.timeout: 1h30m` gives `run.timeout must be a duration such as 60s, 30m or 2h`; `run.timeout: 0` gives `run.timeout must be 1 or more`.
 
