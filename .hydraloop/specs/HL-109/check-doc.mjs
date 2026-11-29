@@ -178,7 +178,8 @@ function item2(file) {
 
   // The three triggers, in the triggers section. claude-routine and github-actions are
   // plain names. The word local is common, so it counts only as a trigger name: in
-  // backticks, as the first word of a list item, or in one sentence with the other two.
+  // backticks, as a list item's name (lower case, then a colon, bracket or dash), or in one
+  // sentence with the other two.
   const trig = part['triggers'] ? body(doc, part['triggers'].index) : []
   const trigText = trig.map((p) => p.text).join('\n')
   for (const [name, re] of [
@@ -190,10 +191,10 @@ function item2(file) {
   }
   const localNamed =
     /`local`/.test(trigText) ||
-    trig.some((p) => /^\s*(?:[-*+]|\d+[.)])\s+local\b/i.test(plain(p.text))) ||
+    trig.some((p) => /^\s*(?:[-*+]|\d+[.)])\s+(?:\*\*)?`?local`?(?:\*\*)?\s*[:(\u2014-]/.test(p.text)) ||
     trig.some((p) => sentences(plain(p.text)).some((x) => /claude-routine/.test(x) && /github-actions/.test(x) && /\blocal\b/.test(x)))
   if (!localNamed)
-    fault('the triggers section does not name the trigger local (as `local`, as the first word of a list item, or in one sentence with claude-routine and github-actions)')
+    fault('the triggers section does not name the trigger local (as `local`, as the name of a list item, or in one sentence with claude-routine and github-actions)')
   else log('triggers section names local')
 
   // The three kept things, in one paragraph or list of the state section that says keep or only.

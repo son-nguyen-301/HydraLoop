@@ -40,9 +40,12 @@ trap 'exit 130' INT TERM
 
 # Evidence goes to evidence/ here. A run on override input writes it to the temp folder
 # instead, so a bad case never leaves a file in the worktree.
+# KEPT says whether the evidence outlives the run, for the "see" pointer in a reason.
+KEPT=1
 if [ -z "${EVIDENCE:-}" ]; then
   if [ -n "${DOC:-}${README_FILE:-}${README_DIFF:-}${NAMES:-}" ]; then
     EVIDENCE="$SCRATCH/evidence"
+    KEPT=0
   else
     EVIDENCE="$HERE/evidence"
   fi
@@ -133,7 +136,11 @@ helper() {
     if [ -z "$first" ]; then
       add "the check could not run"
     elif [ "$n" -gt 1 ]; then
-      add "$first (and $((n - 1)) more, see ${F#"$ROOT"/})"
+      if [ "$KEPT" = 1 ]; then
+        add "$first (and $((n - 1)) more, see ${F#"$ROOT"/})"
+      else
+        add "$first (and $((n - 1)) more; evidence is not kept on override runs, set EVIDENCE to keep it)"
+      fi
     else
       add "$first"
     fi
@@ -158,9 +165,10 @@ else
   skip 3
 fi
 
-# Item 4: README links the doc; its diff adds at most 2 lines and removes none.
+# Item 4: README links the doc; its diff adds one non-blank line, the link line, and at
+# most one blank line, and removes none.
 if wanted 4; then
-  start 4 "README.md links $DOC_PATH; git diff $BASE_REF...HEAD -- README.md adds at most 2 lines, one with the link, and removes none"
+  start 4 "README.md links $DOC_PATH; git diff $BASE_REF...HEAD -- README.md adds one non-blank line, the link line, and at most one blank line, and removes none"
   if [ -n "${README_DIFF:-}" ]; then
     cp "$README_DIFF" "$SCRATCH/readme.diff"
     helper item4 "$SCRATCH/README.md" "$SCRATCH/readme.diff"

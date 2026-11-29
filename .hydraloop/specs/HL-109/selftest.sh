@@ -16,8 +16,12 @@ trap 'rm -rf "$T"' EXIT
 trap 'exit 130' INT TERM
 WRONG=0
 # Evidence is not set here: proofs.sh must send override runs to its own temp folder.
-HAD_EVIDENCE=0
-[ -e "$HERE/evidence" ] && HAD_EVIDENCE=1
+# A listing of evidence/ with sizes and mtimes, taken before and after the cases, shows
+# that no case wrote there, also when evidence/ is already there after the build.
+ev_list() {
+  if [ -d "$HERE/evidence" ]; then find "$HERE/evidence" -printf '%P %s %T@\n' | sort; else echo none; fi
+}
+EV_BEFORE="$(ev_list)"
 
 # expect <name> <item> <PASS|FAIL> <text the line must hold> [VAR=value ...]
 expect() {
@@ -76,6 +80,8 @@ mk no-github-actions "s.replace('\`github-actions\` or ', '')"
 mk no-local "s.replace(' or \`local\`', '')"
 mk local-run-only "s.replace(' or \`local\`', '').replace('The \`trigger\` key', 'A local run reads the global file. The \`trigger\` key')"
 mk local-plain-sentence "s.replace('\`claude-routine\`, \`github-actions\` or \`local\`', 'claude-routine, github-actions or local')"
+mk local-list-bold "s.replace('A trigger starts a run: \`claude-routine\`, \`github-actions\` or \`local\`.', 'A trigger starts a run:\n\n- claude-routine: a Claude routine.\n- github-actions: a workflow.\n- **local** (E13): the daemon.')"
+mk local-list-word "s.replace('A trigger starts a run: \`claude-routine\`, \`github-actions\` or \`local\`.', 'A trigger starts a run:\n\n- claude-routine: a Claude routine.\n- github-actions: a workflow.\n- Local runs read the global file.')"
 mk local-list "s.replace('A trigger starts a run: \`claude-routine\`, \`github-actions\` or \`local\`.', 'A trigger starts a run:\n\n- claude-routine: a Claude routine.\n- github-actions: a workflow.\n- local: the daemon.')"
 mk agent-never-calls "s.replace(' It never calls a model.', '').replace('one per agent.', 'one per agent. The agent never calls a model.')"
 mk home-path "s.replace('The \`trigger\` key', 'The global file \`~/.hydraloop/config.yaml\` is read on a local run only. The \`trigger\` key')"
@@ -105,6 +111,8 @@ expect no-local 2 FAIL "trigger local" DOC="$T/no-local.md"
 expect local-run-only 2 FAIL "trigger local" DOC="$T/local-run-only.md"
 expect local-plain-sentence 2 PASS "PASS" DOC="$T/local-plain-sentence.md"
 expect local-list 2 PASS "PASS" DOC="$T/local-list.md"
+expect local-list-bold 2 PASS "PASS" DOC="$T/local-list-bold.md"
+expect local-list-word 2 FAIL "trigger local" DOC="$T/local-list-word.md"
 expect agent-never-calls 2 FAIL "never calls a model" DOC="$T/agent-never-calls.md"
 expect no-memory 2 FAIL "DECISIONS.md, specs and memory" DOC="$T/no-memory.md"
 expect no-keep 2 FAIL "DECISIONS.md, specs and memory" DOC="$T/no-keep.md"
@@ -181,8 +189,8 @@ printf '#!/bin/sh\nexit 1\n' >"$T/bin/npm"
 chmod +x "$T/bin/npm"
 expect npm-fails 5 FAIL "npm run lint exited non-zero" PATH="$T/bin:$PATH" EVIDENCE="$T/evidence"
 
-if [ "$HAD_EVIDENCE" = 0 ] && [ -e "$HERE/evidence" ]; then
-  echo "evidence: WRONG - an override run wrote $HERE/evidence"
+if [ "$EV_BEFORE" != "$(ev_list)" ]; then
+  echo "evidence: WRONG - a case wrote to $HERE/evidence"
   WRONG=1
 fi
 if [ -n "$(git -C "$ROOT" status --porcelain --untracked-files=all | grep -v ' .hydraloop/specs/HL-109/')" ]; then

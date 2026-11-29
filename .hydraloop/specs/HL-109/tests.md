@@ -24,7 +24,7 @@ How the script works:
 - It finds the repo from its own path, so the cwd does not matter.
 - Its temp folder is removed by a trap on `EXIT`, `INT` and `TERM`. The `tree:` line compares `git status --porcelain --untracked-files=all` (without `evidence/`) with the state it found. `npm run build` writes `dist/`, which git ignores.
 - `ONLY="2 3"` runs those items and skips the rest.
-- Overrides, so a check can run on other input: `DOC=<file>` (items 2 and 3), `README_FILE=<file>` and `README_DIFF=<file>` (item 4), `NAMES=<file>` (item 6), `EVIDENCE=<dir>`. The tracked file list for item 3 is always HEAD's. When any of `DOC`, `README_FILE`, `README_DIFF` or `NAMES` is set and `EVIDENCE` is not, the evidence goes to the script's temp folder, never to the worktree's `evidence/`.
+- Overrides, so a check can run on other input: `DOC=<file>` (items 2 and 3), `README_FILE=<file>` and `README_DIFF=<file>` (item 4), `NAMES=<file>` (item 6), `EVIDENCE=<dir>`. The tracked file list for item 3 is always HEAD's. When any of `DOC`, `README_FILE`, `README_DIFF` or `NAMES` is set and `EVIDENCE` is not, the evidence goes to the script's temp folder, never to the worktree's `evidence/`. The temp folder is deleted on exit, so a reason with more than one fault then says "evidence is not kept on override runs, set EVIDENCE to keep it" instead of naming a file.
 
 ## The rules each command item checks
 
@@ -33,7 +33,7 @@ Markdown, as the checker reads it: ATX headings (`#` to `######`). Fenced code b
 Item 2 (`check-doc.mjs item2`):
 
 - Each part has a heading, any level, with prose under it (its subsections count). The heading matches the part's word, any case: core `\bcore\b`, CLI `\bCLI\b`, MCP server `\bMCP\b`, adapters `\badapters?\b`, triggers `\btriggers?\b`, state model `\bstate\b`. Each part gets its own heading. Only CLI and MCP server may share one, as in the plan's `## CLI and MCP server`. So `## Core and adapters` with no other core or adapters heading fails.
-- The triggers section (its heading's prose, subsections included) holds `claude-routine` and `github-actions`. It names `local` as a trigger: `local` in backticks, or `local` as the first word of a list item, or the word `local` in one sentence with `claude-routine` and `github-actions`. So "a local run" on its own does not count.
+- The triggers section (its heading's prose, subsections included) holds `claude-routine` and `github-actions`. It names `local` as a trigger: `local` in backticks; or `local` as a list item's name, lower case, maybe in bold or backticks, then a colon, a bracket or a dash ("- local: ...", "- **local** (E13): ..."); or the word `local` in one sentence with `claude-routine` and `github-actions`. So "a local run" on its own, or a list item "- Local runs read the global file.", does not count.
 - One paragraph of the state section holds `DECISIONS.md`, `spec` or `specs`, and `memory`, and one of `keep`, `keeps`, `kept` or `only`.
 - One sentence says the core never calls a model: `never`, `not`, `does not`, `cannot` (and the like) then `call`, `invoke`, `run`, `use` or `ask`, then an optional `a`, `an`, `any` or `the`, then `model` or `LLM`. The sentence names the core, or its line does, or it sits in the core section. So "It never calls a model." under `## Core` passes.
 - One paragraph holds `CLI`, `MCP`, `front door` or `front doors`, `same core`, and one of `two`, `both` or `second`. Backticks and bold marks are ignored for these wording checks.
@@ -127,7 +127,7 @@ The evidence of this run is not committed.
 
 ## Bad cases
 
-Items 2, 3 and 4 fail now for a missing file or link, which does not show that each check catches a bad doc, and items 5 and 6 pass. `selftest.sh` does that. It writes a good doc that meets items 2 and 3, a README with the planned link line and its diff, and good path lists, then one copy per fault. All inputs live in a `mktemp -d` folder, removed on exit; nothing is written in the worktree. It ran on 2026-11-29 from `/` in 7 s and exited 0. All 46 cases came out as wanted:
+Items 2, 3 and 4 fail now for a missing file or link, which does not show that each check catches a bad doc, and items 5 and 6 pass. `selftest.sh` does that. It writes a good doc that meets items 2 and 3, a README with the planned link line and its diff, and good path lists, then one copy per fault. All inputs live in a `mktemp -d` folder, removed on exit; nothing is written in the worktree. It ran on 2026-11-29 from `/` in 8 s and exited 0. It ran a second time right after a full `proofs.sh` run, with `evidence/` there, and again exited 0. All 48 cases came out as wanted:
 
 | Case | Item | Input | Result |
 | --- | --- | --- | --- |
@@ -138,13 +138,15 @@ Items 2, 3 and 4 fail now for a missing file or link, which does not show that e
 | local-run-only | 2 | `local` dropped from the list, and "A local run reads the global file." added to the same line. | FAIL - the triggers section does not name the trigger local |
 | local-plain-sentence | 2 | The list as plain words: "claude-routine, github-actions or local". | PASS |
 | local-list | 2 | The triggers as list items: "- claude-routine: ...", "- github-actions: ...", "- local: the daemon.". | PASS |
+| local-list-bold | 2 | The same list with "- **local** (E13): the daemon.". | PASS |
+| local-list-word | 2 | The same list with "- Local runs read the global file." in place of the local item. | FAIL - the triggers section does not name the trigger local |
 | no-memory | 2 | Memory dropped from the kept list. | FAIL - no paragraph or list in the state section names DECISIONS.md, specs and memory |
 | no-keep | 2 | "keeps only" changed to "has". | FAIL - the same fault |
 | core-calls-model | 2 | "It never calls a model." changed to "It calls a model." | FAIL - no sentence says the core never calls a model |
 | agent-never-calls | 2 | The core sentence removed, and "The agent never calls a model." added under `## Adapters`. | FAIL - no sentence says the core never calls a model |
 | no-front-doors | 2 | The front doors sentence changed to "The CLI and the MCP server exist." | FAIL - no paragraph or list says the CLI and the MCP server are two front doors |
 | shared-heading | 2 | `## Core` removed, `## Adapters` renamed `## Core and adapters`. | FAIL - the parts cannot each get their own heading |
-| empty-triggers | 2 | `## Triggers` left with no prose; the trigger line moved under `## Names`. | FAIL - no heading with prose under it names the triggers (and 3 more) |
+| empty-triggers | 2 | `## Triggers` left with no prose; the trigger line moved under `## Names`. | FAIL - no heading with prose under it names the triggers (and 3 more; evidence is not kept on override runs) |
 | no-doc | 2 | `DOC` names a file that does not exist. | FAIL - docs/architecture.md not found at HEAD |
 | broken-link | 3 | `../.github/workflows/` changed to `../.github/workflow/`. | FAIL - the link ../.github/workflow/ (repo path .github/workflow) is not in the tree at HEAD |
 | link-leaves-repo | 3 | `../README.md` changed to `../../README.md`. | FAIL - the link ../../README.md leaves the repo |
@@ -177,7 +179,7 @@ Items 2, 3 and 4 fail now for a missing file or link, which does not show that e
 | names-loop | 6 | `.hydraloop/LOOP.md`. | FAIL - the diff touches .hydraloop/LOOP.md |
 | npm-fails | 5 | A stub `npm` first on `PATH` that exits 1. | FAIL - npm run lint exited non-zero; npm run typecheck exited non-zero; npm test exited non-zero; npm run build exited non-zero; npm run check in planning exited non-zero |
 
-After the cases, `selftest.sh` checks that no `evidence/` folder appeared in this spec folder. `selftest.sh` does not set `EVIDENCE`, so this proves the override runs keep their evidence in the temp folder. Only `npm-fails` sets `EVIDENCE` to its temp folder, since it uses no override.
+After the cases, `selftest.sh` compares a listing of this spec folder's `evidence/` (names, sizes and mtimes, or `none`) taken before and after the cases. It must not change, so the check holds when `evidence/` is already there after the build. `selftest.sh` does not set `EVIDENCE`, so this proves the override runs keep their evidence in the temp folder. Only `npm-fails` sets `EVIDENCE` to its temp folder, since it uses no override.
 
 ## Memory
 
