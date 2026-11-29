@@ -6,7 +6,7 @@ The core finds its state on GitHub through HTML markers in comments. This task w
 
 | File | What it holds |
 | --- | --- |
-| `src/core/markers/kinds.ts` (new) | `MARKER_KINDS`, `MarkerKind`, `isMarkerKind`, the field types, `COMMON_MARKER_FIELDS`, `MARKER_TABLE`, `markerFields`, `MarkerFieldValues`, `Marker`. Pure, no I/O. |
+| `src/core/markers/kinds.ts` (new) | `MARKER_KINDS`, `MarkerKind`, `isMarkerKind`, the field types, `COMMON_MARKER_FIELDS`, `MARKER_TABLE`, `markerFields`, `MarkerFieldValues`, `Marker`, `ParsedMarker`. Pure, no I/O. |
 | `src/core/index.ts` | Adds `export * from "./markers/kinds.js"`. |
 
 No other file changes. No new dependency.
@@ -14,7 +14,7 @@ No other file changes. No new dependency.
 ## The kinds
 
 ```ts
-/** Every marker kind, in the order a run writes them. Frozen. */
+/** Every marker kind, in a fixed order: the stage kinds in flow order, then the rest. Frozen. */
 export const MARKER_KINDS = Object.freeze([
   "claim",
   "investigated",
@@ -38,7 +38,11 @@ export type MarkerKind = (typeof MARKER_KINDS)[number];
 export function isMarkerKind(value: unknown): value is MarkerKind;
 ```
 
-These are the 14 kinds the issue copies from the design. `stop` and `note`, which LOOP.md also writes, are not in the design list and stay out (investigation.md). `isMarkerKind` uses an own-key or `includes` check, so `"toString"`, `"__proto__"`, `"Claim"`, `" claim"` and non-strings all give false.
+These are the 14 kinds the issue copies from the design. The order is fixed so lists and tests are stable; it does not say when a kind is written (`parked` and `needs-ask` can come at many stages, `verify-failed` after `landed`).
+
+`stop` and `note`, which LOOP.md also writes, are not in the design list and stay out (investigation.md). Until a later task adds them, HL-210 skips them as unknown kinds. The sweep reads `stop` markers, but the sweep is a workflow with no core code, so nothing in the core misses it yet.
+
+Story 2.4 names `stage` as an example field. No kind carries it: the stage is in the kind name (`investigated`, `design-approved`, `spec-approved`, `plan-approved`, `tests-approved`). `isMarkerKind` uses an own-key or `includes` check, so `"toString"`, `"__proto__"`, `"Claim"`, `" claim"` and non-strings all give false.
 
 ## The fields
 
@@ -58,15 +62,20 @@ export interface MarkerField {
   /** The key in the marker text: run=..., round=... */
   readonly name: string;
   readonly type: MarkerFieldType;
-  /** True when every marker of the kind must carry it. */
+  /** The write rule: true when the core writes it on every marker of the kind. */
   readonly required: boolean;
-  /** For a choice field only: the values it may take. */
+  /**
+   * The read rule: true when a marker read from GitHub must carry it, or it is not a marker.
+   * True only for run. Every other field may be missing on read (see "Write rule and read rule").
+   */
+  readonly requiredOnRead: boolean;
+  /** For a choice field only, and there with one or more values: the values it may take. */
   readonly values?: readonly string[];
   /** What it holds, in plain words. */
   readonly what: string;
 }
 
-/** The fields every kind carries, first, in this order: run, then at. Both required. Deep frozen. */
+/** The fields every kind carries, first, in this order: run, then at. Both required on write. Deep frozen. */
 export const COMMON_MARKER_FIELDS: readonly MarkerField[];
 ```
 
@@ -80,6 +89,31 @@ export const COMMON_MARKER_FIELDS: readonly MarkerField[];
 | landed | `pr` (count, required): the merged PR number; `decisions` (decisions, optional): the D-numbers this land added |
 
 `run` is a run type field, `at` a time type field: the run that wrote the marker and when it wrote it.
+
+Field rules the test checks:
+
+- Every field is `required: true` except `decisions`.
+- `requiredOnRead` is true only for `run`.
+- `values` is there, with one or more values, on a choice field only. No other field has the key.
+- No field name repeats inside a kind, and no own field is named `run`, `at`, `kind` or `legacy`.
+
+`who` and `approver` name who was asked. They do not limit who may answer: an answer from any approver counts (HL-405). A `needs-ask` from `hydraloop ask` and one from land (owner paths) look the same in the marker; the comment text tells them apart (`Ask Son: please merge.`), as it does today. If HL-405 needs a field for it, that task adds it to the table.
+
+## Write rule and read rule
+
+The core writes every field with `required: true`, and `Marker<K>` types what it writes. A marker read from GitHub can be older than the core: the hand-run loop writes only `run=` (LOOP.md section 0), and the old `runner:` markers (HL-211) are the same. Such a marker must still parse, or resume, the lock check and pick break on the open PRs. So the read rule differs:
+
+| Field | When it is missing on read |
+| --- | --- |
+| `run` | Not a marker. HL-210 drops it. |
+| `at` | Left out. HL-212, which has the comment, uses the comment's `created_at` (E5's stale-lock task says the same). |
+| `round` (review, fixed) | Left out. HL-525 counts rounds from the order of the markers. |
+| `who` (needs-ask) | Left out. Readers treat it as `owner`, since only the owner is asked today. |
+| `approver` (parked) | Left out. Readers treat it as the owner, the one approver today. |
+| `pr` (landed) | Left out. Readers use the PR the comment is on. |
+| `decisions` (landed) | Left out, as on write when a land numbers none. |
+
+`ParsedMarker<K>` types what the parser gives: `kind` and `run` are there, every other field is optional, and `legacy?: true` marks a marker read from the old `runner:` prefix (HL-211 sets it). The table holds the rule as data (`requiredOnRead`), and this section holds the fill-in rule in words, for HL-210 to HL-212 to follow. No fill-in happens in this task.
 
 Empty values (memory `config/source-map-empties.md`): a kind with no own fields has an empty own-field list, never a missing one. `decisions` is optional: a land that numbers no decisions leaves it out. The table has no rule for an empty list, since a field is either there with one or more items or not there; HL-210 says how the text shows that. No field has a default.
 
@@ -112,7 +146,7 @@ Each row of `MARKER_TABLE` has a doc comment that says which step writes the kin
 | design-approved, spec-approved, plan-approved, tests-approved | shape: `hydraloop shape` | resume, last approved stage (`hydraloop queue`) |
 | built | build: the agent, when the build is done | resume, goes on from Prove (`hydraloop queue`) |
 | proved | prove: `hydraloop prove` | resume, goes on to Review (`hydraloop queue`) |
-| review | review: `hydraloop review`, once per round | round count (`hydraloop review`); resume (`hydraloop queue`) |
+| review | review: `hydraloop review`, once per round | round count (`hydraloop review`); resume, with the verdict from the comment text (`hydraloop queue`) |
 | fixed | review: `hydraloop review`, after a fix | round count (`hydraloop review`); resume, goes on from Prove (`hydraloop queue`) |
 | needs-ask | ask: `hydraloop ask`; land, for owner paths (`hydraloop land`) | pick, waits for an answer (`hydraloop queue`); `hydraloop status`; the sweep |
 | parked | design: `hydraloop park` | pick, an answered park goes first (`hydraloop queue`); `hydraloop status` |
@@ -134,17 +168,36 @@ export interface MarkerFieldValues {
   landed: { pr: number; decisions?: readonly string[] };
 }
 
-/** One marker: its kind, run and at, and its own fields. Marker with no argument is the union of all kinds. */
+/** One marker as the core writes it: its kind, run and at, and its own fields. With no argument, the union of all kinds. */
 export type Marker<K extends MarkerKind = MarkerKind> = K extends MarkerKind
   ? { readonly kind: K; readonly run: string; readonly at: string } & Readonly<MarkerFieldValues[K]>
   : never;
+
+/** One marker as read from GitHub: only kind and run are sure; legacy marks an old runner: marker. */
+export type ParsedMarker<K extends MarkerKind = MarkerKind> = K extends MarkerKind
+  ? { readonly kind: K; readonly run: string; readonly at?: string; readonly legacy?: true } & Partial<
+      Readonly<MarkerFieldValues[K]>
+    >
+  : never;
 ```
 
-`Marker` is a union keyed by `kind`, so `if (m.kind === "review") m.round` type-checks and `m.round` on a `Marker<"claim">` does not. `MarkerFieldValues` has exactly the keys of `MarkerKind`; the test checks it at the type level, and checks that the required fields in `MARKER_TABLE` match the required keys of the types.
+The review verdict is not a field. It sits in the comment text (`Review round N (<reviewer>): approve`), as LOOP.md section 13 and HL-525 say.
+
+`Marker` and `ParsedMarker` are unions keyed by `kind`, so `if (m.kind === "review") m.round` type-checks and `m.round` on a `Marker<"claim">` does not.
+
+How the test ties the table to the types: `MARKER_TABLE` is typed `Record<MarkerKind, MarkerKindInfo>`, so its field names are plain strings at type level. The test keeps its own expected table, typed so the compiler makes it complete and right:
+
+```ts
+type RequiredKeys<T> = { [P in keyof T]-?: {} extends Pick<T, P> ? never : P }[keyof T];
+type OptionalKeys<T> = Exclude<keyof T, RequiredKeys<T>>;
+const EXPECTED: { [K in MarkerKind]: { required: RequiredKeys<MarkerFieldValues[K]>[]; optional: OptionalKeys<MarkerFieldValues[K]>[] } } = { ... };
+```
+
+A missing kind, an extra kind or a wrong field name fails `npm run typecheck`. Then the test compares `EXPECTED` with `MARKER_TABLE` at runtime: the same own field names, the same `required` split. The expected list of kinds itself is written out from the issue text, not read from the code. `expectTypeOf` checks `keyof MarkerFieldValues` is `MarkerKind`, and `@ts-expect-error` lines check a missing required field on `Marker<K>` does not compile while the same object as `ParsedMarker<K>` does.
 
 ## What changes for other modules
 
-Nothing yet. HL-210 will build `writeMarker(kind, fields)` and `parseMarkers(text)` on `MARKER_TABLE` and `Marker`. HL-212's `lastApprovedStage` will use the four `*-approved` kinds and `investigated`.
+Nothing yet. HL-210 will build `writeMarker(kind, fields)` on `Marker` and `parseMarkers(text)` on `ParsedMarker`, both on `MARKER_TABLE`. HL-211 sets `legacy`. HL-212 fills `at` from the comment time. HL-212's `lastApprovedStage` will use the four `*-approved` kinds and `investigated`.
 
 ## Options
 
