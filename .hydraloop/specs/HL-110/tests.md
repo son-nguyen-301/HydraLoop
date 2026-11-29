@@ -82,3 +82,11 @@ A check in a scratch folder outside the worktree, with a copy of `CLAUDE.md`, th
 | `## Hard rules` written as `## Hard Rules` | 2 failed |
 
 `npm run lint` and `npm run typecheck` pass with the test file in.
+
+## Approved test files
+
+Small depth: the code reviewer checks the test spec in review (LOOP.md section 8).
+
+| File | git hash-object |
+| --- | --- |
+| `test/docs/agent-files.test.ts` | `e27eefee0a13781775514f9fbe2420d03a4cdd81` |
