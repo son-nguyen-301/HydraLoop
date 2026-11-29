@@ -1,13 +1,13 @@
 HL-104 item 3 (command): .github/workflows/ci.yml has the shape in scope; broken copies fail the same check
-date: 2026-11-29T11:37:49Z
-commit: 2a410aa4553166ed54d0c32da81cb84bab2ed38b
+date: 2026-11-29T11:39:27Z
+commit: dee81fbaa545d37e1fb17d8b8d628f5e764509cf
 node: v22.23.5  npm: 10.9.9
 
 yaml: 2.9.1
 -- the file:
     name: CI
     
-    # Runs lint, typecheck, test and build on every pull request and every push to main.
+    # Runs the four checks a HydraLoop run uses: lint, typecheck, test and build.
     # Node 20 is the floor in package.json; Node 22 shows newer versions work too.
     on:
       pull_request:
@@ -89,7 +89,7 @@ ok   the file names no pull_request_target
 all 45 checks hold
 [exit 0]
 -- broken copies:
-$ node .hydraloop/specs/HL-104/mutate-ci.mjs .github/workflows/ci.yml /tmp/hl104-proofs.lnGrSU/broken
+$ node .hydraloop/specs/HL-104/mutate-ci.mjs .github/workflows/ci.yml /tmp/hl104-proofs.cxKaf5/broken
 control
 step-dropped
 steps-swapped
