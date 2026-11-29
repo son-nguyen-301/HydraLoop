@@ -1,0 +1,24 @@
+$ npx vitest run test/core/config/load-repo.test.ts -t 'item 9:' --reporter=verbose   (at 32f8528)
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-202-load-repo-config
+
+ ✓ test/core/config/load-repo.test.ts > item 9: parseRepoConfig, issueLines and the exports > the API imports from src/core/index.ts 2ms
+ ✓ test/core/config/load-repo.test.ts > item 9: parseRepoConfig, issueLines and the exports > a good text gives the same config and warnings as the loader 23ms
+ ✓ test/core/config/load-repo.test.ts > item 9: parseRepoConfig, issueLines and the exports > with no file name the lines start with hydraloop.yaml, as the loader's do 2ms
+ ✓ test/core/config/load-repo.test.ts > item 9: parseRepoConfig, issueLines and the exports > broken.yaml: x.yaml gives the loader's lines with x.yaml in front 5ms
+ ✓ test/core/config/load-repo.test.ts > item 9: parseRepoConfig, issueLines and the exports > two syntax errors: x.yaml gives the loader's lines with x.yaml in front 3ms
+ ✓ test/core/config/load-repo.test.ts > item 9: parseRepoConfig, issueLines and the exports > two documents: x.yaml gives the loader's lines with x.yaml in front 2ms
+ ✓ test/core/config/load-repo.test.ts > item 9: parseRepoConfig, issueLines and the exports > an alias to a missing anchor: x.yaml gives the loader's lines with x.yaml in front 2ms
+ ✓ test/core/config/load-repo.test.ts > item 9: parseRepoConfig, issueLines and the exports > an empty file: x.yaml gives the loader's lines with x.yaml in front 1ms
+ ✓ test/core/config/load-repo.test.ts > item 9: parseRepoConfig, issueLines and the exports > a top-level list: x.yaml gives the loader's lines with x.yaml in front 2ms
+ ✓ test/core/config/load-repo.test.ts > item 9: parseRepoConfig, issueLines and the exports > a missing repo and id: x.yaml gives the loader's lines with x.yaml in front 2ms
+ ✓ test/core/config/load-repo.test.ts > item 9: parseRepoConfig, issueLines and the exports > warnings use the file name too 1ms
+ ✓ test/core/config/load-repo.test.ts > item 9: parseRepoConfig, issueLines and the exports > issueLines gives the loader's lines for the same issues 1ms
+ ✓ test/core/config/load-repo.test.ts > item 9: parseRepoConfig, issueLines and the exports > issueLines writes the same line once 1ms
+ ✓ test/core/config/load-repo.test.ts > item 9: parseRepoConfig, issueLines and the exports > issueLines gives no lines for no issues 0ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed | 87 skipped (101)
+   Start at  04:25:35
+   Duration  311ms (transform 89ms, setup 0ms, import 161ms, tests 48ms, environment 0ms)
+

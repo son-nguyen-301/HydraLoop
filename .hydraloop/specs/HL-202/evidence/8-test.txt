@@ -1,0 +1,32 @@
+$ npx vitest run test/core/config/load-repo.test.ts -t 'item 8:' --reporter=verbose   (at 32f8528)
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-202-load-repo-config
+
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > a missing repo and id each give is required 12ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > limits.daily: 1.5 4ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > limits.daily: 0 3ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > limits.max_new_issues: -1 2ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > paused: "yes" 2ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > owner: "" 2ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > runbook: "  " 2ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > person: "  " 2ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > person on two lines 2ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > memory.dir: "" 2ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > id: hl 2ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > limits: with no value 2ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > owner: with no value 2ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > after_merge: { poll: x } 2ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > notify: { server: x } 2ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > run with no start 2ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > models: { effort: [a] } 3ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > checks: npm test 2ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > limits: 5 1ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > limits: [1] 2ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > run: { start: x, timeout: 1.5 } 2ms
+ ✓ test/core/config/load-repo.test.ts > item 8: other kinds of problem > a required name list with no value is empty, with no remove the line 3ms
+
+ Test Files  1 passed (1)
+      Tests  22 passed | 79 skipped (101)
+   Start at  04:25:34
+   Duration  318ms (transform 83ms, setup 0ms, import 153ms, tests 58ms, environment 0ms)
+

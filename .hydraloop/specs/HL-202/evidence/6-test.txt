@@ -1,0 +1,26 @@
+$ npx vitest run test/core/config/load-repo.test.ts -t 'item 6:' --reporter=verbose   (at 32f8528)
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-202-load-repo-config
+
+ ✓ test/core/config/load-repo.test.ts > item 6: unknown keys warn and still load > each unknown key gives one warning, in file order 12ms
+ ✓ test/core/config/load-repo.test.ts > item 6: unknown keys warn and still load > the unknown values stay in the config, and the defaults still fill 2ms
+ ✓ test/core/config/load-repo.test.ts > item 6: unknown keys warn and still load > an unknown key in notify warns 2ms
+ ✓ test/core/config/load-repo.test.ts > item 6: unknown keys warn and still load > an unknown key in rules warns 2ms
+ ✓ test/core/config/load-repo.test.ts > item 6: unknown keys warn and still load > an unknown key in limits warns 1ms
+ ✓ test/core/config/load-repo.test.ts > item 6: unknown keys warn and still load > an unknown key in merge warns 1ms
+ ✓ test/core/config/load-repo.test.ts > item 6: unknown keys warn and still load > an unknown key in models warns 1ms
+ ✓ test/core/config/load-repo.test.ts > item 6: unknown keys warn and still load > an unknown key in memory warns 1ms
+ ✓ test/core/config/load-repo.test.ts > item 6: unknown keys warn and still load > an unknown key in shape warns 2ms
+ ✓ test/core/config/load-repo.test.ts > item 6: unknown keys warn and still load > an unknown key in run warns 1ms
+ ✓ test/core/config/load-repo.test.ts > item 6: unknown keys warn and still load > an unknown key in ops warns 1ms
+ ✓ test/core/config/load-repo.test.ts > item 6: unknown keys warn and still load > an unknown key in after_merge warns 2ms
+ ✓ test/core/config/load-repo.test.ts > item 6: unknown keys warn and still load > keys in models.effort and models.roles do not warn 1ms
+ ✓ test/core/config/load-repo.test.ts > item 6: unknown keys warn and still load > keys inside models.advisor and models.escalate do not warn 2ms
+ ✓ test/core/config/load-repo.test.ts > item 6: unknown keys warn and still load > notify as a channel name gives no warning 1ms
+ ✓ test/core/config/load-repo.test.ts > item 6: unknown keys warn and still load > a file with only known keys gives no warnings 1ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed | 85 skipped (101)
+   Start at  04:25:32
+   Duration  255ms (transform 64ms, setup 0ms, import 138ms, tests 36ms, environment 0ms)
+

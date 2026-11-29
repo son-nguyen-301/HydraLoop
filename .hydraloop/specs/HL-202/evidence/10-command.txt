@@ -1,0 +1,38 @@
+Checks from hydraloop.yaml, at 32f8528.
+
+$ npm run lint
+npm error Missing script: "lint"
+npm error
+npm error Did you mean this?
+npm error   npm link # Symlink a package folder
+npm error
+npm error To see a list of scripts, run:
+npm error   npm run
+npm error A complete log of this run can be found in: /root/.npm/_logs/2026-11-29T04_25_20_331Z-debug-0.log
+exit: 1
+
+$ npm run typecheck
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+exit: 0
+
+$ npm test
+> hydraloop@0.0.0 test
+> vitest run
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-202-load-repo-config
+ Test Files  11 passed (11)
+      Tests  505 passed (505)
+   Start at  04:25:22
+   Duration  809ms (transform 303ms, setup 0ms, import 882ms, tests 393ms, environment 1ms)
+exit: 0
+
+$ npm run build
+> hydraloop@0.0.0 build
+> tsc -p .
+exit: 0
+
+$ cd planning && npm run check
+> check
+> node scripts/sync.mjs --check
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+exit: 0

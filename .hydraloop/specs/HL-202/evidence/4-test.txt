@@ -1,0 +1,17 @@
+$ npx vitest run test/core/config/load-repo.test.ts -t 'item 4:' --reporter=verbose   (at 32f8528)
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-202-load-repo-config
+
+ ✓ test/core/config/load-repo.test.ts > item 4: other ways the YAML can fail > an alias to a missing anchor gives one line naming the alias 8ms
+ ✓ test/core/config/load-repo.test.ts > item 4: other ways the YAML can fail > an empty file is empty 2ms
+ ✓ test/core/config/load-repo.test.ts > item 4: other ways the YAML can fail > a file of only comments is empty 1ms
+ ✓ test/core/config/load-repo.test.ts > item 4: other ways the YAML can fail > a file of only blank lines is empty 1ms
+ ✓ test/core/config/load-repo.test.ts > item 4: other ways the YAML can fail > a top-level list is not a map 2ms
+ ✓ test/core/config/load-repo.test.ts > item 4: other ways the YAML can fail > a top-level number, text or true is not a map 3ms
+ ✓ test/core/config/load-repo.test.ts > item 4: other ways the YAML can fail > an unknown tag is a warning with its line and column, and the file loads 5ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed | 94 skipped (101)
+   Start at  04:25:31
+   Duration  238ms (transform 67ms, setup 0ms, import 130ms, tests 24ms, environment 0ms)
+

@@ -1,0 +1,17 @@
+$ npx vitest run test/core/config/load-repo.test.ts -t 'item 3:' --reporter=verbose   (at 32f8528)
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-202-load-repo-config
+
+ ✓ test/core/config/load-repo.test.ts > item 3: a YAML syntax error names its line and column > a bad indent 11ms
+ ✓ test/core/config/load-repo.test.ts > item 3: a YAML syntax error names its line and column > a duplicate key 2ms
+ ✓ test/core/config/load-repo.test.ts > item 3: a YAML syntax error names its line and column > an unclosed quote 2ms
+ ✓ test/core/config/load-repo.test.ts > item 3: a YAML syntax error names its line and column > a tab used as indent 2ms
+ ✓ test/core/config/load-repo.test.ts > item 3: a YAML syntax error names its line and column > two syntax errors give two lines, in file order 2ms
+ ✓ test/core/config/load-repo.test.ts > item 3: a YAML syntax error names its line and column > a file with a syntax error reports no schema lines 2ms
+ ✓ test/core/config/load-repo.test.ts > item 3: a YAML syntax error names its line and column > two documents give a plain line, not yaml's developer hint 2ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed | 94 skipped (101)
+   Start at  04:25:30
+   Duration  268ms (transform 87ms, setup 0ms, import 149ms, tests 25ms, environment 0ms)
+
