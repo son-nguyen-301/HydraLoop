@@ -1,0 +1,14 @@
+$ npx vitest run test/core/config/schema.test.ts -t 'item 3:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-201-config-schema
+
+ ✓ test/core/config/schema.test.ts > item 3: bad and missing required values name their path > a bad trigger value is rejected at path trigger 6ms
+ ✓ test/core/config/schema.test.ts > item 3: bad and missing required values name their path > a missing owner is rejected at path owner 1ms
+ ✓ test/core/config/schema.test.ts > item 3: bad and missing required values name their path > a missing repo is rejected at path repo 0ms
+ ✓ test/core/config/schema.test.ts > item 3: bad and missing required values name their path > a missing id is rejected at path id 0ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 216 skipped (220)
+   Start at  03:06:09
+   Duration  226ms (transform 45ms, setup 0ms, import 125ms, tests 10ms, environment 0ms)
+

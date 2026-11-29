@@ -1,0 +1,46 @@
+$ npx vitest run test/core/config/schema.test.ts -t 'item 6:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-201-config-schema
+
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > trigger accepts "claude-routine" 5ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > trigger accepts "github-actions" 1ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > trigger accepts "local" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > trigger rejects "cron" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > trigger rejects "Local" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > trigger rejects "" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > trigger rejects 1 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > planning accepts "queue" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > planning accepts "sprint" 1ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > planning rejects "kanban" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > planning rejects "Sprint" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > planning rejects "" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > planning rejects 1 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > notify as a string accepts "agent-push" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > notify as a string accepts "ntfy" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > notify as a string accepts "telegram" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > notify as a string accepts "none" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > notify as a string rejects "email" 1ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > notify as a string rejects "NTFY" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > notify as a string rejects "" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > notify as a string rejects 1 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > notify.channel accepts "agent-push" 1ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > notify.channel accepts "ntfy" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > notify.channel accepts "telegram" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > notify.channel accepts "none" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > notify.channel rejects "email" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > notify.channel rejects "NTFY" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > notify.channel rejects "" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > notify.channel rejects 1 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > after_merge.on_fail accepts "stop-and-alert" 1ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > after_merge.on_fail rejects "retry" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > after_merge.on_fail rejects "stop" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > after_merge.on_fail rejects "" 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > after_merge.on_fail rejects 1 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > a notify block with no channel fails 0ms
+ ✓ test/core/config/schema.test.ts > item 6: the enum values > a notify block with channel ntfy, server and topic passes 0ms
+
+ Test Files  1 passed (1)
+      Tests  36 passed | 184 skipped (220)
+   Start at  03:06:11
+   Duration  244ms (transform 51ms, setup 0ms, import 119ms, tests 15ms, environment 0ms)
+
