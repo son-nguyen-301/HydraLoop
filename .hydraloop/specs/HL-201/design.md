@@ -27,9 +27,9 @@ Top level:
 
 | Key | Kind | Required | Default |
 | --- | --- | --- | --- |
-| runbook | string or number, kept as YAML reads it | no | — |
-| repo | `^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$` | yes | — |
-| owner | line | yes | — |
+| runbook | line or number, kept as YAML reads it | no | — |
+| repo | `^(?!\.+/)[A-Za-z0-9_.-]+/(?!\.+$)[A-Za-z0-9_.-]+$` (no part made only of dots) | yes | — |
+| owner | command (no space at the start or end) | yes | — |
 | id | `^[A-Z]{2,5}$` | yes | — |
 | runner, person, workdir, base | line | no | — |
 | approvers | list of lines | no | — |
@@ -80,3 +80,7 @@ Blocks:
 ## Risk
 
 The design's Homereel example could hold a value this design does not know (an unknown key passes; a wrong value kind fails). Likely places: notify, models and the E7 blocks (run, ops, after_merge). Son's live check catches it, and the fix is a small change to one sub-schema.
+
+## Changed in review
+
+Review round 1 tightened three rows: runbook is a line or a number (not an empty string), repo has no part made only of dots, and owner has no space at its ends. `BLOCK_KEYS` is typed by `BlockName`.
