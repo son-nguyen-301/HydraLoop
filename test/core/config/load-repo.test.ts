@@ -177,7 +177,7 @@ async function brokenRepo(): Promise<string> {
 }
 
 describe('item 2: broken.yaml gives the exact lines', () => {
-  it('broken.yaml holds the problems the spec lists', async () => {
+  it('broken.yaml holds the problems the spec lists', () => {
     const data = parseYaml(BROKEN_TEXT) as Data
     expect('owner' in data).toBe(false)
     expect(data.limits).toEqual({ daily: 'many' })
@@ -230,39 +230,39 @@ describe('item 3: a YAML syntax error names its line and column', () => {
   it('a bad indent', async () => {
     const lines = await linesOf(BASE + 'limits:\n    daily: 5\n  review_rounds: 3\n')
     expect(lines).toHaveLength(1)
-    expectSyntaxLine(lines[0]!, 6, 1)
+    expectSyntaxLine(lines[0], 6, 1)
   })
 
   it('a duplicate key', async () => {
     const lines = await linesOf(BASE + 'owner: son\n')
     expect(lines).toHaveLength(1)
-    expectSyntaxLine(lines[0]!, 4, 1)
+    expectSyntaxLine(lines[0], 4, 1)
   })
 
   it('an unclosed quote', async () => {
     const lines = await linesOf(BASE + 'person: "Son\nbase: main\n')
     expect(lines).toHaveLength(1)
-    expectSyntaxLine(lines[0]!, 6, 1)
+    expectSyntaxLine(lines[0], 6, 1)
   })
 
   it('a tab used as indent', async () => {
     const lines = await linesOf(BASE + 'limits:\n\tdaily: 5\n')
     expect(lines).toHaveLength(1)
-    expectSyntaxLine(lines[0]!, 5, 1)
+    expectSyntaxLine(lines[0], 5, 1)
   })
 
   it('two syntax errors give two lines, in file order', async () => {
     const lines = await linesOf(BASE + 'owner: son\nlimits:\n\tdaily: 5\n')
     expect(lines).toHaveLength(2)
-    expectSyntaxLine(lines[0]!, 4, 1)
-    expectSyntaxLine(lines[1]!, 6, 1)
+    expectSyntaxLine(lines[0], 4, 1)
+    expectSyntaxLine(lines[1], 6, 1)
   })
 
   it('a file with a syntax error reports no schema lines', async () => {
     // No owner, no id and a bad limits.daily: the schema would give three lines.
     const lines = await linesOf('repo: a/b\nrepo: c/d\nlimits:\n  daily: many\n')
     expect(lines).toHaveLength(1)
-    expectSyntaxLine(lines[0]!, 2, 1)
+    expectSyntaxLine(lines[0], 2, 1)
   })
 
   it("two documents give a plain line, not yaml's developer hint", async () => {
@@ -276,7 +276,7 @@ describe('item 4: other ways the YAML can fail', () => {
   it('an alias to a missing anchor gives one line naming the alias', async () => {
     const lines = await linesOf(BASE + 'person: *nope\n')
     expect(lines).toHaveLength(1)
-    expect(lines[0]!.startsWith(`${FILE}: `)).toBe(true)
+    expect(lines[0].startsWith(`${FILE}: `)).toBe(true)
     expect(lines[0]).toContain('nope')
   })
 
@@ -306,7 +306,7 @@ describe('item 4: other ways the YAML can fail', () => {
     const result = await load(BASE + 'person: !foo Son\n')
     expect(result.config.person).toBe('Son')
     expect(result.warnings).toHaveLength(1)
-    expectSyntaxLine(result.warnings[0]!, 4, 9)
+    expectSyntaxLine(result.warnings[0], 4, 9)
     expect(result.warnings[0]).toContain('!foo')
   })
 })
@@ -614,7 +614,7 @@ describe('item 8: other kinds of problem', () => {
     ] as const) {
       const lines = await linesOf(text)
       expect(lines).toHaveLength(1)
-      expect(lines[0]!.startsWith(`${FILE}: ${path} is empty; give it `)).toBe(true)
+      expect(lines[0].startsWith(`${FILE}: ${path} is empty; give it `)).toBe(true)
       expect(lines[0]).not.toContain('remove the line')
     }
   })
@@ -638,7 +638,7 @@ describe('item 9: parseRepoConfig, issueLines and the exports', () => {
     expect(parsed.warnings).toEqual([unknown('colour')])
   })
 
-  it("with no file name the lines start with hydraloop.yaml, as the loader's do", async () => {
+  it("with no file name the lines start with hydraloop.yaml, as the loader's do", () => {
     expect(parseError(BROKEN_TEXT).lines).toEqual(BROKEN_LINES)
   })
 

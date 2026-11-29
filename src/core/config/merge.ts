@@ -85,7 +85,7 @@ export function mergeConfig(global: GlobalConfig | null, repo: RepoConfigInput):
     if (fromGlobal.has(at)) {
       return 'global'
     }
-    return has(repo as Data, keys) ? 'repo' : 'default'
+    return has(repo, keys) ? 'repo' : 'default'
   }
 
   for (const [key, value] of Object.entries(config)) {
@@ -95,7 +95,7 @@ export function mergeConfig(global: GlobalConfig | null, repo: RepoConfigInput):
     }
     if (key === 'never' && neverSources !== undefined) {
       if (neverSources.length === 0) {
-        sources.never = has(repo as Data, ['never']) ? 'repo' : 'global'
+        sources.never = has(repo, ['never']) ? 'repo' : 'global'
       }
       neverSources.forEach((from, index) => {
         sources[formatPath(['never', index])] = from
@@ -190,5 +190,5 @@ function set(data: Data, keys: readonly string[], value: unknown): void {
     }
     at = next as Data
   }
-  at[keys[keys.length - 1] as string] = value
+  at[keys[keys.length - 1]] = value
 }

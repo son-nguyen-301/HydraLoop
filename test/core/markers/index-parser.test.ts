@@ -367,6 +367,7 @@ describe('item 9: parseMarkers never throws', () => {
   it('a debug hook that throws a value that is not an Error is caught', () => {
     for (const value of [undefined, null, 1n, Symbol('x'), Object.create(null) as object]) {
       const debug = (): void => {
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- the test throws a non-Error on purpose.
         throw value
       }
       expect(parseMarkers(`<!-- hydraloop:stop run=x -->${GOOD}`, { debug })).toEqual([GOOD_MARKER])
@@ -469,7 +470,7 @@ describe('item 9: the results', () => {
     expect(Array.isArray(decisions)).toBe(true)
     expect(Object.isFrozen(decisions)).toBe(true)
     expect(() => {
-      ;(markers[0] as Record<string, unknown>)['run'] = 'other'
+      markers[0]['run'] = 'other'
     }).toThrow(TypeError)
     expect(() => (decisions as string[]).push('D-003')).toThrow(TypeError)
     expect(markers[0]).toEqual({

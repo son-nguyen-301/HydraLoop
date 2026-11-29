@@ -403,7 +403,7 @@ function helpEntries(help: string): HelpEntry[] {
     }
     const entry = /^ {2}(\S.*?) {2,}(\S.*)$/.exec(line)
     if (entry) {
-      entries.push({ section, term: entry[1]!, description: entry[2]! })
+      entries.push({ section, term: entry[1], description: entry[2] })
     }
   }
   return entries

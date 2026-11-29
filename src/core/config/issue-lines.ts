@@ -277,7 +277,7 @@ function defOf(schema: unknown): Def | undefined {
   }
   const zod = (schema as { _zod?: { def?: unknown } })._zod
   const def = zod?.def
-  return def !== null && typeof def === 'object' ? (def as Def) : undefined
+  return def !== null && typeof def === 'object' ? def : undefined
 }
 
 const WRAPPERS = new Set([

@@ -47,7 +47,11 @@ export async function runCli(argv: string[], options: RunOptions): Promise<numbe
     program
       .exitOverride()
       // Commander's own error lines are dropped; the catch below prints one line.
-      .configureOutput({ writeOut: io.stdout, writeErr: io.stderr, outputError: () => {} })
+      .configureOutput({
+        writeOut: (text) => io.stdout(text),
+        writeErr: (text) => io.stderr(text),
+        outputError: () => {},
+      })
       .configureHelp({ showGlobalOptions: true })
       .version(version)
       .option('--json', 'print the result as one JSON line')

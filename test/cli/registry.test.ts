@@ -68,7 +68,7 @@ describe('item 1: a registered command gets its parsed options', () => {
     expect(code).toBe(0)
     expect(io.err).toBe('')
     expect(calls).toHaveLength(1)
-    const ctx = calls[0]!
+    const ctx = calls[0]
     expect(ctx.options.name).toBe('Ann')
     expect(ctx.global.json).toBe(true)
     expect(ctx.global.repo).toBe('a/b')
@@ -83,7 +83,7 @@ describe('item 1: a registered command gets its parsed options', () => {
 
     expect(code).toBe(0)
     expect(calls).toHaveLength(1)
-    expect(calls[0]!.options.limit).toBe('10')
+    expect(calls[0].options.limit).toBe('10')
   })
 
   it('does not call the handler of a command that was not named', async () => {
@@ -116,7 +116,7 @@ describe('item 2: global options before and after the command name', () => {
 
       expect(code).toBe(0)
       expect(calls).toHaveLength(1)
-      expect(calls[0]!.global).toMatchObject(want)
+      expect(calls[0].global).toMatchObject(want)
     })
   }
 
@@ -126,7 +126,7 @@ describe('item 2: global options before and after the command name', () => {
 
     expect(code).toBe(0)
     expect(calls).toHaveLength(1)
-    const global = calls[0]!.global
+    const global = calls[0].global
     expect(global.json).toBe(false)
     expect(global.verbose).toBe(false)
     expect(global.repo).toBeUndefined()
@@ -144,9 +144,9 @@ describe('item 2: global options before and after the command name', () => {
     await runCli(['version'], { registry, version: '9.9.9', io })
 
     expect(calls).toHaveLength(2)
-    expect(calls[1]!.global.json).toBe(false)
-    expect(calls[1]!.global.verbose).toBe(false)
-    expect(calls[1]!.global.repo).toBeUndefined()
+    expect(calls[1].global.json).toBe(false)
+    expect(calls[1].global.verbose).toBe(false)
+    expect(calls[1].global.repo).toBeUndefined()
   })
 })
 

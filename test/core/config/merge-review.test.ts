@@ -9,7 +9,7 @@ import type { RepoConfigInput } from '../../../src/core/config/schema.js'
 const BASE = { repo: 'son/app', owner: 'son', id: 'AP' } as const
 
 function repoInput(extra: Record<string, unknown> = {}): RepoConfigInput {
-  return { ...BASE, ...extra } as RepoConfigInput
+  return { ...BASE, ...extra }
 }
 
 describe('review round 1: a key that holds undefined has no source', () => {
@@ -71,8 +71,8 @@ describe('review round 1: the merge keeps its inputs safe when input and config 
   it("does not change the loader's config through the merged config", () => {
     const loaded = parseRepoConfig('repo: son/app\nowner: son\nid: AP\nextra:\n  a: 1\n')
     const merged = mergeConfig(null, loaded.input)
-    ;(merged.config as Record<string, { a: number }>).extra!.a = 2
-    expect((loaded.config as Record<string, { a: number }>).extra!.a).toBe(1)
-    expect((loaded.input as Record<string, { a: number }>).extra!.a).toBe(1)
+    ;(merged.config as Record<string, { a: number }>).extra.a = 2
+    expect((loaded.config as Record<string, { a: number }>).extra.a).toBe(1)
+    expect((loaded.input as Record<string, { a: number }>).extra.a).toBe(1)
   })
 })

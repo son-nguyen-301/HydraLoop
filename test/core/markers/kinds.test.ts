@@ -206,8 +206,8 @@ describe('item 3: run and at on every kind', () => {
   it.each(KINDS)('%s starts with run (run) then at (time), both required on write', (kind) => {
     const fields = markerFields(kind)
     expect(fields.length).toBeGreaterThanOrEqual(2)
-    expect(shape(fields[0] as MarkerField)).toStrictEqual(RUN)
-    expect(shape(fields[1] as MarkerField)).toStrictEqual(AT)
+    expect(shape(fields[0])).toStrictEqual(RUN)
+    expect(shape(fields[1])).toStrictEqual(AT)
   })
 
   it.each(KINDS)('%s is COMMON_MARKER_FIELDS then its own fields', (kind) => {
@@ -446,8 +446,8 @@ describe('item 7: everything is frozen', () => {
     const review = MARKER_TABLE.review
     const reviewFields = review.fields as unknown as Record<string, unknown>[]
     const round = review.fields[0] as unknown as Record<string, unknown>
-    const stageValues = (review.fields[1] as MarkerField).values as unknown as string[]
-    const claim = table.claim as Record<string, unknown>
+    const stageValues = review.fields[1].values as unknown as string[]
+    const claim = table.claim
     const claimFields = MARKER_TABLE.claim.fields as unknown as unknown[]
     const readers = MARKER_TABLE.claim.readers as unknown as string[]
     const allReview = markerFields('review') as unknown as unknown[]
@@ -463,10 +463,10 @@ describe('item 7: everything is frozen', () => {
       },
       () => common.push({ name: 'kind' }),
       () => {
-        ;(common[0] as Record<string, unknown>).requiredOnRead = false
+        common[0].requiredOnRead = false
       },
       () => {
-        ;(common[1] as Record<string, unknown>).name = 'time'
+        common[1].name = 'time'
       },
       () => {
         table.stop = { kind: 'stop' }
@@ -501,7 +501,7 @@ describe('item 7: everything is frozen', () => {
       () => allReview.push({ name: 'extra' }),
       () => allClaim.splice(0, 1),
       () => {
-        ;(allClaim[0] as Record<string, unknown>).name = 'id'
+        allClaim[0].name = 'id'
       },
     ]
 

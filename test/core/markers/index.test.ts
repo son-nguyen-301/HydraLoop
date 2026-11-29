@@ -112,7 +112,7 @@ const write = writeMarker as unknown as (kind: string, fields: unknown) => strin
 
 /** parseMarkers with a loose result type, so a test can read any key. */
 function parse(text: string): Record<string, unknown>[] {
-  return parseMarkers(text) as unknown as Record<string, unknown>[]
+  return parseMarkers(text)
 }
 
 /** The marker kind plus fields, keys in the order the parser gives them (kind, run, at, own fields). */

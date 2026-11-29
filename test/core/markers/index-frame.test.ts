@@ -18,7 +18,7 @@ function parseWithLines(text: string): { markers: Record<string, unknown>[]; lin
 
 /** parseMarkers with a loose result type. */
 function parse(text: string): Record<string, unknown>[] {
-  return parseMarkers(text) as unknown as Record<string, unknown>[]
+  return parseMarkers(text)
 }
 
 /** A claim marker whose fields part (between the kind and "-->", end spaces included) is `length` characters. */

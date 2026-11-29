@@ -27,7 +27,7 @@ const GLOBAL_TEXT = fixture('global.yaml')
 const BASE = { repo: 'son/app', owner: 'son', id: 'AP' } as const
 
 function repoInput(extra: Data = {}): RepoConfigInput {
-  return { ...BASE, ...extra } as RepoConfigInput
+  return { ...BASE, ...extra }
 }
 
 /** A repo input with no owner. Outside the contract; built with a cast (design "A missing owner"). */
@@ -95,7 +95,7 @@ const modelCase = (field: string, repoValue: unknown, globalValue: unknown): Fil
   repoValue,
   globalValue,
   repo: { models: { [field]: repoValue } },
-  global: { models: { [field]: globalValue } } as GlobalConfig,
+  global: { models: { [field]: globalValue } },
 })
 
 const FILL_CASES: readonly FillCase[] = [
@@ -710,6 +710,7 @@ describe('item 7: the source map', () => {
     const { sources } = mergeConfig(GLOBAL, REPO)
     expect(Object.getPrototypeOf(sources)).toBeNull()
     expect(sources['constructor']).toBeUndefined()
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- reads the key on purpose: sources has no prototype.
     expect(sources['toString']).toBeUndefined()
   })
 

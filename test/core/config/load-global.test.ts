@@ -511,19 +511,19 @@ describe('item 7: empty files, non-maps and YAML errors', () => {
   it('a duplicate key names its line and column', async () => {
     const lines = await linesOf('version: 1\nversion: 2\n')
     expect(lines).toHaveLength(1)
-    expectSyntaxLine(lines[0]!, LABEL, 2, 1)
+    expectSyntaxLine(lines[0], LABEL, 2, 1)
   })
 
   it('a bad indent names its line and column', async () => {
     const lines = await linesOf('person:\n    name: Son\n  github: son\n')
     expect(lines).toHaveLength(1)
-    expectSyntaxLine(lines[0]!, LABEL, 3, 1)
+    expectSyntaxLine(lines[0], LABEL, 3, 1)
   })
 
   it('a syntax error gives no schema lines', async () => {
     const lines = await linesOf('version: 0\nversion: 0\n')
     expect(lines).toHaveLength(1)
-    expectSyntaxLine(lines[0]!, LABEL, 2, 1)
+    expectSyntaxLine(lines[0], LABEL, 2, 1)
   })
 
   it('two documents give the plain line', async () => {
@@ -535,7 +535,7 @@ describe('item 7: empty files, non-maps and YAML errors', () => {
   it('an alias to a missing anchor gives one line naming the alias', async () => {
     const lines = await linesOf('person:\n  name: *nope\n')
     expect(lines).toHaveLength(1)
-    expect(lines[0]!.startsWith(`${LABEL}: `)).toBe(true)
+    expect(lines[0].startsWith(`${LABEL}: `)).toBe(true)
     expect(lines[0]).toContain('nope')
   })
 
@@ -543,7 +543,7 @@ describe('item 7: empty files, non-maps and YAML errors', () => {
     expect(parseError('- a\n').lines).toEqual(['config.yaml: must be a map of keys, not a list'])
     const lines = parseError('version: 1\nversion: 2\n').lines
     expect(lines).toHaveLength(1)
-    expectSyntaxLine(lines[0]!, 'config.yaml', 2, 1)
+    expectSyntaxLine(lines[0], 'config.yaml', 2, 1)
   })
 
   it('a bad value through the loader gives the same line as parseGlobalConfig, with the label', async () => {
@@ -631,7 +631,7 @@ describe('item 9: unknown keys warn and are kept', () => {
     const result = parseGlobalConfig('person:\n  name: !foo Son\ncolour: blue\n')
     expect(result.config.person?.name).toBe('Son')
     expect(result.warnings).toHaveLength(2)
-    expectSyntaxLine(result.warnings[0]!, 'config.yaml', 2, 9)
+    expectSyntaxLine(result.warnings[0], 'config.yaml', 2, 9)
     expect(result.warnings[0]).toContain('!foo')
     expect(result.warnings[1]).toBe(unknown('config.yaml', 'colour'))
   })
@@ -763,7 +763,7 @@ describe('item 10: the style file', () => {
     const p = await placeWith('person:\n  name: !foo Son\n  style: style.md\ncolour: blue\n')
     const result = await mustLoad(p)
     expect(result.warnings).toHaveLength(3)
-    expectSyntaxLine(result.warnings[0]!, LABEL, 2, 9)
+    expectSyntaxLine(result.warnings[0], LABEL, 2, 9)
     expect(result.warnings[1]).toBe(unknown(LABEL, 'colour'))
     expect(result.warnings[2]).toBe(notFound(LABEL, '~/.hydraloop/style.md'))
   })

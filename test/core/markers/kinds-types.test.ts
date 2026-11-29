@@ -301,7 +301,7 @@ describe('item 8: the types', () => {
     const prOf = (marker: ParsedMarker): number | undefined =>
       marker.kind === 'landed' ? marker.pr : undefined
     // @ts-expect-error a marker of any kind may have no round.
-    const anyRound = (marker: Marker): number => marker.round
+    const anyRound = (marker: Marker): number => marker.round // eslint-disable-line @typescript-eslint/no-unsafe-return -- does not compile on purpose.
     // @ts-expect-error a claim has no round.
     const claimRound = (marker: Marker<'claim'>): unknown => marker.round
 
