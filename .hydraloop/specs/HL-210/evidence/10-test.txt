@@ -1,4 +1,4 @@
-HL-210 item 10-test, run on edbcfee
+HL-210 item 10, rerun after review round 1 on 784b0e4
 $ bash -c "npm run typecheck && npx vitest run test/core/markers/index-types.test.ts"
 
 > hydraloop@0.0.0 typecheck
@@ -10,7 +10,7 @@ $ bash -c "npm run typecheck && npx vitest run test/core/markers/index-types.tes
 
  Test Files  1 passed (1)
       Tests  7 passed (7)
-   Start at  10:25:02
-   Duration  184ms (transform 50ms, setup 0ms, import 64ms, tests 7ms, environment 0ms)
+   Start at  10:34:32
+   Duration  173ms (transform 47ms, setup 0ms, import 59ms, tests 5ms, environment 0ms)
 
 exit: 0
