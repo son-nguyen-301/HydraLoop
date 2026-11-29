@@ -48,10 +48,10 @@ Planned: the GitHub REST client and its fake (E3), the queue (E4), the loop comm
 
 ## CLI and MCP server: two front doors
 
-The CLI and the MCP server are two front doors to the same core. Both call the same core functions and give the same result. Neither holds fixed-step logic of its own (P-001).
+The CLI and the MCP server are two front doors to the same core. Neither holds fixed-step logic of its own (P-001). The plan has both give the same result: the MCP server runs the CLI's own handlers (planned in E10, story 10.1).
 
 - **CLI** (`src/cli/`): the `hydraloop` command. Each command is a `Command` in a registry (`src/cli/registry.ts`). A handler returns `{ ok, text, data }`. Plain output prints `text`; `--json` prints one JSON line. An error prints one line on stderr and exits with its code (D-008, D-009). Today it has one command, `version`. [CONTRIBUTING](../CONTRIBUTING.md) says how to add one.
-- **MCP server** (`src/mcp/`, not built yet, E10): `hydraloop mcp` starts a stdio MCP server with one tool per run command. Each tool returns the same JSON as the command's `--json`. Any agent that speaks MCP gets the same tools, so the server is built once and every adapter reuses it.
+- **MCP server** (`src/mcp/`, not built yet, E10): `hydraloop mcp` starts a stdio MCP server with one tool per run command. As planned in story 10.1, each tool returns the same JSON as the command's `--json`. Any agent that speaks MCP gets the same tools, so the server is built once and every adapter reuses it.
 
 ## Adapters
 
@@ -76,7 +76,7 @@ Today this repo uses a claude-routine trigger: the scheduled task "HydraLoop tas
 
 ## State model
 
-Live state lives in GitHub. History lives in merged PRs and closed issues. The repo keeps only `DECISIONS.md`, specs and memory.
+Live state lives in GitHub. History lives in merged PRs and closed issues. Of the loop's own records, the repo keeps only `DECISIONS.md`, specs and memory. This comes from the design's owner decisions "no queue file" and "no STATUS.md", which HL-110 adds to `.hydraloop/DECISIONS.md` (planned). Until then, LOOP.md section 4 holds the first: "There is no queue file."
 
 **Live state, in GitHub.** GitHub is the only task list.
 
@@ -85,7 +85,7 @@ Live state lives in GitHub. History lives in merged PRs and closed issues. The r
 - Comments carry HTML markers such as `<!-- hydraloop:claim run=... -->`. The markers say who holds a task (the lock), which stage it reached, and what waits on the owner (D-018, D-019).
 - The `loop-go` label is the chain.
 
-There is no queue file and no status file. A file in the repo reaches the base branch only when a PR merges, so it could never be current, and each open PR would carry its own copy. The core computes the task order from GitHub each time it needs it (E4).
+There is no queue file and no status file (the same planned decisions). A file in the repo reaches the base branch only when a PR merges, so it could never be current, and each open PR would carry its own copy. The core computes the task order from GitHub each time it needs it (E4).
 
 **History, in merged PRs and closed issues.** A merged PR holds the diff, its spec folder, its proof table and its review rounds. The closed issue links to it.
 
@@ -95,7 +95,7 @@ There is no queue file and no status file. A file in the repo reaches the base b
 - Specs: `.hydraloop/specs/<ID>/`, one folder per task: the investigation, rules pack, spec, plan, test spec and evidence.
 - Memory: `.hydraloop/memory/`, one file per entry, lessons and saved answers that later runs recall.
 
-`.hydraloop/principles.md` (how code is written) and the config files sit beside them.
+These are the loop's records. The repo also holds what the owner writes for the loop to read: `.hydraloop/principles.md` (how code is written), `hydraloop.yaml` and `CLAUDE.md`.
 
 ## Config
 
