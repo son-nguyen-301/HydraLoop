@@ -1,0 +1,133 @@
+HL-104 item 3 (command): .github/workflows/ci.yml has the shape in scope; broken copies fail the same check
+date: 2026-11-29T11:29:05Z
+commit: cbbdc1348510d4e38e8faeeb3a264be097c94c64
+node: v22.23.5  npm: 10.9.9
+
+yaml: 2.9.1
+-- the file:
+    name: CI
+    
+    # Runs the four checks a HydraLoop run uses: lint, typecheck, test and build.
+    # Node 20 is the floor in package.json; Node 22 shows newer versions work too.
+    on:
+      pull_request:
+      push:
+        branches: [main]
+    
+    permissions:
+      contents: read
+    
+    jobs:
+      check:
+        name: check (node ${{ matrix.node }})
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        strategy:
+          fail-fast: false
+          matrix:
+            node: [20, 22]
+        steps:
+          - uses: actions/checkout@v4
+            with:
+              persist-credentials: false
+          - uses: actions/setup-node@v4
+            with:
+              node-version: ${{ matrix.node }}
+              cache: npm
+          - run: npm ci
+          - run: npm run lint
+          - run: npm run typecheck
+          - run: npm test
+          - run: npm run build
+-- the check on .github/workflows/ci.yml:
+$ node .hydraloop/specs/HL-104/check-ci.mjs .github/workflows/ci.yml
+ok   name is "CI" (got "CI")
+ok   a header comment comes before jobs:
+ok   the key on is read as "on", not as true
+ok   on is a map (got {"pull_request":null,"push":{"branches":["main"]}})
+ok   on has exactly pull_request and push (got ["pull_request","push"])
+ok   pull_request has no filter, so any base branch (got null)
+ok   push is exactly {branches: [main]} (got {"branches":["main"]})
+ok   permissions is exactly {contents: read} (got {"contents":"read"})
+ok   jobs has exactly one job, check (got ["check"])
+ok   job check sets no permissions of its own
+ok   runs-on is ubuntu-latest (got "ubuntu-latest")
+ok   timeout-minutes is a whole number above 0 (got 15)
+ok   the job has no continue-on-error
+ok   the job has no if:
+ok   strategy.fail-fast is false (got false)
+ok   the matrix has only the key node (got ["node"])
+ok   matrix node is [20, 22] (got [20,22])
+ok   Node 20 runs as "check (node 20)" (got "check (node 20)")
+ok   Node 22 runs as "check (node 22)" (got "check (node 22)")
+ok   there are 7 steps (got 7)
+ok   step 1 uses actions/checkout@v4 (got "actions/checkout@v4")
+ok   step 2 uses actions/setup-node@v4 (got "actions/setup-node@v4")
+ok   setup-node takes node-version from the matrix (got "${{ matrix.node }}")
+ok   setup-node has cache: npm (got "npm")
+ok   step 3 runs only "npm ci" (got "npm ci")
+ok   step 4 runs only "npm run lint" (got "npm run lint")
+ok   step 5 runs only "npm run typecheck" (got "npm run typecheck")
+ok   step 6 runs only "npm test" (got "npm test")
+ok   step 7 runs only "npm run build" (got "npm run build")
+ok   step 1 has no continue-on-error
+ok   step 1 has no if:
+ok   step 2 has no continue-on-error
+ok   step 2 has no if:
+ok   step 3 has no continue-on-error
+ok   step 3 has no if:
+ok   step 4 has no continue-on-error
+ok   step 4 has no if:
+ok   step 5 has no continue-on-error
+ok   step 5 has no if:
+ok   step 6 has no continue-on-error
+ok   step 6 has no if:
+ok   step 7 has no continue-on-error
+ok   step 7 has no if:
+ok   the file names no secrets.
+ok   the file names no pull_request_target
+all 45 checks hold
+[exit 0]
+-- broken copies:
+$ node .hydraloop/specs/HL-104/mutate-ci.mjs .github/workflows/ci.yml /tmp/hl104-proofs.6bhbJ7/broken
+control
+step-dropped
+steps-swapped
+lint-or-true
+contents-write
+extra-permission
+job-permissions
+continue-on-error
+job-continue-on-error
+step-if
+no-fail-fast
+node-20-only
+node-pinned
+no-npm-cache
+push-any-branch
+pr-main-only
+pull-request-target
+secret-env
+windows-runner
+[exit 0]
+control: exit 0
+contents-write: fails: permissions is exactly {contents: read} (got {"contents":"write"})
+continue-on-error: fails: step 4 has no continue-on-error
+extra-permission: fails: permissions is exactly {contents: read} (got {"contents":"read","pull-requests":"write"})
+job-continue-on-error: fails: the job has no continue-on-error
+job-permissions: fails: job check sets no permissions of its own
+lint-or-true: fails: step 4 runs only "npm run lint" (got "npm run lint || true")
+no-fail-fast: fails: strategy.fail-fast is false (got undefined)
+no-npm-cache: fails: setup-node has cache: npm (got undefined)
+node-20-only: fails: matrix node is [20, 22] (got [20])
+node-pinned: fails: setup-node takes node-version from the matrix (got "20.0")
+pr-main-only: fails: pull_request has no filter, so any base branch (got {"branches":["main"]})
+pull-request-target: fails: on has exactly pull_request and push (got ["pull_request","pull_request_target","push"]); the file names no pull_request_target
+push-any-branch: fails: push is exactly {branches: [main]} (got null)
+secret-env: fails: the file names no secrets.
+step-dropped: fails: there are 7 steps (got 6); step 5 runs only "npm run typecheck" (got "npm test"); step 6 runs only "npm test" (got "npm run build"); step 7 runs only "npm run build" (got undefined)
+step-if: fails: step 6 has no if:
+steps-swapped: fails: step 4 runs only "npm run lint" (got "npm test"); step 6 runs only "npm test" (got "npm run lint")
+windows-runner: fails: runs-on is ubuntu-latest (got "windows-latest")
+broken copies tried: 18
+RESULT: PASS

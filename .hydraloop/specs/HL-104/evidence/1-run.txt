@@ -1,0 +1,23 @@
+HL-104 item 1 (run): on the PR head commit, check (node 20) and check (node 22) finish with success
+date: 2026-11-29T11:29:02Z
+commit: cbbdc1348510d4e38e8faeeb3a264be097c94c64
+node: v22.23.5  npm: 10.9.9
+
+GREEN_SHA=cbbdc1348510d4e38e8faeeb3a264be097c94c64
+== GREEN_SHA cbbdc1348510d4e38e8faeeb3a264be097c94c64: want success
+$ gh api repos/son-nguyen-301/HydraLoop/commits/cbbdc1348510d4e38e8faeeb3a264be097c94c64/check-runs?per_page=100
+[exit 0]
+$ gh api repos/son-nguyen-301/HydraLoop/actions/runs?head_sha=cbbdc1348510d4e38e8faeeb3a264be097c94c64&per_page=100
+[exit 0]
+$ node .hydraloop/specs/HL-104/check-runs.mjs runs /tmp/hl104-proofs.6bhbJ7/cr.json /tmp/hl104-proofs.6bhbJ7/wr.json success
+check runs: 2 (read 2)
+  141328963762  "check (node 22)"  github-actions  completed  success  suite 125129804905  https://github.com/son-nguyen-301/HydraLoop/actions/runs/46257366660/job/141328963762
+  141328963608  "check (node 20)"  github-actions  completed  success  suite 125129804905  https://github.com/son-nguyen-301/HydraLoop/actions/runs/46257366660/job/141328963608
+workflow runs: 1 (read 1)
+  46257366660  "CI"  pull_request  completed  success  suite 125129804905  https://github.com/son-nguyen-301/HydraLoop/actions/runs/46257366660
+newest "check (node 20)": 141328963608 completed success
+JOB 141328963608
+newest "check (node 22)": 141328963762 completed success
+JOB 141328963762
+[exit 0]
+RESULT: PASS
