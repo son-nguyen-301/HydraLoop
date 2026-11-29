@@ -1,0 +1,12 @@
+$ npx vitest run test/core/config/merge.test.ts -t "item 7:" --reporter=verbose
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-206-merge-config
+
+ ✓ test/core/config/merge.test.ts > item 7: the source map > equals the exact expected map
+ ✓ test/core/config/merge.test.ts > item 7: the source map > has no prototype
+ ✓ test/core/config/merge.test.ts > item 7: the source map > an unknown repo key named constructor is a plain entry
+ ✓ test/core/config/merge.test.ts > item 7: the source map > lists no key the config does not hold
+ ✓ test/core/config/merge.test.ts > item 7: the source map > every source is repo, global or default
+
+ Test Files  1 passed (1)
+      Tests  5 passed | 79 skipped (84)
+

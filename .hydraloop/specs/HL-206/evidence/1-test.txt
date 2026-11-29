@@ -1,0 +1,26 @@
+$ npx vitest run test/core/config/merge.test.ts -t "item 1:" --reporter=verbose
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-206-merge-config
+
+ ✓ test/core/config/merge.test.ts > item 1: a repo value wins > 'person.name to person': the repo value stays, with source repo
+ ✓ test/core/config/merge.test.ts > item 1: a repo value wins > 'person.github to owner': the repo value stays, with source repo
+ ✓ test/core/config/merge.test.ts > item 1: a repo value wins > 'approvers to approvers': the repo value stays, with source repo
+ ✓ test/core/config/merge.test.ts > item 1: a repo value wins > 'notify to notify': the repo value stays, with source repo
+ ✓ test/core/config/merge.test.ts > item 1: a repo value wins > 'defaults.review_rounds to limits.revi…': the repo value stays, with source repo
+ ✓ test/core/config/merge.test.ts > item 1: a repo value wins > 'defaults.daily_limit to limits.daily': the repo value stays, with source repo
+ ✓ test/core/config/merge.test.ts > item 1: a repo value wins > 'defaults.stale_lock_minutes to limits…': the repo value stays, with source repo
+ ✓ test/core/config/merge.test.ts > item 1: a repo value wins > 'defaults.max_new_issues to limits.max…': the repo value stays, with source repo
+ ✓ test/core/config/merge.test.ts > item 1: a repo value wins > 'models.default to models.default': the repo value stays, with source repo
+ ✓ test/core/config/merge.test.ts > item 1: a repo value wins > 'models.effort to models.effort': the repo value stays, with source repo
+ ✓ test/core/config/merge.test.ts > item 1: a repo value wins > 'models.roles to models.roles': the repo value stays, with source repo
+ ✓ test/core/config/merge.test.ts > item 1: a repo value wins > 'models.advisor to models.advisor': the repo value stays, with source repo
+ ✓ test/core/config/merge.test.ts > item 1: a repo value wins > 'models.escalate to models.escalate': the repo value stays, with source repo
+ ✓ test/core/config/merge.test.ts > item 1: a repo value wins > 'models.fallback to models.fallback': the repo value stays, with source repo
+ ✓ test/core/config/merge.test.ts > item 1: a repo value wins > a repo notify block wins whole, with no global key mixed in
+ ✓ test/core/config/merge.test.ts > item 1: a repo value wins > a repo notify name wins over a global notify block
+ ✓ test/core/config/merge.test.ts > item 1: a repo value wins > a repo approvers list wins whole and is not joined
+ ✓ test/core/config/merge.test.ts > item 1: a repo value wins > a repo models.effort map wins whole, with no global key mixed in
+ ✓ test/core/config/merge.test.ts > item 1: a repo value wins > when the repo sets every fill field, nothing comes from the global file
+
+ Test Files  1 passed (1)
+      Tests  19 passed | 65 skipped (84)
+

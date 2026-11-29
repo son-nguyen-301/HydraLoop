@@ -1,0 +1,17 @@
+$ npx vitest run test/core/config/merge-loaders.test.ts -t "item 10:" --reporter=verbose
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-206-merge-config
+
+ ✓ test/core/config/merge-loaders.test.ts > item 10: parseRepoConfig returns input > input is the file as written, with no defaults
+ ✓ test/core/config/merge-loaders.test.ts > item 10: parseRepoConfig returns input > input keeps a block as written, with no defaults filled in it
+ ✓ test/core/config/merge-loaders.test.ts > item 10: parseRepoConfig returns input > input keeps an empty block as written
+ ✓ test/core/config/merge-loaders.test.ts > item 10: parseRepoConfig returns input > input keeps unknown keys, at the top level and in a block
+ ✓ test/core/config/merge-loaders.test.ts > item 10: parseRepoConfig returns input > input of the Homereel fixture deep-equals its YAML
+ ✓ test/core/config/merge-loaders.test.ts > item 10: parseRepoConfig returns input > the result holds config, input and warnings
+ ✓ test/core/config/merge-loaders.test.ts > item 10: parseRepoConfig returns input > input fits mergeConfig, and a merge with no global file gives config
+ ✓ test/core/config/merge-loaders.test.ts > item 10: loadRepoConfig returns input > input is the file as written
+ ✓ test/core/config/merge-loaders.test.ts > item 10: loadRepoConfig returns input > input of the Homereel fixture equals what parseRepoConfig gives
+ ✓ test/core/config/merge-loaders.test.ts > item 10: parseGlobalConfig does not change > still returns only config and warnings
+
+ Test Files  1 passed (1)
+      Tests  10 passed | 3 skipped (13)
+

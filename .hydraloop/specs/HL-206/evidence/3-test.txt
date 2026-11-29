@@ -1,0 +1,17 @@
+$ npx vitest run test/core/config/merge.test.ts -t "item 3:" --reporter=verbose
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-206-merge-config
+
+ ✓ test/core/config/merge.test.ts > item 3: the never lists are joined > puts the repo items first, then the global items, each in order
+ ✓ test/core/config/merge.test.ts > item 3: the never lists are joined > removes an item in both files and keeps the repo one
+ ✓ test/core/config/merge.test.ts > item 3: the never lists are joined > removes duplicates inside each file, keeping the first one
+ ✓ test/core/config/merge.test.ts > item 3: the never lists are joined > compares the exact text, with no trim and no case change
+ ✓ test/core/config/merge.test.ts > item 3: the never lists are joined > a repo never: [] still gets the global items
+ ✓ test/core/config/merge.test.ts > item 3: the never lists are joined > a repo with no never key gets the global items
+ ✓ test/core/config/merge.test.ts > item 3: the never lists are joined > a repo list with no global never stays as it is
+ ✓ test/core/config/merge.test.ts > item 3: the never lists are joined > an empty merged list has one entry, never: repo
+ ✓ test/core/config/merge.test.ts > item 3: the never lists are joined > an empty repo list with a null global file has one entry, never: repo
+ ✓ test/core/config/merge.test.ts > item 3: the never lists are joined > no never key when neither file has one
+
+ Test Files  1 passed (1)
+      Tests  10 passed | 74 skipped (84)
+

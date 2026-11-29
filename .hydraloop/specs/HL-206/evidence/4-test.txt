@@ -1,0 +1,13 @@
+$ npx vitest run test/core/config/merge.test.ts -t "item 4:" --reporter=verbose
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-206-merge-config
+
+ ✓ test/core/config/merge.test.ts > item 4: defaults > a value neither file sets comes from the schema, with source default
+ ✓ test/core/config/merge.test.ts > item 4: defaults > a block can mix repo, global and default values
+ ✓ test/core/config/merge.test.ts > item 4: defaults > a global key that holds undefined fills nothing
+ ✓ test/core/config/merge.test.ts > item 4: defaults > mergeConfig(null, repo) gives the parsed repo config, with sources repo or default
+ ✓ test/core/config/merge.test.ts > item 4: defaults > mergeConfig(null, input) of the Homereel file equals its parsed config
+ ✓ test/core/config/merge.test.ts > item 4: defaults > an empty global file gives the same result as no global file
+
+ Test Files  1 passed (1)
+      Tests  6 passed | 78 skipped (84)
+
