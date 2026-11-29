@@ -127,7 +127,7 @@ The evidence of this run is not committed.
 
 ## Bad cases
 
-Items 2, 3 and 4 fail now for a missing file or link, which does not show that each check catches a bad doc, and items 5 and 6 pass. `selftest.sh` does that. It writes a good doc that meets items 2 and 3, a README with the planned link line and its diff, and good path lists, then one copy per fault. All inputs live in a `mktemp -d` folder, removed on exit; nothing is written in the worktree. It ran on 2026-11-29 from `/` in 8 s and exited 0. It ran a second time right after a full `proofs.sh` run, with `evidence/` there, and again exited 0. All 48 cases came out as wanted:
+Items 2, 3 and 4 fail now for a missing file or link, which does not show that each check catches a bad doc, and items 5 and 6 pass. `selftest.sh` does that. It writes a good doc that meets items 2 and 3, a README on the base with the planned link line and its diff, and good path lists, then one copy per fault. All inputs live in a `mktemp -d` folder, removed on exit; nothing is written in the worktree. It ran on 2026-11-29 from `/` in 8 s and exited 0. It ran a second time right after a full `proofs.sh` run, with `evidence/` there, and again exited 0. All 48 cases came out as wanted:
 
 | Case | Item | Input | Result |
 | --- | --- | --- | --- |
@@ -160,7 +160,7 @@ Items 2, 3 and 4 fail now for a missing file or link, which does not show that e
 | emoji-rocket | 3 | U+1F680 after a sentence. | FAIL - line 11 col 109: emoji U+1F680 |
 | emoji-check | 3 | U+2705 in a heading. | FAIL - line 28 col 16: emoji U+2705 |
 | emoji-variation | 3 | U+2764 U+FE0F in a heading. | FAIL - emoji U+2764 (and 1 more, the U+FE0F) |
-| readme-good | 4 | README at HEAD plus the plan's link line, and its diff. | PASS |
+| readme-good | 4 | README on the base (`origin/main`) plus the plan's link line, and its diff. | PASS |
 | readme-two-lines | 4 | The link line and the line "- More.". | FAIL - README.md diff adds a line other than the one link line: "- More." |
 | readme-link-blank | 4 | The link line and one blank line. | PASS |
 | readme-link-two-blanks | 4 | The link line and two blank lines. | FAIL - README.md diff adds 2 blank lines; at most 1 is allowed |
@@ -199,4 +199,8 @@ Son approved the test spec as is in PR #414 (option a), after round 2 of the sha
 | --- | --- |
 | `.hydraloop/specs/HL-109/proofs.sh` | `04acc6b118fb52cb9b323ff858ec26290f245145` |
 | `.hydraloop/specs/HL-109/check-doc.mjs` | `7c99e13540697bf32edfb90e596ebb112d8f1c4a` |
-| `.hydraloop/specs/HL-109/selftest.sh` | `4a63c167363d5b258efcedc40fd94e26c9c1442e` |
+| `.hydraloop/specs/HL-109/selftest.sh` | `54d64136b9289004c329bfb0773d53c55b8e4110` (was `4a63c167363d5b258efcedc40fd94e26c9c1442e`, see below) |
+
+### Change after approval
+
+After the build, `selftest.sh` gave 46 of 48 OK: `readme-no-link` and `readme-wrong-link` came out WRONG. Line 139 built the README cases from `HEAD:README.md`, which held no link before the build and holds it after, so those two inputs still had a valid link. The fix reads the base README instead, `origin/${BASE:-main}:README.md`, the same base `proofs.sh` uses. The line 137 comment now says "README on the base". The code reviewer checked the cause and gave its OK in review round 1 of PR #414. No case is weaker: every input change and expected text is the same. After the fix, on 2026-11-29 from `/`, with the doc and README built and `evidence/` there, `selftest.sh` gave 48 of 48 OK and exited 0.
