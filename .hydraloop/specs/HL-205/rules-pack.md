@@ -25,7 +25,7 @@ A PR must never break these. A run that breaks one fixes it in the same PR, what
 
 - `CLAUDE.md` "Build and test": `npm ci`, then `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`, plus `cd planning && npm run check`. `npm run lint` does not exist yet (HL-103 is open), so it is "not added yet" (LOOP.md section 10).
 - `CONTRIBUTING.md` and `docs/architecture.md` do not exist yet (HL-108, HL-109).
-- Hard rule 4 for this task: tests never read the real home folder. Every test sets the home folder through `HYDRALOOP_HOME` or the `home` option, and points `person.style` inside a temp folder.
+- Hard rule 4 for this task: tests never read the real home folder. Every test sets the home folder through `HYDRALOOP_HOME` or the `home` option, and sets `userHome` too, both inside a temp folder, so `~` paths never reach the real home folder. `person.style` points inside the temp folder.
 
 ## 3. Principles (.hydraloop/principles.md)
 
