@@ -172,3 +172,19 @@ test/core/markers/index-exports.test.ts(12,17): error TS2551: Property 'splitMar
 `npx vitest run` (all files): `Test Files  9 failed | 25 passed (34)`, `Tests  1264 passed (1264)`. The earlier tests still pass.
 
 The tester also ran the tests against a throwaway build of the design, kept outside the repo and not committed: all 1052 passed and `npm run typecheck` was clean. Each of 16 one-line breaks of that build (no 1024 cap, no `<!--` stop in the frame, no `>` escape, no length check, the hook not caught, the marker or `decisions` not frozen, no real-time check, leading zeros taken, a repeated key taken, no drop line, the `kind` key refused, a null-prototype object refused, a kind of any length, lower-case `\u` hex only, a value read twice) failed at least one test.
+
+## Approved test files
+
+Approved by run 20261129-0958-a566. Small depth: the code reviewer checks the test spec (LOOP.md section 8). The hashes are `git hash-object` at approval.
+
+| File | Hash |
+| --- | --- |
+| `test/core/markers/index-exports.test.ts` | `575530e72c06beddb083031c1260c30272b773ff` |
+| `test/core/markers/index-fields.test.ts` | `fb00cf7b36fff94d0e83c90ab6cb1388adbe0138` |
+| `test/core/markers/index-frame.test.ts` | `4d80a1a6c20c17f59c00840f85c43ad882cf6cbf` |
+| `test/core/markers/index-parser.test.ts` | `4f485f46f388518f235cfbf4292095e5d533dddf` |
+| `test/core/markers/index-quoting.test.ts` | `72ee928103d60ad63e7041388b0f8ab668285e04` |
+| `test/core/markers/index-types.test.ts` | `b7b7f7ca0c08fd0a3dcc869fd98b87dc47ba2377` |
+| `test/core/markers/index-values.test.ts` | `876001fa46eb5eca1f930f063d9b79c5527bb227` |
+| `test/core/markers/index-writer.test.ts` | `d5fac9969ed7632ca9944d070c389c0420660e96` |
+| `test/core/markers/index.test.ts` | `1b4d1189c9a1ae7d9f44819691eb2c4e4c38e7d2` |
