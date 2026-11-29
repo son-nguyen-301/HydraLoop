@@ -142,7 +142,9 @@ fi
 # hand; this only reads it.
 if wanted 1; then
   if [ ! -f "$READER" ]; then
-    echo "item 1 (reader): SKIP - a fresh agent follows README alone; save its report to $READER"
+    # A skip is not a pass: item 1 is not proven until the reader has run.
+    echo "item 1 (reader): SKIP - a fresh agent follows README alone; save its report to $READER. Item 1 is not proven without it, so the script exits 1"
+    FAILED=1
   else
     rc="$(sed -n 's/^commit: \([0-9a-f]\{40\}\)$/\1/p' "$READER" | head -1)"
     rr=""

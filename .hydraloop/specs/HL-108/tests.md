@@ -11,7 +11,7 @@ git fetch origin
 bash .hydraloop/specs/HL-108/proofs.sh
 ~~~
 
-It prints `item <n>: PASS`, `FAIL - <reason>` or `SKIP - <reason>` for each item, an `item 1 (reader):` line, then a `docs:` line and a `tree:` line. It saves each item's full output to `evidence/<n>-<proof>.txt` (`1-run.txt`, `2-command.txt`, `3-command.txt`, `4-command.txt`, `5-run.txt`, `6-command.txt`, `7-command.txt`). It exits 0 only when every item that ran passed and both end lines pass. `ONLY="2 3 4"` runs those items and skips the rest. `BASE=<branch>` sets another base (default `main`).
+It prints `item <n>: PASS`, `FAIL - <reason>` or `SKIP - <reason>` for each item, an `item 1 (reader):` line, then a `docs:` line and a `tree:` line. It saves each item's full output to `evidence/<n>-<proof>.txt` (`1-run.txt`, `2-command.txt`, `3-command.txt`, `4-command.txt`, `5-run.txt`, `6-command.txt`, `7-command.txt`). It exits 0 only when every item that ran passed, the reader report is there and passes (when item 1 runs), and both end lines pass. A reader SKIP makes it exit 1: item 1 is not proven without the reader. `ONLY="2 3 4"` runs those items and skips the rest. `BASE=<branch>` sets another base (default `main`).
 
 The proofs read `README.md`, `CONTRIBUTING.md` and `package.json` as committed at HEAD. The `docs:` line fails when either doc has a change that is not in HEAD, since the proofs did not see it. The script puts HEAD in a bare repo in a temp folder, as its `main` branch, so every clone checks out exactly HEAD.
 
@@ -41,6 +41,16 @@ CONTRIBUTING, `## Add a command`:
 - An `sh` block runs in the repo root, all its lines in one bash. An `sh` block with a `text` block after it holds one command, and its stdout must match.
 - The steps create at least one new file under `src/` and one new `test/**/*.test.ts` file.
 - One `sh` step runs the new command as `node dist/cli/main.js <name>`. That is how the script knows the command's name. So a step before it builds (`npm run build`).
+
+## The reader run (item 1)
+
+The run starts a fresh agent with the Agent tool. It has read nothing in the repo. Its setup and brief:
+
+- It works in an empty temp folder, never in the worktree.
+- It follows README.md alone, step by step, as written. The one change: the `git clone` line clones the task branch, `git clone -b hl/108-readme-contributing https://github.com/son-nguyen-301/HydraLoop.git`, since main does not have this README yet. It reads README.md from that clone, not from GitHub or the worktree.
+- It reads no other file in the repo and gets no other help. If a step is unclear or fails, it notes it and goes on where it can.
+- Its report holds the commands it ran with their exit codes, then a line `commit: <git rev-parse HEAD of its clone>`, then `STEPS NOT FOLLOWED: none`, or that line followed by one line per step it could not follow and why.
+- The run saves the report as `evidence/1-run-reader.txt`, pushes the branch first so the clone has the commit, and runs the reader again after any later README change.
 
 ## Items
 
