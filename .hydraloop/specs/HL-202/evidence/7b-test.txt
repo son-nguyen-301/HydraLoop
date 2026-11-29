@@ -1,0 +1,24 @@
+$ npx vitest run test/core/config/load-repo.test.ts -t 'item 7b:' --reporter=verbose   (at 79531ff)
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-202-load-repo-config
+
+ ✓ test/core/config/load-repo.test.ts > item 7b: empty unions, odd values and odd keys > notify: with no value 15ms
+ ✓ test/core/config/load-repo.test.ts > item 7b: empty unions, odd values and odd keys > run.timeout: with no value 4ms
+ ✓ test/core/config/load-repo.test.ts > item 7b: empty unions, odd values and odd keys > run: { start: x, timeout: } in flow form 3ms
+ ✓ test/core/config/load-repo.test.ts > item 7b: empty unions, odd values and odd keys > runbook: true 3ms
+ ✓ test/core/config/load-repo.test.ts > item 7b: empty unions, odd values and odd keys > limits.daily: .inf 3ms
+ ✓ test/core/config/load-repo.test.ts > item 7b: empty unions, odd values and odd keys > limits.daily: -.inf 2ms
+ ✓ test/core/config/load-repo.test.ts > item 7b: empty unions, odd values and odd keys > limits.daily: .nan 2ms
+ ✓ test/core/config/load-repo.test.ts > item 7b: empty unions, odd values and odd keys > a blank key in models.effort 3ms
+ ✓ test/core/config/load-repo.test.ts > item 7b: empty unions, odd values and odd keys > a key with a dot and a space in models.effort 3ms
+ ✓ test/core/config/load-repo.test.ts > item 7b: empty unions, odd values and odd keys > a list index inside a block 3ms
+ ✓ test/core/config/load-repo.test.ts > item 7b: empty unions, odd values and odd keys > an unknown top-level key "a.b" warns with the key in brackets 2ms
+ ✓ test/core/config/load-repo.test.ts > item 7b: empty unions, odd values and odd keys > an unknown key with a space or a line break warns on one line 3ms
+ ✓ test/core/config/load-repo.test.ts > item 7b: empty unions, odd values and odd keys > an unknown key that is a plain word has no brackets 2ms
+ ✓ test/core/config/load-repo.test.ts > item 7b: empty unions, odd values and odd keys > a list used as a key writes nothing on stderr and warns as a text key 4ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed | 87 skipped (101)
+   Start at  04:30:10
+   Duration  291ms (transform 73ms, setup 0ms, import 141ms, tests 53ms, environment 0ms)
+
