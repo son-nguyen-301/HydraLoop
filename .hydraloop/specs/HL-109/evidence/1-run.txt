@@ -1,0 +1,51 @@
+HL-109 item 1 (run): a fresh reviewer agent checks each part of docs/architecture.md against the plan's copy of the design and the code, and lists every rule with its backing.
+date: 2026-11-29
+run: 20261129-1341-58f0
+
+History. Ten fresh agents ran this brief (tests.md, "Item 1: the reviewer run"), one after each doc change:
+
+- Run A at 938f15e: parts match. Three lines backed only by the plan ("both give the same result",
+  "keeps only DECISIONS.md, specs and memory", "no status file"). Fixed in f19647a: each says planned.
+- Run B at f19647a: principles.md line wrong (runs add derived principles); "keeps only" and
+  "no status file" still read as in force. Fixed in 0ca58d4. Run B also noted that HL-1302 and HL-1407
+  plan code in src/core/ that starts an agent or calls the Claude API: opened as HL-2007 (#416).
+- Run C at 0ca58d4: none, none. Then review round 1 asked for four doc wording fixes (104dce5).
+- Run D at 104dce5: the split listed six thinking steps where the sources say build, triage and
+  review; the planned core list missed the logger, never-rules, task IDs and push rules; "CLAUDE.md,
+  which the owner writes" had no backing. Fixed in 2ae0e8b, with a line saying a planned line is not
+  a rule in force.
+- Run E at 2ae0e8b: "The core does not know which agent runs it" is contradicted by the plan
+  (HL-1303, HL-1402); adapter thinness cited hard rule 3, not P-001; the derived-principle clause
+  had no backing. Fixed in 15a0be8.
+- Run F at 15a0be8: the new line "It names an agent only as a value from config" is contradicted by
+  src/core/env.ts (CLAUDE_CODE_REMOTE, D-017). Dropped in 1c37161, and the ROUTINE.md line reworded.
+- Run G at 1c37161: none, none. Then review round 2 asked for four small wording fixes (ba0b802).
+- Run H at ba0b802: "The core holds no agent-specific code (hard rule 3)" is contradicted by
+  src/core/env.ts (CLAUDE_CODE_REMOTE, D-017); hard rule 3 says only "never depends on an agent".
+  Cut in 54b32a7, and the adapters line now uses hard rule 3's words.
+- Run I at 54b32a7: none, none. Then review round 3 asked for two tense fixes (ad10027):
+  "will be a core command" and "When the queue lands (E4), the core computes ...".
+- Run J at ad10027: the report below.
+
+Report of run J, condensed. The agent read docs/architecture.md at HEAD and the code, and edited
+nothing.
+
+Parts: the split, core, CLI, MCP server, adapters, triggers, state model, config, README and
+CONTRIBUTING, and "Who may merge" all match. Core: hard rule 3 word for word; errors.ts, env.ts,
+config/ and markers/ as listed; the logger (HL-107) and the rest marked planned. CLI: registry.ts,
+output.ts, commands.ts (only version). MCP and adapters: stubs, not built yet. Triggers: schema.ts
+TRIGGERS, stories 10.5, 13.5, 13.6, LOOP.md sections 17 and 19, D-001, ROUTINE.md. State model: E03,
+E04, LOOP.md section 4, story 4.4, HL-110 (planned), D-018, D-019, E06, E08, LOOP.md section 14.
+Config: D-017, config/index.ts, stories 2.1 and 2.2, D-013 to D-016.
+
+Rules and backing: 22 listed, each backed by hard rule 2, 3 or 8, D-001, D-002, D-003, D-008, D-009,
+D-017, P-001, LOOP.md sections 1, 4, 9, 14, 15, 17, 19, 21, the DECISIONS.md header or the code, or
+marked planned (story 10.1, HL-110).
+
+Notes, not counted: the spec folder list leaves out design.md and ui.md, which only some tasks have;
+the planned core list gives examples, not every item; the on-purpose stop list is not every
+no-merge ending.
+
+commit: ad10027148710fa2af0ab54b59c496407bfd7249
+PARTS NOT MATCHING: none
+RULES WITHOUT BACKING: none
