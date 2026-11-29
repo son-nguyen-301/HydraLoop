@@ -108,3 +108,12 @@ describe("issueLines: list paths", () => {
     ]);
   });
 });
+
+describe("issueLines: whole numbers past the safe range", () => {
+  const schema = z.object({ n: z.number().int().optional() });
+
+  it("names zod's own bound in plain words", () => {
+    expect(lines(schema, { n: 1e30 })).toEqual(["a.yaml: n must be 9007199254740991 or less"]);
+    expect(lines(schema, { n: -1e30 })).toEqual(["a.yaml: n must be -9007199254740991 or more"]);
+  });
+});

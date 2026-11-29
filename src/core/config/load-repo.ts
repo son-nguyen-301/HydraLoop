@@ -13,7 +13,7 @@ export const REPO_CONFIG_FILE = "hydraloop.yaml";
 export interface LoadedRepoConfig {
   /** Parsed, with the defaults filled and unknown keys kept (D-012). */
   config: RepoConfig;
-  /** One plain line each, in file order. */
+  /** One plain line each: YAML warnings (an unknown tag) first, then unknown keys in file order. */
   warnings: string[];
   /** The absolute path that was read. */
   path: string;

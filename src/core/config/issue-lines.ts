@@ -203,14 +203,14 @@ function phraseFor(issue: Issue, value: unknown): string | undefined {
     case "invalid_format":
       return issue.message;
     case "too_small":
-      if (issue.origin === "number" || issue.origin === "bigint") {
+      if (isNumberOrigin(issue.origin)) {
         return issue.inclusive === false
           ? `must be more than ${String(issue.minimum)}`
           : `must be ${String(issue.minimum)} or more`;
       }
       return undefined;
     case "too_big":
-      if (issue.origin === "number" || issue.origin === "bigint") {
+      if (isNumberOrigin(issue.origin)) {
         return issue.inclusive === false
           ? `must be less than ${String(issue.maximum)}`
           : `must be ${String(issue.maximum)} or less`;
@@ -225,6 +225,11 @@ function phraseFor(issue: Issue, value: unknown): string | undefined {
     default:
       return undefined;
   }
+}
+
+/** A bound on a number. "int" is zod's own safe-integer bound on a whole number. */
+function isNumberOrigin(origin: string): boolean {
+  return origin === "number" || origin === "int" || origin === "bigint";
 }
 
 function join(where: string, phrase: string): string {
