@@ -21,11 +21,11 @@ HydraLoop is early. The package, the CLI shell, the config loader and the marker
 
 HydraLoop is not on npm yet. Until it is, build it from source.
 
-You need git, npm, and Node 20.19 or newer. The tests need 20.19 (Vitest 4.1).
+You need git, npm, and Node 20.19 or newer. Nothing older works: the tests use Vitest 4.1, which needs 20.19.
 
 ## Build and test
 
-Clone the repo, install, then run the four checks. These are the same checks CI runs on every PR.
+Clone the repo, install with `npm ci`, then run the four checks: lint, typecheck, test and build. These are the same checks CI runs on every PR.
 
 ```sh
 git clone https://github.com/son-nguyen-301/HydraLoop.git
