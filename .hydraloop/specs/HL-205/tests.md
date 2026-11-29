@@ -107,3 +107,14 @@ To check that the tests agree with each other and with the design, I ran them ag
 - `GLOBAL_AGENT_KEYS` is named in "The data" but not in the Parts table or item 12, so no test imports it.
 - The order of `GLOBAL_CONFIG_KEYS` and of each `GLOBAL_BLOCK_KEYS` list is not fixed by the design, so the tests compare them sorted.
 - A home path that is a file gives `ENOTDIR` and throws, as design.md "Missing file" says. This is one more case than spec item 5 names.
+
+## Approved test files
+
+Approved by the test spec reviewer in round 2 (run 20261129-0517-fc97). Round 1 asked for six more string cases; round 2 approved. A spaces-at-the-ends case is tested only where the kind rejects it, as stated above.
+
+| File | git hash-object |
+| --- | --- |
+| `test/fixtures/config/global.yaml` | `4af039f079906b479eb61cbdb4b460f408d5cda8` |
+| `test/core/config/global-schema.test.ts` | `e62ae4020bc7aedab541f4fca77766627adf2704` |
+| `test/core/config/load-global.test.ts` | `8dcf9927aa4698a8fc7e3d526e83ecc7cc17350a` |
+| `test/core/config/global-exports.test.ts` | `295260824981233dd313942f5621ee5d9d22005a` |
