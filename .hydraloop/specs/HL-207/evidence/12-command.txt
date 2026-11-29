@@ -1,0 +1,45 @@
+# npm run lint is not added yet (HL-103 is open): "Missing script" is expected (LOOP.md section 10).
+
+$ npm run lint
+npm error Missing script: "lint"
+npm error
+npm error Did you mean this?
+npm error   npm link # Symlink a package folder
+npm error
+npm error To see a list of scripts, run:
+npm error   npm run
+exit: 1
+
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+exit: 0
+
+$ npm test
+
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-207-cloud-run
+
+
+ Test Files  22 passed (22)
+      Tests  968 passed (968)
+
+exit: 0
+
+$ npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p .
+
+exit: 0
+
+$ cd planning && npm run check
+
+> check
+> node scripts/sync.mjs --check
+
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+exit: 0
+
