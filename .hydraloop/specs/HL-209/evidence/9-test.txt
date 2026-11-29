@@ -1,0 +1,4 @@
+ ✓ test/core/markers/kinds.test.ts > item 9: core exports > src/core/index.ts gives the same objects as kinds.ts 2ms
+ ✓ test/core/markers/kinds.test.ts > item 9: core exports > the index exports work as the module ones do 0ms
+ Test Files  1 passed | 1 skipped (2)
+      Tests  2 passed | 279 skipped (281)

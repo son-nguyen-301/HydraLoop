@@ -1,0 +1,32 @@
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > MARKER_KINDS, COMMON_MARKER_FIELDS and MARKER_TABLE are frozen 1ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > claim: the row, its lists, its fields and their values are frozen 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > investigated: the row, its lists, its fields and their values are frozen 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > design-approved: the row, its lists, its fields and their values are frozen 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > spec-approved: the row, its lists, its fields and their values are frozen 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > plan-approved: the row, its lists, its fields and their values are frozen 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > tests-approved: the row, its lists, its fields and their values are frozen 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > built: the row, its lists, its fields and their values are frozen 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > proved: the row, its lists, its fields and their values are frozen 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > review: the row, its lists, its fields and their values are frozen 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > fixed: the row, its lists, its fields and their values are frozen 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > needs-ask: the row, its lists, its fields and their values are frozen 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > parked: the row, its lists, its fields and their values are frozen 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > landed: the row, its lists, its fields and their values are frozen 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > verify-failed: the row, its lists, its fields and their values are frozen 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > claim: markerFields gives the same frozen list on each call 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > investigated: markerFields gives the same frozen list on each call 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > design-approved: markerFields gives the same frozen list on each call 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > spec-approved: markerFields gives the same frozen list on each call 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > plan-approved: markerFields gives the same frozen list on each call 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > tests-approved: markerFields gives the same frozen list on each call 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > built: markerFields gives the same frozen list on each call 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > proved: markerFields gives the same frozen list on each call 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > review: markerFields gives the same frozen list on each call 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > fixed: markerFields gives the same frozen list on each call 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > needs-ask: markerFields gives the same frozen list on each call 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > parked: markerFields gives the same frozen list on each call 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > landed: markerFields gives the same frozen list on each call 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > verify-failed: markerFields gives the same frozen list on each call 0ms
+ ✓ test/core/markers/kinds.test.ts > item 7: everything is frozen > a write throws TypeError and changes nothing 2ms
+ Test Files  1 passed | 1 skipped (2)
+      Tests  30 passed | 251 skipped (281)

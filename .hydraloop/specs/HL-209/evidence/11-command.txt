@@ -1,0 +1,32 @@
+$ npm run lint
+not added yet (no lint script in package.json; HL-103)
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+exit 0
+$ npm test
+
+ Test Files  24 passed (24)
+      Tests  1249 passed (1249)
+   Start at  09:49:13
+   Duration  2.13s (transform 674ms, setup 0ms, import 2.49s, tests 1.35s, environment 2ms)
+
+exit 0
+$ npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p .
+
+exit 0
+$ cd planning && npm run check
+
+> check
+> node scripts/sync.mjs --check
+
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+exit 0
+$ node dist/cli/main.js --version
+0.0.0
+exit 0

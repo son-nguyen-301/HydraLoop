@@ -1,0 +1,31 @@
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > claim has the fields of the issue 2ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > investigated has the fields of the issue 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > design-approved has the fields of the issue 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > spec-approved has the fields of the issue 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > plan-approved has the fields of the issue 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > tests-approved has the fields of the issue 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > built has the fields of the issue 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > proved has the fields of the issue 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > review has the fields of the issue 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > fixed has the fields of the issue 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > needs-ask has the fields of the issue 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > parked has the fields of the issue 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > landed has the fields of the issue 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > verify-failed has the fields of the issue 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > review has round (count) and an optional stage of design, spec, plan or tests 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > fixed has round (count) 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > needs-ask has who (owner or approver) and an optional for (question or merge) 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > parked has approver (login) 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > landed has pr (count) and optional decisions (decisions) 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > claim has an empty own-field list, not a missing one 1ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > investigated has an empty own-field list, not a missing one 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > design-approved has an empty own-field list, not a missing one 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > spec-approved has an empty own-field list, not a missing one 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > plan-approved has an empty own-field list, not a missing one 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > tests-approved has an empty own-field list, not a missing one 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > built has an empty own-field list, not a missing one 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > proved has an empty own-field list, not a missing one 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > verify-failed has an empty own-field list, not a missing one 0ms
+ ✓ test/core/markers/kinds.test.ts > item 4: the own fields of each kind > only decisions, stage and for are optional on write 0ms
+ Test Files  1 passed | 1 skipped (2)
+      Tests  29 passed | 252 skipped (281)

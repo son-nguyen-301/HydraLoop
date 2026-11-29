@@ -1,0 +1,6 @@
+
+> hydraloop@0.0.0 build
+> tsc -p .
+
+row doc comments: 14 with both, 14 with either
+exit 0
