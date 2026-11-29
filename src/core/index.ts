@@ -15,4 +15,5 @@ export {
 export * from "./config/load-global.js";
 export * from "./config/merge.js";
 export * from "./env.js";
+export * from "./markers/kinds.js";
 export * from "./config/index.js";
