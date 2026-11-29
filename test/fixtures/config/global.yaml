@@ -1,0 +1,42 @@
+# The stand-in for the design's global example (~/.hydraloop/config.yaml).
+# Built from the keys in .hydraloop/specs/HL-205/design.md, "The data".
+# Every key is known, so it parses with no warnings.
+version: 1
+
+person:
+  name: Son
+  github: son-nguyen-301
+  style: ~/.hydraloop/style.md
+  timezone: Europe/Berlin
+
+approvers:
+  - son-nguyen-301
+
+notify:
+  channel: ntfy
+  server: https://ntfy.sh
+  topic: hydraloop-son
+
+github:
+  transport: rest
+
+defaults:
+  review_rounds: 3
+  daily_limit: 30
+  stale_lock_minutes: 90
+  max_new_issues: 3
+
+agents:
+  claude-code:
+    command: claude -p
+
+models:
+  default: claude-code/sonnet
+  effort:
+    small: low
+  roles:
+    reviewer: claude-code/opus
+
+never:
+  - push to the default branch
+  - publish to npm
