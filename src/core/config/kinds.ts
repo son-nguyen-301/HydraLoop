@@ -30,7 +30,8 @@ export const commands = z.array(command);
 export const login = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/, "must be a GitHub login");
 
 /**
- * A time zone that Intl takes, such as UTC or Europe/Berlin, kept as written.
+ * A named time zone that Intl takes, such as UTC or Europe/Berlin, kept as written.
+ * An offset such as +05:00 is rejected on purpose: Node versions differ on it.
  * The refine passes any value that is not a line, so one bad value gives one line.
  */
 export const timeZone = line.refine((value) => !LINE.test(value) || isTimeZone(value), {
@@ -39,6 +40,9 @@ export const timeZone = line.refine((value) => !LINE.test(value) || isTimeZone(v
 });
 
 function isTimeZone(value: string): boolean {
+  if (/^[+-]/.test(value)) {
+    return false;
+  }
   try {
     new Intl.DateTimeFormat("en-US", { timeZone: value });
     return true;

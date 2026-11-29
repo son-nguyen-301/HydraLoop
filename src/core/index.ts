@@ -3,5 +3,13 @@ export * from "./errors.js";
 export * from "./config/schema.js";
 export { ConfigError, issueLines } from "./config/issue-lines.js";
 export * from "./config/load-repo.js";
-export * from "./config/global-schema.js";
+export {
+  GLOBAL_AGENT_KEYS,
+  GLOBAL_BLOCK_KEYS,
+  GLOBAL_CONFIG_KEYS,
+  globalConfigSchema,
+  type GlobalBlockName,
+  type GlobalConfig,
+  type GlobalConfigInput,
+} from "./config/global-schema.js";
 export * from "./config/load-global.js";

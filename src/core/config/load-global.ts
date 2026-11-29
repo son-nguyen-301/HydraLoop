@@ -37,7 +37,7 @@ export interface LoadedGlobalConfig {
 }
 
 export interface LoadGlobalOptions {
-  /** The HydraLoop home folder. Wins over the env. */
+  /** The HydraLoop home folder. Wins over the env, unless it is blank. */
   home?: string;
   /** Default: process.env. */
   env?: Env;
@@ -45,10 +45,10 @@ export interface LoadGlobalOptions {
   userHome?: string;
 }
 
-/** The HydraLoop home folder: HYDRALOOP_HOME when set and not blank, else ~/.hydraloop. */
+/** The HydraLoop home folder: HYDRALOOP_HOME (trimmed) when set and not blank, else ~/.hydraloop. */
 export function hydraloopHome(env: Env = process.env, userHome: string = os.homedir()): string {
-  const value = env.HYDRALOOP_HOME;
-  if (value !== undefined && value.trim() !== "") {
+  const value = env.HYDRALOOP_HOME?.trim();
+  if (value !== undefined && value !== "") {
     return path.resolve(value);
   }
   return path.join(path.resolve(userHome), ".hydraloop");
@@ -59,9 +59,10 @@ export async function loadGlobalConfig(
   options: LoadGlobalOptions = {},
 ): Promise<LoadedGlobalConfig | null> {
   const userHome = path.resolve(options.userHome ?? os.homedir());
+  // A blank home falls back, like a blank HYDRALOOP_HOME.
   const home =
-    options.home !== undefined
-      ? path.resolve(options.home)
+    options.home !== undefined && options.home.trim() !== ""
+      ? path.resolve(options.home.trim())
       : hydraloopHome(options.env ?? process.env, userHome);
   const file = path.join(home, GLOBAL_CONFIG_FILE);
   const label = shownPath(file, userHome);
