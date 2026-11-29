@@ -1,0 +1,16 @@
+HL-103 item 5: Prettier and ESLint skip the listed paths; npm run format changes no file
+date: 2026-11-29T10:54:23Z
+commit: 72f6abe1972f93175a8f351bf01c7f1d306506d5
+node: v22.23.5  npm: 10.9.9
+
+node_modules/.bin/prettier not found; npx not run
+node_modules/eslint not found; ESLint API not run
+$ npm run format
+npm error Missing script: "format"
+npm error
+npm error To see a list of scripts, run:
+npm error   npm run
+npm error A complete log of this run can be found in: /root/.npm/_logs/2026-11-29T10_54_23_290Z-debug-0.log
+[exit 1]
+npm run format changed no file
+RESULT: FAIL - prettier is not installed; eslint is not installed; npm run format exited non-zero

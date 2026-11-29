@@ -1,0 +1,15 @@
+HL-103 item 8: git diff --name-only origin/main...HEAD touches no planning/, .github/, .hydraloop/ (outside specs/HL-103/) or hydraloop.yaml
+date: 2026-11-29T10:54:39Z
+commit: 72f6abe1972f93175a8f351bf01c7f1d306506d5
+node: v22.23.5  npm: 10.9.9
+
+$ git diff --name-only origin/main...HEAD
+.hydraloop/specs/HL-103/decisions.md
+.hydraloop/specs/HL-103/investigation.md
+.hydraloop/specs/HL-103/plan.md
+.hydraloop/specs/HL-103/rules-pack.md
+.hydraloop/specs/HL-103/spec.md
+[exit 0]
+$ (check) files under the forbidden paths:
+(none)
+RESULT: PASS

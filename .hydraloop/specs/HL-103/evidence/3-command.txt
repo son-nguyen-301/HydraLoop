@@ -1,0 +1,30 @@
+HL-103 item 3: a floating promise in src/hl103-lint-probe.ts and test/hl103-lint-probe.ts makes npm run lint fail with @typescript-eslint/no-floating-promises on each
+date: 2026-11-29T10:54:22Z
+commit: 72f6abe1972f93175a8f351bf01c7f1d306506d5
+node: v22.23.5  npm: 10.9.9
+
+$ (probe) wrote src/hl103-lint-probe.ts:
+    export function hl103Probe(): Promise<number> {
+      return Promise.resolve(1)
+    }
+    
+    hl103Probe()
+$ (probe) wrote test/hl103-lint-probe.ts:
+    export function hl103Probe(): Promise<number> {
+      return Promise.resolve(1)
+    }
+    
+    hl103Probe()
+$ npm run lint
+npm error Missing script: "lint"
+npm error
+npm error Did you mean this?
+npm error   npm link # Symlink a package folder
+npm error
+npm error To see a list of scripts, run:
+npm error   npm run
+npm error A complete log of this run can be found in: /root/.npm/_logs/2026-11-29T10_54_22_855Z-debug-0.log
+[exit 1]
+probe src/hl103-lint-probe.ts removed
+probe test/hl103-lint-probe.ts removed
+RESULT: FAIL - npm run lint does not report @typescript-eslint/no-floating-promises in src/hl103-lint-probe.ts; npm run lint does not report @typescript-eslint/no-floating-promises in test/hl103-lint-probe.ts

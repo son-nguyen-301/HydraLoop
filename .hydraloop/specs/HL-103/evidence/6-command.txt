@@ -1,0 +1,86 @@
+HL-103 item 6: package.json scripts and pins; .prettierrc options; lockfile resolves each tool; npm ci works
+date: 2026-11-29T10:54:23Z
+commit: 72f6abe1972f93175a8f351bf01c7f1d306506d5
+node: v22.23.5  npm: 10.9.9
+
+$ node --input-type=module -e 
+import fs from "node:fs";
+import path from "node:path";
+const bad = [];
+const show = (k, v) => console.log(k + " = " + JSON.stringify(v));
+const p = JSON.parse(fs.readFileSync("package.json", "utf8"));
+const s = p.scripts || {};
+const dev = p.devDependencies || {};
+const deps = p.dependencies || {};
+for (const [k, got, want] of [
+  ["scripts.lint", s.lint, "eslint ."],
+  ["scripts.format", s.format, "prettier --write ."],
+  ["devDependencies.typescript", dev.typescript, "~6.0.3"],
+]) {
+  show(k, got);
+  if (got !== want) bad.push(k + " is " + JSON.stringify(got) + ", want " + JSON.stringify(want));
+}
+const tools = { eslint: 10, "@eslint/js": 10, "typescript-eslint": 8, prettier: 3, "eslint-config-prettier": 10 };
+const lock = fs.existsSync("package-lock.json") ? JSON.parse(fs.readFileSync("package-lock.json", "utf8")) : null;
+if (!lock) bad.push("package-lock.json not found");
+for (const [name, major] of Object.entries(tools)) {
+  const pin = dev[name];
+  show("devDependencies[" + name + "]", pin);
+  const m = typeof pin === "string" && pin.match(/^~(\d+)\.(\d+)\.(\d+)$/);
+  if (!m || Number(m[1]) !== major) bad.push(name + " pin is " + JSON.stringify(pin) + ", want ~" + major + ".x.y");
+  if (name in deps) bad.push(name + " is in dependencies, want devDependencies only");
+  if (lock) {
+    const v = ((lock.packages || {})["node_modules/" + name] || {}).version;
+    show("package-lock node_modules/" + name, v);
+    const lm = typeof v === "string" && v.match(/^(\d+)\.(\d+)\.(\d+)$/);
+    if (!lm) bad.push("lock does not resolve " + name);
+    else if (m && !(lm[1] === m[1] && lm[2] === m[2] && Number(lm[3]) >= Number(m[3])))
+      bad.push("lock resolves " + name + " to " + v + ", outside " + pin);
+    const rootDev = ((lock.packages || {})[""] || {}).devDependencies || {};
+    if (rootDev[name] !== pin) bad.push("lock root devDependencies[" + name + "] is " + JSON.stringify(rootDev[name]) + ", want " + JSON.stringify(pin));
+  }
+}
+if (!fs.existsSync(".prettierrc")) bad.push(".prettierrc not found");
+else {
+  let prettier;
+  try { prettier = await import("prettier"); } catch { bad.push("prettier is not installed, cannot read .prettierrc"); }
+  if (prettier) {
+    for (const f of ["src/core/index.ts", "test/sample.test.ts"]) {
+      const file = await prettier.resolveConfigFile(f);
+      show("prettier config file for " + f, file && path.relative(process.cwd(), file));
+      if (!file || path.resolve(file) !== path.resolve(".prettierrc")) bad.push("the Prettier config for " + f + " is " + JSON.stringify(file) + ", want .prettierrc");
+      const opts = (await prettier.resolveConfig(f)) || {};
+      for (const [k, want] of [["singleQuote", true], ["semi", false], ["printWidth", 100]]) {
+        show("prettier " + f + " " + k, opts[k]);
+        if (opts[k] !== want) bad.push(".prettierrc " + k + " is " + JSON.stringify(opts[k]) + " for " + f + ", want " + JSON.stringify(want));
+      }
+    }
+  }
+}
+if (bad.length) { console.log("BAD: " + bad.join("; ")); process.exit(1); }
+
+scripts.lint = undefined
+scripts.format = undefined
+devDependencies.typescript = "~6.0.3"
+devDependencies[eslint] = undefined
+package-lock node_modules/eslint = undefined
+devDependencies[@eslint/js] = undefined
+package-lock node_modules/@eslint/js = undefined
+devDependencies[typescript-eslint] = undefined
+package-lock node_modules/typescript-eslint = undefined
+devDependencies[prettier] = undefined
+package-lock node_modules/prettier = undefined
+devDependencies[eslint-config-prettier] = undefined
+package-lock node_modules/eslint-config-prettier = undefined
+BAD: scripts.lint is undefined, want "eslint ."; scripts.format is undefined, want "prettier --write ."; eslint pin is undefined, want ~10.x.y; lock does not resolve eslint; @eslint/js pin is undefined, want ~10.x.y; lock does not resolve @eslint/js; typescript-eslint pin is undefined, want ~8.x.y; lock does not resolve typescript-eslint; prettier pin is undefined, want ~3.x.y; lock does not resolve prettier; eslint-config-prettier pin is undefined, want ~10.x.y; lock does not resolve eslint-config-prettier; .prettierrc not found
+[exit 1]
+$ npm ci
+
+added 69 packages in 1s
+[exit 0]
+$ npm ls --depth=0 eslint @eslint/js typescript-eslint prettier eslint-config-prettier typescript
+hydraloop@0.0.0 /home/user/HydraLoop.worktrees/hl-103-eslint-prettier
+`-- typescript@6.0.3
+
+[exit 0]
+RESULT: FAIL - scripts.lint is undefined, want "eslint ."; scripts.format is undefined, want "prettier --write ."; eslint pin is undefined, want ~10.x.y; lock does not resolve eslint; @eslint/js pin is undefined, want ~10.x.y; lock does not resolve @eslint/js; typescript-eslint pin is undefined, want ~8.x.y; lock does not resolve typescript-eslint; prettier pin is undefined, want ~3.x.y; lock does not resolve prettier; eslint-config-prettier pin is undefined, want ~10.x.y; lock does not resolve eslint-config-prettier; .prettierrc not found
