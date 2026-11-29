@@ -1,0 +1,103 @@
+# Design: HL-202
+
+## Parts
+
+Two new files in `src/core/config/`, both re-exported from `src/core/index.ts`:
+
+- `issue-lines.ts`: turns zod issues into plain lines. No file access. HL-205 (the global loader) reuses it.
+- `load-repo.ts`: reads the file, parses the YAML, runs `repoConfigSchema`, collects warnings.
+
+## Interfaces
+
+```ts
+// load-repo.ts
+export const REPO_CONFIG_FILE = "hydraloop.yaml";
+
+export interface LoadedRepoConfig {
+  config: RepoConfig;          // parsed, defaults filled, unknown keys kept (D-012)
+  warnings: string[];          // one plain line each, in file order
+  path: string;                // the absolute path that was read
+}
+
+/** Reads <dir>/hydraloop.yaml. Throws ConfigError (CONFIG_INVALID) on any problem. */
+export async function loadRepoConfig(dir: string): Promise<LoadedRepoConfig>;
+
+/** The same checks on text already read. `file` is the name used in each line. */
+export function parseRepoConfig(text: string, file?: string): { config: RepoConfig; warnings: string[] };
+
+// issue-lines.ts
+/** A bad config. `lines` holds one line per problem; `message` joins them with "; ". */
+export class ConfigError extends HydraError {   // code is always CONFIG_INVALID
+  readonly lines: readonly string[];
+  constructor(lines: readonly string[], options?: { cause?: unknown });
+}
+
+/** One line per issue: "<file>: <path> <phrase>". `input` is the parsed data, used to name what was found. */
+export function issueLines(issues: readonly z.core.$ZodIssue[], input: unknown, file: string): string[];
+```
+
+`loadRepoConfig` takes the repo root. It does not look in parent folders. `parseRepoConfig` exists so the CLI (HL-203) and tests can check text with no file.
+
+## The lines
+
+Every line starts with the file name (`hydraloop.yaml`, or the `file` argument) and a colon.
+
+**Read errors.** No file: `hydraloop.yaml: not found in <dir>`. Any other read failure (a folder in its place, no permission): `hydraloop.yaml: cannot read it (<error code>)`.
+
+**YAML errors.** Parse with `parseDocument(text)` (yaml's defaults: unique keys, pretty errors). Each entry in `doc.errors` gives `hydraloop.yaml: line L, column C: <message>`, where the message is the first line of yaml's message with the trailing " at line L, column C:" removed. All syntax errors are listed, not only the first. When there are syntax errors the schema does not run. A throw from `doc.toJS()` (an alias to a missing anchor) gives `hydraloop.yaml: <its message>`. `doc.warnings` (an unknown tag) become warnings in the same line form.
+
+**The whole file.** Empty or only comments (null): `hydraloop.yaml: the file is empty`. Not a map (a list, a number, text): `hydraloop.yaml: must be a map of keys, not <kind>`.
+
+**Schema issues.** The path is written with dots, and a list index in brackets: `limits.daily`, `checks[1]`, `notify.channel`. Kinds in plain words: string is "text", number "a number", int "a whole number", boolean "true or false", array "a list", object "a map of keys", null "empty". Per issue code:
+
+| zod issue | line |
+| --- | --- |
+| `invalid_type`, value missing | `<path> is required` |
+| `invalid_type`, value null, a map expected | `<path> is empty; give it keys or remove the line` |
+| `invalid_type`, value null, other | `<path> is empty; give it <kind> or remove the line` |
+| `invalid_type`, other | `<path> must be <kind>, not <found kind>` |
+| `invalid_value` | `<path> must be one of: a, b, c` |
+| `invalid_format` (our regex messages) | `<path> <message>` (our messages already read "must be ...") |
+| `too_small` / `too_big` on a number | `<path> must be <n> or more` / `<n> or less` (exclusive bounds: "more than", "less than") |
+| `invalid_union` | see below |
+| anything else | `<path>: <zod message>` |
+
+The found kind comes from the input value at the issue path, so the line says what was there.
+
+**Unions.** zod gives one issue at the union path, with each branch's issues. Pick one branch:
+1. a branch with no issue at its own root (the value had the right shape, a field inside it is wrong), else
+2. a branch whose root issue is not `invalid_type` (the value had the right kind, the wrong content), else
+3. none: write `<path> must be <kind of branch 1> or <kind of branch 2>`.
+Then write that branch's issues with the union path in front, using the same table (a nested union recurses). So `notify: { channel: email }` gives `notify.channel must be one of: agent-push, ntfy, telegram, none`; `run.timeout: 1h30m` gives `run.timeout must be a duration such as 60s, 30m or 2h`; `run.timeout: 0` gives `run.timeout must be 1 or more`.
+
+The issues keep zod's order. The same line twice is written once.
+
+**The thrown error.** `ConfigError` with all lines. Its message is the lines joined with "; ", so D-009's one-line output reads well. HL-203 prints `lines` one per line.
+
+## Warnings
+
+After the schema passes, walk the parsed data (not the config, which holds defaults):
+- each top-level key not in `REPO_CONFIG_KEYS`: `hydraloop.yaml: unknown key <key>; it is kept but not used`;
+- for each block in `BLOCK_KEYS` whose value is a map (notify only in its block form), each key not in its list: `hydraloop.yaml: unknown key <block>.<key>; it is kept but not used`.
+Keys deeper than one block level (inside `models.advisor`, `models.escalate`) are not checked; the records `models.effort` and `models.roles` hold free keys by design. Order: the file's key order.
+
+Warnings come back only from a file that passes. A file that fails throws; its unknown keys are not reported then.
+
+## What changes for other modules
+
+- `src/core/index.ts` re-exports the two new files.
+- `errors.ts` does not change. `ConfigError` is a subclass, so `toHydraError` passes it through and the CLI prints code 20.
+- No new dependency.
+
+## Options
+
+1. **Lines in the message only, joined with "\n".** D-009 would print them as one run-on line with spaces. Rejected.
+2. **Return a result object (`ok` / `errors`) and never throw.** The issue asks for a throw, and every CLI command already maps a `HydraError` to its exit code. Rejected.
+3. **`ConfigError` subclass with `lines`, message joined with "; ".** One-line output stays readable, and HL-203 gets the list. **Picked.**
+
+For the union branch: always taking the last branch (the block form) would give "notify must be a map of keys" for `notify: email`, which hides the allowed names. The three-step pick above handles every union in the schema (notify, the durations, `models.advisor`, `after_merge.done_when`, `runbook`).
+
+## Risks
+
+- zod's issue fields (`errors` on unions, `values`, `minimum`, `inclusive`) are zod 4 internals in the public type `z.core.$ZodIssue`. The pin `~4.6.7` (D-011) holds them; the tests catch a change.
+- An alias loop (`a: &x [*x]`) gives a circular value under an unknown key. The loader keeps it (D-012). Printing it as JSON is HL-203's problem.
