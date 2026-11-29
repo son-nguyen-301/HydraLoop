@@ -4,19 +4,19 @@
 import { describe, expect, it } from "vitest";
 import { MARKER_TABLE, markerFields, type MarkerKind } from "../../../src/core/markers/kinds.js";
 
-const NOT_KINDS: readonly unknown[] = [
-  "stop",
-  "__proto__",
-  "toString",
-  "constructor",
-  "",
-  "x".repeat(10_000),
-  1,
-  10n,
-  null,
-  undefined,
-  {},
-  Symbol("claim"),
+const NOT_KINDS: readonly (readonly [string, unknown])[] = [
+  ["the string stop", "stop"],
+  ["the string __proto__", "__proto__"],
+  ["the string toString", "toString"],
+  ["the string constructor", "constructor"],
+  ["an empty string", ""],
+  ["a 10,000-character string", "x".repeat(10_000)],
+  ["a number", 1],
+  ["a BigInt", 10n],
+  ["null", null],
+  ["undefined", undefined],
+  ["an empty object", {}],
+  ["a symbol", Symbol("claim")],
 ];
 
 describe("MARKER_TABLE has no prototype", () => {
@@ -31,7 +31,7 @@ describe("MARKER_TABLE has no prototype", () => {
 });
 
 describe("markerFields with a value that is not a kind", () => {
-  it.each(NOT_KINDS.map((value) => [String(typeof value), value]))("throws for a %s", (_type, value) => {
+  it.each(NOT_KINDS)("throws for %s", (_label, value) => {
     expect(() => markerFields(value as MarkerKind)).toThrow(new TypeError("not a marker kind"));
   });
 

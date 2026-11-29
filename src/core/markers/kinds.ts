@@ -114,6 +114,7 @@ function row(
 /**
  * One row per kind, keyed by kind, in MARKER_KINDS order. Deep frozen. It has no prototype,
  * so a key such as "__proto__" or "toString" gives undefined, never an inherited value.
+ * Use Object.hasOwn(MARKER_TABLE, key), not MARKER_TABLE.hasOwnProperty, which it does not have.
  */
 export const MARKER_TABLE: Readonly<Record<MarkerKind, MarkerKindInfo>> = Object.freeze(
   Object.assign(Object.create(null) as Record<MarkerKind, MarkerKindInfo>, {

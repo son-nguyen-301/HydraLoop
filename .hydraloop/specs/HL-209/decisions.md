@@ -1,6 +1,6 @@
 # Draft decisions: HL-209
 
-Each draft gets the next D-number at Land.
+Each draft gets the next D-number at Land. Landed as D-018 by run 20261129-0941-0357.
 
 | Decision | Why |
 | --- | --- |

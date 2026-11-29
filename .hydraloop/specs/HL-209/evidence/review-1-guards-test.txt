@@ -1,15 +1,15 @@
- ✓ test/core/markers/kinds-guards.test.ts > MARKER_TABLE has no prototype > gives undefined for prototype keys 1ms
- ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for a string 1ms
- ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for a string 0ms
- ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for a string 0ms
- ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for a string 0ms
- ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for a string 0ms
- ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for a string 0ms
+ ✓ test/core/markers/kinds-guards.test.ts > MARKER_TABLE has no prototype > gives undefined for prototype keys 2ms
+ ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for the string stop 1ms
+ ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for the string __proto__ 0ms
+ ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for the string toString 0ms
+ ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for the string constructor 0ms
+ ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for an empty string 0ms
+ ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for a 10,000-character string 0ms
  ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for a number 0ms
- ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for a bigint 0ms
- ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for a object 0ms
- ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for a undefined 0ms
- ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for a object 0ms
+ ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for a BigInt 0ms
+ ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for null 0ms
+ ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for undefined 0ms
+ ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for an empty object 0ms
  ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for a symbol 0ms
  ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > throws for a cyclic object with the same message 0ms
  ✓ test/core/markers/kinds-guards.test.ts > markerFields with a value that is not a kind > never echoes the value in the message 1ms
