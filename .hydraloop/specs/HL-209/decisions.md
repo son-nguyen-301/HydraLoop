@@ -1,0 +1,7 @@
+# Draft decisions: HL-209
+
+Each draft gets the next D-number at Land.
+
+| Decision | Why |
+| --- | --- |
+| The marker kinds and their fields live in one table, `MARKER_TABLE` in `src/core/markers/kinds.ts`. Every kind carries `run` and `at`, both required. The 14 kinds are the design's: claim, investigated, design-approved, spec-approved, plan-approved, tests-approved, built, proved, review, fixed, needs-ask, parked, landed, verify-failed. A new kind or field is added to the table; a field never changes its meaning. LOOP.md's `stop` and `note` are not core kinds yet. | The writer, the parser, the queries and status all read one list, so a kind cannot be known in one place and missing in another. From HL-209 (PR #<pr>). |
