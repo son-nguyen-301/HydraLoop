@@ -1,9 +1,9 @@
 HL-108 item 3 (command): CONTRIBUTING has set up, scripts, add a command, tests and PR rules, names every package.json script, and every npm run in both files is a real script
-date: 2026-11-29T12:14:40Z
-commit: 48109730680ee653c9104c9d6d6ca3b9db65d094
+date: 2026-11-29T12:22:48Z
+commit: b73a2db4fdd924b0299d3e91da6504d478d561d8
 node: v22.23.5  npm: 10.9.9
 
-$ node /home/user/HydraLoop.worktrees/hl-108-readme-contributing/.hydraloop/specs/HL-108/check-docs.mjs item3 /tmp/hl108-proofs.87U70p/CONTRIBUTING.md /tmp/hl108-proofs.87U70p/README.md /tmp/hl108-proofs.87U70p/package.json /tmp/hl108-proofs.87U70p/planning-package.json
+$ node /home/user/HydraLoop.worktrees/hl-108-readme-contributing/.hydraloop/specs/HL-108/check-docs.mjs item3 /tmp/hl108-proofs.uGEiYw/CONTRIBUTING.md /tmp/hl108-proofs.uGEiYw/README.md /tmp/hl108-proofs.uGEiYw/package.json /tmp/hl108-proofs.uGEiYw/planning-package.json
 headings: # Contributing to HydraLoop | ## Set up | ## Scripts | ## Add a command | ## Tests | ## Code style | ## PR rules
 package.json scripts: build typecheck lint format test test:watch clean
 CONTRIBUTING.md: npm run lint: a script

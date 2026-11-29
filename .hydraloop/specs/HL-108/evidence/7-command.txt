@@ -1,10 +1,18 @@
 HL-108 item 7 (command): git diff --name-only origin/main...HEAD lists only README.md, CONTRIBUTING.md and files under .hydraloop/specs/HL-108/
-date: 2026-11-29T12:15:29Z
-commit: 48109730680ee653c9104c9d6d6ca3b9db65d094
+date: 2026-11-29T12:23:39Z
+commit: b73a2db4fdd924b0299d3e91da6504d478d561d8
 node: v22.23.5  npm: 10.9.9
 
 $ git diff --name-only origin/main...HEAD
 .hydraloop/specs/HL-108/check-docs.mjs
+.hydraloop/specs/HL-108/evidence/1-run-reader.txt
+.hydraloop/specs/HL-108/evidence/1-run.txt
+.hydraloop/specs/HL-108/evidence/2-command.txt
+.hydraloop/specs/HL-108/evidence/3-command.txt
+.hydraloop/specs/HL-108/evidence/4-command.txt
+.hydraloop/specs/HL-108/evidence/5-run.txt
+.hydraloop/specs/HL-108/evidence/6-command.txt
+.hydraloop/specs/HL-108/evidence/7-command.txt
 .hydraloop/specs/HL-108/investigation.md
 .hydraloop/specs/HL-108/plan.md
 .hydraloop/specs/HL-108/proofs.sh

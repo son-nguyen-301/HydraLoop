@@ -1,9 +1,9 @@
 HL-108 item 2 (command): README has the parts, install, build and test, quick start and the loop, links the design doc, planning/ and CONTRIBUTING.md, and keeps every link of the README on origin/main
-date: 2026-11-29T12:14:40Z
-commit: 48109730680ee653c9104c9d6d6ca3b9db65d094
+date: 2026-11-29T12:22:48Z
+commit: b73a2db4fdd924b0299d3e91da6504d478d561d8
 node: v22.23.5  npm: 10.9.9
 
-$ node /home/user/HydraLoop.worktrees/hl-108-readme-contributing/.hydraloop/specs/HL-108/check-docs.mjs item2 /tmp/hl108-proofs.87U70p/README.md /tmp/hl108-proofs.87U70p/README.main.md
+$ node /home/user/HydraLoop.worktrees/hl-108-readme-contributing/.hydraloop/specs/HL-108/check-docs.mjs item2 /tmp/hl108-proofs.uGEiYw/README.md /tmp/hl108-proofs.uGEiYw/README.main.md
 headings: # HydraLoop | ## The parts | ## Install | ## Build and test | ## Quick start | ## The loop
 links: https://claude.ai/code/artifact/a14891a2-9485-4b29-bf29-a4291b30ccc4 planning/README.md planning/BACKLOG.md CONTRIBUTING.md .hydraloop/LOOP.md hydraloop.yaml .hydraloop/ROUTINE.md .hydraloop/DECISIONS.md .hydraloop/memory/ .github/workflows/hydraloop-sweep.yml
 links on main: 9
