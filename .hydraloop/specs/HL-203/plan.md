@@ -8,7 +8,7 @@ Small depth: self-checked, no stage reviewer (LOOP.md section 8).
 | --- | --- |
 | `src/cli/registry.ts` | Check each name: words split on one space, no empty word. Throw on a clash between a name and a group path. Add `group(name, summary)` and `groupSummary(name)`. |
 | `src/cli/run.ts` | For a name with more than one word, find or make the commander group for each leading word (description from `registry.groupSummary`), then add the last word as the command under it. Keep one map of groups by path. |
-| `src/cli/commands/config.ts` | New. `ConfigDeps` (`cwd`, `env`, `home`, `userHome`), `configCommands(deps)` that returns the `config check` and `config show` commands, `registerConfigCommands(registry, deps)` that adds the group and both commands. Each handler calls `loadConfig(cwd(), { env, home, userHome, log })` with a `log` that collects the lines. |
+| `src/cli/commands/config.ts` | New. `ConfigDeps` (`cwd`, `env`, `home`, `userHome`), `configCommands(deps)` that returns the `config check` and `config show` commands, `registerConfigCommands(registry, deps)` that adds the group and both commands. Each handler calls `loadConfig(cwd(), { env, home, userHome, log })` with a no-op `log` and takes the notes from `loaded.lines`. |
 | `src/cli/commands.ts` | `defaultRegistry(deps: CommandDeps = {})`; registers `version`, then the config group. |
 | `src/cli/index.ts` | Export the config commands. |
 | `test/cli/config-check.test.ts`, `test/cli/config-show.test.ts`, `test/cli/groups.test.ts` | New acceptance tests (written by the tester). Temp folders with the fixtures copied in, `HYDRALOOP_HOME` and env passed in, never the real home. |
