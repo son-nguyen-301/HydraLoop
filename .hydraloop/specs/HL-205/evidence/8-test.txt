@@ -1,88 +1,88 @@
-Commit 831accb. npx vitest run test/core/config/global-schema.test.ts test/core/config/load-global.test.ts -t "item 8:" --reporter verbose
+Commit ce26c09. npx vitest run test/core/config/global-schema.test.ts test/core/config/load-global.test.ts -t "item 8:" --reporter verbose
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-205-global-config
 
- ✓ test/core/config/global-schema.test.ts > item 8: good values pass as written > version 1 8ms
- ✓ test/core/config/global-schema.test.ts > item 8: good values pass as written > a time zone is kept as written: UTC, utc and Europe/Berlin 14ms
+ ✓ test/core/config/global-schema.test.ts > item 8: good values pass as written > version 1 6ms
+ ✓ test/core/config/global-schema.test.ts > item 8: good values pass as written > a time zone is kept as written: UTC, utc and Europe/Berlin 13ms
  ✓ test/core/config/global-schema.test.ts > item 8: good values pass as written > logins with digits, hyphens, 39 characters, or a legacy double or trailing hyphen 3ms
  ✓ test/core/config/global-schema.test.ts > item 8: good values pass as written > defaults.max_new_issues 0 and the other defaults at 1 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: good values pass as written > agent names of lower-case letters, digits and hyphens 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: good values pass as written > notify as a channel name 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: good values pass as written > a style path with a space inside 1ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > version: 0 1ms
+ ✓ test/core/config/global-schema.test.ts > item 8: good values pass as written > a style path with a space inside 2ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > version: 0 2ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > version: 1.5 1ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > version: "1" 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person: Son 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person: with no value 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.name: "" 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.name: "  " 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > version: "1" 1ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person: Son 1ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person: with no value 1ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.name: "" 1ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.name: "  " 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.name on two lines 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.name: 5 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.name: 5 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.github: "" 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.github: "  " 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.github: "  " 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.github: " son " 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.github on two lines 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.github on two lines 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.github: -son 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.github: son_x 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.github: son_x 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.github: son.x 0ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.github of 40 characters 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.github: 5 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.github: 5 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.style: " style.md " 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.style: "" 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.style: "" 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.style: "  " 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.style: ~ (YAML null) 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.style on two lines 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.style: ~ (YAML null) 1ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.style on two lines 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.timezone: Mars/Base 1ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.timezone: " UTC " 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.timezone: " UTC " 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.timezone: "" 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.timezone: "  " 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.timezone: "  " 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.timezone on two lines 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.timezone: 5 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > person.timezone: 5 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > approvers: son 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > approvers with a bad login 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > approvers with a bad login 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > approvers with "" 0ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > approvers with "  " 1ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > approvers with " son " 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > approvers with a two-line value 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > approvers with " son " 1ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > approvers with a two-line value 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > notify: email 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > notify.channel: email 1ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > notify.server: 3 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > notify.server: 3 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > notify with no channel 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > github: 5 1ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > github.transport: graphql 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > defaults.review_rounds: 0 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > github.transport: graphql 1ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > defaults.review_rounds: 0 2ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > defaults.daily_limit: 0 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > defaults.daily_limit: 1.5 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > defaults.daily_limit: 1.5 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > defaults.daily_limit: many 0ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > defaults.stale_lock_minutes: 0 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > defaults.max_new_issues: -1 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > defaults.max_new_issues: -1 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > defaults: 5 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > an agent name with a capital 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > an agent name with a capital 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > an agent name with an underscore 0ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > an agent name that starts with a digit 0ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > an agent name that starts with a hyphen 0ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > an agent name with a dot 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > an agent with no command 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > an agent command "" 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > an agent with no command 1ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > an agent command "" 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > an agent command "  " 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > an agent command " claude -p" 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > an agent command on two lines 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > an agent command: 5 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > an agent command " claude -p" 1ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > an agent command on two lines 1ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > an agent command: 5 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > an agent given as text 0ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > agents as a list 0ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > models.default: opus 1ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > models.roles.reviewer: opus 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > models.roles.reviewer: opus 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > models: [a] 0ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > never: text 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > never with "" 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > never with "" 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > never with "  " 0ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > never with a two-line value 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > never with a two-line value 1ms
  ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > the time zone line has no colon after the path 1ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > three bad values give three lines 1ms
- ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > a bad value with an unknown key gives the line and no warning 0ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > three bad values give three lines 2ms
+ ✓ test/core/config/global-schema.test.ts > item 8: one line per bad value > a bad value with an unknown key gives the line and no warning 1ms
 
  Test Files  1 passed | 1 skipped (2)
       Tests  78 passed | 86 skipped (164)
-   Start at  05:31:48
-   Duration  316ms (transform 197ms, setup 0ms, import 343ms, tests 56ms, environment 0ms)
+   Start at  05:36:41
+   Duration  312ms (transform 152ms, setup 0ms, import 299ms, tests 73ms, environment 0ms)
 

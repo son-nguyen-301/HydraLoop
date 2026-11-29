@@ -1,4 +1,4 @@
-Commit 831accb. npx vitest run test/core/config/global-exports.test.ts test/core/config/load-repo.test.ts test/core/config/schema.test.ts test/core/config/schema-review.test.ts test/core/config/issue-lines.test.ts test/core/config/exports.test.ts --reporter verbose
+Commit ce26c09. npx vitest run test/core/config/global-exports.test.ts test/core/config/global-review.test.ts --reporter verbose
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-205-global-config
 
@@ -6,9 +6,20 @@ Commit 831accb. npx vitest run test/core/config/global-exports.test.ts test/core
  ✓ test/core/config/global-exports.test.ts > core exports for the global config > does not export the shared YAML parser or the value kinds 1ms
  ✓ test/core/config/global-exports.test.ts > core exports for the global config > still exports the repo API 0ms
  ✓ test/core/config/global-exports.test.ts > core exports for the global config > exports the types 2ms
+ ✓ test/core/config/global-review.test.ts > a time zone offset is rejected on every Node version > person.timezone "+05:00" gives one line 7ms
+ ✓ test/core/config/global-review.test.ts > a time zone offset is rejected on every Node version > person.timezone "-03:00" gives one line 1ms
+ ✓ test/core/config/global-review.test.ts > a time zone offset is rejected on every Node version > person.timezone "+0530" gives one line 1ms
+ ✓ test/core/config/global-review.test.ts > a time zone offset is rejected on every Node version > person.timezone "-1" gives one line 1ms
+ ✓ test/core/config/global-review.test.ts > a time zone offset is rejected on every Node version > a named zone with a sign inside still passes 10ms
+ ✓ test/core/config/global-review.test.ts > the home folder value is trimmed > hydraloopHome trims HYDRALOOP_HOME 2ms
+ ✓ test/core/config/global-review.test.ts > the home folder value is trimmed > the loader reads a HYDRALOOP_HOME with spaces at the ends 2ms
+ ✓ test/core/config/global-review.test.ts > the home folder value is trimmed > a blank home option falls back to HYDRALOOP_HOME 2ms
+ ✓ test/core/config/global-review.test.ts > the home folder value is trimmed > an empty home option with no env falls back to <userHome>/.hydraloop 3ms
+ ✓ test/core/config/global-review.test.ts > the home folder value is trimmed > a home option with spaces at the ends is trimmed 2ms
+ ✓ test/core/config/global-review.test.ts > the core exports the global API by name > keeps the global block schemas inside 1ms
 
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  05:31:31
-   Duration  198ms (transform 62ms, setup 0ms, import 116ms, tests 6ms, environment 0ms)
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  05:36:44
+   Duration  235ms (transform 129ms, setup 0ms, import 242ms, tests 38ms, environment 0ms)
 

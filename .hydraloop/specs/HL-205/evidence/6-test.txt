@@ -1,20 +1,20 @@
-Commit 831accb. npx vitest run test/core/config/global-schema.test.ts test/core/config/load-global.test.ts -t "item 6:" --reporter verbose
+Commit ce26c09. npx vitest run test/core/config/global-schema.test.ts test/core/config/load-global.test.ts -t "item 6:" --reporter verbose
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-205-global-config
 
- ✓ test/core/config/load-global.test.ts > item 6: the label > shows ~ when the file is inside userHome 11ms
- ✓ test/core/config/load-global.test.ts > item 6: the label > shows ~ for a home folder elsewhere inside userHome 4ms
+ ✓ test/core/config/load-global.test.ts > item 6: the label > shows ~ when the file is inside userHome 12ms
+ ✓ test/core/config/load-global.test.ts > item 6: the label > shows ~ for a home folder elsewhere inside userHome 3ms
  ✓ test/core/config/load-global.test.ts > item 6: the label > shows ~ when userHome has a trailing slash 3ms
- ✓ test/core/config/load-global.test.ts > item 6: the label > shows ~ when userHome is relative 4ms
- ✓ test/core/config/load-global.test.ts > item 6: the label > a relative userHome still gives an absolute home and path 3ms
+ ✓ test/core/config/load-global.test.ts > item 6: the label > shows ~ when userHome is relative 3ms
+ ✓ test/core/config/load-global.test.ts > item 6: the label > a relative userHome still gives an absolute home and path 2ms
  ✓ test/core/config/load-global.test.ts > item 6: the label > shows the absolute path when the file is outside userHome 2ms
- ✓ test/core/config/load-global.test.ts > item 6: the label > a folder whose name starts with userHome is not inside it (/home/sonia is not in /home/son) 3ms
+ ✓ test/core/config/load-global.test.ts > item 6: the label > a folder whose name starts with userHome is not inside it (/home/sonia is not in /home/son) 2ms
  ✓ test/core/config/load-global.test.ts > item 6: the label > the read error uses the label too 2ms
  ✓ test/core/config/load-global.test.ts > item 6: the label > parseGlobalConfig uses config.yaml when it gets no file name 1ms
- ✓ test/core/config/load-global.test.ts > item 6: the label > parseGlobalConfig uses the file name it is given, in lines and warnings 2ms
+ ✓ test/core/config/load-global.test.ts > item 6: the label > parseGlobalConfig uses the file name it is given, in lines and warnings 1ms
 
  Test Files  1 passed | 1 skipped (2)
       Tests  10 passed | 154 skipped (164)
-   Start at  05:31:46
-   Duration  279ms (transform 144ms, setup 0ms, import 306ms, tests 35ms, environment 0ms)
+   Start at  05:36:40
+   Duration  266ms (transform 165ms, setup 0ms, import 292ms, tests 32ms, environment 0ms)
 

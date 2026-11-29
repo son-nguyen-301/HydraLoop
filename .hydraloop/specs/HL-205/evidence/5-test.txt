@@ -1,4 +1,4 @@
-Commit 831accb. npx vitest run test/core/config/global-schema.test.ts test/core/config/load-global.test.ts -t "item 5:" --reporter verbose
+Commit ce26c09. npx vitest run test/core/config/global-schema.test.ts test/core/config/load-global.test.ts -t "item 5:" --reporter verbose
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-205-global-config
 
@@ -7,6 +7,6 @@ Commit 831accb. npx vitest run test/core/config/global-schema.test.ts test/core/
 
  Test Files  1 passed | 1 skipped (2)
       Tests  2 passed | 162 skipped (164)
-   Start at  05:31:46
-   Duration  262ms (transform 168ms, setup 0ms, import 315ms, tests 9ms, environment 0ms)
+   Start at  05:36:39
+   Duration  264ms (transform 173ms, setup 0ms, import 313ms, tests 8ms, environment 0ms)
 

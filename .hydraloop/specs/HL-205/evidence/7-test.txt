@@ -1,23 +1,23 @@
-Commit 831accb. npx vitest run test/core/config/global-schema.test.ts test/core/config/load-global.test.ts -t "item 7:" --reporter verbose
+Commit ce26c09. npx vitest run test/core/config/global-schema.test.ts test/core/config/load-global.test.ts -t "item 7:" --reporter verbose
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-205-global-config
 
- ✓ test/core/config/load-global.test.ts > item 7: empty files, non-maps and YAML errors > an empty file is an empty config with no warnings 7ms
- ✓ test/core/config/load-global.test.ts > item 7: empty files, non-maps and YAML errors > a file of only comments is an empty config with no warnings 2ms
+ ✓ test/core/config/load-global.test.ts > item 7: empty files, non-maps and YAML errors > an empty file is an empty config with no warnings 10ms
+ ✓ test/core/config/load-global.test.ts > item 7: empty files, non-maps and YAML errors > a file of only comments is an empty config with no warnings 3ms
  ✓ test/core/config/load-global.test.ts > item 7: empty files, non-maps and YAML errors > a file of only blank lines is an empty config 2ms
  ✓ test/core/config/load-global.test.ts > item 7: empty files, non-maps and YAML errors > parseGlobalConfig gives the same for an empty text 1ms
- ✓ test/core/config/load-global.test.ts > item 7: empty files, non-maps and YAML errors > a top-level list is not a map 4ms
- ✓ test/core/config/load-global.test.ts > item 7: empty files, non-maps and YAML errors > a top-level number, text or true is not a map 5ms
+ ✓ test/core/config/load-global.test.ts > item 7: empty files, non-maps and YAML errors > a top-level list is not a map 5ms
+ ✓ test/core/config/load-global.test.ts > item 7: empty files, non-maps and YAML errors > a top-level number, text or true is not a map 6ms
  ✓ test/core/config/load-global.test.ts > item 7: empty files, non-maps and YAML errors > a duplicate key names its line and column 4ms
  ✓ test/core/config/load-global.test.ts > item 7: empty files, non-maps and YAML errors > a bad indent names its line and column 3ms
  ✓ test/core/config/load-global.test.ts > item 7: empty files, non-maps and YAML errors > a syntax error gives no schema lines 3ms
- ✓ test/core/config/load-global.test.ts > item 7: empty files, non-maps and YAML errors > two documents give the plain line 2ms
+ ✓ test/core/config/load-global.test.ts > item 7: empty files, non-maps and YAML errors > two documents give the plain line 3ms
  ✓ test/core/config/load-global.test.ts > item 7: empty files, non-maps and YAML errors > an alias to a missing anchor gives one line naming the alias 3ms
  ✓ test/core/config/load-global.test.ts > item 7: empty files, non-maps and YAML errors > parseGlobalConfig gives the D-013 lines with its file name 1ms
- ✓ test/core/config/load-global.test.ts > item 7: empty files, non-maps and YAML errors > a bad value through the loader gives the same line as parseGlobalConfig, with the label 16ms
+ ✓ test/core/config/load-global.test.ts > item 7: empty files, non-maps and YAML errors > a bad value through the loader gives the same line as parseGlobalConfig, with the label 15ms
 
  Test Files  1 passed | 1 skipped (2)
       Tests  13 passed | 151 skipped (164)
-   Start at  05:31:47
-   Duration  300ms (transform 164ms, setup 0ms, import 313ms, tests 53ms, environment 0ms)
+   Start at  05:36:41
+   Duration  311ms (transform 156ms, setup 0ms, import 319ms, tests 60ms, environment 0ms)
 
