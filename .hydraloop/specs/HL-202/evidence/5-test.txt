@@ -1,13 +1,13 @@
-$ npx vitest run test/core/config/load-repo.test.ts -t 'item 5:' --reporter=verbose   (at 32f8528)
+$ npx vitest run test/core/config/load-repo.test.ts -t 'item 5:' --reporter=verbose   (at 79531ff)
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-202-load-repo-config
 
- ✓ test/core/config/load-repo.test.ts > item 5: a file that cannot be read > no hydraloop.yaml in the folder 4ms
+ ✓ test/core/config/load-repo.test.ts > item 5: a file that cannot be read > no hydraloop.yaml in the folder 3ms
  ✓ test/core/config/load-repo.test.ts > item 5: a file that cannot be read > a folder that does not exist 1ms
  ✓ test/core/config/load-repo.test.ts > item 5: a file that cannot be read > a folder named hydraloop.yaml 2ms
 
  Test Files  1 passed (1)
       Tests  3 passed | 98 skipped (101)
-   Start at  04:25:32
-   Duration  299ms (transform 92ms, setup 0ms, import 179ms, tests 9ms, environment 0ms)
+   Start at  04:30:08
+   Duration  220ms (transform 70ms, setup 0ms, import 127ms, tests 8ms, environment 0ms)
 

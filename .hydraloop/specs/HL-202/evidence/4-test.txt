@@ -1,4 +1,4 @@
-$ npx vitest run test/core/config/load-repo.test.ts -t 'item 4:' --reporter=verbose   (at 32f8528)
+$ npx vitest run test/core/config/load-repo.test.ts -t 'item 4:' --reporter=verbose   (at 79531ff)
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-202-load-repo-config
 
@@ -12,6 +12,6 @@ $ npx vitest run test/core/config/load-repo.test.ts -t 'item 4:' --reporter=verb
 
  Test Files  1 passed (1)
       Tests  7 passed | 94 skipped (101)
-   Start at  04:25:31
-   Duration  238ms (transform 67ms, setup 0ms, import 130ms, tests 24ms, environment 0ms)
+   Start at  04:30:07
+   Duration  232ms (transform 69ms, setup 0ms, import 127ms, tests 25ms, environment 0ms)
 

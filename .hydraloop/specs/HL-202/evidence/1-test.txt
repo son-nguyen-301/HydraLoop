@@ -1,15 +1,15 @@
-$ npx vitest run test/core/config/load-repo.test.ts -t 'item 1:' --reporter=verbose   (at 32f8528)
+$ npx vitest run test/core/config/load-repo.test.ts -t 'item 1:' --reporter=verbose   (at 79531ff)
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-202-load-repo-config
 
- ✓ test/core/config/load-repo.test.ts > item 1: a good file loads > homereel.yaml gives the config, no warnings and the absolute path 18ms
- ✓ test/core/config/load-repo.test.ts > item 1: a good file loads > the config is the schema's output for the file 10ms
+ ✓ test/core/config/load-repo.test.ts > item 1: a good file loads > homereel.yaml gives the config, no warnings and the absolute path 17ms
+ ✓ test/core/config/load-repo.test.ts > item 1: a good file loads > the config is the schema's output for the file 9ms
  ✓ test/core/config/load-repo.test.ts > item 1: a good file loads > this repo's own hydraloop.yaml gives planning sprint and no warnings 3ms
  ✓ test/core/config/load-repo.test.ts > item 1: a good file loads > a relative folder still gives the absolute path 2ms
- ✓ test/core/config/load-repo.test.ts > item 1: a good file loads > a file with only the required keys gets the defaults 2ms
+ ✓ test/core/config/load-repo.test.ts > item 1: a good file loads > a file with only the required keys gets the defaults 1ms
 
  Test Files  1 passed (1)
       Tests  5 passed | 96 skipped (101)
-   Start at  04:25:29
-   Duration  240ms (transform 64ms, setup 0ms, import 117ms, tests 36ms, environment 0ms)
+   Start at  04:30:05
+   Duration  246ms (transform 67ms, setup 0ms, import 124ms, tests 34ms, environment 0ms)
 

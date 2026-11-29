@@ -1,10 +1,10 @@
-$ npx vitest run test/core/config/load-repo.test.ts -t 'item 7:' --reporter=verbose   (at 32f8528)
+$ npx vitest run test/core/config/load-repo.test.ts -t 'item 7:' --reporter=verbose   (at 79531ff)
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-202-load-repo-config
 
  ✓ test/core/config/load-repo.test.ts > item 7: union lines pick the right branch > notify: email 12ms
  ✓ test/core/config/load-repo.test.ts > item 7: union lines pick the right branch > notify: { channel: ntfy, server: 3 } 3ms
- ✓ test/core/config/load-repo.test.ts > item 7: union lines pick the right branch > run.timeout: 0 3ms
+ ✓ test/core/config/load-repo.test.ts > item 7: union lines pick the right branch > run.timeout: 0 2ms
  ✓ test/core/config/load-repo.test.ts > item 7: union lines pick the right branch > models.advisor: opus 2ms
  ✓ test/core/config/load-repo.test.ts > item 7: union lines pick the right branch > models.advisor: { max_per_run: 0 } 2ms
  ✓ test/core/config/load-repo.test.ts > item 7: union lines pick the right branch > after_merge.done_when: 5 (no branch fits) 2ms
@@ -13,6 +13,6 @@ $ npx vitest run test/core/config/load-repo.test.ts -t 'item 7:' --reporter=verb
 
  Test Files  1 passed (1)
       Tests  8 passed | 93 skipped (101)
-   Start at  04:25:33
-   Duration  291ms (transform 89ms, setup 0ms, import 147ms, tests 30ms, environment 0ms)
+   Start at  04:30:09
+   Duration  244ms (transform 66ms, setup 0ms, import 128ms, tests 30ms, environment 0ms)
 

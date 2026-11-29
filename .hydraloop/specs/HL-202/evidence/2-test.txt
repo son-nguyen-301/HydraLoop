@@ -1,17 +1,17 @@
-$ npx vitest run test/core/config/load-repo.test.ts -t 'item 2:' --reporter=verbose   (at 32f8528)
+$ npx vitest run test/core/config/load-repo.test.ts -t 'item 2:' --reporter=verbose   (at 79531ff)
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-202-load-repo-config
 
  ✓ test/core/config/load-repo.test.ts > item 2: broken.yaml gives the exact lines > broken.yaml holds the problems the spec lists 6ms
  ✓ test/core/config/load-repo.test.ts > item 2: broken.yaml gives the exact lines > the lines are exact, in the schema's order, and the message joins them with '; ' 8ms
  ✓ test/core/config/load-repo.test.ts > item 2: broken.yaml gives the exact lines > the error is a HydraError with code CONFIG_INVALID and exit code 20 3ms
- ✓ test/core/config/load-repo.test.ts > item 2: broken.yaml gives the exact lines > an unknown key in a file that fails gives no line 4ms
+ ✓ test/core/config/load-repo.test.ts > item 2: broken.yaml gives the exact lines > an unknown key in a file that fails gives no line 3ms
  ✓ test/core/config/load-repo.test.ts > item 2: broken.yaml gives the exact lines > a ConfigError built by hand joins its lines and keeps the cause 0ms
 
  Test Files  1 passed (1)
       Tests  5 passed | 96 skipped (101)
-   Start at  04:25:30
-   Duration  229ms (transform 65ms, setup 0ms, import 120ms, tests 23ms, environment 0ms)
+   Start at  04:30:06
+   Duration  227ms (transform 68ms, setup 0ms, import 123ms, tests 22ms, environment 0ms)
 
 
 The real lines, from the build (dist/), for test/fixtures/config/broken.yaml copied as hydraloop.yaml:
