@@ -113,3 +113,12 @@ The evidence of this run is not committed.
 - Applied: `cli/bin-proofs.md`. The proofs run `node dist/cli/main.js`, which needs no exec bit, and make no symlink.
 - Read, not applied: `config/live-check-own-command.md` (scope `.hydraloop/specs/`). There is no live check.
 - Read, not applied: `review/memory-scope-wording.md`, `shape/approve-after-gap-rounds.md`, `config/name-kind-messages.md`, `markers/read-rule-and-every-epic.md`, `ci/probe-pins-the-file.md` (scope `.hydraloop/specs/`). They are about the rules pack, shape review, config messages, markers and CI probes, none of which this test spec touches.
+
+## Approved test files
+
+Approved by the test spec reviewer in run 20261129-1146-472d, round 1, with the two fixes in da06aa9 (reader setup, a reader skip fails the run). The two nits (bare dot names such as `.env` count as paths; U+2600 to U+27BF covers text dingbats too) are left as is: the docs avoid them. The builder does not change these files.
+
+| File | git hash-object |
+| --- | --- |
+| `.hydraloop/specs/HL-108/proofs.sh` | `ec665a2108f1a90e7e4c05444787b95b65beafe6` |
+| `.hydraloop/specs/HL-108/check-docs.mjs` | `a8326d4328f052497d3a17a1086595deb91dfe7f` |
