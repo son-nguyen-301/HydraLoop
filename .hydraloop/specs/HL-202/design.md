@@ -106,3 +106,11 @@ For the union branch: always taking the last branch (the block form) would give 
 
 - zod's issue fields (`errors` on unions, `values`, `minimum`, `inclusive`) are zod 4 internals in the public type `z.core.$ZodIssue`. The pin `~4.6.7` (D-011) holds them; the tests catch a change.
 - An alias loop (`a: &x [*x]`) gives a circular value under an unknown key. The loader keeps it (D-012). Printing it as JSON is HL-203's problem.
+
+## Changes in the build
+
+Son approved the design above as is. The build differs from it in three small ways:
+
+- `issueLines` takes an optional 4th argument, `schema` (the repo schema by default). It tells a key that may be left out from a required one, so HL-205 can pass its own schema.
+- In zod 4.6.7, `_zod.optin` is `"optional"` for optional keys and `"defaulted"` for default and prefault keys. The code checks that it is set at all.
+- `warnings` holds the YAML warnings (an unknown tag) first, then the unknown keys in file order.
