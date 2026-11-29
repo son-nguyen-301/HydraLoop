@@ -53,7 +53,7 @@ Applied:
 - `review/memory-scope-wording.md` "In the rules pack, say read, not applied when a memory scope matches": this list names each matching entry.
 - `review/parallel-reviewers-one-worktree.md` "Two reviewers in one worktree must not both run npm ci": reviewers are told `node_modules` is installed and not to run `npm ci`.
 - `tooling/format-and-lint-before-commit.md` "Run npm run format and npm run lint before each commit of code": the new test file is in `test/`.
-- `npm/npx-no-swallows-name.md` (scope `.hydraloop/specs/`): no proof calls a tool through `npx`.
+- `npm/npx-no-swallows-name.md` (scope `.hydraloop/specs/`): a proof that calls a tool through `npx` uses `npx --no --offline <tool>`.
 - `config/live-check-own-command.md` (scope `.hydraloop/specs/`): the live item has exact steps and an exact pass, and the PR body gives the same steps.
 
 Read, not applied:

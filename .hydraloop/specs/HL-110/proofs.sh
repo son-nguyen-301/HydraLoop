@@ -24,9 +24,9 @@ case "$1" in
   [ "$nums" = "$want" ] && ok "D-001 to D-035, each once, in order" || bad "numbers: $nums"
   ;;
 2)
-  removed=$(git diff "$BASE" -- .hydraloop/DECISIONS.md | grep -c '^-[^-]')
+  removed=$(git diff "$BASE" -- .hydraloop/DECISIONS.md | grep -v '^---' | grep -c '^-')
   added=$(git diff "$BASE" -- .hydraloop/DECISIONS.md | grep '^+[^+]' | grep -o '^+| D-[0-9]*' | sed 's/^+| D-//' | tr '\n' ' ')
-  nadd=$(git diff "$BASE" -- .hydraloop/DECISIONS.md | grep -c '^+[^+]')
+  nadd=$(git diff "$BASE" -- .hydraloop/DECISIONS.md | grep -v '^+++' | grep -c '^+')
   echo "removed lines: $removed; added lines: $nadd; added rows: $added"
   [ "$nadd" -eq 13 ] && ok "13 added lines" || bad "$nadd added lines (want 13)"
   [ "$removed" -eq 0 ] && ok "no removed line" || bad "$removed removed lines"
@@ -44,7 +44,7 @@ const want = [
   ['the .hydraloop/ folder', /one folder, `\.hydraloop\/`/],
   ['cross-agent review', /reviewer may be a different agent than the builder/],
   ['own memory', /HydraLoop has its own memory/],
-  ['design approval', /An approver .* approves the kinds of design that `shape\.approver_approves` lists: by default every UI design and every design that changes a row/],
+  ['design approval', /An approver .* approves every UI design and every design that changes a row/],
   ['no scouting', /does not scout for new work/],
   ['no queue file', /^There is no queue file\./],
   ['no STATUS.md', /^There is no STATUS\.md\./],
@@ -85,6 +85,7 @@ JS
 5)
   [ -f AGENTS.md ] || { bad "AGENTS.md does not exist"; exit 1; }
   first=$(grep -n -x -m1 -e '## Hard rules' -e '## Who may merge' AGENTS.md | cut -d: -f1)
+  [ -n "$first" ] || { bad "AGENTS.md has no copied section"; exit 1; }
   src=$(head -n "$((first - 1))" AGENTS.md | grep -n '`CLAUDE.md` is the source' | head -1)
   [ -n "$src" ] && ok "source line before line $first: $src" || bad "no line naming CLAUDE.md as the source before line $first"
   if node -e "const t=require('fs').readFileSync('AGENTS.md','utf8');const m=t.match(/\\p{Extended_Pictographic}/gu);if(m){console.log(m.join(' '));process.exit(1)}"; then ok "no emoji in AGENTS.md"; else bad "emoji in AGENTS.md"; fi
@@ -99,6 +100,7 @@ JS
   [ -n "$q" ] && [ -n "$s" ] && echo "$l81" | grep -q "$q" && echo "$l81" | grep -q "$s" && ok "line 81 names $q and $s" || bad "line 81 does not name both D-numbers"
   [ -n "$q" ] && [ -n "$s" ] && echo "$l90" | grep -q "$q" && echo "$l90" | grep -q "$s" && ok "line 90 names $q and $s" || bad "line 90 does not name both D-numbers"
   if sed -n '81p;90p' docs/architecture.md | grep -qi 'planned'; then bad "lines 81 or 90 still say planned"; else ok "lines 81 and 90 do not say planned"; fi
+  if sed -n '81p;90p' docs/architecture.md | grep -qi 'only the first'; then bad "line 81 still says only the first is in force"; else ok "lines 81 and 90 do not say only the first is in force"; fi
   ;;
 8)
   for c in "npm run lint" "npm run typecheck" "npm test" "npm run build"; do
