@@ -65,3 +65,12 @@ To check that the tests agree with each other and with the design, I ran copies 
 - Item 2's owner case with no `person.github` checks only that the merge throws, not the error class. The design says the zod error there is a bug, not a config problem.
 - An odd top-level key is written `["my key"]`, as `formatPath` gives for a first part that is not a plain word (D-013).
 - A global `notify` block moves whole, unknown keys included. Item 8 uses that to show the result shares no object with the global file.
+
+## Approved test files
+
+Approved by a fresh test spec reviewer in round 1 (run 20261129-0544-8487). Do not change these without the code reviewer's OK.
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/config/merge.test.ts` | `dc9e8547360cc0fdd6f85af33577dc633a9b54d1` |
+| `test/core/config/merge-loaders.test.ts` | `82b563bfbc6c1114825700a897fb2dba8250e5cb` |
