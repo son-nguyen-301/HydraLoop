@@ -55,6 +55,7 @@ Every line starts with the file name (`hydraloop.yaml`, or the `file` argument) 
 | `invalid_type`, value missing | `<path> is required` |
 | `invalid_type`, value null, a map expected | `<path> is empty; give it keys or remove the line` |
 | `invalid_type`, value null, other | `<path> is empty; give it <kind> or remove the line` |
+| `invalid_type`, a whole number expected, a number found (1.5) | `<path> must be a whole number` |
 | `invalid_type`, other | `<path> must be <kind>, not <found kind>` |
 | `invalid_value` | `<path> must be one of: a, b, c` |
 | `invalid_format` (our regex messages) | `<path> <message>` (our messages already read "must be ...") |
