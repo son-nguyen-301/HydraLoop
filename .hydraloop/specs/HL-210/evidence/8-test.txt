@@ -1,0 +1,12 @@
+HL-210 item 8-test, run on edbcfee
+$ npx vitest run test/core/markers/index-parser.test.ts
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-210-write-parse-markers
+
+
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  10:24:58
+   Duration  227ms (transform 63ms, setup 0ms, import 82ms, tests 26ms, environment 0ms)
+
+exit: 0

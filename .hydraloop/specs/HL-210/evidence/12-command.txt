@@ -1,0 +1,30 @@
+HL-210 item 12-command, run on edbcfee
+$ bash -c npm run typecheck && npm test && npm run build && (cd planning && npm run check); echo 'npm run lint: not added yet (HL-103)'
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+
+> hydraloop@0.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-210-write-parse-markers
+
+
+ Test Files  34 passed (34)
+      Tests  2316 passed (2316)
+   Start at  10:25:07
+   Duration  3.07s (transform 809ms, setup 0ms, import 3.16s, tests 1.89s, environment 3ms)
+
+
+> hydraloop@0.0.0 build
+> tsc -p .
+
+
+> check
+> node scripts/sync.mjs --check
+
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+npm run lint: not added yet (HL-103)
+exit: 0

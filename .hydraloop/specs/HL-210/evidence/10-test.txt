@@ -1,0 +1,16 @@
+HL-210 item 10-test, run on edbcfee
+$ bash -c npm run typecheck && npx vitest run test/core/markers/index-types.test.ts
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-210-write-parse-markers
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  10:25:02
+   Duration  184ms (transform 50ms, setup 0ms, import 64ms, tests 7ms, environment 0ms)
+
+exit: 0
