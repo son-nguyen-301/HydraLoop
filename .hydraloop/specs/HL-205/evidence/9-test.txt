@@ -1,0 +1,18 @@
+Commit 9e7b4b2. npx vitest run test/core/config/global-schema.test.ts test/core/config/load-global.test.ts -t "item 9:" --reporter verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-205-global-config
+
+ ✓ test/core/config/load-global.test.ts > item 9: unknown keys warn and are kept > each unknown key gives one warning, in file order 10ms
+ ✓ test/core/config/load-global.test.ts > item 9: unknown keys warn and are kept > the loader gives the same warnings with the label 7ms
+ ✓ test/core/config/load-global.test.ts > item 9: unknown keys warn and are kept > the unknown values stay in the config 1ms
+ ✓ test/core/config/load-global.test.ts > item 9: unknown keys warn and are kept > agent names never warn 1ms
+ ✓ test/core/config/load-global.test.ts > item 9: unknown keys warn and are kept > keys inside models.effort, models.roles and models.advisor do not warn 1ms
+ ✓ test/core/config/load-global.test.ts > item 9: unknown keys warn and are kept > notify as a channel name, approvers and never give no warning 1ms
+ ✓ test/core/config/load-global.test.ts > item 9: unknown keys warn and are kept > an odd unknown key is in brackets 1ms
+ ✓ test/core/config/load-global.test.ts > item 9: unknown keys warn and are kept > an unknown tag is a YAML warning with its line and column, before the unknown keys 2ms
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  8 passed | 156 skipped (164)
+   Start at  05:39:58
+   Duration  283ms (transform 181ms, setup 0ms, import 337ms, tests 26ms, environment 0ms)
+

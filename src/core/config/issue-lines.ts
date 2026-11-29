@@ -187,6 +187,10 @@ function phraseLine(where: string, issue: Issue, value: unknown): string {
   if (phrase !== undefined) {
     return join(where, phrase);
   }
+  // A refine marked with params.phrase gives a plain phrase, like a pattern.
+  if (issue.code === "custom" && issue.params?.["phrase"] === true) {
+    return join(where, issue.message);
+  }
   return where === "" ? issue.message : `${where}: ${issue.message}`;
 }
 

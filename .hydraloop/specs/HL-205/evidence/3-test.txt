@@ -1,0 +1,14 @@
+Commit 9e7b4b2. npx vitest run test/core/config/global-schema.test.ts test/core/config/load-global.test.ts -t "item 3:" --reporter verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-205-global-config
+
+ ✓ test/core/config/load-global.test.ts > item 3: no file gives null > config.yaml is missing from the home folder 4ms
+ ✓ test/core/config/load-global.test.ts > item 3: no file gives null > the home folder is missing 1ms
+ ✓ test/core/config/load-global.test.ts > item 3: no file gives null > the HYDRALOOP_HOME folder is missing 1ms
+ ✓ test/core/config/load-global.test.ts > item 3: no file gives null > <userHome>/.hydraloop is missing and HYDRALOOP_HOME is not set 1ms
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  4 passed | 160 skipped (164)
+   Start at  05:39:53
+   Duration  250ms (transform 169ms, setup 0ms, import 308ms, tests 8ms, environment 0ms)
+

@@ -1,0 +1,20 @@
+Commit 9e7b4b2. npx vitest run test/core/config/global-schema.test.ts test/core/config/load-global.test.ts -t "item 4:" --reporter verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-205-global-config
+
+ ✓ test/core/config/load-global.test.ts > item 4: the home folder > hydraloopHome gives HYDRALOOP_HOME when it is set 5ms
+ ✓ test/core/config/load-global.test.ts > item 4: the home folder > hydraloopHome falls back to <userHome>/.hydraloop 1ms
+ ✓ test/core/config/load-global.test.ts > item 4: the home folder > hydraloopHome ignores a blank HYDRALOOP_HOME 1ms
+ ✓ test/core/config/load-global.test.ts > item 4: the home folder > hydraloopHome resolves a relative HYDRALOOP_HOME against the current folder 1ms
+ ✓ test/core/config/load-global.test.ts > item 4: the home folder > hydraloopHome gives an absolute path for a userHome with a trailing slash 1ms
+ ✓ test/core/config/load-global.test.ts > item 4: the home folder > HYDRALOOP_HOME moves the folder the loader reads 8ms
+ ✓ test/core/config/load-global.test.ts > item 4: the home folder > a blank HYDRALOOP_HOME is ignored by the loader 2ms
+ ✓ test/core/config/load-global.test.ts > item 4: the home folder > options.home wins over HYDRALOOP_HOME 2ms
+ ✓ test/core/config/load-global.test.ts > item 4: the home folder > a relative HYDRALOOP_HOME gives an absolute home and path 3ms
+ ✓ test/core/config/load-global.test.ts > item 4: the home folder > a relative options.home gives an absolute home and path 3ms
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  10 passed | 154 skipped (164)
+   Start at  05:39:54
+   Duration  275ms (transform 160ms, setup 0ms, import 302ms, tests 29ms, environment 0ms)
+

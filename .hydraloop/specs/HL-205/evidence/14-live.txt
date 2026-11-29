@@ -1,0 +1,10 @@
+Live check for Son. This session cannot read the design doc, so the design's own global example is not checked here.
+
+Steps, in a checkout of this branch:
+1. Save the global example from the design doc as example.yaml in the repo root.
+2. npm ci && npm run build
+3. node --input-type=module -e "import { readFileSync } from 'node:fs'; import { parseGlobalConfig } from './dist/core/index.js'; console.log(parseGlobalConfig(readFileSync('example.yaml', 'utf8'), 'example.yaml').warnings)"
+
+Pass: it prints [] and throws nothing.
+A warning names a key the schema does not know yet (it is kept, D-012). A thrown "hydraloop: CONFIG_INVALID" line names a value the schema rejects.
+Do not paste the example over test/fixtures/config/global.yaml: the item 1 and 2 tests check that fixture's own values.
