@@ -1,6 +1,6 @@
 HL-103 item 7: typecheck, test, build and planning check pass; npm test counts match origin/main
-date: 2026-11-29T10:54:25Z
-commit: 72f6abe1972f93175a8f351bf01c7f1d306506d5
+date: 2026-11-29T10:56:49Z
+commit: cded9dbcc7b837d3804a4243baef7731e534df96
 node: v22.23.5  npm: 10.9.9
 
 $ npm run typecheck
@@ -20,8 +20,8 @@ $ npm test
 
  Test Files  35 passed (35)
       Tests  2319 passed (2319)
-   Start at  10:54:28
-   Duration  3.30s (transform 899ms, setup 0ms, import 3.39s, tests 1.84s, environment 3ms)
+   Start at  10:56:52
+   Duration  3.17s (transform 841ms, setup 0ms, import 3.10s, tests 1.84s, environment 3ms)
 
 [exit 0]
 $ npm run build
@@ -33,7 +33,7 @@ $ npm run build
 $ cd planning
 $ npm ci
 
-added 2 packages in 219ms
+added 2 packages in 200ms
 [exit 0]
 $ npm run check
 
@@ -43,7 +43,7 @@ $ npm run check
 Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
 [exit 0]
 $ (base) counts from origin/main in a temporary worktree
-$ git worktree add --detach /tmp/hl103-proofs.O4iZlw/base origin/main
+$ git worktree add --detach /tmp/hl103-proofs.POJljs/base origin/main
 Preparing worktree (detached HEAD 0519f51)
 HEAD is now at 0519f51 HL-210: Write and parse hydraloop markers (#406)
 [exit 0]
@@ -57,13 +57,13 @@ $ npm test
 > vitest run
 
 
- RUN  v4.1.12 /tmp/hl103-proofs.O4iZlw/base
+ RUN  v4.1.12 /tmp/hl103-proofs.POJljs/base
 
 
  Test Files  35 passed (35)
       Tests  2319 passed (2319)
-   Start at  10:54:35
-   Duration  3.14s (transform 913ms, setup 0ms, import 3.17s, tests 1.84s, environment 4ms)
+   Start at  10:56:59
+   Duration  3.13s (transform 874ms, setup 0ms, import 3.17s, tests 1.73s, environment 4ms)
 
 [exit 0]
 base worktree removed

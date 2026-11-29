@@ -1,6 +1,6 @@
 HL-103 item 6: package.json scripts and pins; .prettierrc options; lockfile resolves each tool; npm ci works
-date: 2026-11-29T10:54:23Z
-commit: 72f6abe1972f93175a8f351bf01c7f1d306506d5
+date: 2026-11-29T10:56:46Z
+commit: cded9dbcc7b837d3804a4243baef7731e534df96
 node: v22.23.5  npm: 10.9.9
 
 $ node --input-type=module -e 
@@ -59,28 +59,40 @@ else {
 }
 if (bad.length) { console.log("BAD: " + bad.join("; ")); process.exit(1); }
 
-scripts.lint = undefined
-scripts.format = undefined
+scripts.lint = "eslint ."
+scripts.format = "prettier --write ."
 devDependencies.typescript = "~6.0.3"
-devDependencies[eslint] = undefined
-package-lock node_modules/eslint = undefined
-devDependencies[@eslint/js] = undefined
-package-lock node_modules/@eslint/js = undefined
-devDependencies[typescript-eslint] = undefined
-package-lock node_modules/typescript-eslint = undefined
-devDependencies[prettier] = undefined
-package-lock node_modules/prettier = undefined
-devDependencies[eslint-config-prettier] = undefined
-package-lock node_modules/eslint-config-prettier = undefined
-BAD: scripts.lint is undefined, want "eslint ."; scripts.format is undefined, want "prettier --write ."; eslint pin is undefined, want ~10.x.y; lock does not resolve eslint; @eslint/js pin is undefined, want ~10.x.y; lock does not resolve @eslint/js; typescript-eslint pin is undefined, want ~8.x.y; lock does not resolve typescript-eslint; prettier pin is undefined, want ~3.x.y; lock does not resolve prettier; eslint-config-prettier pin is undefined, want ~10.x.y; lock does not resolve eslint-config-prettier; .prettierrc not found
-[exit 1]
+devDependencies[eslint] = "~10.16.0"
+package-lock node_modules/eslint = "10.16.0"
+devDependencies[@eslint/js] = "~10.0.1"
+package-lock node_modules/@eslint/js = "10.0.1"
+devDependencies[typescript-eslint] = "~8.74.0"
+package-lock node_modules/typescript-eslint = "8.74.0"
+devDependencies[prettier] = "~3.10.1"
+package-lock node_modules/prettier = "3.10.1"
+devDependencies[eslint-config-prettier] = "~10.1.9"
+package-lock node_modules/eslint-config-prettier = "10.1.9"
+prettier config file for src/core/index.ts = ".prettierrc"
+prettier src/core/index.ts singleQuote = true
+prettier src/core/index.ts semi = false
+prettier src/core/index.ts printWidth = 100
+prettier config file for test/sample.test.ts = ".prettierrc"
+prettier test/sample.test.ts singleQuote = true
+prettier test/sample.test.ts semi = false
+prettier test/sample.test.ts printWidth = 100
+[exit 0]
 $ npm ci
 
-added 69 packages in 1s
+added 162 packages in 2s
 [exit 0]
 $ npm ls --depth=0 eslint @eslint/js typescript-eslint prettier eslint-config-prettier typescript
 hydraloop@0.0.0 /home/user/HydraLoop.worktrees/hl-103-eslint-prettier
++-- @eslint/js@10.0.1
++-- eslint-config-prettier@10.1.9
++-- eslint@10.16.0
++-- prettier@3.10.1
++-- typescript-eslint@8.74.0
 `-- typescript@6.0.3
 
 [exit 0]
-RESULT: FAIL - scripts.lint is undefined, want "eslint ."; scripts.format is undefined, want "prettier --write ."; eslint pin is undefined, want ~10.x.y; lock does not resolve eslint; @eslint/js pin is undefined, want ~10.x.y; lock does not resolve @eslint/js; typescript-eslint pin is undefined, want ~8.x.y; lock does not resolve typescript-eslint; prettier pin is undefined, want ~3.x.y; lock does not resolve prettier; eslint-config-prettier pin is undefined, want ~10.x.y; lock does not resolve eslint-config-prettier; .prettierrc not found
+RESULT: PASS

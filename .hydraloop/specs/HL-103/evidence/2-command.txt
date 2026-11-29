@@ -1,7 +1,10 @@
 HL-103 item 2: npx prettier --check . exits 0
-date: 2026-11-29T10:54:22Z
-commit: 72f6abe1972f93175a8f351bf01c7f1d306506d5
+date: 2026-11-29T10:56:22Z
+commit: cded9dbcc7b837d3804a4243baef7731e534df96
 node: v22.23.5  npm: 10.9.9
 
-node_modules/.bin/prettier not found; npx not run
-RESULT: FAIL - prettier is not installed
+$ npx --no --offline prettier --check .
+Checking formatting...
+All matched files use Prettier code style!
+[exit 0]
+RESULT: PASS

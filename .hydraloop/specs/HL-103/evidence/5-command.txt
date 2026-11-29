@@ -1,16 +1,233 @@
 HL-103 item 5: Prettier and ESLint skip the listed paths; npm run format changes no file
-date: 2026-11-29T10:54:23Z
-commit: 72f6abe1972f93175a8f351bf01c7f1d306506d5
+date: 2026-11-29T10:56:32Z
+commit: cded9dbcc7b837d3804a4243baef7731e534df96
 node: v22.23.5  npm: 10.9.9
 
-node_modules/.bin/prettier not found; npx not run
-node_modules/eslint not found; ESLint API not run
+$ npx --no --offline prettier --file-info hydraloop.yaml
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier hydraloop.yaml: ignored (want ignored)
+$ npx --no --offline prettier --file-info .hydraloop/LOOP.md
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier .hydraloop/LOOP.md: ignored (want ignored)
+$ npx --no --offline prettier --file-info .hydraloop/ROUTINE.md
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier .hydraloop/ROUTINE.md: ignored (want ignored)
+$ npx --no --offline prettier --file-info .github/hydraloop/sweep.mjs
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier .github/hydraloop/sweep.mjs: ignored (want ignored)
+$ npx --no --offline prettier --file-info test/fixtures/config/broken.yaml
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier test/fixtures/config/broken.yaml: ignored (want ignored)
+$ npx --no --offline prettier --file-info CLAUDE.md
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier CLAUDE.md: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/.gitignore
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/.gitignore: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/BACKLOG.md
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/BACKLOG.md: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/README.md
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/README.md: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/epics/E01-foundation.yaml
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/epics/E01-foundation.yaml: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/epics/E02-config.yaml
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/epics/E02-config.yaml: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/epics/E03-github.yaml
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/epics/E03-github.yaml: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/epics/E04-queue.yaml
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/epics/E04-queue.yaml: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/epics/E05-main-loop.yaml
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/epics/E05-main-loop.yaml: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/epics/E06-shape.yaml
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/epics/E06-shape.yaml: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/epics/E07-prove.yaml
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/epics/E07-prove.yaml: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/epics/E08-memory.yaml
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/epics/E08-memory.yaml: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/epics/E09-rules.yaml
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/epics/E09-rules.yaml: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/epics/E10-claude-adapter.yaml
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/epics/E10-claude-adapter.yaml: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/epics/E11-setup.yaml
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/epics/E11-setup.yaml: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/epics/E12-migration.yaml
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/epics/E12-migration.yaml: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/epics/E13-more-agents.yaml
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/epics/E13-more-agents.yaml: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/epics/E14-model-routing.yaml
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/epics/E14-model-routing.yaml: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/package-lock.json
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/package-lock.json: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/package.json
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/package.json: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/project.yaml
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/project.yaml: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/scripts/github.mjs
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/scripts/github.mjs: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/scripts/model.mjs
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/scripts/model.mjs: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/scripts/project.mjs
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/scripts/project.mjs: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/scripts/render.mjs
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/scripts/render.mjs: ignored (want ignored)
+$ npx --no --offline prettier --file-info planning/scripts/sync.mjs
+{ "ignored": true, "inferredParser": null }
+[exit 0]
+prettier planning/scripts/sync.mjs: ignored (want ignored)
+$ npx --no --offline prettier --file-info src/core/index.ts
+{ "ignored": false, "inferredParser": "typescript" }
+[exit 0]
+prettier src/core/index.ts: checked (want checked)
+$ npx --no --offline prettier --file-info test/sample.test.ts
+{ "ignored": false, "inferredParser": "typescript" }
+[exit 0]
+prettier test/sample.test.ts: checked (want checked)
+$ node --input-type=module -e 
+import { ESLint } from "eslint";
+const [ignored, checked] = process.argv.slice(1).join(" ").split(" :: ").map((s) => s.split(" ").filter(Boolean));
+const eslint = new ESLint();
+const bad = [];
+for (const [list, want] of [[ignored, true], [checked, false]]) {
+  for (const p of list) {
+    const got = await eslint.isPathIgnored(p);
+    console.log("eslint " + p + ": " + (got ? "ignored" : "checked") + " (want " + (want ? "ignored" : "checked") + ")");
+    if (got !== want) bad.push("eslint: " + p + " is " + (got ? "ignored" : "checked") + ", want " + (want ? "ignored" : "checked"));
+  }
+}
+if (bad.length) { console.log("BAD: " + bad.join("; ")); process.exit(1); }
+ planning/scripts/project.mjs planning/scripts/sync.mjs planning/hl103-probe.ts .github/hydraloop/sweep.mjs .github/hl103-probe.ts .hydraloop/hl103-probe.js .hydraloop/specs/HL-103/hl103-probe.ts :: src/core/index.ts test/sample.test.ts
+eslint planning/scripts/project.mjs: ignored (want ignored)
+eslint planning/scripts/sync.mjs: ignored (want ignored)
+eslint planning/hl103-probe.ts: ignored (want ignored)
+eslint .github/hydraloop/sweep.mjs: ignored (want ignored)
+eslint .github/hl103-probe.ts: ignored (want ignored)
+eslint .hydraloop/hl103-probe.js: ignored (want ignored)
+eslint .hydraloop/specs/HL-103/hl103-probe.ts: ignored (want ignored)
+eslint src/core/index.ts: checked (want checked)
+eslint test/sample.test.ts: checked (want checked)
+[exit 0]
 $ npm run format
-npm error Missing script: "format"
-npm error
-npm error To see a list of scripts, run:
-npm error   npm run
-npm error A complete log of this run can be found in: /root/.npm/_logs/2026-11-29T10_54_23_290Z-debug-0.log
-[exit 1]
+
+> hydraloop@0.0.0 format
+> prettier --write .
+
+.prettierrc 27ms (unchanged)
+eslint.config.js 14ms (unchanged)
+package.json 3ms (unchanged)
+src/adapters/index.ts 32ms (unchanged)
+src/cli/commands.ts 8ms (unchanged)
+src/cli/index.ts 3ms (unchanged)
+src/cli/main.ts 7ms (unchanged)
+src/cli/output.ts 22ms (unchanged)
+src/cli/registry.ts 10ms (unchanged)
+src/cli/run.ts 25ms (unchanged)
+src/cli/version.ts 5ms (unchanged)
+src/core/config/global-schema.ts 15ms (unchanged)
+src/core/config/index.ts 12ms (unchanged)
+src/core/config/issue-lines.ts 52ms (unchanged)
+src/core/config/kinds.ts 6ms (unchanged)
+src/core/config/load-global.ts 11ms (unchanged)
+src/core/config/load-repo.ts 12ms (unchanged)
+src/core/config/merge.ts 18ms (unchanged)
+src/core/config/parse-yaml.ts 16ms (unchanged)
+src/core/config/schema.ts 20ms (unchanged)
+src/core/env.ts 5ms (unchanged)
+src/core/errors.ts 8ms (unchanged)
+src/core/index.ts 2ms (unchanged)
+src/core/markers/index.ts 39ms (unchanged)
+src/core/markers/kinds.ts 24ms (unchanged)
+src/mcp/index.ts 1ms (unchanged)
+test/cli/errors-escape.test.ts 12ms (unchanged)
+test/cli/errors-run.test.ts 47ms (unchanged)
+test/cli/output.test.ts 24ms (unchanged)
+test/cli/registry.test.ts 15ms (unchanged)
+test/cli/run.test.ts 18ms (unchanged)
+test/core/config/exports.test.ts 2ms (unchanged)
+test/core/config/global-exports.test.ts 4ms (unchanged)
+test/core/config/global-review.test.ts 10ms (unchanged)
+test/core/config/global-schema.test.ts 27ms (unchanged)
+test/core/config/index-no-read.test.ts 22ms (unchanged)
+test/core/config/index.test.ts 69ms (unchanged)
+test/core/config/issue-lines.test.ts 9ms (unchanged)
+test/core/config/load-global.test.ts 80ms (unchanged)
+test/core/config/load-repo.test.ts 40ms (unchanged)
+test/core/config/merge-loaders.test.ts 14ms (unchanged)
+test/core/config/merge-review.test.ts 6ms (unchanged)
+test/core/config/merge.test.ts 89ms (unchanged)
+test/core/config/schema-review.test.ts 5ms (unchanged)
+test/core/config/schema.test.ts 47ms (unchanged)
+test/core/env.test.ts 16ms (unchanged)
+test/core/errors.test.ts 9ms (unchanged)
+test/core/markers/index-exports.test.ts 3ms (unchanged)
+test/core/markers/index-fields.test.ts 9ms (unchanged)
+test/core/markers/index-frame.test.ts 12ms (unchanged)
+test/core/markers/index-parser.test.ts 30ms (unchanged)
+test/core/markers/index-quoting.test.ts 10ms (unchanged)
+test/core/markers/index-review.test.ts 2ms (unchanged)
+test/core/markers/index-types.test.ts 11ms (unchanged)
+test/core/markers/index-values.test.ts 22ms (unchanged)
+test/core/markers/index-writer.test.ts 20ms (unchanged)
+test/core/markers/index.test.ts 22ms (unchanged)
+test/core/markers/kinds-guards.test.ts 4ms (unchanged)
+test/core/markers/kinds-types.test.ts 26ms (unchanged)
+test/core/markers/kinds.test.ts 39ms (unchanged)
+test/sample.test.ts 1ms (unchanged)
+tsconfig.json 2ms (unchanged)
+tsconfig.test.json 1ms (unchanged)
+vitest.config.ts 1ms (unchanged)
+[exit 0]
 npm run format changed no file
-RESULT: FAIL - prettier is not installed; eslint is not installed; npm run format exited non-zero
+RESULT: PASS

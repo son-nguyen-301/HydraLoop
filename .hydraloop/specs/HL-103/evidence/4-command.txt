@@ -1,7 +1,54 @@
 HL-103 item 4: probes in src/hl103-format-probe.ts and test/hl103-format-probe.ts make npx prettier --check . fail and name them; a sample formats with singleQuote, no semi, printWidth 100
-date: 2026-11-29T10:54:23Z
-commit: 72f6abe1972f93175a8f351bf01c7f1d306506d5
+date: 2026-11-29T10:56:29Z
+commit: cded9dbcc7b837d3804a4243baef7731e534df96
 node: v22.23.5  npm: 10.9.9
 
-node_modules/.bin/prettier not found; npx not run
-RESULT: FAIL - prettier is not installed
+$ (probe) wrote src/hl103-format-probe.ts:
+    export const hl103Probe = "double quotes";
+$ (probe) wrote test/hl103-format-probe.ts:
+    export const hl103Probe = "double quotes";
+$ npx --no --offline prettier --check .
+Checking formatting...
+[warn] src/hl103-format-probe.ts
+[warn] test/hl103-format-probe.ts
+[warn] Code style issues found in 2 files. Run Prettier with --write to fix.
+[exit 1]
+probe src/hl103-format-probe.ts removed
+probe test/hl103-format-probe.ts removed
+$ (sample) input:
+    const greeting = "hello";
+    export const fits = ["aaaaaaaaaa", "bbbbbbbbbb", "cccccccccc", "dddddddddd", "eeeeeeeeee"];
+    export const long = ["aaaaaaaaaa", "bbbbbbbbbb", "cccccccccc", "dddddddddd", "eeeeeeeeee", "ffffffffff", "gggggggggg"];
+$ npx --no --offline prettier --stdin-filepath src/hl103-format-sample.ts
+const greeting = 'hello'
+export const fits = ['aaaaaaaaaa', 'bbbbbbbbbb', 'cccccccccc', 'dddddddddd', 'eeeeeeeeee']
+export const long = [
+  'aaaaaaaaaa',
+  'bbbbbbbbbb',
+  'cccccccccc',
+  'dddddddddd',
+  'eeeeeeeeee',
+  'ffffffffff',
+  'gggggggggg',
+]
+[exit 0]
+$ node -e 
+const fs = require("fs");
+const lines = fs.readFileSync(process.argv[1], "utf8").replace(/\n$/, "").split("\n");
+const bad = [];
+const want1 = "const greeting = 'hello'";
+const want2 = "export const fits = ['aaaaaaaaaa', 'bbbbbbbbbb', 'cccccccccc', 'dddddddddd', 'eeeeeeeeee']";
+if (lines[0] !== want1) bad.push("line 1 is " + JSON.stringify(lines[0]) + ", want " + JSON.stringify(want1));
+if (lines[1] !== want2) bad.push("the 90 wide line is " + JSON.stringify(lines[1]) + ", want it on one line with single quotes and no semicolon");
+const rest = lines.slice(2);
+if (rest.length < 2) bad.push("the 118 wide line was not broken");
+const wide = lines.filter((l) => l.length > 100);
+if (wide.length) bad.push("a formatted line is longer than 100: " + JSON.stringify(wide[0]));
+if (lines.some((l) => l.includes("\""))) bad.push("a formatted line still has double quotes");
+if (lines.some((l) => /;\s*$/.test(l))) bad.push("a formatted line still ends with a semicolon");
+console.log("formatted lines: " + lines.length);
+if (bad.length) { console.log("BAD: " + bad.join("; ")); process.exit(1); }
+ /tmp/hl103-proofs.POJljs/formatted.ts
+formatted lines: 11
+[exit 0]
+RESULT: PASS

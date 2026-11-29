@@ -1,20 +1,16 @@
 HL-103 item 1: npm ci, then npm run lint exits 0
-date: 2026-11-29T10:54:20Z
-commit: 72f6abe1972f93175a8f351bf01c7f1d306506d5
+date: 2026-11-29T10:56:14Z
+commit: cded9dbcc7b837d3804a4243baef7731e534df96
 node: v22.23.5  npm: 10.9.9
 
 $ npm ci
 
-added 69 packages in 1s
+added 162 packages in 2s
 [exit 0]
 $ npm run lint
-npm error Missing script: "lint"
-npm error
-npm error Did you mean this?
-npm error   npm link # Symlink a package folder
-npm error
-npm error To see a list of scripts, run:
-npm error   npm run
-npm error A complete log of this run can be found in: /root/.npm/_logs/2026-11-29T10_54_22_468Z-debug-0.log
-[exit 1]
-RESULT: FAIL - npm run lint exited non-zero
+
+> hydraloop@0.0.0 lint
+> eslint .
+
+[exit 0]
+RESULT: PASS
