@@ -78,7 +78,7 @@ Today this repo uses a claude-routine trigger: the scheduled task "HydraLoop tas
 
 ## State model
 
-Live state lives in GitHub. History lives in merged PRs and closed issues. Of the loop's own records, the design keeps only `DECISIONS.md`, specs and memory in the repo. That comes from two owner decisions in the design, "no queue file" and "no STATUS.md". They are planned: HL-110 adds them to `.hydraloop/DECISIONS.md`. Today only the first is in force, in LOOP.md section 4: "There is no queue file."
+Live state lives in GitHub. History lives in merged PRs and closed issues. Of the loop's own records, the design keeps only `DECISIONS.md`, specs and memory in the repo. That comes from two owner decisions: there is no queue file (D-030) and no STATUS.md (D-031).
 
 **Live state, in GitHub.** GitHub is the only task list.
 
@@ -87,7 +87,7 @@ Live state lives in GitHub. History lives in merged PRs and closed issues. Of th
 - Comments carry HTML markers such as `<!-- hydraloop:claim run=... -->`. The markers say who holds a task (the lock), which stage it reached, and what waits on the owner (D-018, D-019).
 - The `loop-go` label is the chain.
 
-There is no queue file (LOOP.md section 4). The design also plans no status file (HL-110, planned). A file in the repo reaches the base branch only when a PR merges, so it could never be current, and each open PR would carry its own copy. When the queue lands (E4), the core computes the task order from GitHub each time it needs it.
+There is no queue file (D-030) and no status file (D-031). A file in the repo reaches the base branch only when a PR merges, so it could never be current, and each open PR would carry its own copy. When the queue lands (E4), the core computes the task order from GitHub each time it needs it.
 
 **History, in merged PRs and closed issues.** A merged PR holds the diff, its spec folder, its proof table and its review rounds. The closed issue links to it.
 
