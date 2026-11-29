@@ -42,7 +42,7 @@ A PR must never break these. A run that breaks one fixes it in the same PR, what
 - D-020, D-021: `npm run lint` is ESLint with type-checked rules; it skips `.github/`.
 - D-001 to D-004, D-007 to D-016, D-018, D-019 are in force and not touched by this task.
 - Pending in open task PRs: none (no other task PR is open).
-- Draft in this PR (`decisions.md`): the CI workflow's shape, if the review agrees it is a choice worth a row.
+- Draft in this PR (`decisions.md`): the CI workflow and its check names stay fixed.
 
 ## 5. Memory (.hydraloop/memory/)
 
@@ -59,4 +59,4 @@ Read, not applied:
 - `shape/approve-after-gap-rounds.md`: small depth has no shape reviewer.
 - `config/name-kind-messages.md` "A design that adds a value kind names its exact message and its one line per bad value": its scope holds `.hydraloop/specs/`, which this diff touches. Not applied: this task adds no value kind and no config message.
 - `markers/read-rule-and-every-epic.md` "A marker design needs a read rule per field and a grep of every epic for that marker": its scope holds `.hydraloop/specs/`. Not applied: this task adds no marker kind or field.
-- The other `cli/*`, `config/*` and `markers/*` entries: their scopes are only `src/` and `test/` paths, which this task does not touch.
+- The other `cli/*`, `config/*` and `markers/*` entries: their scopes and anchors are paths this diff does not touch.
