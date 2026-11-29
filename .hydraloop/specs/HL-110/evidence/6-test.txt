@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-110-seed-decisions-agents
+
+
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  14:56:34
+   Duration  183ms (transform 43ms, setup 0ms, import 59ms, tests 12ms, environment 0ms)
+

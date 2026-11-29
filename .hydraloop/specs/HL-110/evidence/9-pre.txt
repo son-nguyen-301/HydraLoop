@@ -1,0 +1,10 @@
+.hydraloop/specs/HL-110/decisions.md
+.hydraloop/specs/HL-110/investigation.md
+.hydraloop/specs/HL-110/plan.md
+.hydraloop/specs/HL-110/proofs.sh
+.hydraloop/specs/HL-110/rules-pack.md
+.hydraloop/specs/HL-110/spec.md
+.hydraloop/specs/HL-110/tests.md
+AGENTS.md
+test/docs/agent-files.test.ts
+PASS: diff touches only the allowed files
