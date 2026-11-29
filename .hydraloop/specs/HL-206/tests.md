@@ -74,3 +74,7 @@ Approved by a fresh test spec reviewer in round 1 (run 20261129-0544-8487). Do n
 | --- | --- |
 | `test/core/config/merge.test.ts` | `dc9e8547360cc0fdd6f85af33577dc633a9b54d1` |
 | `test/core/config/merge-loaders.test.ts` | `82b563bfbc6c1114825700a897fb2dba8250e5cb` |
+
+## Added in review round 1
+
+`test/core/config/merge-review.test.ts` (8 tests) is new, so the approved files stay as they are. It covers the round 1 findings: a key that holds `undefined` has no source, an empty `models: {}` block and an empty never list each get one entry with the right source, and a change to the merged config does not reach the loader's `config` or `input`. Three of its tests failed before the fix in `merge.ts`. Evidence: `evidence/review-1-test.txt`.

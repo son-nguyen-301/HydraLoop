@@ -1,0 +1,15 @@
+$ npx vitest run test/core/config/merge-review.test.ts --reporter=verbose
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-206-merge-config
+
+ ✓ test/core/config/merge-review.test.ts > review round 1: a key that holds undefined has no source > lists no source for a top-level undefined with no global file
+ ✓ test/core/config/merge-review.test.ts > review round 1: a key that holds undefined has no source > lists no source for an undefined key inside a block
+ ✓ test/core/config/merge-review.test.ts > review round 1: a key that holds undefined has no source > still fills an undefined key from the global file
+ ✓ test/core/config/merge-review.test.ts > review round 1: an empty block or list has one entry > gives a repo models: {} one entry
+ ✓ test/core/config/merge-review.test.ts > review round 1: an empty block or list has one entry > gives no models entry once a key is in the block
+ ✓ test/core/config/merge-review.test.ts > review round 1: an empty block or list has one entry > gives an empty never list from the global file the source global
+ ✓ test/core/config/merge-review.test.ts > review round 1: an empty block or list has one entry > gives an empty never list held by both files the source repo
+ ✓ test/core/config/merge-review.test.ts > review round 1: the merge keeps its inputs safe when input and config share an object > does not change the loader's config through the merged config
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+

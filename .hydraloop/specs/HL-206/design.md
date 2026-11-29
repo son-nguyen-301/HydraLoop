@@ -96,11 +96,12 @@ Every global kind is as strict as its repo field or stricter: a `login` goes int
 One entry per value the merged config holds, keyed by its path in the D-013 form (`formatPath` from `issue-lines.ts`):
 
 - `limits`, `merge`, `memory`, `shape` and `models`: one entry per key of the block in the merged config (`limits.daily`, `merge.method`, `models.roles`). These blocks mix sources: a repo key, a global key and a default can sit side by side.
-- `never`: one entry per item (`never[0]`, `never[1]`). An item in both files is `repo`. An empty list (the repo has `never: []` and the global file has no items) gets one entry, `never: repo`, so `config show` can still say where it came from.
+- `never`: one entry per item (`never[0]`, `never[1]`). An item in both files is `repo`. An empty list gets one entry, `never`: `repo` when the repo holds the list, else `global` (review round 1). So `config show` can still say where it came from.
+- An empty split block (`models: {}`) gets one entry for the whole block, like an empty `never` (review round 1).
 - Every other top-level key: one entry for the whole value (`repo`, `checks`, `notify`, `rules`).
 - Unknown keys the repo kept: `repo`, with the same rule (a top-level key is one entry; an unknown key in `limits` is `limits.weekly`). An odd key is written in brackets (`limits["a.b"]`).
 
-The source is `repo` when the repo input has the value at that path, `global` when a fill row (or the join) put it there, and `default` when only the schema filled it. The map has no prototype, so a key such as `constructor` is safe. Its keys follow the order of the merged config. No key is listed for a value the config does not hold.
+The source is `repo` when the repo input has the value at that path, `global` when a fill row (or the join) put it there, and `default` when only the schema filled it. The map has no prototype, so a key such as `constructor` is safe. Its keys follow the order of the merged config. No key is listed for a value the config does not hold, and a key that holds `undefined` (only from an input built in code) holds no value (review round 1).
 
 ## What changes for other modules
 

@@ -85,6 +85,10 @@ export function mergeConfig(global: GlobalConfig | null, repo: RepoConfigInput):
   };
 
   for (const [key, value] of Object.entries(config)) {
+    // A key that holds undefined (only from an input built in code) holds no value.
+    if (value === undefined) {
+      continue;
+    }
     if (key === "never" && neverSources !== undefined) {
       if (neverSources.length === 0) {
         sources.never = has(repo as Data, ["never"]) ? "repo" : "global";
@@ -95,8 +99,13 @@ export function mergeConfig(global: GlobalConfig | null, repo: RepoConfigInput):
       continue;
     }
     if (SPLIT_BLOCKS.has(key) && isMap(value)) {
-      for (const inner of Object.keys(value)) {
-        sources[formatPath([key, inner])] = source([key, inner]);
+      const inner = Object.keys(value).filter((name) => value[name] !== undefined);
+      // An empty block, like an empty never list, gets one entry for the whole block.
+      if (inner.length === 0) {
+        sources[formatPath([key])] = source([key]);
+      }
+      for (const name of inner) {
+        sources[formatPath([key, name])] = source([key, name]);
       }
       continue;
     }
