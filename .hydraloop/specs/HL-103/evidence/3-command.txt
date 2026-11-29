@@ -1,6 +1,6 @@
 HL-103 item 3: a floating promise in src/hl103-lint-probe.ts and test/hl103-lint-probe.ts makes npm run lint fail with @typescript-eslint/no-floating-promises on each
-date: 2026-11-29T10:56:23Z
-commit: cded9dbcc7b837d3804a4243baef7731e534df96
+date: 2026-11-29T11:04:29Z
+commit: 806b9524f42f180a5ba89ba93fb751548cd934b2
 node: v22.23.5  npm: 10.9.9
 
 $ (probe) wrote src/hl103-lint-probe.ts:

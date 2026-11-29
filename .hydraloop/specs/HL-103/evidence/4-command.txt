@@ -1,6 +1,6 @@
 HL-103 item 4: probes in src/hl103-format-probe.ts and test/hl103-format-probe.ts make npx prettier --check . fail and name them; a sample formats with singleQuote, no semi, printWidth 100
-date: 2026-11-29T10:56:29Z
-commit: cded9dbcc7b837d3804a4243baef7731e534df96
+date: 2026-11-29T11:04:35Z
+commit: 806b9524f42f180a5ba89ba93fb751548cd934b2
 node: v22.23.5  npm: 10.9.9
 
 $ (probe) wrote src/hl103-format-probe.ts:
@@ -48,7 +48,7 @@ if (lines.some((l) => l.includes("\""))) bad.push("a formatted line still has do
 if (lines.some((l) => /;\s*$/.test(l))) bad.push("a formatted line still ends with a semicolon");
 console.log("formatted lines: " + lines.length);
 if (bad.length) { console.log("BAD: " + bad.join("; ")); process.exit(1); }
- /tmp/hl103-proofs.POJljs/formatted.ts
+ /tmp/hl103-proofs.tqcUro/formatted.ts
 formatted lines: 11
 [exit 0]
 RESULT: PASS

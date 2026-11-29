@@ -1,6 +1,6 @@
 HL-103 item 8: git diff --name-only origin/main...HEAD touches no planning/, .github/, .hydraloop/ (outside specs/HL-103/) or hydraloop.yaml
-date: 2026-11-29T10:57:03Z
-commit: cded9dbcc7b837d3804a4243baef7731e534df96
+date: 2026-11-29T11:05:09Z
+commit: 806b9524f42f180a5ba89ba93fb751548cd934b2
 node: v22.23.5  npm: 10.9.9
 
 $ git diff --name-only origin/main...HEAD
@@ -13,6 +13,7 @@ $ git diff --name-only origin/main...HEAD
 .hydraloop/specs/HL-103/evidence/6-command.txt
 .hydraloop/specs/HL-103/evidence/7-command.txt
 .hydraloop/specs/HL-103/evidence/8-command.txt
+.hydraloop/specs/HL-103/evidence/review1-command.txt
 .hydraloop/specs/HL-103/investigation.md
 .hydraloop/specs/HL-103/plan.md
 .hydraloop/specs/HL-103/proofs.sh
