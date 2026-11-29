@@ -11,6 +11,7 @@ Depth small: self-checked (LOOP.md section 8).
 | `src/core/index.ts` | Re-export `env.js` and `config/index.js`. |
 | `test/core/env.test.ts` | New (tester). Items 5, 6 and the `CLOUD_SIGNALS` part of 10. |
 | `test/core/config/index.test.ts` | New (tester). Items 1 to 4 and 7 to 11. |
+| `test/core/config/index-no-read.test.ts` | New (tester, test spec review round 1). Item 2: a cloud run never opens the global file. |
 
 ## Steps
 
