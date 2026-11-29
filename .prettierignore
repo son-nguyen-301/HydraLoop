@@ -1,0 +1,18 @@
+# Son's files and owner paths. A task PR never rewrites them.
+planning/
+hydraloop.yaml
+.github/
+
+# Run records: specs, evidence, memory, decisions, the runbook.
+.hydraloop/
+
+# Docs are written by hand in Son's style.
+*.md
+
+# Test inputs stay byte for byte. One is broken YAML on purpose.
+test/fixtures/
+
+# Written by tools.
+package-lock.json
+dist/
+coverage/
