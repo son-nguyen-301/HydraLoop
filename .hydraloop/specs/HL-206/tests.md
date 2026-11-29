@@ -78,3 +78,5 @@ Approved by a fresh test spec reviewer in round 1 (run 20261129-0544-8487). Do n
 ## Added in review round 1
 
 `test/core/config/merge-review.test.ts` (8 tests) is new, so the approved files stay as they are. It covers the round 1 findings: a key that holds `undefined` has no source, an empty `models: {}` block and an empty never list each get one entry with the right source, and a change to the merged config does not reach the loader's `config` or `input`. Three of its tests failed before the fix in `merge.ts`. Evidence: `evidence/review-1-test.txt`.
+
+The item 3 row above covers a repo `never: []`. The case where only the global file holds an empty list is in `merge-review.test.ts` (source `global`).
