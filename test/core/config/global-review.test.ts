@@ -39,7 +39,8 @@ function linesOf(text: string): string[] {
 }
 
 describe("a time zone offset is rejected on every Node version", () => {
-  for (const value of ["+05:00", "-03:00", "+0530", "-1"]) {
+  // "\u221205:00" starts with the Unicode minus sign U+2212.
+  for (const value of ["+05:00", "-03:00", "+0530", "-1", "\u221205:00", "\u22120300"]) {
     it(`person.timezone ${JSON.stringify(value)} gives one line`, () => {
       expect(linesOf(`person:\n  timezone: "${value}"\n`)).toEqual([
         "config.yaml: person.timezone must be a time zone such as UTC or Europe/Berlin",
