@@ -1,0 +1,12 @@
+# Item 1: config check prints ok for the Homereel file
+## local run: exit 0
+stdout:
+ok
+stderr: []
+PASS: local run prints exactly ok
+## cloud run: exit 0
+stdout:
+ok
+note: cloud run (CLAUDE_CODE_REMOTE=true): only hydraloop.yaml is read; the global config is skipped
+stderr: []
+PASS: cloud run prints ok then the note

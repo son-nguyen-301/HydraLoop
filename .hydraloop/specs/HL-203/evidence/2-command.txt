@@ -1,0 +1,6 @@
+# Item 2: config check with broken.yaml exits with CONFIG_INVALID (20)
+exit 20
+stdout: []
+stderr:
+hydraloop: CONFIG_INVALID: hydraloop.yaml: owner is required; hydraloop.yaml: notify.channel must be one of: agent-push, ntfy, telegram, none; hydraloop.yaml: trigger must be one of: claude-routine, github-actions, local; hydraloop.yaml: checks[1] must be text, not a number; hydraloop.yaml: limits.daily must be a number, not text; hydraloop.yaml: shape is empty; give it keys or remove the line; hydraloop.yaml: run.timeout must be a duration such as 60s, 30m or 2h
+PASS: exit 20, one CONFIG_INVALID line, empty stdout

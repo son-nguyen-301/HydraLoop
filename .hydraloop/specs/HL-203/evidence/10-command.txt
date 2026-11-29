@@ -1,0 +1,22 @@
+# Item 10: diff scope and approved test files
+.hydraloop/specs/HL-203/decisions.md
+.hydraloop/specs/HL-203/investigation.md
+.hydraloop/specs/HL-203/plan.md
+.hydraloop/specs/HL-203/rules-pack.md
+.hydraloop/specs/HL-203/spec.md
+.hydraloop/specs/HL-203/tests.md
+docs/architecture.md
+src/cli/commands.ts
+src/cli/commands/config.ts
+src/cli/index.ts
+src/cli/registry.ts
+src/cli/run.ts
+test/cli/config-check.test.ts
+test/cli/config-show.test.ts
+test/cli/errors-run.test.ts
+test/cli/groups.test.ts
+test/cli/registry-words.test.ts
+PASS: diff touches only the allowed paths
+PASS: test/cli/config-check.test.ts unchanged (ca18b5f41d7a8034abff9d3c2035f57735bde28a)
+PASS: test/cli/config-show.test.ts unchanged (a0d94d97ac796aba6edcdb2de43b91f6b3a82fe5)
+PASS: test/cli/groups.test.ts unchanged (39a76a072453044aa66f0d64681afacd0fe0bc10)

@@ -1,0 +1,14 @@
+# Item 8: the bin as users get it
+installed to a temp prefix
+## config show: exit 0, stderr []
+runbook: 1
+repo: son-nguyen-301/homereel
+owner: son-nguyen-301
+id: HR
+approvers:
+...
+parsed repo: son-nguyen-301/homereel
+PASS: config show prints YAML that parses
+## config check --json: exit 0
+lines ok text config: 1 true ok object
+PASS: config check --json prints one JSON line with ok true

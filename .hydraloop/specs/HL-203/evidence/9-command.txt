@@ -1,0 +1,16 @@
+# Item 9: the checks
+## npm run lint: exit 0
+PASS: npm run lint
+## npm run typecheck: exit 0
+PASS: npm run typecheck
+## npm test: exit 0
+ Test Files  40 passed (40)
+      Tests  2401 passed (2401)
+PASS: npm test
+## npm run build: exit 0
+PASS: npm run build
+## cd planning && npm ci && npm run check: exit 0
+> node scripts/sync.mjs --check
+
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+PASS: planning check
