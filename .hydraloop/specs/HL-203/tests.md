@@ -88,3 +88,13 @@ Test Files  3 failed (3)
 `npx eslint` on the three files: 8 errors, all in `groups.test.ts`, all `no-unsafe-*` from the missing module and the missing `Registry.group`. `npx tsc -p tsconfig.test.json`: errors only for the missing module, `defaultRegistry` taking no argument yet, and the missing `group`. These go away with the build.
 
 The tester also checked the tests against a throwaway build in a scratch copy, not in this worktree: all 52 passed, and lint and typecheck on the three files were clean.
+
+## Approved test files
+
+Recorded by run 20261129-1532-afcd at tests-approved (small depth: the code reviewer checks the test spec in review, LOOP.md section 8).
+
+| File | git hash-object |
+| --- | --- |
+| `test/cli/config-check.test.ts` | `ca18b5f41d7a8034abff9d3c2035f57735bde28a` |
+| `test/cli/config-show.test.ts` | `a0d94d97ac796aba6edcdb2de43b91f6b3a82fe5` |
+| `test/cli/groups.test.ts` | `39a76a072453044aa66f0d64681afacd0fe0bc10` |
