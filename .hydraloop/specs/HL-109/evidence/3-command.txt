@@ -1,41 +1,42 @@
 HL-109 item 3 (command): every relative link and backticked repo path in the doc is in the tree at HEAD, or its line says planned; no emoji
-date: 2026-11-29T14:03:15Z
-commit: 104dce599962aa0ecb1300af82600f0d2e16658c
+date: 2026-11-29T14:09:16Z
+commit: 2ae0e8b365b6fed9c533813ac4e7cac9dbd207f1
 node: v22.23.5  npm: 10.9.9
 
-$ node /home/user/HydraLoop.worktrees/hl-109-architecture-doc/.hydraloop/specs/HL-109/check-doc.mjs item3 /tmp/hl109-proofs.UmYr9C/doc.md /tmp/hl109-proofs.UmYr9C/tracked.txt
+$ node /home/user/HydraLoop.worktrees/hl-109-architecture-doc/.hydraloop/specs/HL-109/check-doc.mjs item3 /tmp/hl109-proofs.JHUAMJ/doc.md /tmp/hl109-proofs.JHUAMJ/tracked.txt
 line 5: link ../planning/README.md -> planning/README.md: found
 line 5: link ../README.md -> README.md: found
 line 5: link ../CONTRIBUTING.md -> CONTRIBUTING.md: found
 line 5: link ../.hydraloop/DECISIONS.md -> .hydraloop/DECISIONS.md: found
-line 32: path .hydraloop/LOOP.md: found
-line 36: path src/core/: found
-line 42: path src/core/errors.ts: found
-line 43: path src/core/env.ts: found
-line 44: path src/core/config/: found
-line 44: path hydraloop.yaml: found
-line 45: path src/core/markers/: found
-line 53: link ../CONTRIBUTING.md -> CONTRIBUTING.md: found
-line 53: path src/cli/: found
-line 53: path src/cli/registry.ts: found
-line 54: path src/mcp/: found
-line 60: path src/adapters/: found
-line 67: path hydraloop.yaml: found
-line 67: path src/core/config/schema.ts: found
-line 73: path .github/workflows/hydraloop-sweep.yml: found
-line 75: path .hydraloop/LOOP.md: found
-line 75: path .hydraloop/ROUTINE.md: found
-line 79: path DECISIONS.md: found
-line 79: path .hydraloop/DECISIONS.md: found
-line 94: path .hydraloop/DECISIONS.md: found
-line 96: path .hydraloop/memory/: found
-line 98: path hydraloop.yaml: found
-line 98: path CLAUDE.md: found
-line 98: path .hydraloop/principles.md: found
-line 104: path hydraloop.yaml: found
-line 105: path hydraloop.yaml: found
-line 107: path src/core/config/: found
-5 relative links and 26 paths in backticks checked
+line 7: path planning/: found
+line 34: path .hydraloop/LOOP.md: found
+line 38: path src/core/: found
+line 44: path src/core/errors.ts: found
+line 45: path src/core/env.ts: found
+line 46: path src/core/config/: found
+line 46: path hydraloop.yaml: found
+line 47: path src/core/markers/: found
+line 55: link ../CONTRIBUTING.md -> CONTRIBUTING.md: found
+line 55: path src/cli/: found
+line 55: path src/cli/registry.ts: found
+line 56: path src/mcp/: found
+line 62: path src/adapters/: found
+line 69: path hydraloop.yaml: found
+line 69: path src/core/config/schema.ts: found
+line 75: path .github/workflows/hydraloop-sweep.yml: found
+line 77: path .hydraloop/LOOP.md: found
+line 77: path .hydraloop/ROUTINE.md: found
+line 81: path DECISIONS.md: found
+line 81: path .hydraloop/DECISIONS.md: found
+line 96: path .hydraloop/DECISIONS.md: found
+line 98: path .hydraloop/memory/: found
+line 100: path hydraloop.yaml: found
+line 100: path CLAUDE.md: found
+line 100: path .hydraloop/principles.md: found
+line 106: path hydraloop.yaml: found
+line 107: path hydraloop.yaml: found
+line 109: path src/core/config/: found
+5 relative links and 27 paths in backticks checked
 0 emoji
 [exit 0]
 RESULT: PASS

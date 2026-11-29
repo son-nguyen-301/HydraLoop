@@ -1,6 +1,6 @@
 HL-109 item 4 (command): README.md links docs/architecture.md; git diff origin/main...HEAD -- README.md adds one non-blank line, the link line, and at most one blank line, and removes none
-date: 2026-11-29T14:03:16Z
-commit: 104dce599962aa0ecb1300af82600f0d2e16658c
+date: 2026-11-29T14:09:16Z
+commit: 2ae0e8b365b6fed9c533813ac4e7cac9dbd207f1
 node: v22.23.5  npm: 10.9.9
 
 git diff origin/main...HEAD -- README.md:
@@ -17,7 +17,7 @@ index 26aa0ce..d208233 100644
  - Board: GitHub Issues and the "HydraLoop" GitHub Project.
  - Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) says how to set up, add a command, write tests and open a PR.
 
-$ node /home/user/HydraLoop.worktrees/hl-109-architecture-doc/.hydraloop/specs/HL-109/check-doc.mjs item4 /tmp/hl109-proofs.UmYr9C/README.md /tmp/hl109-proofs.UmYr9C/readme.diff
+$ node /home/user/HydraLoop.worktrees/hl-109-architecture-doc/.hydraloop/specs/HL-109/check-doc.mjs item4 /tmp/hl109-proofs.JHUAMJ/README.md /tmp/hl109-proofs.JHUAMJ/readme.diff
 README.md links docs/architecture.md on line 6
 README.md diff: 1 added, 0 removed
 added line with the link: "- Architecture: [docs/architecture.md](docs/architecture.md) says how the parts fit."

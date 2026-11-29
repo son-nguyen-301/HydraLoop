@@ -31,13 +31,13 @@ A run is a list of phases. Each phase is either a fixed step or a thinking step.
 - **Fixed steps** have one right answer: clear the `loop-go` label, check the lock, pick the next task, number an issue, post a marker, wait for CI, merge, close upward, chain. The core does them.
 - **Thinking steps** need judgment: build, triage and review. The agent does them, following the runbook. The agent also writes the text inside investigate, shape and learn, such as the spec, the plan and a memory entry. The fixed part of each of those phases is a core command (LOOP.md section 1).
 
-This split is P-001 and hard rule 3. A model spends tokens on fixed work and can get it wrong, so fixed work moves into code. Today `.hydraloop/LOOP.md` section 1 lists each phase and the core command that will replace it.
+This split is P-001 and hard rule 3. A model spends tokens on fixed work and can get it wrong, so fixed work moves into code. Today `.hydraloop/LOOP.md` section 1 lists each phase and, for each fixed step, the core command that will replace it.
 
 ## Core
 
 `src/core/` holds the fixed steps. It never calls a model and never depends on an agent (hard rule 3). It talks to GitHub through the REST API only, never GraphQL (hard rule 2, D-003), because cloud sessions block GraphQL.
 
-The core does not know which agent runs it. It reads the config and returns a result. Once the GitHub client lands (E3), it also reads and writes GitHub. The agent decides what to do with the result.
+The core holds no agent-specific code. It names an agent only as a value from config. It reads the config and returns a result. Once the GitHub client lands (E3), it also reads and writes GitHub. The agent decides what to do with the result.
 
 Today the core has:
 
@@ -57,7 +57,7 @@ The CLI and the MCP server are two front doors to the same core. Neither holds f
 
 ## Adapters
 
-An adapter (`src/adapters/<agent>/`) is a thin layer that tells one coding agent how to call the core. It installs entry points such as skills, prompts, hooks and the MCP server config. It holds no loop logic, and the core holds no agent-specific logic (hard rule 3).
+An adapter (`src/adapters/<agent>/`) is a thin layer that tells one coding agent how to call the core. It installs entry points such as skills, prompts, hooks and the MCP server config. It holds no loop logic (P-001), and the core holds no agent-specific logic (hard rule 3).
 
 Today `src/adapters/` is an empty stub; no adapter is built yet. Planned:
 
@@ -97,7 +97,7 @@ There is no queue file (LOOP.md section 4). The design also plans no status file
 - Specs: `.hydraloop/specs/<ID>/`, one folder per task: the investigation, rules pack, spec, plan, test spec and evidence.
 - Memory: `.hydraloop/memory/`, one file per entry, lessons and saved answers that later runs recall.
 
-The repo also holds files the loop reads: `hydraloop.yaml`, which only the owner changes (hard rule 8), `CLAUDE.md`, which holds the hard rules, and `.hydraloop/principles.md` (how code is written), where a run may add a derived principle in its task PR.
+The repo also holds files the loop reads: `hydraloop.yaml`, which only the owner changes (hard rule 8), `CLAUDE.md`, which holds the hard rules, and `.hydraloop/principles.md` (how code is written).
 
 ## Config
 
