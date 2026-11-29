@@ -29,7 +29,7 @@ A line marked planned says what the plan in `planning/` holds today. It is not a
 A run is a list of phases. Each phase is either a fixed step or a thinking step.
 
 - **Fixed steps** have one right answer: clear the `loop-go` label, check the lock, pick the next task, number an issue, post a marker, wait for CI, merge, close upward, chain. The core does them.
-- **Thinking steps** need judgment: build, triage and review. The agent does them, following the runbook. The agent also writes the text inside investigate, shape and learn, such as the spec, the plan and a memory entry. The fixed part of each of those phases is a core command (LOOP.md section 1).
+- **Thinking steps** need judgment: build, triage and review. The agent does them, following the runbook. The agent also writes the text inside investigate, shape and learn, such as the spec, the plan and a memory entry. The fixed part of each of those phases will be a core command (LOOP.md section 1).
 
 This split is P-001 and hard rule 3. A model spends tokens on fixed work and can get it wrong, so fixed work moves into code. Today `.hydraloop/LOOP.md` section 1 lists each phase and, for each fixed step, the core command that will replace it.
 
@@ -87,7 +87,7 @@ Live state lives in GitHub. History lives in merged PRs and closed issues. Of th
 - Comments carry HTML markers such as `<!-- hydraloop:claim run=... -->`. The markers say who holds a task (the lock), which stage it reached, and what waits on the owner (D-018, D-019).
 - The `loop-go` label is the chain.
 
-There is no queue file (LOOP.md section 4). The design also plans no status file (HL-110, planned). A file in the repo reaches the base branch only when a PR merges, so it could never be current, and each open PR would carry its own copy. The core computes the task order from GitHub each time it needs it (E4).
+There is no queue file (LOOP.md section 4). The design also plans no status file (HL-110, planned). A file in the repo reaches the base branch only when a PR merges, so it could never be current, and each open PR would carry its own copy. When the queue lands (E4), the core computes the task order from GitHub each time it needs it.
 
 **History, in merged PRs and closed issues.** A merged PR holds the diff, its spec folder, its proof table and its review rounds. The closed issue links to it.
 
