@@ -121,4 +121,4 @@ Approved by the test spec reviewer in round 2 (run 20261129-0517-fc97). Round 1 
 
 ## Added in review round 1
 
-`test/core/config/global-review.test.ts` (11 tests) covers the round 1 fixes: time zone offsets, a trimmed `HYDRALOOP_HOME` and `home`, a blank `home`, and the names the core exports. It is new; no approved test file changed. 9 of its tests failed before the fix, and all pass after.
+`test/core/config/global-review.test.ts` (13 tests; round 2 added the two U+2212 cases, which failed before the fix) covers the round 1 fixes: time zone offsets, a trimmed `HYDRALOOP_HOME` and `home`, a blank `home`, and the names the core exports. It is new; no approved test file changed. 9 of its tests failed before the fix, and all pass after.

@@ -13,7 +13,7 @@ The global file is the owner's own config on one machine: `~/.hydraloop/config.y
 | `src/core/config/global-schema.ts` (new) | `globalConfigSchema`, `GlobalConfig`, `GlobalConfigInput`, `GLOBAL_CONFIG_KEYS`, `GLOBAL_BLOCK_KEYS`. |
 | `src/core/config/load-global.ts` (new) | `loadGlobalConfig`, `parseGlobalConfig`, `hydraloopHome`, `GLOBAL_CONFIG_FILE`, `LoadedGlobalConfig`. |
 | `src/core/config/issue-lines.ts` | A `custom` issue that carries `params: { phrase: true }` reads `<path> <message>`, with no colon, like a pattern issue. Any other `custom` issue keeps `<path>: <message>`, so the HL-202 test "writes a custom issue with its path" passes as is. |
-| `src/core/index.ts` | Re-exports `global-schema.js` and `load-global.js`. |
+| `src/core/index.ts` | Re-exports `load-global.js`, and from `global-schema.js` only `globalConfigSchema`, the key lists and the types (review round 1). |
 
 ## The data
 
@@ -25,7 +25,7 @@ Every key is optional, and the schema fills no defaults. HL-206 records where ea
 | `person.name` | line | The name used in `Ask <name>:`. |
 | `person.github` | GitHub login | 1 to 39 letters, digits or hyphens, starting with a letter or digit. Message: `must be a GitHub login`. HL-206 maps it to `owner`. |
 | `person.style` | command (no spaces at the ends) | Path to the style file. See "The style file". `" style.md "` gives the `command` kind's message. |
-| `person.timezone` | time zone | A line that `Intl.DateTimeFormat` takes as `timeZone`: `UTC`, `Europe/Berlin`. An offset that starts with `+` or `-` (`+05:00`) is rejected on purpose, since Node versions differ on it (review round 1). Kept as written (`utc` passes and stays `utc`). Message: `must be a time zone such as UTC or Europe/Berlin`. Tests use only named zones, never offsets such as `+05:00`, since Node versions differ on those. The refine passes any value that is not a line, so one bad value gives one line: `""`, `"  "` and a two-line value give only `must be one line of text`; `" UTC "` gives only the time zone message, since Intl rejects the spaces. |
+| `person.timezone` | time zone | A line that `Intl.DateTimeFormat` takes as `timeZone`: `UTC`, `Europe/Berlin`. An offset that starts with `+`, `-` or the Unicode minus sign U+2212 (`+05:00`) is rejected on purpose, since Node versions differ on it (review round 1). Kept as written (`utc` passes and stays `utc`). Message: `must be a time zone such as UTC or Europe/Berlin`. Tests use only named zones, never offsets such as `+05:00`, since Node versions differ on those. The refine passes any value that is not a line, so one bad value gives one line: `""`, `"  "` and a two-line value give only `must be one line of text`; `" UTC "` gives only the time zone message, since Intl rejects the spaces. |
 | `approvers` | list of GitHub logins | Not in the issue's key list. The story asks for approvers set once on the machine, and E11 HL-1102 asks for them in `init --global`. |
 | `notify` | the repo's `notifySchema` | A channel name or a block with `channel`, `server`, `topic`, `chat_id`. |
 | `github.transport` | `rest` | The only transport (D-003, E3 story 3.1). |
