@@ -1,0 +1,21 @@
+# A bad hydraloop.yaml for the loader tests (HL-202, spec item 2).
+# The YAML is fine. Each marked key breaks the schema in its own way, and
+# load-repo.test.ts checks the exact error lines. owner is left out on purpose.
+# colour is an unknown key: a file that fails reports no warnings.
+
+runbook: 1.0
+repo: son-nguyen-301/homereel
+id: HR
+notify:
+  channel: email             # not a channel
+trigger: nightly             # not a trigger
+checks:
+  - npm test
+  - 5                        # a number, not a command
+limits:
+  daily: "many"              # text, not a number
+shape:                       # a block with no value
+run:
+  start: npm run dev
+  timeout: 1h30m             # not one of 60s, 30m, 2h
+colour: blue
