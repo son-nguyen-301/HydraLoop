@@ -10,7 +10,7 @@ The owner and the agent run `hydraloop config check` to learn whether the config
   - `hydraloop <group>` alone prints the group's help on stderr and exits with `USAGE` (23), as D-009 says for no command.
   - `hydraloop <group> <unknown>` prints one `hydraloop: USAGE: ...` line on stderr and exits 23.
   - `hydraloop <group> --help` exits 0 and lists the group's commands with their summaries.
-  - `Registry.register` throws when a name has an empty word (a leading, trailing or double space), and when a name clashes with a group (a one-word `config` and a `config check`, in either order).
+  - `Registry.register` throws when a name has an empty word (a leading, trailing or double space) or more than two words, and when a name clashes with a group (a one-word `config` and a `config check`, in either order). `Registry.group` takes one word only. Added during the build to match draft decision 1; covered by `test/cli/registry-words.test.ts`.
 - `src/cli/commands/config.ts` with `config check` and `config show`, registered in `defaultRegistry()` with the group `config`.
   - Summaries (lower case, D-010): group `config`: "check and print the config"; `check`: "check hydraloop.yaml and the global config"; `show`: "print the merged config".
   - Folder: the current folder (`process.cwd()`). Env: `process.env`. Both can be passed in for tests (`defaultRegistry(deps)` and `configCommands(deps)`, with `cwd`, `env`, `home`, `userHome`).

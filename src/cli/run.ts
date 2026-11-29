@@ -4,6 +4,7 @@ import { Command as Program, CommanderError } from 'commander'
 import { EXIT_CODES, EXIT_OK, HydraError, toHydraError } from '../core/errors.js'
 import { printError, printResult } from './output.js'
 import type { CliIo } from './output.js'
+import { commandWords } from './registry.js'
 import type { CommandResult, GlobalOptions, Registry } from './registry.js'
 
 export type { CliIo } from './output.js'
@@ -58,8 +59,22 @@ export async function runCli(argv: string[], options: RunOptions): Promise<numbe
       .option('--repo <owner/name>', 'the GitHub repo to act on')
       .option('--verbose', 'print more detail')
 
+    // A two-word name, "config check", puts the command in the group "config".
+    const groups = new Map<string, Program>()
     for (const command of registry.list()) {
-      const sub = program.command(command.name).description(command.summary)
+      const [first = command.name, second] = commandWords(command.name)
+      let parent = program
+      let leaf = first
+      if (second !== undefined) {
+        let group = groups.get(first)
+        if (group === undefined) {
+          group = program.command(first).description(registry.groupSummary(first) ?? '')
+          groups.set(first, group)
+        }
+        parent = group
+        leaf = second
+      }
+      const sub = parent.command(leaf).description(command.summary)
       for (const option of command.options ?? []) {
         sub.option(option.flags, option.description, option.default)
       }

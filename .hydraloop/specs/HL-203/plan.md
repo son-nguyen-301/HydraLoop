@@ -37,3 +37,8 @@ Small depth: self-checked, no stage reviewer (LOOP.md section 8).
 - The global file must never be the real `~/.hydraloop`: tests pass `home` and `userHome` or `HYDRALOOP_HOME` in the env they give.
 - Vitest workers cannot `process.chdir`, so the folder comes in through `deps.cwd`.
 - `JSON.stringify` and `yaml` `stringify` run inside the try in `runCli` already (memory `cli/catch-everything.md`).
+
+## Changes during the build
+
+- `test/cli/errors-run.test.ts` (HL-106, not an HL-203 approved file): two tests passed each command name as one argv word and looked for the whole name in the top-level help. A two-word name broke both. They now split the name into words and look for its first word. The checks they make (lower case help, the summary paragraph) are unchanged.
+- `test/cli/registry-words.test.ts`: new. A name of more than two words and a two-word group name throw, as draft decision 1 says. The first run of this test found that `Registry.group` took a two-word name; the build fixed it.
