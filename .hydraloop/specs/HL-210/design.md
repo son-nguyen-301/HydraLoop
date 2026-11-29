@@ -70,16 +70,18 @@ One rule per field type, the same on write and read, so a written marker always 
 `encodeMarkerValue(value)`:
 
 - A value of one or more characters from `A-Z a-z 0-9 . _ : @ + , / -` is written as is. Every core field value is such a token today, so `writeMarker` quotes nothing yet; it still sends every value through `encodeMarkerValue`.
-- Any other value, the empty string included, is written in double quotes with these escapes: `\` as `\\`, `"` as `\"`, `<` as `\<`, `>` as `\>`, line feed as `\n`, carriage return as `\r`, tab as `\t`, and every other character in U+0000 to U+001F, U+007F, U+2028 and U+2029 as `\u` plus 4 lower-case hex digits. All other characters stay as they are.
-- With `<` and `>` escaped, an encoded value can never hold `<!--`, `-->` or `--!>`, so it never ends or opens an HTML comment.
+- Any other value, the empty string included, is written in double quotes with these escapes: `\` as `\\`, `"` as `\"`, line feed as `\n`, carriage return as `\r`, tab as `\t`, and `<`, `>` and every character in U+0000 to U+001F, U+007F, U+2028 and U+2029 as `\u` plus 4 lower-case hex digits (`<` is `\u003c`, `>` is `\u003e`). All other characters stay as they are.
+- An encoded value holds no `<` and no `>` at all, so it can never hold `<!--`, `-->` or `--!>`, and never ends or opens an HTML comment.
 - A value that is not a string throws `TypeError("marker value must be text")`.
 
-`splitMarkerFields(text)` reads zero or more items split by whitespace (any `\s`, ends trimmed). Each item is `key=value`:
+`splitMarkerFields(text)` reads the text left to right. It skips whitespace (any `\s`), then reads one item, and again until the end. An item is:
 
-- key: `[a-z][a-z0-9_-]{0,63}`.
-- value: a quoted value, or a bare value of zero or more characters that are not whitespace and not `"`. `run=` gives the empty string.
-- A quoted value takes the escapes above and nothing else. After the closing quote comes whitespace or the end.
-- It returns null for: an item with no `=`, a bad key, an unclosed quote, an unknown escape (`\x`, a `\u` without 4 hex digits), text right after a closing quote, or a key that comes twice.
+- a key: `[a-z][a-z0-9_-]{0,63}`, then `=`;
+- then, when the next character is `"`, a quoted value up to the closing `"`, with the escapes above and nothing else (`\u` takes 4 hex digits, upper or lower case); spaces inside the quotes are kept as they are;
+- else a bare value: zero or more characters up to the next whitespace or the end, none of them `"`. `run=` gives the empty string.
+- After a closing quote comes whitespace or the end.
+
+It returns null for: an item with no `=`, a bad key, an unclosed quote, an unknown escape (`\x`), a `\u` without 4 hex digits, text right after a closing quote, a `"` inside a bare value (`v=a"b`), or a key that comes twice.
 - The map has no prototype problem: keys sit in a `Map`, never on an object (memory `markers/null-prototype-table.md`).
 
 For every string `s`: `splitMarkerFields("v=" + encodeMarkerValue(s)).get("v") === s`.
@@ -109,11 +111,12 @@ The kinds and keys in the debug lines are safe to show: the frame and the key pa
 
 Why a bad field drops only the field: the read rule of D-018 says every field but `run` may be missing, and a reader already handles a missing one. Dropping the whole marker would hide a claim from the lock check because of a bad `at`.
 
-The result: one frozen object per marker, `kind` and `run` first, then each kept field, with `decisions` as a frozen array. `legacy` is never set here; text cannot set it (step 5). `at` is never filled from anywhere else (HL-212 does that).
+The result: one frozen plain object per marker, `kind` and `run` first, then each kept field in `MARKER_TABLE` order (`markerFields(kind)`), whatever the text order, with `decisions` as a frozen array. `legacy` is never set here; text cannot set it (step 5). `at` is never filled from anywhere else (HL-212 does that).
 
 Never throws:
 
 - `text` that is not a string gives `[]`.
+- `options` is read once, inside a try: `options.debug` is used only when it is a function. A non-object `options`, a `debug` that is not a function, and a `debug` getter that throws all mean debug is off.
 - A `debug` hook that throws is caught, and the parse goes on.
 - An empty body, a body with no marker and a body of only broken markers give `[]`.
 
@@ -122,10 +125,11 @@ Never throws:
 `writeMarker(kind, fields)`:
 
 1. `kind` is not a kind: `TypeError("not a marker kind")`, as `markerFields` throws.
-2. `fields` is not a plain object (null, an array, a string): `TypeError("marker fields must be an object")`.
-3. An own key of `fields` that is not a field of the kind: `TypeError("unknown marker field for <kind>")`. One exception: a `kind` key equal to `kind`, so a `Marker` round-trips as `writeMarker(m.kind, m)`. A different `kind` value: `TypeError("marker kind does not match")`.
+2. `fields` is not a plain object: `TypeError("marker fields must be an object")`. A plain object is a non-null object, not an array, whose prototype is `Object.prototype` or null. Frozen objects count, so a marker from `parseMarkers` is taken.
+3. The keys checked are the own enumerable string keys (`Object.keys`). Symbol keys and non-enumerable keys are not read. An own key that is not a field of the kind: `TypeError("unknown marker field for <kind>")`. One exception: a `kind` key equal to `kind`, so a `Marker` round-trips as `writeMarker(m.kind, m)`. A different `kind` value: `TypeError("marker kind does not match")`.
 4. A required field missing or `undefined`: `TypeError("<kind> marker needs <field>")`.
 5. A value that breaks its rule: `TypeError("<kind> marker field <field> is not valid")`.
+6. The fields part it builds, counted as the frame counts it (every character between the kind and `-->`, the spaces at both ends included), is over 1024 characters: `TypeError("<kind> marker is too long")`. So the writer never writes a marker the parser would not find. At exactly 1024 it is written and parses back.
 
 Each message names only the kind and field from the table, never a value (memory `markers/null-prototype-table.md`).
 
@@ -144,7 +148,7 @@ Each message names only the kind and field from the table, never a value (memory
 
 ## Round trip
 
-For every kind and for every `Marker<K>` the writer takes, `parseMarkers(writeMarker(k, f))` gives exactly one marker, deep equal to `{ kind: k, ...f }`, with the optional fields that were left out still left out. Text before and after the marker, on the same line or other lines, changes nothing.
+For every kind and for every `Marker<K>` the writer takes (one it does not throw on), `parseMarkers(writeMarker(k, f))` gives exactly one marker, deep equal to `{ kind: k, ...f }`, with the optional fields that were left out still left out. Text before and after the marker, on the same line or other lines, changes nothing.
 
 ## What changes for other modules
 
