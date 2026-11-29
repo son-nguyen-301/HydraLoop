@@ -1,0 +1,73 @@
+HL-104 item 2 (run): a lint error makes both checks fail at the lint step; the next commit makes both pass
+date: 2026-11-29T11:39:25Z
+commit: dee81fbaa545d37e1fb17d8b8d628f5e764509cf
+node: v22.23.5  npm: 10.9.9
+
+PROBE_SHA=b9a831369195042e738880a7f573545c65d60330 FIXED_SHA=cbbdc1348510d4e38e8faeeb3a264be097c94c64
+files the probe commit changed:
+    src/hl104-lint-probe.ts
+== PROBE_SHA b9a831369195042e738880a7f573545c65d60330: want failure
+$ gh api repos/son-nguyen-301/HydraLoop/commits/b9a831369195042e738880a7f573545c65d60330/check-runs?per_page=100
+[exit 0]
+$ gh api repos/son-nguyen-301/HydraLoop/actions/runs?head_sha=b9a831369195042e738880a7f573545c65d60330&per_page=100
+[exit 0]
+$ node .hydraloop/specs/HL-104/check-runs.mjs runs /tmp/hl104-proofs.cxKaf5/cr.json /tmp/hl104-proofs.cxKaf5/wr.json failure
+check runs: 2 (read 2)
+  141328795614  "check (node 22)"  github-actions  completed  failure  suite 125129663746  https://github.com/son-nguyen-301/HydraLoop/actions/runs/46257314406/job/141328795614
+  141328795370  "check (node 20)"  github-actions  completed  failure  suite 125129663746  https://github.com/son-nguyen-301/HydraLoop/actions/runs/46257314406/job/141328795370
+workflow runs: 1 (read 1)
+  46257314406  "CI"  pull_request  completed  failure  suite 125129663746  https://github.com/son-nguyen-301/HydraLoop/actions/runs/46257314406
+newest "check (node 20)": 141328795370 completed failure
+JOB 141328795370
+newest "check (node 22)": 141328795614 completed failure
+JOB 141328795614
+[exit 0]
+$ gh api repos/son-nguyen-301/HydraLoop/actions/jobs/141328795370
+[exit 0]
+$ node .hydraloop/specs/HL-104/check-runs.mjs lint /tmp/hl104-proofs.cxKaf5/job.json
+job 141328795370 "check (node 20)" failure
+  step 1 "Set up job" success
+  step 2 "Run actions/checkout@v4" success
+  step 3 "Run actions/setup-node@v4" success
+  step 4 "Run npm ci" success
+  step 5 "Run npm run lint" failure
+  step 6 "Run npm run typecheck" skipped
+  step 7 "Run npm test" skipped
+  step 8 "Run npm run build" skipped
+  step 15 "Post Run actions/setup-node@v4" skipped
+  step 16 "Post Run actions/checkout@v4" success
+  step 17 "Complete job" success
+[exit 0]
+$ gh api repos/son-nguyen-301/HydraLoop/actions/jobs/141328795614
+[exit 0]
+$ node .hydraloop/specs/HL-104/check-runs.mjs lint /tmp/hl104-proofs.cxKaf5/job.json
+job 141328795614 "check (node 22)" failure
+  step 1 "Set up job" success
+  step 2 "Run actions/checkout@v4" success
+  step 3 "Run actions/setup-node@v4" success
+  step 4 "Run npm ci" success
+  step 5 "Run npm run lint" failure
+  step 6 "Run npm run typecheck" skipped
+  step 7 "Run npm test" skipped
+  step 8 "Run npm run build" skipped
+  step 15 "Post Run actions/setup-node@v4" skipped
+  step 16 "Post Run actions/checkout@v4" success
+  step 17 "Complete job" success
+[exit 0]
+== FIXED_SHA cbbdc1348510d4e38e8faeeb3a264be097c94c64: want success
+$ gh api repos/son-nguyen-301/HydraLoop/commits/cbbdc1348510d4e38e8faeeb3a264be097c94c64/check-runs?per_page=100
+[exit 0]
+$ gh api repos/son-nguyen-301/HydraLoop/actions/runs?head_sha=cbbdc1348510d4e38e8faeeb3a264be097c94c64&per_page=100
+[exit 0]
+$ node .hydraloop/specs/HL-104/check-runs.mjs runs /tmp/hl104-proofs.cxKaf5/cr.json /tmp/hl104-proofs.cxKaf5/wr.json success
+check runs: 2 (read 2)
+  141328963762  "check (node 22)"  github-actions  completed  success  suite 125129804905  https://github.com/son-nguyen-301/HydraLoop/actions/runs/46257366660/job/141328963762
+  141328963608  "check (node 20)"  github-actions  completed  success  suite 125129804905  https://github.com/son-nguyen-301/HydraLoop/actions/runs/46257366660/job/141328963608
+workflow runs: 1 (read 1)
+  46257366660  "CI"  pull_request  completed  success  suite 125129804905  https://github.com/son-nguyen-301/HydraLoop/actions/runs/46257366660
+newest "check (node 20)": 141328963608 completed success
+JOB 141328963608
+newest "check (node 22)": 141328963762 completed success
+JOB 141328963762
+[exit 0]
+RESULT: PASS

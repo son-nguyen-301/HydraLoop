@@ -1,0 +1,25 @@
+HL-104 item 5 (command): git diff --name-only origin/main...HEAD lists only .github/workflows/ci.yml and files under .hydraloop/specs/HL-104/
+date: 2026-11-29T11:39:44Z
+commit: dee81fbaa545d37e1fb17d8b8d628f5e764509cf
+node: v22.23.5  npm: 10.9.9
+
+$ git diff --name-only origin/main...HEAD
+.github/workflows/ci.yml
+.hydraloop/specs/HL-104/check-ci.mjs
+.hydraloop/specs/HL-104/check-runs.mjs
+.hydraloop/specs/HL-104/decisions.md
+.hydraloop/specs/HL-104/evidence/1-run.txt
+.hydraloop/specs/HL-104/evidence/2-run.txt
+.hydraloop/specs/HL-104/evidence/3-command.txt
+.hydraloop/specs/HL-104/evidence/4-command.txt
+.hydraloop/specs/HL-104/evidence/5-command.txt
+.hydraloop/specs/HL-104/investigation.md
+.hydraloop/specs/HL-104/mutate-ci.mjs
+.hydraloop/specs/HL-104/plan.md
+.hydraloop/specs/HL-104/proofs.sh
+.hydraloop/specs/HL-104/rules-pack.md
+.hydraloop/specs/HL-104/spec.md
+.hydraloop/specs/HL-104/tests.md
+[exit 0]
+paths outside .github/workflows/ci.yml and .hydraloop/specs/HL-104/: none
+RESULT: PASS
