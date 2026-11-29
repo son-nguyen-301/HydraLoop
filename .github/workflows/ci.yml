@@ -1,6 +1,6 @@
 name: CI
 
-# Runs lint, typecheck, test and build on every pull request and every push to main.
+# Runs the four checks a HydraLoop run uses: lint, typecheck, test and build.
 # Node 20 is the floor in package.json; Node 22 shows newer versions work too.
 on:
   pull_request:
