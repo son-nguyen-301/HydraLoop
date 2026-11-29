@@ -1,9 +1,9 @@
 HL-109 item 6 (command): git diff --name-only --no-renames origin/main...HEAD lists only docs/architecture.md, README.md, .hydraloop/specs/HL-109/ and .hydraloop/memory/ (not archive/)
-date: 2026-11-29T14:36:43Z
-commit: 54b32a7d87961059cd5af9f0df8ae9b4d91ed0be
+date: 2026-11-29T14:44:28Z
+commit: ad10027148710fa2af0ab54b59c496407bfd7249
 node: v22.23.5  npm: 10.9.9
 
-$ node /home/user/HydraLoop.worktrees/hl-109-architecture-doc/.hydraloop/specs/HL-109/check-doc.mjs item6 /tmp/hl109-proofs.c3e1K6/names.txt
+$ node /home/user/HydraLoop.worktrees/hl-109-architecture-doc/.hydraloop/specs/HL-109/check-doc.mjs item6 /tmp/hl109-proofs.mxCGWi/names.txt
 18 changed paths
 ok: .hydraloop/memory/docs/fix-reader-findings-by-cutting.md
 ok: .hydraloop/memory/docs/word-checks-need-a-name-match.md
