@@ -41,6 +41,6 @@ $ npx vitest run test/core/config/schema.test.ts -t 'item 6:' --reporter=verbose
 
  Test Files  1 passed (1)
       Tests  36 passed | 184 skipped (220)
-   Start at  03:02:06
-   Duration  261ms (transform 48ms, setup 0ms, import 114ms, tests 14ms, environment 0ms)
+   Start at  03:06:11
+   Duration  244ms (transform 51ms, setup 0ms, import 119ms, tests 15ms, environment 0ms)
 

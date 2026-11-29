@@ -38,7 +38,7 @@ $ npx vitest run test/core/config/schema.test.ts -t 'item 7:' --reporter=verbose
  ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key person is checked 0ms
  ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key workdir is checked 0ms
  ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key base is checked 0ms
- ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key found_id_start is checked 0ms
+ ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > top-level key found_id_start is checked 2ms
  ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > REPO_CONFIG_KEYS equals the keys of repoConfigSchema 0ms
  ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > BLOCK_KEYS has one entry per object block 0ms
  ✓ test/core/config/schema.test.ts > item 7: unknown keys are kept and the known keys are listed > the notify sub-schema keys equal BLOCK_KEYS.notify 0ms
@@ -70,6 +70,6 @@ $ npx vitest run test/core/config/schema.test.ts -t 'item 7:' --reporter=verbose
 
  Test Files  1 passed (1)
       Tests  65 passed | 155 skipped (220)
-   Start at  03:02:07
-   Duration  239ms (transform 48ms, setup 0ms, import 116ms, tests 26ms, environment 0ms)
+   Start at  03:06:12
+   Duration  228ms (transform 45ms, setup 0ms, import 110ms, tests 26ms, environment 0ms)
 

@@ -12,10 +12,10 @@ $ npm test
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-201-config-schema
 
 
- Test Files  8 passed (8)
-      Tests  381 passed (381)
-   Start at  03:02:19
-   Duration  539ms (transform 320ms, setup 0ms, import 609ms, tests 157ms, environment 1ms)
+ Test Files  9 passed (9)
+      Tests  393 passed (393)
+   Start at  03:06:16
+   Duration  565ms (transform 235ms, setup 0ms, import 542ms, tests 137ms, environment 1ms)
 
 exit 0
 

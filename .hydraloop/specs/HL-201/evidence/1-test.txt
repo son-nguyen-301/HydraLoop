@@ -3,7 +3,7 @@ $ npx vitest run test/core/config/schema.test.ts -t 'item 1:' --reporter=verbose
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-201-config-schema
 
  ✓ test/core/config/schema.test.ts > item 1: the Homereel fixture parses and defaults fill > (a) the fixture has every block from story 2.1 2ms
- ✓ test/core/config/schema.test.ts > item 1: the Homereel fixture parses and defaults fill > (a) the fixture parses 6ms
+ ✓ test/core/config/schema.test.ts > item 1: the Homereel fixture parses and defaults fill > (a) the fixture parses 7ms
  ✓ test/core/config/schema.test.ts > item 1: the Homereel fixture parses and defaults fill > (b) a file with only repo, owner and id gets every default 1ms
  ✓ test/core/config/schema.test.ts > item 1: the Homereel fixture parses and defaults fill > (b) keys with no default stay absent 1ms
  ✓ test/core/config/schema.test.ts > item 1: the Homereel fixture parses and defaults fill > (b) an after_merge block with only wait_for gets no on_fail 0ms
@@ -12,6 +12,6 @@ $ npx vitest run test/core/config/schema.test.ts -t 'item 1:' --reporter=verbose
 
  Test Files  1 passed (1)
       Tests  7 passed | 213 skipped (220)
-   Start at  03:02:02
-   Duration  232ms (transform 50ms, setup 0ms, import 111ms, tests 12ms, environment 0ms)
+   Start at  03:06:08
+   Duration  207ms (transform 48ms, setup 0ms, import 108ms, tests 12ms, environment 0ms)
 

@@ -2,12 +2,12 @@ $ npx vitest run test/core/config/schema.test.ts -t 'item 9:' --reporter=verbose
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-201-config-schema
 
- ✓ test/core/config/schema.test.ts > item 9: the types > RepoConfig and the sub-schemas have the right types 4ms
+ ✓ test/core/config/schema.test.ts > item 9: the types > RepoConfig and the sub-schemas have the right types 5ms
 
  Test Files  1 passed (1)
       Tests  1 passed | 219 skipped (220)
-   Start at  03:02:08
-   Duration  198ms (transform 45ms, setup 0ms, import 106ms, tests 6ms, environment 0ms)
+   Start at  03:06:14
+   Duration  215ms (transform 51ms, setup 0ms, import 117ms, tests 6ms, environment 0ms)
 
 
 $ npm run typecheck
