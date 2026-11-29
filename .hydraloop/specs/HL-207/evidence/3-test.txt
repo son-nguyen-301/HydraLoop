@@ -1,0 +1,8 @@
+$ npx vitest run test/core/env.test.ts test/core/config/index.test.ts test/core/config/index-no-read.test.ts -t "^item 3:"
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-207-cloud-run
+
+
+ Test Files  1 passed | 2 skipped (3)
+      Tests  6 passed | 169 skipped (175)
+
