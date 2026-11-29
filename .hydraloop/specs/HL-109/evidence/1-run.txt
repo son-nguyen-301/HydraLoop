@@ -2,53 +2,52 @@ HL-109 item 1 (run): a fresh reviewer agent checks each part of docs/architectur
 date: 2026-11-29
 run: 20261129-1341-58f0
 
-History. Three fresh agents ran this brief (tests.md, "Item 1: the reviewer run"):
+History. Seven fresh agents ran this brief (tests.md, "Item 1: the reviewer run"), one after each doc change:
 
-- Run A at 938f15e: parts match. RULES WITHOUT BACKING: three lines backed only by the plan
-  ("both give the same result", "the repo keeps only DECISIONS.md, specs and memory", "no status file").
-  Fixed in f19647a: each line says it is planned and names its source.
-- Run B at f19647a: State model wrong on one line (principles.md is not only owner-written; runs add
-  derived principles). RULES WITHOUT BACKING: "keeps only" and "no status file" still read as in force.
-  Fixed in 0ca58d4: both marked as the design's planned decisions (HL-110); principles.md line fixed.
-  Run B also noted that HL-1302 and HL-1407 plan code in src/core/ that starts an agent or calls the
-  Claude API, against hard rule 3. Not this task: opened as HL-2007 (#416) with Ask Son.
-- Run C at 0ca58d4: the report below.
+- Run A at 938f15e: parts match. Three lines backed only by the plan ("both give the same result",
+  "keeps only DECISIONS.md, specs and memory", "no status file"). Fixed in f19647a: each says planned.
+- Run B at f19647a: principles.md line wrong (runs add derived principles); "keeps only" and
+  "no status file" still read as in force. Fixed in 0ca58d4. Run B also noted that HL-1302 and HL-1407
+  plan code in src/core/ that starts an agent or calls the Claude API: opened as HL-2007 (#416).
+- Run C at 0ca58d4: none, none. Then review round 1 asked for four doc wording fixes (104dce5).
+- Run D at 104dce5: the split listed six thinking steps where the sources say build, triage and
+  review; the planned core list missed the logger, never-rules, task IDs and push rules; "CLAUDE.md,
+  which the owner writes" had no backing. Fixed in 2ae0e8b, with a line saying a planned line is not
+  a rule in force.
+- Run E at 2ae0e8b: "The core does not know which agent runs it" is contradicted by the plan
+  (HL-1303, HL-1402); adapter thinness cited hard rule 3, not P-001; the derived-principle clause
+  had no backing. Fixed in 15a0be8.
+- Run F at 15a0be8: the new line "It names an agent only as a value from config" is contradicted by
+  src/core/env.ts (CLAUDE_CODE_REMOTE, D-017). Dropped in 1c37161, and the ROUTINE.md line reworded.
+- Run G at 1c37161: the report below.
 
-Report of run C, condensed. The agent read docs/architecture.md at HEAD and edited nothing.
+Report of run G, condensed. The agent read docs/architecture.md at HEAD and every file in src/, and
+edited nothing.
 
 Parts:
-- Intro and diagram: matches (E05 goal, hard rule 2).
-- The split: matches. P-001, hard rule 3, LOOP.md section 1. The thinking-step list is wider than
-  "build, triage and review", but HL-501 in E05 backs it; no source contradicts it.
-- Core: matches. errors.ts (HydraError, EXIT_CODES, D-008), env.ts (runPlace, D-017), config/
-  (load-repo, load-global, merge, loadConfig, D-011 to D-016), markers/ (MARKER_TABLE, writeMarker,
-  parseMarkers, D-018, D-019). Model routing line matches E14 and hard rule 3.
-- CLI: matches. registry.ts Command and Registry, CommandResult { ok, text, data }, output.ts,
-  run.ts, commands.ts registers only version. Story 1.3, D-008, D-009.
-- MCP server: matches. src/mcp/index.ts is a stub; "not built yet" is true. Story 10.1, HL-1002.
-- Adapters: matches. src/adapters/index.ts is a stub. E10 stories 10.2 to 10.4, E13 scope.
-- Triggers: matches. schema.ts TRIGGERS = ['claude-routine', 'github-actions', 'local'];
-  stories 10.5, 13.5, 13.6; LOOP.md sections 17 and 19; hydraloop-sweep.yml exists; D-001.
-- State model: matches. E03 why, LOOP.md section 4, story 4.4, story 2.4, D-018, D-019, E06, E08.
-  "no queue file" in force (LOOP.md section 4); "no STATUS.md" and "keeps only" marked planned (HL-110).
-- Config: matches. schema.ts, D-017, story 2.2, loadConfig skips the global file on a cloud run,
-  D-013 to D-016.
-- README "The parts" and CONTRIBUTING agree. The doc states no merge permission looser than
-  CLAUDE.md "Who may merge".
+- The split: matches. E05 goal, P-001, project.yaml, hard rule 3, LOOP.md section 1.
+- Core: matches. errors.ts (HydraError, EXIT_CODES, isExpectedStop), env.ts (runPlace,
+  isCloudRun), config/ (schema, load-repo, global-schema, load-global, merge, loadConfig), markers/
+  (MARKER_TABLE, writeMarker, parseMarkers). Planned items are marked planned. The routing line
+  matches the E14 goal and HL-1404.
+- CLI: matches. registry.ts, output.ts, run.ts, commands.ts (only version). Story 1.3, D-008, D-009.
+- MCP server: matches. src/mcp/index.ts is a stub; story 10.1, HL-1002.
+- Adapters: matches. src/adapters/index.ts is a stub; E10 stories 10.2 to 10.4; E13 scope and
+  stories 13.1 to 13.4.
+- Triggers: matches. schema.ts TRIGGERS; stories 10.5, HL-1313, HL-1316; D-001; LOOP.md sections
+  17 and 19; hydraloop-sweep.yml exists; ROUTINE.md.
+- State model: matches. E03, story 4.4, LOOP.md section 4, HL-110 (planned, marked so), story 2.4,
+  D-018, D-019, E06, E08, LOOP.md section 14.
+- Config: matches. E02 goal, story 2.2, D-017, D-013, D-016, config/index.ts.
+- README "The parts", CONTRIBUTING and "Who may merge": match; the doc states no merge rule.
 
-Rules and backing (21 listed): P-001 and hard rule 3 (split, no model, no agent); hard rule 2 and
-D-003 (REST only); D-008 (stop codes); P-001 (front doors hold no fixed-step logic); E10 story 10.1
-(same JSON, marked planned); hard rule 3 and P-001 (thin adapters); schema.ts (trigger values);
-LOOP.md sections 1, 17, 19 (chain, stops, sweep); LOOP.md section 4 (no queue file, GitHub is the
-only task list, order computed each time); HL-110 and story 4.4 (no STATUS.md, keeps only; marked
-planned); LOOP.md sections 9 and 15 (draft decisions); LOOP.md section 20 (CLAUDE.md is the
-owner's); .hydraloop/principles.md lines 5-6 (derived principles ride the task PR); hard rule 8
-(hydraloop.yaml); D-017 (global file only on a local run).
+Rules and backing: every rule has one (hard rules 2, 3 and 8; D-002, D-003, D-008, D-009, D-017,
+D-018, D-019; P-001; LOOP.md sections 1, 4, 9, 14, 15, 17, 19; the code). The MCP same-JSON line,
+"keeps only" and "no status file" are marked planned and not in force, as the doc's line 7 says.
 
-Notes, not counted: line 38 says the core "reads and writes GitHub" in present tense, but the
-"Today" list and line 47 mark the GitHub client as planned (E3); line 63 says "another agent" where
-E13 says "any agent"; HL-1302 places spawn code in src/core/ (see HL-2007).
+Notes, not counted: the fixed-step list reads as examples; story 13.6's "or opens the IDE workflow"
+is left out; story 4.4 could also be cited for "no status file"; HL-1407 against hard rule 3 (HL-2007).
 
-commit: 0ca58d410f3afd31594433ebf18a0ca04e8ea328
+commit: 1c371617dc7c2cae2b1c83afbcbb25376c1b4526
 PARTS NOT MATCHING: none
 RULES WITHOUT BACKING: none
