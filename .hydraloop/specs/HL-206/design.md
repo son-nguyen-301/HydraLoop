@@ -31,7 +31,7 @@ export interface ConfigFieldRow {
   how: "fill" | "join";
 }
 
-/** Global field to repo field. The one table the merge reads. Frozen. */
+/** Global field to repo field. The one table the merge reads. Deep frozen: the list, each row and each row's paths. */
 export const CONFIG_FIELD_MAP: readonly ConfigFieldRow[];
 
 export interface MergedConfig {
@@ -88,6 +88,7 @@ Every global kind is as strict as its repo field or stricter: a `login` goes int
 - **Defaults.** After the fill and the join, `repoConfigSchema.parse` runs once on the merged input. It fills the defaults and keeps unknown keys (D-012).
 - **Inputs stay as they are.** The merge works on a `structuredClone` of the repo input and of each global value it copies. It never changes either input, and the result shares no object with them.
 - **No throw on valid inputs.** Both inputs are already valid, and every global kind fits its repo field, so the parse cannot fail. If it ever does, the zod error is a bug, not a config problem.
+- **A missing owner.** `RepoConfigInput` requires `owner`, and `parseRepoConfig` throws without it, so on a real file the `person.github` row never fires. A test proves the row with an input built in code with a cast. An input with no `owner` is outside the contract: when the global file has no `person.github` either, the final parse throws a zod error, and that is expected.
 - **Global null.** `mergeConfig(null, repo)` gives the repo config with the defaults, and every source is `repo` or `default`. HL-207 uses it on a cloud run.
 
 ## The source map
@@ -95,7 +96,7 @@ Every global kind is as strict as its repo field or stricter: a `login` goes int
 One entry per value the merged config holds, keyed by its path in the D-013 form (`formatPath` from `issue-lines.ts`):
 
 - `limits`, `merge`, `memory`, `shape` and `models`: one entry per key of the block in the merged config (`limits.daily`, `merge.method`, `models.roles`). These blocks mix sources: a repo key, a global key and a default can sit side by side.
-- `never`: one entry per item (`never[0]`, `never[1]`). An item in both files is `repo`.
+- `never`: one entry per item (`never[0]`, `never[1]`). An item in both files is `repo`. An empty list (the repo has `never: []` and the global file has no items) gets one entry, `never: repo`, so `config show` can still say where it came from.
 - Every other top-level key: one entry for the whole value (`repo`, `checks`, `notify`, `rules`).
 - Unknown keys the repo kept: `repo`, with the same rule (a top-level key is one entry; an unknown key in `limits` is `limits.weekly`). An odd key is written in brackets (`limits["a.b"]`).
 
