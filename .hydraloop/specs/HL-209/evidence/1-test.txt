@@ -1,0 +1,19 @@
+ ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > holds exactly the 14 kinds of the issue, in the design's order 3ms
+ ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > names each kind once 0ms
+ ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > has claim 0ms
+ ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > has investigated 0ms
+ ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > has design-approved 0ms
+ ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > has spec-approved 0ms
+ ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > has plan-approved 0ms
+ ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > has tests-approved 0ms
+ ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > has built 0ms
+ ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > has proved 0ms
+ ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > has review 0ms
+ ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > has fixed 0ms
+ ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > has needs-ask 0ms
+ ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > has parked 0ms
+ ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > has landed 0ms
+ ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > has verify-failed 0ms
+ ✓ test/core/markers/kinds.test.ts > item 1: MARKER_KINDS > has no other kind, not even stop or note from LOOP.md 0ms
+ Test Files  1 passed | 1 skipped (2)
+      Tests  17 passed | 264 skipped (281)

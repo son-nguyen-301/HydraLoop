@@ -1,0 +1,60 @@
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > has one row per kind, keyed by kind, in MARKER_KINDS order 2ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > claim: the row's kind is its key 1ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > investigated: the row's kind is its key 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > design-approved: the row's kind is its key 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > spec-approved: the row's kind is its key 1ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > plan-approved: the row's kind is its key 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > tests-approved: the row's kind is its key 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > built: the row's kind is its key 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > proved: the row's kind is its key 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > review: the row's kind is its key 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > fixed: the row's kind is its key 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > needs-ask: the row's kind is its key 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > parked: the row's kind is its key 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > landed: the row's kind is its key 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > verify-failed: the row's kind is its key 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > claim: the row has only kind, writer, readers and fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > investigated: the row has only kind, writer, readers and fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > design-approved: the row has only kind, writer, readers and fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > spec-approved: the row has only kind, writer, readers and fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > plan-approved: the row has only kind, writer, readers and fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > tests-approved: the row has only kind, writer, readers and fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > built: the row has only kind, writer, readers and fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > proved: the row has only kind, writer, readers and fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > review: the row has only kind, writer, readers and fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > fixed: the row has only kind, writer, readers and fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > needs-ask: the row has only kind, writer, readers and fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > parked: the row has only kind, writer, readers and fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > landed: the row has only kind, writer, readers and fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > verify-failed: the row has only kind, writer, readers and fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > claim: writer is one line of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > investigated: writer is one line of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > design-approved: writer is one line of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > spec-approved: writer is one line of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > plan-approved: writer is one line of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > tests-approved: writer is one line of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > built: writer is one line of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > proved: writer is one line of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > review: writer is one line of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > fixed: writer is one line of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > needs-ask: writer is one line of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > parked: writer is one line of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > landed: writer is one line of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > verify-failed: writer is one line of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > claim: readers holds one or more lines of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > investigated: readers holds one or more lines of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > design-approved: readers holds one or more lines of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > spec-approved: readers holds one or more lines of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > plan-approved: readers holds one or more lines of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > tests-approved: readers holds one or more lines of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > built: readers holds one or more lines of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > proved: readers holds one or more lines of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > review: readers holds one or more lines of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > fixed: readers holds one or more lines of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > needs-ask: readers holds one or more lines of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > parked: readers holds one or more lines of text 2ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > landed: readers holds one or more lines of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > verify-failed: readers holds one or more lines of text 0ms
+ ✓ test/core/markers/kinds.test.ts > item 6: MARKER_TABLE rows > has no row for stop, note or a prototype key 0ms
+ Test Files  1 passed | 1 skipped (2)
+      Tests  58 passed | 223 skipped (281)

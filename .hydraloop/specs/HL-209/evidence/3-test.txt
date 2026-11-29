@@ -1,0 +1,32 @@
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > COMMON_MARKER_FIELDS is exactly run then at 2ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > claim starts with run (run) then at (time), both required on write 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > investigated starts with run (run) then at (time), both required on write 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > design-approved starts with run (run) then at (time), both required on write 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > spec-approved starts with run (run) then at (time), both required on write 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > plan-approved starts with run (run) then at (time), both required on write 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > tests-approved starts with run (run) then at (time), both required on write 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > built starts with run (run) then at (time), both required on write 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > proved starts with run (run) then at (time), both required on write 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > review starts with run (run) then at (time), both required on write 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > fixed starts with run (run) then at (time), both required on write 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > needs-ask starts with run (run) then at (time), both required on write 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > parked starts with run (run) then at (time), both required on write 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > landed starts with run (run) then at (time), both required on write 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > verify-failed starts with run (run) then at (time), both required on write 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > claim is COMMON_MARKER_FIELDS then its own fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > investigated is COMMON_MARKER_FIELDS then its own fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > design-approved is COMMON_MARKER_FIELDS then its own fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > spec-approved is COMMON_MARKER_FIELDS then its own fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > plan-approved is COMMON_MARKER_FIELDS then its own fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > tests-approved is COMMON_MARKER_FIELDS then its own fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > built is COMMON_MARKER_FIELDS then its own fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > proved is COMMON_MARKER_FIELDS then its own fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > review is COMMON_MARKER_FIELDS then its own fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > fixed is COMMON_MARKER_FIELDS then its own fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > needs-ask is COMMON_MARKER_FIELDS then its own fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > parked is COMMON_MARKER_FIELDS then its own fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > landed is COMMON_MARKER_FIELDS then its own fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > verify-failed is COMMON_MARKER_FIELDS then its own fields 0ms
+ ✓ test/core/markers/kinds.test.ts > item 3: run and at on every kind > run is the only field that must be there on read 1ms
+ Test Files  1 passed | 1 skipped (2)
+      Tests  30 passed | 251 skipped (281)

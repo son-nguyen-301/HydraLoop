@@ -1,0 +1,46 @@
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > claim is a kind 1ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > investigated is a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > design-approved is a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > spec-approved is a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > plan-approved is a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > tests-approved is a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > built is a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > proved is a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > review is a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > fixed is a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > needs-ask is a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > parked is a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > landed is a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > verify-failed is a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > stop is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > note is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > Claim is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > CLAIM is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > ' claim' is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > 'claim ' is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > 'claim\n' is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > '' (empty) is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > approved is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > runner:claim is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > hydraloop:claim is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > needs_ask is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > toString is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > __proto__ is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > constructor is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > hasOwnProperty is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > length is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > 0 is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > the number 0 is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > the number 1 is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > null is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > undefined is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > true is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > an object is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > an empty object is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > an array is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > an empty array is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > a String object is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > a symbol is not a kind 0ms
+ ✓ test/core/markers/kinds.test.ts > item 2: isMarkerKind > agrees with MARKER_KINDS for every kind 0ms
+ Test Files  1 passed | 1 skipped (2)
+      Tests  44 passed | 237 skipped (281)
