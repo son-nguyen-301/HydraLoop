@@ -134,9 +134,9 @@ expect emoji-check 3 FAIL "emoji U+2705" DOC="$T/emoji-check.md"
 expect emoji-variation 3 FAIL "emoji U+2764" DOC="$T/emoji-variation.md"
 expect no-doc 2 FAIL "not found" DOC="$T/none.md"
 
-# ---- Item 4: README at HEAD with one added link line, then one fault per copy ----
+# ---- Item 4: README on the base with one added link line, then one fault per copy ----
 
-git -C "$ROOT" show HEAD:README.md >"$T/README.base.md"
+git -C "$ROOT" show "origin/${BASE:-main}:README.md" >"$T/README.base.md"
 readme() {
   node -e "const fs=require('fs');let s=fs.readFileSync(process.argv[1],'utf8');s=$2;fs.writeFileSync(process.argv[2],s)" "$T/README.base.md" "$T/README.$1.md"
   git diff --no-index --no-color "$T/README.base.md" "$T/README.$1.md" >"$T/README.$1.diff"

@@ -10,13 +10,13 @@ This doc follows the [HydraLoop plugin design](https://claude.ai/code/artifact/a
  trigger (claude-routine | github-actions | local)
     |
     v
- agent  ----------------------------------------------+
- (Claude Code, Codex, ...)                             |
-    |  via its adapter (src/adapters/<agent>/)         |  thinking steps:
-    v                                                  |  build, triage, review
- CLI (src/cli/)        MCP server (src/mcp/)           |
-    \                   /                              |
-     +----> core (src/core/) <-------------------------+
+ agent (Claude Code, Codex, ...)      does the thinking steps:
+    |                                  build, triage, review
+    |  via its adapter (src/adapters/<agent>/)
+    v
+ CLI (src/cli/)        MCP server (src/mcp/)
+    \                   /
+     +----> core (src/core/)
               |  fixed steps: lock, pick, label, merge, chain
               v
            GitHub (REST only): issues, labels, PRs, comments with markers, milestones
@@ -35,7 +35,7 @@ This split is P-001 and hard rule 3. A model spends tokens on fixed work and can
 
 `src/core/` holds the fixed steps. It never calls a model and never depends on an agent (hard rule 3). It talks to GitHub through the REST API only, never GraphQL (hard rule 2, D-003), because cloud sessions block GraphQL.
 
-The core does not know which agent runs it. It reads the config, reads and writes GitHub, and returns a result. The agent decides what to do with the result.
+The core does not know which agent runs it. It reads the config and returns a result. Once the GitHub client lands (E3), it also reads and writes GitHub. The agent decides what to do with the result.
 
 Today the core has:
 
@@ -72,11 +72,11 @@ A trigger starts a run. A repo picks one with the `trigger` key in `hydraloop.ya
 
 Each run takes one task from pick to merge. After the merge, the run adds `loop-go` to the PR it merged, and that label starts the next run. That is the chain (LOOP.md section 17). A run that stops on purpose (sprint end, the daily limit, a question for the owner, a failed verify) adds no label, so the chain rests. The sweep (`.github/workflows/hydraloop-sweep.yml`) runs on a cron with no model and restarts a chain that stopped with no reason (LOOP.md section 19).
 
-Today this repo uses a claude-routine trigger: the scheduled task "HydraLoop task runner" runs `.hydraloop/LOOP.md` by hand (D-001), with `.hydraloop/ROUTINE.md` as its setup.
+Today this repo uses a claude-routine trigger: the scheduled task "HydraLoop task runner" starts a cloud session, and the agent follows `.hydraloop/LOOP.md` step by step, fixed steps included, until the core can run the loop (D-001). The task uses `.hydraloop/ROUTINE.md` as its setup.
 
 ## State model
 
-Live state lives in GitHub. History lives in merged PRs and closed issues. In the design, the repo keeps only `DECISIONS.md`, specs and memory of the loop's own records. That comes from two owner decisions in the design, "no queue file" and "no STATUS.md". They are planned: HL-110 adds them to `.hydraloop/DECISIONS.md`. Today only the first is in force, in LOOP.md section 4: "There is no queue file."
+Live state lives in GitHub. History lives in merged PRs and closed issues. Of the loop's own records, the design keeps only `DECISIONS.md`, specs and memory in the repo. That comes from two owner decisions in the design, "no queue file" and "no STATUS.md". They are planned: HL-110 adds them to `.hydraloop/DECISIONS.md`. Today only the first is in force, in LOOP.md section 4: "There is no queue file."
 
 **Live state, in GitHub.** GitHub is the only task list.
 
