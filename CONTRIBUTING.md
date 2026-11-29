@@ -174,7 +174,7 @@ It is also listed in `node dist/cli/main.js --help`.
 - Tests live in `test/`, in the same folders as `src/`: a test for `src/cli/run.ts` goes in `test/cli/`. Vitest picks up every `test/**/*.test.ts` file.
 - Every change to code in `src/` has tests. A change with no `src/` code (tooling, config, docs) proves itself with commands or runs instead.
 - Test what the code does, not how. For a command, drive `runCli` and check stdout, stderr and the exit code, as in `test/cli/registry.test.ts`.
-- Tests never call a real outside service: GitHub, npm or a model. Pass in a fake instead, as the fake stdout above. A fake GitHub comes with the first task that talks to GitHub; use it, and never a real token.
+- Tests never call a real outside service: GitHub, npm or a model. Pass in a fake instead, as the fake stdout above. A fake GitHub comes later (HL-316). Use it once it exists, and never a real token.
 - Test inputs that must stay byte for byte go in `test/fixtures/`. Prettier and ESLint skip that folder.
 - A task's acceptance tests are written before the code and must fail first. Once approved, they do not change without a reason in the PR and the code reviewer's OK.
 
