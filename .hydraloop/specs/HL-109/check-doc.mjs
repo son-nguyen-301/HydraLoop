@@ -176,17 +176,25 @@ function item2(file) {
   })
   if (clash) fault('the parts cannot each get their own heading; only CLI and MCP server may share one')
 
-  // The three triggers, in the triggers section.
+  // The three triggers, in the triggers section. claude-routine and github-actions are
+  // plain names. The word local is common, so it counts only as a trigger name: in
+  // backticks, as the first word of a list item, or in one sentence with the other two.
   const trig = part['triggers'] ? body(doc, part['triggers'].index) : []
   const trigText = trig.map((p) => p.text).join('\n')
   for (const [name, re] of [
     ['claude-routine', /claude-routine/],
     ['github-actions', /github-actions/],
-    ['local', /\blocal\b/],
   ]) {
     if (!re.test(trigText)) fault(`the triggers section does not name the trigger ${name}`)
     else log(`triggers section names ${name}`)
   }
+  const localNamed =
+    /`local`/.test(trigText) ||
+    trig.some((p) => /^\s*(?:[-*+]|\d+[.)])\s+local\b/i.test(plain(p.text))) ||
+    trig.some((p) => sentences(plain(p.text)).some((x) => /claude-routine/.test(x) && /github-actions/.test(x) && /\blocal\b/.test(x)))
+  if (!localNamed)
+    fault('the triggers section does not name the trigger local (as `local`, as the first word of a list item, or in one sentence with claude-routine and github-actions)')
+  else log('triggers section names local')
 
   // The three kept things, in one paragraph or list of the state section that says keep or only.
   const state = part['state model'] ? body(doc, part['state model'].index) : []
@@ -244,6 +252,7 @@ function skipSpan(s) {
   if (/:\/\//.test(s) || /^[a-z][a-z0-9+.-]*:[^\s]/i.test(s)) return 'URL or scheme'
   if (/[*?[\]{}]/.test(s)) return 'glob'
   if (/^[-@#$]/.test(s)) return 'option, scope or anchor'
+  if (s.startsWith('~/')) return 'home folder'
   if (NOT_PATH_PREFIX.test(s)) return 'git ref or branch'
   return ''
 }
@@ -356,10 +365,15 @@ function item4(readme, diffFile) {
   }
   log(`README.md diff: ${added.length} added, ${removed.length} removed`)
   for (const l of removed) fault(`README.md diff removes or changes a line: "${l}"`)
-  if (added.length > 2) fault(`README.md diff adds ${added.length} lines; at most 2 are allowed`)
-  const withLink = added.filter((l) => links(l).some(isDocLink))
+  // Exactly one non-blank added line, the link line, and at most one blank added line.
+  const blank = added.filter((l) => l.trim() === '')
+  const text = added.filter((l) => l.trim() !== '')
+  const withLink = text.filter((l) => links(l).some(isDocLink))
   if (withLink.length === 0) fault(`no added README.md line holds the link to ${DOC_PATH}`)
   else log(`added line with the link: "${withLink[0]}"`)
+  const first = text.findIndex((l) => links(l).some(isDocLink))
+  for (const l of text.filter((_, k) => k !== first)) fault(`README.md diff adds a line other than the one link line: "${l}"`)
+  if (blank.length > 1) fault(`README.md diff adds ${blank.length} blank lines; at most 1 is allowed`)
 }
 
 // ---- Item 6: the diff touches only the allowed paths ----

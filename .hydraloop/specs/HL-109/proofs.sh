@@ -15,7 +15,8 @@
 #   README_FILE=<file>  item 4 reads this README instead of README.md at HEAD
 #   README_DIFF=<file>  item 4 reads this diff instead of git diff BASE...HEAD -- README.md
 #   NAMES=<file>        item 6 reads this path list instead of git diff --name-only
-#   EVIDENCE=<dir>      where the evidence files go
+#   EVIDENCE=<dir>      where the evidence files go (default evidence/ here, or the temp
+#                       folder when an override above is set)
 
 set -u
 
@@ -27,8 +28,6 @@ BASE="${BASE:-main}"
 BASE_REF="origin/$BASE"
 DOC_PATH="docs/architecture.md"
 CHECK="$HERE/check-doc.mjs"
-EVIDENCE="${EVIDENCE:-$HERE/evidence}"
-mkdir -p "$EVIDENCE" || exit 1
 
 unset GITHUB_TOKEN GH_TOKEN PLANNING_TOKEN NPM_TOKEN NODE_AUTH_TOKEN FORCE_COLOR
 export npm_config_audit=false npm_config_fund=false npm_config_update_notifier=false npm_config_offline=true
@@ -38,6 +37,17 @@ FAILED=0
 SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/hl109-proofs.XXXXXX")" || exit 1
 trap 'rm -rf "$SCRATCH"' EXIT
 trap 'exit 130' INT TERM
+
+# Evidence goes to evidence/ here. A run on override input writes it to the temp folder
+# instead, so a bad case never leaves a file in the worktree.
+if [ -z "${EVIDENCE:-}" ]; then
+  if [ -n "${DOC:-}${README_FILE:-}${README_DIFF:-}${NAMES:-}" ]; then
+    EVIDENCE="$SCRATCH/evidence"
+  else
+    EVIDENCE="$HERE/evidence"
+  fi
+fi
+mkdir -p "$EVIDENCE" || exit 1
 
 # The tree as found, without the evidence folder. Checked again at the end.
 EV_REL="${EVIDENCE#"$ROOT"/}"
