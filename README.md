@@ -21,7 +21,7 @@ HydraLoop is early. The package, the CLI shell, the config loader and the marker
 
 HydraLoop is not on npm yet. Until it is, build it from source.
 
-You need git, npm, and Node 20.19 or newer. Nothing older works: the tests use Vitest 4.1, which needs 20.19.
+You need git, npm, and Node 20.19 or newer. Building and testing need 20.19: Vitest 4.1 and ESLint 10 need it.
 
 ## Build and test
 

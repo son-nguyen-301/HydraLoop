@@ -4,7 +4,7 @@ This page says how to set up, which scripts to run, how to add a command and its
 
 ## Set up
 
-You need git, npm, and Node 20.19 or newer. `.nvmrc` holds `20`, so `nvm use` picks a Node 20.
+You need git, npm, and Node 20.19 or newer. `.nvmrc` holds `20`, so `nvm install` gets the newest Node 20. Check that `node -v` is 20.19 or newer.
 
 ```sh
 git clone https://github.com/son-nguyen-301/HydraLoop.git
@@ -14,7 +14,7 @@ npm ci
 
 Install with `npm ci`, not `npm install`. It installs exactly what `package-lock.json` says.
 
-To add or change a dependency, use npm 11, for example `npx -y npm@11 install <pkg> --save`. npm 10.9 crashes on an install of Vitest, and it drops fields from the lockfile. Then check the lockfile diff adds only what you meant, and that a plain `npm ci` still works. A new dependency is a decision: pin it with `~` and add a draft decision (see PR rules).
+To add or change a dependency, use npm 11, for example `npx -y npm@11 install <pkg> --save`. npm 10.9 crashes on an install of Vitest, and it drops fields from the lockfile. Then check the lockfile diff adds only what you meant, and that a plain `npm ci` still works. A new dependency is a decision: add a draft decision for it (see PR rules).
 
 ## Scripts
 
@@ -66,7 +66,7 @@ export const helloCommand: Command = {
 Three rules for the command:
 
 - The summary and option descriptions are lower case, like commander's own help lines.
-- For an expected stop or a bad input, throw a `HydraError` with a code from the table in `src/core/errors.ts`. The CLI prints one line on stderr, `hydraloop: <CODE>: <message>`, and exits with that code's number. Never print a failure on stdout.
+- For an expected stop or a bad input, throw a `HydraError` with a code from the table in `src/core/errors.ts`. The CLI prints one line on stderr, `hydraloop: <CODE>: <message>`, or with `--json` one JSON line, and exits with that code's number. Never print a failure on stdout.
 - A new exit code takes the next free number in its range. A number never changes.
 
 Register it in `src/cli/commands.ts`:
@@ -131,7 +131,11 @@ describe('hello', () => {
   it('prints one JSON line with --json', async () => {
     const { code, io } = await hello(['--json'])
     expect(code).toBe(0)
-    expect(JSON.parse(io.out) as unknown).toEqual({ ok: true, text: 'hello world', data: { name: 'world' } })
+    expect(JSON.parse(io.out) as unknown).toEqual({
+      ok: true,
+      text: 'hello world',
+      data: { name: 'world' },
+    })
   })
 
   it('stops with USAGE on a blank name', async () => {
@@ -172,7 +176,7 @@ It is also listed in `node dist/cli/main.js --help`.
 - Test what the code does, not how. For a command, drive `runCli` and check stdout, stderr and the exit code, as in `test/cli/registry.test.ts`.
 - Tests never call a real outside service: GitHub, npm or a model. Pass in a fake instead, as the fake stdout above. A fake GitHub comes with the first task that talks to GitHub; use it, and never a real token.
 - Test inputs that must stay byte for byte go in `test/fixtures/`. Prettier and ESLint skip that folder.
-- A task's acceptance tests are written before the code and must fail first. Once approved, they do not change without a reason in the PR.
+- A task's acceptance tests are written before the code and must fail first. Once approved, they do not change without a reason in the PR and the code reviewer's OK.
 
 ## Code style
 
@@ -184,11 +188,11 @@ It is also listed in `node dist/cli/main.js --help`.
 
 ## PR rules
 
-- Never push to `main` and never force-push. Work on a branch `hl/<task number>-<slug>`, for example `hl/101-package-scaffold`, and merge through a PR.
+- Never push to the default branch (`main`) and never force-push. Work on a branch `hl/<task number>-<slug>`, for example `hl/101-package-scaffold`, and merge through a PR.
 - Title the PR `HL-<task number>: <title>`. Start the body with `Closes #<issue>`.
 - CI must be green: `check (node 20)` and `check (node 22)`.
 - Son merges. The HydraLoop task runner may merge its own task PRs, as `.hydraloop/LOOP.md` says. Every other contributor opens a PR and stops there.
 - Do not touch Son's paths in a task PR: `planning/`, `hydraloop.yaml`, `.hydraloop/LOOP.md`, `.hydraloop/ROUTINE.md`, `.github/hydraloop/`, and the planning and sweep workflows. Son changes them in his own PR.
 - A new choice or convention is a decision. Write it as a draft in `.hydraloop/specs/<ID>/decisions.md`, with no number. It gets the next D-number in `.hydraloop/DECISIONS.md` when the task lands. Never edit `.hydraloop/DECISIONS.md` in the PR itself.
 - GitHub calls in `src/` use the REST API only, never GraphQL.
-- Never change repo settings, branch protection or secrets. Never push tags, publish a release or publish to npm. Never put a real token in any file.
+- Never change repo settings, branch protection, secrets or the project board. Never push tags, publish a release or publish to npm. Never touch another repo. Never edit issue text you did not write. Never put a real token in any file.
