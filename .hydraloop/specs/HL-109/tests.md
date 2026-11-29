@@ -190,3 +190,13 @@ After the cases, `selftest.sh` compares a listing of this spec folder's `evidenc
 - Applied: `docs/rule-needs-a-decision.md`. Step 5 of the item 1 brief lists each rule in the doc and its backing.
 - Applied: `config/live-check-own-command.md`. Item 7 has exact steps and an exact pass, and the PR body must say the same steps.
 - Read, not applied: `review/memory-scope-wording.md`, `shape/approve-after-gap-rounds.md`, `config/name-kind-messages.md`, `markers/read-rule-and-every-epic.md`, `ci/probe-pins-the-file.md` (scope `.hydraloop/specs/`). They are about the rules pack, shape review, config messages, markers and CI probes, which this test spec does not touch.
+
+## Approved test files
+
+Son approved the test spec as is in PR #414 (option a), after round 2 of the shape review. Approved at b837fea. These files must not change without the code reviewer's OK (LOOP.md section 10).
+
+| File | git hash-object |
+| --- | --- |
+| `.hydraloop/specs/HL-109/proofs.sh` | `04acc6b118fb52cb9b323ff858ec26290f245145` |
+| `.hydraloop/specs/HL-109/check-doc.mjs` | `7c99e13540697bf32edfb90e596ebb112d8f1c4a` |
+| `.hydraloop/specs/HL-109/selftest.sh` | `4a63c167363d5b258efcedc40fd94e26c9c1442e` |
