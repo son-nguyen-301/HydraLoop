@@ -1,26 +1,26 @@
-Commit ce26c09. npx vitest run test/core/config/global-schema.test.ts test/core/config/load-global.test.ts -t "item 10:" --reporter verbose
+Commit 9e7b4b2. npx vitest run test/core/config/global-schema.test.ts test/core/config/load-global.test.ts -t "item 10:" --reporter verbose
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-205-global-config
 
- ✓ test/core/config/load-global.test.ts > item 10: the style file > a relative path reads from the home folder 15ms
- ✓ test/core/config/load-global.test.ts > item 10: the style file > a relative path reads from the home folder when the home folder is moved 4ms
- ✓ test/core/config/load-global.test.ts > item 10: the style file > a ~/ path reads from userHome 4ms
- ✓ test/core/config/load-global.test.ts > item 10: the style file > an absolute path stays 4ms
- ✓ test/core/config/load-global.test.ts > item 10: the style file > ~user/... is not expanded: it resolves against the home folder 4ms
+ ✓ test/core/config/load-global.test.ts > item 10: the style file > a relative path reads from the home folder 12ms
+ ✓ test/core/config/load-global.test.ts > item 10: the style file > a relative path reads from the home folder when the home folder is moved 3ms
+ ✓ test/core/config/load-global.test.ts > item 10: the style file > a ~/ path reads from userHome 3ms
+ ✓ test/core/config/load-global.test.ts > item 10: the style file > an absolute path stays 3ms
+ ✓ test/core/config/load-global.test.ts > item 10: the style file > ~user/... is not expanded: it resolves against the home folder 3ms
  ✓ test/core/config/load-global.test.ts > item 10: the style file > the text is kept as is, line ends and all 3ms
  ✓ test/core/config/load-global.test.ts > item 10: the style file > an empty style file gives empty text, not null 3ms
- ✓ test/core/config/load-global.test.ts > item 10: the style file > a missing relative style file is a warning, and style is null 2ms
- ✓ test/core/config/load-global.test.ts > item 10: the style file > a missing ~/ style file is a warning with the ~ path 4ms
- ✓ test/core/config/load-global.test.ts > item 10: the style file > a missing absolute style file inside userHome is shown with ~ 2ms
+ ✓ test/core/config/load-global.test.ts > item 10: the style file > a missing relative style file is a warning, and style is null 3ms
+ ✓ test/core/config/load-global.test.ts > item 10: the style file > a missing ~/ style file is a warning with the ~ path 3ms
+ ✓ test/core/config/load-global.test.ts > item 10: the style file > a missing absolute style file inside userHome is shown with ~ 3ms
  ✓ test/core/config/load-global.test.ts > item 10: the style file > a missing style file outside userHome is shown in full, with the full label 2ms
  ✓ test/core/config/load-global.test.ts > item 10: the style file > a style file in a missing folder is not found 2ms
- ✓ test/core/config/load-global.test.ts > item 10: the style file > a style path that is a folder is the cannot be read warning 2ms
- ✓ test/core/config/load-global.test.ts > item 10: the style file > style: "~" is userHome itself, a folder, so it cannot be read 2ms
- ✓ test/core/config/load-global.test.ts > item 10: the style file > the style warning comes after the YAML warnings and the unknown keys 3ms
- ✓ test/core/config/load-global.test.ts > item 10: the style file > no style problem throws 4ms
+ ✓ test/core/config/load-global.test.ts > item 10: the style file > a style path that is a folder is the cannot be read warning 3ms
+ ✓ test/core/config/load-global.test.ts > item 10: the style file > style: "~" is userHome itself, a folder, so it cannot be read 3ms
+ ✓ test/core/config/load-global.test.ts > item 10: the style file > the style warning comes after the YAML warnings and the unknown keys 4ms
+ ✓ test/core/config/load-global.test.ts > item 10: the style file > no style problem throws 10ms
 
  Test Files  1 passed | 1 skipped (2)
       Tests  16 passed | 148 skipped (164)
-   Start at  05:36:43
-   Duration  302ms (transform 165ms, setup 0ms, import 293ms, tests 60ms, environment 0ms)
+   Start at  05:39:58
+   Duration  312ms (transform 184ms, setup 0ms, import 316ms, tests 64ms, environment 0ms)
 

@@ -1,10 +1,10 @@
-Commit ce26c09. npx vitest run test/core/config/global-schema.test.ts test/core/config/load-global.test.ts -t "item 6:" --reporter verbose
+Commit 9e7b4b2. npx vitest run test/core/config/global-schema.test.ts test/core/config/load-global.test.ts -t "item 6:" --reporter verbose
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-205-global-config
 
- ✓ test/core/config/load-global.test.ts > item 6: the label > shows ~ when the file is inside userHome 12ms
+ ✓ test/core/config/load-global.test.ts > item 6: the label > shows ~ when the file is inside userHome 13ms
  ✓ test/core/config/load-global.test.ts > item 6: the label > shows ~ for a home folder elsewhere inside userHome 3ms
- ✓ test/core/config/load-global.test.ts > item 6: the label > shows ~ when userHome has a trailing slash 3ms
+ ✓ test/core/config/load-global.test.ts > item 6: the label > shows ~ when userHome has a trailing slash 2ms
  ✓ test/core/config/load-global.test.ts > item 6: the label > shows ~ when userHome is relative 3ms
  ✓ test/core/config/load-global.test.ts > item 6: the label > a relative userHome still gives an absolute home and path 2ms
  ✓ test/core/config/load-global.test.ts > item 6: the label > shows the absolute path when the file is outside userHome 2ms
@@ -15,6 +15,6 @@ Commit ce26c09. npx vitest run test/core/config/global-schema.test.ts test/core/
 
  Test Files  1 passed | 1 skipped (2)
       Tests  10 passed | 154 skipped (164)
-   Start at  05:36:40
-   Duration  266ms (transform 165ms, setup 0ms, import 292ms, tests 32ms, environment 0ms)
+   Start at  05:39:55
+   Duration  313ms (transform 199ms, setup 0ms, import 369ms, tests 33ms, environment 0ms)
 

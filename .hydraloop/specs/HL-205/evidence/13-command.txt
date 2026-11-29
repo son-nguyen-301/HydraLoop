@@ -1,4 +1,4 @@
-Commit ce26c09. Checks from hydraloop.yaml.
+Commit 9e7b4b2. Checks from hydraloop.yaml.
 npm run lint: not added yet (HL-103 is open), so its "Missing script" is not a failure (LOOP.md section 10).
 
 $ npm run lint
@@ -9,7 +9,7 @@ npm error   npm link # Symlink a package folder
 npm error
 npm error To see a list of scripts, run:
 npm error   npm run
-npm error A complete log of this run can be found in: /root/.npm/_logs/2026-11-29T05_36_44_819Z-debug-0.log
+npm error A complete log of this run can be found in: /root/.npm/_logs/2026-11-29T05_40_00_368Z-debug-0.log
 exit: 1
 
 $ npm run typecheck
@@ -24,9 +24,9 @@ $ npm test
 
 
  Test Files  16 passed (16)
-      Tests  686 passed (686)
-   Start at  05:36:47
-   Duration  1.29s (transform 443ms, setup 0ms, import 1.34s, tests 629ms, environment 1ms)
+      Tests  688 passed (688)
+   Start at  05:40:02
+   Duration  1.34s (transform 414ms, setup 0ms, import 1.36s, tests 675ms, environment 1ms)
 
 exit: 0
 
