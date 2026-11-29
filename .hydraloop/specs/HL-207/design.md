@@ -19,9 +19,9 @@ export type Env = Readonly<Record<string, string | undefined>>;
 
 export interface CloudSignal {
   /** The env key. */
-  name: string;
+  readonly name: string;
   /** What it means, in plain words. */
-  what: string;
+  readonly what: string;
 }
 
 /** The env keys that mark a cloud run, in the order they are checked. Deep frozen. */
@@ -86,7 +86,7 @@ export interface LoadedConfig {
   /** The global file as loadGlobalConfig gave it. Null on a cloud run (not read) and when it is missing. */
   global: LoadedGlobalConfig | null;
   /** The lines this call logged, in order. Empty on a local run. */
-  log: string[];
+  lines: string[];
 }
 
 export async function loadConfig(dir: string, options?: LoadConfigOptions): Promise<LoadedConfig>;
@@ -96,20 +96,21 @@ export async function loadConfig(dir: string, options?: LoadConfigOptions): Prom
 
 1. `run = runPlace(options.env ?? process.env)`.
 2. `repo = await loadRepoConfig(dir)`. A bad or missing `hydraloop.yaml` throws its `ConfigError` here, and nothing is logged (D-009: one line on stderr for a failure).
-3. Cloud run: `global = null`. The global file is not opened, even if it exists and even if it is broken. Log one line:
+3. Cloud run: `global = null`. The global file is not opened, even if it exists and even if it is broken. The `home` and `userHome` options and `HYDRALOOP_HOME` are ignored with no word, since they only point at the global file. Log one line:
    `cloud run (<reason>=true): only hydraloop.yaml is read; the global config is skipped`
    for example `cloud run (CLAUDE_CODE_REMOTE=true): only hydraloop.yaml is read; the global config is skipped`. The line names the key, not its raw value, so it is always `=true`.
 4. Local run: `global = await loadGlobalConfig({ env, home, userHome })`, with only the options the caller set. A missing file gives null. A bad file throws its `ConfigError`. Nothing is logged.
 5. `merged = mergeConfig(global?.config ?? null, repo.input)`.
-6. Return `{ config: merged.config, sources: merged.sources, warnings: [...repo.warnings, ...(global?.warnings ?? [])], run, repo, global, log }`.
+6. Return `{ config: merged.config, sources: merged.sources, warnings: [...repo.warnings, ...(global?.warnings ?? [])], run, repo, global, lines }`.
 
-The `log` callback is called once per line, at the moment it is logged, and the same lines go in `log`. When the callback throws, the throw goes up to the caller (no catch: a caller that passes a broken callback sees it). The default writes with `process.stderr.write`, so stdout stays clean for `--json` (D-009). HL-107 can swap the default for its logger later without changing the API.
+The `log` callback is called once per line, at the moment it is logged, and the same lines go in `lines`. When the callback throws, the throw goes up to the caller (no catch: a caller that passes a broken callback sees it). The default writes with `process.stderr.write`, so stdout stays clean for `--json` (D-009). HL-107 can swap the default for its logger later without changing the API.
 
 `warnings` is a new array: the repo and global `warnings` arrays are not changed.
 
 ## What changes for other modules
 
 - Nothing calls `loadConfig` yet. `hydraloop config check` (HL-203) and `config show` will. `config show` can print `run.cloud` and `run.reason` beside the sources.
+- A CLI caller in `--json` mode passes its own `log` (for example one that collects the lines into the JSON result), so stderr never holds a plain line beside a D-009 JSON error line.
 - `loadGlobalConfig` keeps its own default env. `loadConfig` passes `env` through, so one env drives both the cloud check and `HYDRALOOP_HOME`.
 
 ## Options
@@ -124,6 +125,8 @@ The `log` callback is called once per line, at the moment it is logged, and the 
 ## Tests
 
 `test/core/config/index.test.ts` (the issue's proof) and `test/core/env.test.ts`. No test reads `process.env`, the real home or `~/.hydraloop`: each passes `env: {...}` and fresh temp folders for the repo and the home, and a `log` callback that collects lines. The tests pass the same in this cloud session (`CLAUDE_CODE_REMOTE=true`) and on Son's machine.
+
+Cases the rule promises, each with a test: `HYDRALOOP_LOCAL` with both signals; `GITHUB_ACTIONS` alone (reason `GITHUB_ACTIONS`); a prototype key on a plain-object env does not count; a broken global file is not read on a cloud run; a `home` option on a cloud run is ignored; a throw from the `log` callback goes up to the caller; the repo and global `warnings` arrays are left unchanged.
 
 ## Draft decision
 
