@@ -115,3 +115,12 @@ test/core/markers/kinds.test.ts(497,17): error TS2339: Property 'MARKER_KINDS' d
 ~~~
 
 `npx vitest run` (all files): `Test Files  2 failed | 22 passed (24)`, `Tests  968 passed (968)`. The earlier tests still pass.
+
+## Approved test files
+
+Approved by run 20261129-0941-0357 (small depth: the code reviewer checks the test spec in section 13). The build must not change these files.
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/markers/kinds.test.ts` | `2bf5b7db2bd23d52f2db3be66043e5286b55de3b` |
+| `test/core/markers/kinds-types.test.ts` | `bda037598606daa0b156442d8e171a6f7cbe8886` |
