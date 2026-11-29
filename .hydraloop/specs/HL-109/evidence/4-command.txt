@@ -1,0 +1,25 @@
+HL-109 item 4 (command): README.md links docs/architecture.md; git diff origin/main...HEAD -- README.md adds one non-blank line, the link line, and at most one blank line, and removes none
+date: 2026-11-29T13:52:29Z
+commit: 0ca58d410f3afd31594433ebf18a0ca04e8ea328
+node: v22.23.5  npm: 10.9.9
+
+git diff origin/main...HEAD -- README.md:
+diff --git a/README.md b/README.md
+index 26aa0ce..d208233 100644
+--- a/README.md
++++ b/README.md
+@@ -3,6 +3,7 @@
+ HydraLoop turns the task runner flow into one plugin that works in any coding agent. A small core (a CLI and an MCP server) does the fixed steps: lock, pick, label, merge, chain. The agent does only the thinking steps: build, triage and review.
+ 
+ - Design: [HydraLoop plugin design](https://claude.ai/code/artifact/a14891a2-9485-4b29-bf29-a4291b30ccc4)
++- Architecture: [docs/architecture.md](docs/architecture.md) says how the parts fit.
+ - Plan: [planning/](planning/README.md) holds the releases, sprints, epics, stories and tasks. [planning/BACKLOG.md](planning/BACKLOG.md) is the overview.
+ - Board: GitHub Issues and the "HydraLoop" GitHub Project.
+ - Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) says how to set up, add a command, write tests and open a PR.
+
+$ node /home/user/HydraLoop.worktrees/hl-109-architecture-doc/.hydraloop/specs/HL-109/check-doc.mjs item4 /tmp/hl109-proofs.Cw8t1J/README.md /tmp/hl109-proofs.Cw8t1J/readme.diff
+README.md links docs/architecture.md on line 6
+README.md diff: 1 added, 0 removed
+added line with the link: "- Architecture: [docs/architecture.md](docs/architecture.md) says how the parts fit."
+[exit 0]
+RESULT: PASS

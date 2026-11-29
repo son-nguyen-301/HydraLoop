@@ -1,0 +1,54 @@
+HL-109 item 1 (run): a fresh reviewer agent checks each part of docs/architecture.md against the plan's copy of the design and the code, and lists every rule with its backing.
+date: 2026-11-29
+run: 20261129-1341-58f0
+
+History. Three fresh agents ran this brief (tests.md, "Item 1: the reviewer run"):
+
+- Run A at 938f15e: parts match. RULES WITHOUT BACKING: three lines backed only by the plan
+  ("both give the same result", "the repo keeps only DECISIONS.md, specs and memory", "no status file").
+  Fixed in f19647a: each line says it is planned and names its source.
+- Run B at f19647a: State model wrong on one line (principles.md is not only owner-written; runs add
+  derived principles). RULES WITHOUT BACKING: "keeps only" and "no status file" still read as in force.
+  Fixed in 0ca58d4: both marked as the design's planned decisions (HL-110); principles.md line fixed.
+  Run B also noted that HL-1302 and HL-1407 plan code in src/core/ that starts an agent or calls the
+  Claude API, against hard rule 3. Not this task: opened as HL-2007 (#416) with Ask Son.
+- Run C at 0ca58d4: the report below.
+
+Report of run C, condensed. The agent read docs/architecture.md at HEAD and edited nothing.
+
+Parts:
+- Intro and diagram: matches (E05 goal, hard rule 2).
+- The split: matches. P-001, hard rule 3, LOOP.md section 1. The thinking-step list is wider than
+  "build, triage and review", but HL-501 in E05 backs it; no source contradicts it.
+- Core: matches. errors.ts (HydraError, EXIT_CODES, D-008), env.ts (runPlace, D-017), config/
+  (load-repo, load-global, merge, loadConfig, D-011 to D-016), markers/ (MARKER_TABLE, writeMarker,
+  parseMarkers, D-018, D-019). Model routing line matches E14 and hard rule 3.
+- CLI: matches. registry.ts Command and Registry, CommandResult { ok, text, data }, output.ts,
+  run.ts, commands.ts registers only version. Story 1.3, D-008, D-009.
+- MCP server: matches. src/mcp/index.ts is a stub; "not built yet" is true. Story 10.1, HL-1002.
+- Adapters: matches. src/adapters/index.ts is a stub. E10 stories 10.2 to 10.4, E13 scope.
+- Triggers: matches. schema.ts TRIGGERS = ['claude-routine', 'github-actions', 'local'];
+  stories 10.5, 13.5, 13.6; LOOP.md sections 17 and 19; hydraloop-sweep.yml exists; D-001.
+- State model: matches. E03 why, LOOP.md section 4, story 4.4, story 2.4, D-018, D-019, E06, E08.
+  "no queue file" in force (LOOP.md section 4); "no STATUS.md" and "keeps only" marked planned (HL-110).
+- Config: matches. schema.ts, D-017, story 2.2, loadConfig skips the global file on a cloud run,
+  D-013 to D-016.
+- README "The parts" and CONTRIBUTING agree. The doc states no merge permission looser than
+  CLAUDE.md "Who may merge".
+
+Rules and backing (21 listed): P-001 and hard rule 3 (split, no model, no agent); hard rule 2 and
+D-003 (REST only); D-008 (stop codes); P-001 (front doors hold no fixed-step logic); E10 story 10.1
+(same JSON, marked planned); hard rule 3 and P-001 (thin adapters); schema.ts (trigger values);
+LOOP.md sections 1, 17, 19 (chain, stops, sweep); LOOP.md section 4 (no queue file, GitHub is the
+only task list, order computed each time); HL-110 and story 4.4 (no STATUS.md, keeps only; marked
+planned); LOOP.md sections 9 and 15 (draft decisions); LOOP.md section 20 (CLAUDE.md is the
+owner's); .hydraloop/principles.md lines 5-6 (derived principles ride the task PR); hard rule 8
+(hydraloop.yaml); D-017 (global file only on a local run).
+
+Notes, not counted: line 38 says the core "reads and writes GitHub" in present tense, but the
+"Today" list and line 47 mark the GitHub client as planned (E3); line 63 says "another agent" where
+E13 says "any agent"; HL-1302 places spawn code in src/core/ (see HL-2007).
+
+commit: 0ca58d410f3afd31594433ebf18a0ca04e8ea328
+PARTS NOT MATCHING: none
+RULES WITHOUT BACKING: none
