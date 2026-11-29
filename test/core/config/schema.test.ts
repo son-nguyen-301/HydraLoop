@@ -350,11 +350,18 @@ describe("item 7: unknown keys are kept and the known keys are listed", () => {
     });
   }
 
+  // The 31 top-level keys, written out here. The next test ties them to REPO_CONFIG_KEYS.
+  const topKeys = [...STORY_BLOCKS, "runner", "person", "workdir", "base", "found_id_start"];
+
   it("REPO_CONFIG_KEYS is exactly the story 2.1 blocks plus runner, person, workdir, base and found_id_start", () => {
-    const expected = [...STORY_BLOCKS, "runner", "person", "workdir", "base", "found_id_start"];
-    expect(expected).toHaveLength(31);
-    expect([...REPO_CONFIG_KEYS].sort()).toEqual(expected.sort());
+    expect(topKeys).toHaveLength(31);
+    expect([...REPO_CONFIG_KEYS].sort()).toEqual([...topKeys].sort());
   });
+
+  // [{}] is wrong for every value kind in the design, so a known top-level key must reject it.
+  for (const key of topKeys) {
+    it(`top-level key ${key} is checked`, () => fails({ [key]: [{}] }));
+  }
 
   it("REPO_CONFIG_KEYS equals the keys of repoConfigSchema", () => {
     expect(objectKeys(repoConfigSchema)).toEqual([...REPO_CONFIG_KEYS].sort());
@@ -386,6 +393,7 @@ describe("item 7: unknown keys are kept and the known keys are listed", () => {
 
     // [{}] is wrong for every value kind in the design, so a known key must reject it.
     it(`each key in BLOCK_KEYS.${name} is checked`, () => {
+      passes({ [name]: base });
       const keys = blockKeys[name] ?? [];
       expect(keys.length).toBeGreaterThan(0);
       for (const key of keys) {
@@ -470,6 +478,7 @@ describe("item 9: the types", () => {
   it("RepoConfig and the sub-schemas have the right types", () => {
     const config: RepoConfig = repoConfigSchema.parse(BASE);
 
+    expectTypeOf<RepoConfig>().toEqualTypeOf<z.infer<typeof repoConfigSchema>>();
     expectTypeOf(config.limits.daily).toEqualTypeOf<number>();
     expectTypeOf(config.trigger).toEqualTypeOf<"claude-routine" | "github-actions" | "local" | undefined>();
 
