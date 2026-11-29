@@ -1,6 +1,6 @@
 # Tests: HL-110
 
-One test file proves item 6: `test/docs/agent-files.test.ts`. It also covers part of items 4 and 5. Items 1, 2, 3, 5, 7, 8 and 9 are command proofs the builder scripts in `proofs.sh`. Item 10 is live: Son checks it.
+One test file proves item 6: `test/docs/agent-files.test.ts`. It also covers part of items 4 and 5. Items 1, 2, 3, 4, 5, 7, 8 and 9 are command proofs the builder scripts in `proofs.sh`. Item 10 is live: Son checks it.
 
 Run it:
 
@@ -47,7 +47,7 @@ Item 4 is still a command proof in `proofs.sh` (the diff of the two sections, by
 
 | Item | Proof | Who |
 | --- | --- | --- |
-| 1, 2, 3, 5, 7, 8, 9 | command | The builder scripts them in `proofs.sh`. Items 1, 2 and 7 run after Land. |
+| 1, 2, 3, 4, 5, 7, 8, 9 | command | The builder scripts them in `proofs.sh`. Items 1, 2 and 7 run after Land. |
 | 10 | live | Son compares rows D-023 to D-034 with the design doc's "Decisions from the owner" section. |
 
 ## Fail first

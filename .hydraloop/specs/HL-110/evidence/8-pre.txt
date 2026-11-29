@@ -8,8 +8,8 @@ PASS: npm run lint
 PASS: npm run typecheck
  Test Files  36 passed (36)
       Tests  2345 passed (2345)
-   Start at  15:09:31
-   Duration  3.55s (transform 1.05s, setup 0ms, import 3.64s, tests 2.01s, environment 4ms)
+   Start at  15:16:11
+   Duration  3.32s (transform 978ms, setup 0ms, import 3.48s, tests 1.76s, environment 3ms)
 PASS: npm test
 
 > hydraloop@0.0.0 build

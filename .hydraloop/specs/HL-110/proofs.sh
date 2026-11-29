@@ -76,10 +76,10 @@ JS
 4)
   [ -f AGENTS.md ] || { bad "AGENTS.md does not exist"; exit 1; }
   for h in '## Hard rules' '## Who may merge'; do
-    a=$(section CLAUDE.md "$h"); b=$(section AGENTS.md "$h")
+    a=$(section CLAUDE.md "$h")
     [ -n "$a" ] || bad "CLAUDE.md has no '$h' section"
-    if [ -n "$a" ] && diff <(echo "$a") <(echo "$b") >/dev/null; then ok "'$h' is the same in both files ($(echo "$a" | wc -l) lines)"
-    else bad "'$h' differs"; diff <(echo "$a") <(echo "$b"); fi
+    if [ -n "$a" ] && diff <(section CLAUDE.md "$h") <(section AGENTS.md "$h") >/dev/null; then ok "'$h' is the same in both files, byte for byte ($(section CLAUDE.md "$h" | wc -l) lines)"
+    else bad "'$h' differs"; diff <(section CLAUDE.md "$h") <(section AGENTS.md "$h"); fi
   done
   ;;
 5)
