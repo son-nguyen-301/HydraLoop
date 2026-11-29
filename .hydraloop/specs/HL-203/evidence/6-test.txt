@@ -1,20 +1,20 @@
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-203-config-check
 
- ✓ test/cli/config-show.test.ts > item 6: config show > prints YAML that parses back to the merged config, for the Homereel file 52ms
- ✓ test/cli/config-show.test.ts > item 6: config show > prints the warnings as # warning: lines, repo first, then the global ones 24ms
- ✓ test/cli/config-show.test.ts > item 6: config show > prints the cloud note as a # note: line, and writes nothing to process.stderr 19ms
- ✓ test/cli/config-show.test.ts > item 6: config show > shows a value from the global file in the YAML 8ms
- ✓ test/cli/config-show.test.ts > item 6: config show --json > gives the same data as config check --json: the Homereel file, local, no global file 16ms
- ✓ test/cli/config-show.test.ts > item 6: config show --json > gives the same data as config check --json: unknown keys, local, a global file 19ms
- ✓ test/cli/config-show.test.ts > item 6: config show --json > gives the same data as config check --json: unknown keys, cloud 19ms
+ ✓ test/cli/config-show.test.ts > item 6: config show > prints YAML that parses back to the merged config, for the Homereel file 47ms
+ ✓ test/cli/config-show.test.ts > item 6: config show > prints the warnings as # warning: lines, repo first, then the global ones 25ms
+ ✓ test/cli/config-show.test.ts > item 6: config show > prints the cloud note as a # note: line, and writes nothing to process.stderr 20ms
+ ✓ test/cli/config-show.test.ts > item 6: config show > shows a value from the global file in the YAML 7ms
+ ✓ test/cli/config-show.test.ts > item 6: config show --json > gives the same data as config check --json: the Homereel file, local, no global file 18ms
+ ✓ test/cli/config-show.test.ts > item 6: config show --json > gives the same data as config check --json: unknown keys, local, a global file 18ms
+ ✓ test/cli/config-show.test.ts > item 6: config show --json > gives the same data as config check --json: unknown keys, cloud 17ms
  ✓ test/cli/config-show.test.ts > item 6: config show on a bad config > broken.yaml exits 20 with the same stderr line as config check 9ms
- ✓ test/cli/config-show.test.ts > item 6: config show on a bad config > broken.yaml with --json prints the D-009 JSON line on stderr 6ms
- ✓ test/cli/config-show.test.ts > item 6: config show on a bad config > a folder with no hydraloop.yaml exits 20 with the not found line 3ms
- ✓ test/cli/config-show.test.ts > item 6: config show on a bad config > a bad global file on a local run exits 20 with the same line as config check 14ms
+ ✓ test/cli/config-show.test.ts > item 6: config show on a bad config > broken.yaml with --json prints the D-009 JSON line on stderr 5ms
+ ✓ test/cli/config-show.test.ts > item 6: config show on a bad config > a folder with no hydraloop.yaml exits 20 with the not found line 2ms
+ ✓ test/cli/config-show.test.ts > item 6: config show on a bad config > a bad global file on a local run exits 20 with the same line as config check 13ms
 
  Test Files  1 passed (1)
       Tests  11 passed (11)
-   Start at  15:47:40
-   Duration  541ms (transform 139ms, setup 0ms, import 239ms, tests 191ms, environment 0ms)
+   Start at  15:53:27
+   Duration  563ms (transform 179ms, setup 0ms, import 270ms, tests 184ms, environment 0ms)
 

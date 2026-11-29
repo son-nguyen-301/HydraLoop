@@ -1,7 +1,18 @@
 # Item 10: diff scope and approved test files
 .hydraloop/specs/HL-203/decisions.md
+.hydraloop/specs/HL-203/evidence/1-command.txt
+.hydraloop/specs/HL-203/evidence/10-command.txt
+.hydraloop/specs/HL-203/evidence/2-command.txt
+.hydraloop/specs/HL-203/evidence/3-test.txt
+.hydraloop/specs/HL-203/evidence/4-test.txt
+.hydraloop/specs/HL-203/evidence/5-test.txt
+.hydraloop/specs/HL-203/evidence/6-test.txt
+.hydraloop/specs/HL-203/evidence/7-test.txt
+.hydraloop/specs/HL-203/evidence/8-run.txt
+.hydraloop/specs/HL-203/evidence/9-command.txt
 .hydraloop/specs/HL-203/investigation.md
 .hydraloop/specs/HL-203/plan.md
+.hydraloop/specs/HL-203/proofs.sh
 .hydraloop/specs/HL-203/rules-pack.md
 .hydraloop/specs/HL-203/spec.md
 .hydraloop/specs/HL-203/tests.md

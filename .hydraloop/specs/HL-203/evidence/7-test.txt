@@ -5,20 +5,20 @@
  ✓ test/cli/registry-words.test.ts > command name words > throws on a name of three words 1ms
  ✓ test/cli/registry-words.test.ts > command name words > throws on a group name of two words 0ms
  ✓ test/cli/registry-words.test.ts > command name words > throws when a one-word command takes a name set with group 0ms
- ✓ test/cli/groups.test.ts > item 7: the config group in the default registry > config alone exits 23 with empty stdout and a help on stderr that lists check and show 8ms
+ ✓ test/cli/groups.test.ts > item 7: the config group in the default registry > config alone exits 23 with empty stdout and a help on stderr that lists check and show 5ms
  ✓ test/cli/groups.test.ts > item 7: the config group in the default registry > config junk exits 23 with one hydraloop: USAGE: line 1ms
  ✓ test/cli/groups.test.ts > item 7: the config group in the default registry > config --help exits 0 and lists check and show with their summaries 1ms
  ✓ test/cli/groups.test.ts > item 7: the config group in the default registry > --help lists config with its summary, and version too 1ms
  ✓ test/cli/groups.test.ts > item 7: the config group in the default registry > version still works 1ms
  ✓ test/cli/groups.test.ts > item 7: the config group in the default registry > config check runs from the default registry 25ms
  ✓ test/cli/groups.test.ts > item 7: configCommands and registerConfigCommands > configCommands gives config check and config show 0ms
- ✓ test/cli/groups.test.ts > item 7: configCommands and registerConfigCommands > registerConfigCommands adds the group with its summary and both commands 10ms
+ ✓ test/cli/groups.test.ts > item 7: configCommands and registerConfigCommands > registerConfigCommands adds the group with its summary and both commands 11ms
  ✓ test/cli/groups.test.ts > item 7: two-word names in any registry > runs only the named command of a group, with its options and the global ones 2ms
  ✓ test/cli/groups.test.ts > item 7: two-word names in any registry > runs the other command of the same group on its own name 1ms
- ✓ test/cli/groups.test.ts > item 7: two-word names in any registry > an unknown command in a group runs no handler and exits 23 2ms
- ✓ test/cli/groups.test.ts > item 7: two-word names in any registry > a group alone runs no handler, exits 23 and prints its help on stderr 1ms
+ ✓ test/cli/groups.test.ts > item 7: two-word names in any registry > an unknown command in a group runs no handler and exits 23 1ms
+ ✓ test/cli/groups.test.ts > item 7: two-word names in any registry > a group alone runs no handler, exits 23 and prints its help on stderr 0ms
  ✓ test/cli/groups.test.ts > item 7: two-word names in any registry > a group set with Registry.group shows its summary in the help 1ms
- ✓ test/cli/groups.test.ts > item 7: two-word names in any registry > a one-word command and a group live side by side 1ms
+ ✓ test/cli/groups.test.ts > item 7: two-word names in any registry > a one-word command and a group live side by side 0ms
  ✓ test/cli/groups.test.ts > item 7: Registry.register refuses bad names > throws on a name with an empty word: " config" 1ms
  ✓ test/cli/groups.test.ts > item 7: Registry.register refuses bad names > throws on a name with an empty word: "config " 0ms
  ✓ test/cli/groups.test.ts > item 7: Registry.register refuses bad names > throws on a name with an empty word: "config  check" 0ms
@@ -28,6 +28,6 @@
 
  Test Files  2 passed (2)
       Tests  24 passed (24)
-   Start at  15:47:41
-   Duration  406ms (transform 182ms, setup 0ms, import 299ms, tests 64ms, environment 0ms)
+   Start at  15:53:28
+   Duration  495ms (transform 239ms, setup 0ms, import 357ms, tests 58ms, environment 0ms)
 

@@ -35,10 +35,10 @@ export const CONFIG_GROUP = 'config'
 export const CONFIG_GROUP_SUMMARY = 'check and print the config'
 
 async function load(deps: ConfigDeps): Promise<ConfigData> {
-  const notes: string[] = []
+  // The log lines come back in loaded.lines; nothing goes to stderr outside the CLI's io.
   const options: LoadConfigOptions = {
     env: deps.env ?? process.env,
-    log: (line) => notes.push(line),
+    log: () => {},
   }
   if (deps.home !== undefined) {
     options.home = deps.home
@@ -52,7 +52,7 @@ async function load(deps: ConfigDeps): Promise<ConfigData> {
     config: loaded.config,
     sources: loaded.sources,
     warnings: loaded.warnings,
-    notes,
+    notes: loaded.lines,
     run: loaded.run,
     files: { repo: loaded.repo.path, global: loaded.global?.path ?? null },
   }

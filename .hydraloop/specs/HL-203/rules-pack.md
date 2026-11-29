@@ -67,3 +67,7 @@ Read, not applied:
 - `config/string-kinds.md`, `config/name-kind-messages.md`, `config/zod-issue-internals.md`, `config/intl-varies.md`, `config/source-map-empties.md`: no schema, kind or merge change.
 - `docs/fix-reader-findings-by-cutting.md`, `docs/word-checks-need-a-name-match.md`, `docs/draft-decisions-from-plan.md`: one docs line changes; no reader proof and no decision copied from the plan. The draft decisions here come from this task's own code.
 - `review/approve-after-last-review-round.md`, `shape/approve-after-gap-rounds.md`: only if rounds run out.
+- `ci/probe-pins-the-file.md` (scope `.hydraloop/specs/`): no workflow file changes and no CI fail probe.
+- `docs/reader-run-last.md` (scope `.hydraloop/specs/`): no README change and no fresh reader proof.
+- `markers/read-rule-and-every-epic.md` (scope `.hydraloop/specs/`): no marker change.
+- `npm/npx-no-swallows-name.md` (scope `.hydraloop/specs/`): the proofs call `node dist/cli/main.js` and the npm-linked bin, never `npx --no`.
