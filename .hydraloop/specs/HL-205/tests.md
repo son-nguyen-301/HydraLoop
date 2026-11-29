@@ -7,7 +7,7 @@ Written by the tester before the code. Every test checks behaviour: the returned
 | File | Tests | What it covers |
 | --- | --- | --- |
 | `test/fixtures/config/global.yaml` | (fixture) | The stand-in for the design's global example. Every key in design.md "The data", all known, so it parses with no warnings. |
-| `test/core/config/global-schema.test.ts` | 85 | The schema, the key lists, item 8 (one line per bad value), good values, item 11 (the custom phrase case). |
+| `test/core/config/global-schema.test.ts` | 91 | The schema, the key lists, item 8 (one line per bad value), good values, item 11 (the custom phrase case). |
 | `test/core/config/load-global.test.ts` | 73 | Items 1 to 7, 9 and 10. |
 | `test/core/config/global-exports.test.ts` | 4 | Item 12. A new file, so the approved `exports.test.ts` stays as is. |
 
@@ -35,7 +35,7 @@ No test reads the real home folder. Each test makes a fresh temp folder with `fs
 | 5 | load-global | "item 5: a file that cannot be read" | A folder named `config.yaml`; a home path that is a file | `~/.hydraloop/config.yaml: cannot read it (EISDIR)`. `~/.hydraloop/config.yaml: cannot read it (ENOTDIR)`, not null. |
 | 6 | load-global | "item 6: the label" | Homes inside and outside `userHome`; `userHome` with a trailing slash; a relative `userHome`; `<temp>/sonia/.hydraloop` with `userHome` `<temp>/son`; `parseGlobalConfig` with and without a file name | `~/.hydraloop/config.yaml: defaults.daily_limit must be 1 or more`, `~/config/hl/config.yaml: ...` inside; the absolute path outside and for `sonia`. A read error uses the same label. `parseGlobalConfig` uses `config.yaml`, or the name it is given in lines and warnings. |
 | 7 | load-global | "item 7: empty files, non-maps and YAML errors" | `""`, only comments, only blank lines; a top-level list, number, text, `true`; a duplicate key, a bad indent, two documents, a missing alias | Empty: config `{}`, warnings `[]`, style null. Non-map: `<label>: must be a map of keys, not a list` (and `a number`, `text`, `true or false`). Syntax: `<label>: line L, column C: <words>` with the right line and column, one line, no schema lines. Two documents: `<label>: line 2, column 1: the file holds more than one document; keep one`. The loader's lines equal `parseGlobalConfig`'s with the label in front. |
-| 8 | global-schema | "item 8: one line per bad value" and "item 8: good values pass as written" | 62 bad values, one per case (see below); good values | Exactly one line `config.yaml: <path> <phrase>` per case. Good values pass and stay as written. |
+| 8 | global-schema | "item 8: one line per bad value" and "item 8: good values pass as written" | 68 bad values, one per case (see below); good values | Exactly one line `config.yaml: <path> <phrase>` per case. Good values pass and stay as written. |
 | 9 | load-global | "item 9: unknown keys warn and are kept" | Unknown keys at the top, in `person`, `notify`, `github`, `defaults`, `models`, and in two agent blocks; odd keys; an unknown tag | One warning each, in file order: `colour`, `person.nickname`, `notify.room`, `github.proxy`, `agents.claude-code.flags`, `agents.codex.model`, `defaults.weekly`, `models.extra`, `later`, each as `<file>: unknown key <path>; it is kept but not used`. The values stay in the config. Agent names, keys in `models.effort`, `models.roles`, `models.advisor`, and `notify` as a name never warn. Odd keys go in brackets (`["a.b"]`, `person["x y"]`). A YAML warning comes before the unknown keys. |
 | 10 | load-global | "item 10: the style file" | `style.md` and `notes/style.md` (relative, also with a moved home); `~/notes/style.md`; an absolute path; `~son/style.md`; text with CRLF and no final newline; an empty file; missing files (relative, `~/`, absolute inside `userHome`, outside `userHome`, in a missing folder); a folder; `"~"` | Read from `<home>/...`, `<userHome>/...`, the absolute path, and `<home>/~son/style.md`, as is. Empty file gives `""`. Missing: `<label>: person.style file <shown path> is not found; no style is used`, with `~` shown inside `userHome` and the full path outside. A folder: `... cannot be read (EISDIR); no style is used`. `"~"` is `userHome` itself, so EISDIR with shown path `~`. The style warning comes after the YAML warning and the unknown keys. No style problem throws. |
 | 11 | global-schema | "item 11: a custom issue with params.phrase" | Tiny zod schemas with `refine`, with `params: { phrase: true }`, `phrase: false`, other params, none; at `a`, `b.c` and the root | `a.yaml: a must be x`, `a.yaml: b.c must be x`, `a.yaml: must be x` with the flag. `a.yaml: a: must be x` without it. |
@@ -50,13 +50,13 @@ The item 8 cases, all `config.yaml: <line>`:
 - `person.github`: `""`, `"  "`, `" son "`, two lines, `-son`, `son_x`, `son.x`, 40 characters give `must be a GitHub login`; `5` gives `must be text, not a number`. Good: `a`, `9lives`, 39 characters, `son--x`, `son-`.
 - `person.style`: `" style.md "`, `""`, `"  "`, two lines give `must be one command line with no space at the start or end`; a bare `~` (YAML null) gives `is empty; give it text or remove the line`.
 - `person.timezone`: `Mars/Base` and `" UTC "` give only `must be a time zone such as UTC or Europe/Berlin`, with no colon after the path; `""`, `"  "`, two lines give only `must be one line of text`; `5` gives `must be text, not a number`. Good: `UTC`, `utc` (kept as `utc`), `Europe/Berlin`.
-- `approvers`: text gives `must be a list, not text`; `[son, -ann]` gives `approvers[1] must be a GitHub login`; `[""]` gives `approvers[0] must be a GitHub login`.
+- `approvers`: text gives `must be a list, not text`; `[son, -ann]` gives `approvers[1] must be a GitHub login`; `[""]` and `[" son "]` give `approvers[0] must be a GitHub login`; `[son, "  "]` and `[son, "ann\nbo"]` (two lines) give `approvers[1] must be a GitHub login`.
 - `notify`: `email`, `channel: email`, `server: 3`, no channel, as in the repo file.
 - `github`: `5` gives `must be a map of keys, not a number`; `transport: graphql` gives `github.transport must be one of: rest`.
 - `defaults`: `review_rounds`, `daily_limit`, `stale_lock_minutes` at `0` give `must be 1 or more`; `daily_limit` `1.5` and `many`; `max_new_issues: -1` gives `must be 0 or more`; `defaults: 5`.
-- `agents`: names `Claude`, `claude_code`, `1agent`, `-agent`, `"a.b"` give `agents.<name> is a key that must be a lower-case name such as claude-code` (`agents["a.b"]` for the dot); no command gives `agents.claude-code.command is required`; `""`, `" claude -p"`, two lines give the command message; `5`; an agent given as text; `agents` as a list.
+- `agents`: names `Claude`, `claude_code`, `1agent`, `-agent`, `"a.b"` give `agents.<name> is a key that must be a lower-case name such as claude-code` (`agents["a.b"]` for the dot); no command gives `agents.claude-code.command is required`; `""`, `"  "`, `" claude -p"`, two lines give the command message; `5`; an agent given as text; `agents` as a list.
 - `models`: `default: opus`, `roles.reviewer: opus` give `must be agent/model`; `models: [a]`.
-- `never`: text gives `must be a list, not text`; `[ok, ""]` gives `never[1] must be one line of text`.
+- `never`: text gives `must be a list, not text`; `[ok, ""]` and `[ok, "a\nb"]` (two lines) give `never[1] must be one line of text`; `["  "]` gives `never[0] must be one line of text`.
 - Three bad values give exactly three lines. A bad value with an unknown key gives the line and no warning line.
 
 ## Memory applied
@@ -94,7 +94,9 @@ The old tests still pass. `npx vitest run` with the three new files left out:
 
 The full `npx vitest run`: `Test Files  3 failed | 12 passed (15)`, `Tests  2 failed | 509 passed (511)`.
 
-To check that the tests agree with each other and with the design, I ran them against a throwaway sketch of the design in a scratch copy, outside the repo. All 162 new tests and all 507 old ones passed, and `npm run typecheck` passed. The sketch is not committed and is not the builder's code.
+After test spec review round 1 added six string cases to item 8 (`approvers[]` with `"  "`, `" son "` and two lines; `never[]` with `"  "` and two lines; an agent command of `"  "`), the three new files ran again. They still fail first, with the same output: the two schema and loader files fail at import (`Cannot find module '../../../src/core/config/global-schema.js'`), and global-exports gives `Tests  2 failed | 2 passed (4)`. The old tests still give `Test Files  12 passed (12)`, `Tests  507 passed (507)`.
+
+To check that the tests agree with each other and with the design, I ran them against a throwaway sketch of the design in a scratch copy, outside the repo. All 162 new tests of the first version and all 507 old ones passed, and `npm run typecheck` passed. The sketch is not committed and is not the builder's code.
 
 ## Choices where design.md is open
 

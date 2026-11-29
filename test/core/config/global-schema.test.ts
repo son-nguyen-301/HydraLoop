@@ -192,6 +192,9 @@ describe("item 8: one line per bad value", () => {
     ["approvers: son", "approvers: son\n", "approvers must be a list, not text"],
     ["approvers with a bad login", "approvers: [son, -ann]\n", `approvers[1] ${LOGIN}`],
     ['approvers with ""', 'approvers: [""]\n', `approvers[0] ${LOGIN}`],
+    ['approvers with "  "', 'approvers: [son, "  "]\n', `approvers[1] ${LOGIN}`],
+    ['approvers with " son "', 'approvers: [" son "]\n', `approvers[0] ${LOGIN}`],
+    ["approvers with a two-line value", 'approvers: [son, "ann\\nbo"]\n', `approvers[1] ${LOGIN}`],
     // notify
     ["notify: email", "notify: email\n", "notify must be one of: agent-push, ntfy, telegram, none"],
     ["notify.channel: email", "notify:\n  channel: email\n", "notify.channel must be one of: agent-push, ntfy, telegram, none"],
@@ -216,6 +219,7 @@ describe("item 8: one line per bad value", () => {
     ["an agent name with a dot", 'agents:\n  "a.b":\n    command: claude -p\n', `agents["a.b"] ${AGENT_NAME}`],
     ["an agent with no command", "agents:\n  claude-code:\n    model: opus\n", "agents.claude-code.command is required"],
     ['an agent command ""', 'agents:\n  claude-code:\n    command: ""\n', `agents.claude-code.command ${COMMAND}`],
+    ['an agent command "  "', 'agents:\n  claude-code:\n    command: "  "\n', `agents.claude-code.command ${COMMAND}`],
     ['an agent command " claude -p"', 'agents:\n  claude-code:\n    command: " claude -p"\n', `agents.claude-code.command ${COMMAND}`],
     ["an agent command on two lines", 'agents:\n  claude-code:\n    command: "claude\\n-p"\n', `agents.claude-code.command ${COMMAND}`],
     ["an agent command: 5", "agents:\n  claude-code:\n    command: 5\n", "agents.claude-code.command must be text, not a number"],
@@ -228,6 +232,8 @@ describe("item 8: one line per bad value", () => {
     // never
     ["never: text", "never: push to main\n", "never must be a list, not text"],
     ['never with ""', 'never: [ok, ""]\n', `never[1] ${LINE}`],
+    ['never with "  "', 'never: ["  "]\n', `never[0] ${LINE}`],
+    ["never with a two-line value", 'never: [ok, "a\\nb"]\n', `never[1] ${LINE}`],
   ];
   for (const [name, text, line] of cases) {
     it(name, () => {
