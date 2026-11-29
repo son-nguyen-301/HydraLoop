@@ -1,9 +1,9 @@
 HL-109 item 3 (command): every relative link and backticked repo path in the doc is in the tree at HEAD, or its line says planned; no emoji
-date: 2026-11-29T14:28:00Z
-commit: ba0b802bb1e18e5894efb2d449130dbaeb69af7d
+date: 2026-11-29T14:36:29Z
+commit: 54b32a7d87961059cd5af9f0df8ae9b4d91ed0be
 node: v22.23.5  npm: 10.9.9
 
-$ node /home/user/HydraLoop.worktrees/hl-109-architecture-doc/.hydraloop/specs/HL-109/check-doc.mjs item3 /tmp/hl109-proofs.GbCziP/doc.md /tmp/hl109-proofs.GbCziP/tracked.txt
+$ node /home/user/HydraLoop.worktrees/hl-109-architecture-doc/.hydraloop/specs/HL-109/check-doc.mjs item3 /tmp/hl109-proofs.c3e1K6/doc.md /tmp/hl109-proofs.c3e1K6/tracked.txt
 line 5: link ../planning/README.md -> planning/README.md: found
 line 5: link ../README.md -> README.md: found
 line 5: link ../CONTRIBUTING.md -> CONTRIBUTING.md: found

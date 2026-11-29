@@ -2,7 +2,7 @@ HL-109 item 1 (run): a fresh reviewer agent checks each part of docs/architectur
 date: 2026-11-29
 run: 20261129-1341-58f0
 
-History. Seven fresh agents ran this brief (tests.md, "Item 1: the reviewer run"), one after each doc change:
+History. Nine fresh agents ran this brief (tests.md, "Item 1: the reviewer run"), one after each doc change:
 
 - Run A at 938f15e: parts match. Three lines backed only by the plan ("both give the same result",
   "keeps only DECISIONS.md, specs and memory", "no status file"). Fixed in f19647a: each says planned.
@@ -19,35 +19,33 @@ History. Seven fresh agents ran this brief (tests.md, "Item 1: the reviewer run"
   had no backing. Fixed in 15a0be8.
 - Run F at 15a0be8: the new line "It names an agent only as a value from config" is contradicted by
   src/core/env.ts (CLAUDE_CODE_REMOTE, D-017). Dropped in 1c37161, and the ROUTINE.md line reworded.
-- Run G at 1c37161: the report below.
+- Run G at 1c37161: none, none. Then review round 2 asked for four small wording fixes (ba0b802).
+- Run H at ba0b802: "The core holds no agent-specific code (hard rule 3)" is contradicted by
+  src/core/env.ts (CLAUDE_CODE_REMOTE, D-017); hard rule 3 says only "never depends on an agent".
+  Cut in 54b32a7, and the adapters line now uses hard rule 3's words.
+- Run I at 54b32a7: the report below.
 
-Report of run G, condensed. The agent read docs/architecture.md at HEAD and every file in src/, and
-edited nothing.
+Report of run I, condensed. The agent read docs/architecture.md at HEAD and the code, and edited
+nothing.
 
-Parts:
-- The split: matches. E05 goal, P-001, project.yaml, hard rule 3, LOOP.md section 1.
-- Core: matches. errors.ts (HydraError, EXIT_CODES, isExpectedStop), env.ts (runPlace,
-  isCloudRun), config/ (schema, load-repo, global-schema, load-global, merge, loadConfig), markers/
-  (MARKER_TABLE, writeMarker, parseMarkers). Planned items are marked planned. The routing line
-  matches the E14 goal and HL-1404.
-- CLI: matches. registry.ts, output.ts, run.ts, commands.ts (only version). Story 1.3, D-008, D-009.
-- MCP server: matches. src/mcp/index.ts is a stub; story 10.1, HL-1002.
-- Adapters: matches. src/adapters/index.ts is a stub; E10 stories 10.2 to 10.4; E13 scope and
-  stories 13.1 to 13.4.
-- Triggers: matches. schema.ts TRIGGERS; stories 10.5, HL-1313, HL-1316; D-001; LOOP.md sections
-  17 and 19; hydraloop-sweep.yml exists; ROUTINE.md.
-- State model: matches. E03, story 4.4, LOOP.md section 4, HL-110 (planned, marked so), story 2.4,
-  D-018, D-019, E06, E08, LOOP.md section 14.
-- Config: matches. E02 goal, story 2.2, D-017, D-013, D-016, config/index.ts.
-- README "The parts", CONTRIBUTING and "Who may merge": match; the doc states no merge rule.
+Parts: the split, core, CLI, MCP server, adapters, triggers, state model, config, and README,
+CONTRIBUTING and "Who may merge" all match. Core: "never calls a model and never depends on an
+agent (hard rule 3)" is hard rule 3 word for word; the today list matches errors.ts, env.ts,
+config/ and markers/; every planned item is absent from src/ and in the plan. CLI matches
+registry.ts, output.ts, run.ts and commands.ts (only version). MCP and adapters are stubs, marked
+not built yet. Triggers match schema.ts TRIGGERS, stories 10.5 and 13.5, HL-1316, LOOP.md sections
+17 and 19, D-001. State model matches E03, LOOP.md section 4, story 4.4 and HL-110 (marked planned),
+D-018, D-019, E06, E07, E08, D-002. Config matches D-017, story 2.2, merge.owner_paths, hard rule 8,
+D-013 to D-016.
 
-Rules and backing: every rule has one (hard rules 2, 3 and 8; D-002, D-003, D-008, D-009, D-017,
-D-018, D-019; P-001; LOOP.md sections 1, 4, 9, 14, 15, 17, 19; the code). The MCP same-JSON line,
-"keeps only" and "no status file" are marked planned and not in force, as the doc's line 7 says.
+Rules and backing: 26 listed, each backed by a hard rule (2, 3, 8), a D-row (D-001, D-002, D-003,
+D-008, D-009, D-017, D-018, D-019), P-001, a LOOP.md section (1, 3, 4, 9, 14, 15, 17, 19) or the
+code, or labelled planned (story 10.1, HL-110) as the doc's line 7 says.
 
-Notes, not counted: the fixed-step list reads as examples; story 13.6's "or opens the IDE workflow"
-is left out; story 4.4 could also be cited for "no status file"; HL-1407 against hard rule 3 (HL-2007).
+Notes, not counted: the on-purpose stop list is not every no-merge ending, but what it says is true;
+the github-actions and local bullets carry "(E13)" but not the word planned; HL-1302 places spawn
+code in src/core/ (HL-2007, #416).
 
-commit: 1c371617dc7c2cae2b1c83afbcbb25376c1b4526
+commit: 54b32a7d87961059cd5af9f0df8ae9b4d91ed0be
 PARTS NOT MATCHING: none
 RULES WITHOUT BACKING: none
