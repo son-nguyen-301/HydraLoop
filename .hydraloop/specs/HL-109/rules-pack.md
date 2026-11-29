@@ -55,7 +55,6 @@ Applied:
 - `shape/diff-scope-allows-memory.md` "A diff touches only proof item must also allow .hydraloop/memory/": the diff-scope item allows `.hydraloop/memory/` (not `archive/`).
 - `review/memory-scope-wording.md` "In the rules pack, say read, not applied when a memory scope matches": this list names each entry whose scope matches.
 - `review/parallel-reviewers-one-worktree.md` "Two reviewers in one worktree must not both run npm ci": reviewers are told `node_modules` is installed and not to run `npm ci`.
-
 - `docs/reader-run-last.md` "Run the fresh reader agent after the last README change, not before review": item 1 runs after the doc text is settled, and again after each later doc change.
 - `shape/approve-after-gap-rounds.md` "When shape review rounds run out with only gaps left, Son approves the stage as is": the test spec still had "changes needed" after round 2, so the run asked Son with option (a) as the pick, and Son picked (a).
 - `config/live-check-own-command.md` (scope `.hydraloop/specs/`): item 7, the live check, has exact steps and an exact pass, and the PR body gives the same steps.

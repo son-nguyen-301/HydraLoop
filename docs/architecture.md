@@ -37,7 +37,7 @@ This split is P-001 and hard rule 3. A model spends tokens on fixed work and can
 
 `src/core/` holds the fixed steps. It never calls a model and never depends on an agent (hard rule 3). When it talks to GitHub (E3), it uses the REST API only, never GraphQL (hard rule 2, D-003), because cloud sessions block GraphQL.
 
-The core holds no agent-specific code (hard rule 3). It reads the config and returns a result. Once the GitHub client lands (E3), it also reads and writes GitHub. The agent decides what to do with the result.
+It reads the config and returns a result. Once the GitHub client lands (E3), it also reads and writes GitHub. The agent decides what to do with the result.
 
 Today the core has:
 
@@ -57,7 +57,7 @@ The CLI and the MCP server are two front doors to the same core. Neither holds f
 
 ## Adapters
 
-An adapter (`src/adapters/<agent>/`) is a thin layer that tells one coding agent how to call the core. It installs entry points such as skills, prompts, hooks and the MCP server config. It holds no loop logic (P-001), and the core holds no agent-specific logic (hard rule 3).
+An adapter (`src/adapters/<agent>/`) is a thin layer that tells one coding agent how to call the core. It installs entry points such as skills, prompts, hooks and the MCP server config. It holds no loop logic (P-001), and the core never depends on an agent (hard rule 3).
 
 Today `src/adapters/` is an empty stub; no adapter is built yet. Planned:
 
