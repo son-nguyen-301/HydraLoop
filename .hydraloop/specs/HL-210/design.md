@@ -77,7 +77,7 @@ One rule per field type, the same on write and read, so a written marker always 
 `splitMarkerFields(text)` reads the text left to right. It skips whitespace (any `\s`), then reads one item, and again until the end. An item is:
 
 - a key: `[a-z][a-z0-9_-]{0,63}`, then `=`;
-- then, when the next character is `"`, a quoted value up to the closing `"`, with the escapes above and nothing else (`\u` takes 4 hex digits, upper or lower case); spaces inside the quotes are kept as they are;
+- then, when the next character is `"`, a quoted value up to the closing `"`, with the escapes above and nothing else (`\u` takes 4 hex digits, upper or lower case); spaces inside the quotes are kept as they are, and any other character inside the quotes is taken as is (a raw line feed, `<`, a control character);
 - else a bare value: zero or more characters up to the next whitespace or the end, none of them `"`. `run=` gives the empty string.
 - After a closing quote comes whitespace or the end.
 
@@ -98,6 +98,7 @@ One regex finds each marker frame (global, in text order):
 - The fields part is at most 1024 characters, holds no `<!--` and no `-->`, and ends at the first `-->`. So a marker with no `-->`, or a longer one, is not a marker, and the next good marker after it is still found.
 - `hydraloop:` is lower case. `<!-- HydraLoop:claim ... -->` and `<!-- runner:claim ... -->` are not matched (HL-211 adds `runner:`).
 - Text around a marker, other markers, and other HTML comments in the body change nothing.
+- Other `hydraloop:` comments the epics name that are not marker kinds (E05 `section`, E11 `contract`, `priority`, `live-check`, E14 `advice`, `stats`, and LOOP.md's `stop` and `note`) are other modules' formats. They are skipped here as unknown kinds, with a debug line.
 
 For each frame, in order:
 
@@ -126,10 +127,10 @@ Never throws:
 
 1. `kind` is not a kind: `TypeError("not a marker kind")`, as `markerFields` throws.
 2. `fields` is not a plain object: `TypeError("marker fields must be an object")`. A plain object is a non-null object, not an array, whose prototype is `Object.prototype` or null. Frozen objects count, so a marker from `parseMarkers` is taken.
-3. The keys checked are the own enumerable string keys (`Object.keys`). Symbol keys and non-enumerable keys are not read. An own key that is not a field of the kind: `TypeError("unknown marker field for <kind>")`. One exception: a `kind` key equal to `kind`, so a `Marker` round-trips as `writeMarker(m.kind, m)`. A different `kind` value: `TypeError("marker kind does not match")`.
+3. Each value is read once; the checks and the text use that copy, so a getter cannot change it between them. The keys checked are the own enumerable string keys (`Object.keys`). Symbol keys and non-enumerable keys are not read. An own key that is not a field of the kind: `TypeError("unknown marker field for <kind>")`. One exception: a `kind` key equal to `kind`, so a `Marker` round-trips as `writeMarker(m.kind, m)`. A different `kind` value: `TypeError("marker kind does not match")`.
 4. A required field missing or `undefined`: `TypeError("<kind> marker needs <field>")`.
 5. A value that breaks its rule: `TypeError("<kind> marker field <field> is not valid")`.
-6. The fields part it builds, counted as the frame counts it (every character between the kind and `-->`, the spaces at both ends included), is over 1024 characters: `TypeError("<kind> marker is too long")`. So the writer never writes a marker the parser would not find. At exactly 1024 it is written and parses back.
+6. The fields part it builds, counted as the frame counts it (every character between the kind and `-->`, the spaces at both ends included), is over 1024 characters: `TypeError("<kind> marker is too long")`. Characters here and in the frame are string length (UTF-16 code units); the frame regex has no `u` flag, so both sides count the same. So the writer never writes a marker the parser would not find. At exactly 1024 it is written and parses back.
 
 Each message names only the kind and field from the table, never a value (memory `markers/null-prototype-table.md`).
 
@@ -148,7 +149,7 @@ Each message names only the kind and field from the table, never a value (memory
 
 ## Round trip
 
-For every kind and for every `Marker<K>` the writer takes (one it does not throw on), `parseMarkers(writeMarker(k, f))` gives exactly one marker, deep equal to `{ kind: k, ...f }`, with the optional fields that were left out still left out. Text before and after the marker, on the same line or other lines, changes nothing.
+For every kind and for every `Marker<K>` the writer takes (one it does not throw on), `parseMarkers(writeMarker(k, f))` gives exactly one marker, deep equal to `{ kind: k, ...f }` once the keys of `f` that hold `undefined` are removed, with the optional fields that were left out still left out. Text before and after the marker, on the same line or other lines, changes nothing.
 
 ## What changes for other modules
 
