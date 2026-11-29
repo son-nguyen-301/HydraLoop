@@ -65,3 +65,12 @@ The evidence of this run is not committed.
 - Applied: `npm/npx-no-swallows-name.md` (scope `.hydraloop/specs/`). The script calls no tool through `npx`; it runs npm scripts and `node` only.
 - Applied: `github/rest-only.md` (scope `.github/`). Every GitHub read is `gh api` REST.
 - Read, not applied: `config/live-check-own-command.md` (scope `.hydraloop/specs/`). There is no live check.
+
+## Approved test files
+
+Approved by run 20261129-1114-cbeb at small depth (LOOP.md section 8: the code reviewer checks the test spec in review). `git hash-object` of each:
+
+- `.hydraloop/specs/HL-104/proofs.sh` 001dd92961539c38c67ea657b9db467adc2db517
+- `.hydraloop/specs/HL-104/check-ci.mjs` a58fcb9196114c023da5f91de4b041d67e0ccfb6
+- `.hydraloop/specs/HL-104/check-runs.mjs` 8e5ff953227f6e821c6e991a8de2a1f56e386537
+- `.hydraloop/specs/HL-104/mutate-ci.mjs` 4147647ccf67fd457a0d02fa6ce39504366f138a
