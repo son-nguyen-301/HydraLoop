@@ -4,8 +4,8 @@
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { parseDocument, type YAMLError, type YAMLWarning } from "yaml";
-import { ConfigError, formatPath, issueLines, kindOf } from "./issue-lines.js";
+import { ConfigError } from "./issue-lines.js";
+import { errorCode, parseConfigText } from "./parse-yaml.js";
 import { BLOCK_KEYS, REPO_CONFIG_KEYS, repoConfigSchema, type RepoConfig } from "./schema.js";
 
 export const REPO_CONFIG_FILE = "hydraloop.yaml";
@@ -43,104 +43,11 @@ export function parseRepoConfig(
   text: string,
   file: string = REPO_CONFIG_FILE,
 ): { config: RepoConfig; warnings: string[] } {
-  // logLevel "error" keeps yaml from writing warnings on stderr itself.
-  const doc = parseDocument(text, { logLevel: "error" });
-  if (doc.errors.length > 0) {
-    throw new ConfigError(unique(doc.errors.map((err) => yamlLine(file, err))));
-  }
-
-  let data: unknown;
-  try {
-    data = doc.toJS({ logLevel: "error" });
-  } catch (err) {
-    throw new ConfigError([`${file}: ${firstLine(messageOf(err))}`], { cause: err });
-  }
-
-  if (data === null || data === undefined) {
-    throw new ConfigError([`${file}: the file is empty`]);
-  }
-  if (typeof data !== "object" || Array.isArray(data)) {
-    throw new ConfigError([`${file}: must be a map of keys, not ${kindOf(data)}`]);
-  }
-
-  const result = repoConfigSchema.safeParse(data);
-  if (!result.success) {
-    throw new ConfigError(issueLines(result.error.issues, data, file, repoConfigSchema));
-  }
-
-  const warnings = unique([
-    ...doc.warnings.map((warning) => yamlLine(file, warning)),
-    ...unknownKeys(data as Record<string, unknown>, file),
-  ]);
-  return { config: result.data, warnings };
-}
-
-/** One warning per unknown key, at the top level and one level into each block. */
-function unknownKeys(data: Record<string, unknown>, file: string): string[] {
-  const known = new Set(REPO_CONFIG_KEYS);
-  const blocks: Readonly<Record<string, readonly string[]>> = BLOCK_KEYS;
-  const out: string[] = [];
-  for (const key of Object.keys(data)) {
-    if (!known.has(key)) {
-      out.push(unknownLine(file, [key]));
-      continue;
-    }
-    const blockKeys = Object.prototype.hasOwnProperty.call(blocks, key) ? blocks[key] : undefined;
-    const value = data[key];
-    if (blockKeys === undefined || value === null || typeof value !== "object" || Array.isArray(value)) {
-      continue;
-    }
-    const inner = new Set(blockKeys);
-    for (const innerKey of Object.keys(value)) {
-      if (!inner.has(innerKey)) {
-        out.push(unknownLine(file, [key, innerKey]));
-      }
-    }
-  }
-  return out;
-}
-
-function unknownLine(file: string, keyPath: readonly string[]): string {
-  return `${file}: unknown key ${formatPath(keyPath)}; it is kept but not used`;
-}
-
-/** "<file>: line L, column C: <message>", with no code frame. */
-function yamlLine(file: string, err: YAMLError | YAMLWarning): string {
-  const message =
-    err.code === "MULTIPLE_DOCS"
-      ? "the file holds more than one document; keep one"
-      : firstLine(err.message).replace(/ at line \d+, column \d+:?$/, "");
-  const at = err.linePos?.[0];
-  return at === undefined
-    ? `${file}: ${message}`
-    : `${file}: line ${at.line}, column ${at.col}: ${message}`;
-}
-
-function firstLine(text: string): string {
-  return (text.split(/\r?\n/, 1)[0] ?? "").trim();
-}
-
-/** The message of a thrown value, read through a guard. */
-function messageOf(err: unknown): string {
-  try {
-    if (err instanceof Error && typeof err.message === "string" && err.message !== "") {
-      return err.message;
-    }
-    return String(err);
-  } catch {
-    return "the YAML could not be read";
-  }
-}
-
-function errorCode(err: unknown): string | undefined {
-  try {
-    const code = (err as { code?: unknown } | null)?.code;
-    return typeof code === "string" ? code : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function unique(lines: readonly string[]): string[] {
-  return [...new Set(lines)];
+  const { data, warnings } = parseConfigText(text, file, {
+    schema: repoConfigSchema,
+    keys: REPO_CONFIG_KEYS,
+    blocks: BLOCK_KEYS,
+    empty: "error",
+  });
+  return { config: data, warnings };
 }
