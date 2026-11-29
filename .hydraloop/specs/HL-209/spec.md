@@ -1,6 +1,6 @@
 # Spec: HL-209
 
-Draft by run 20261129-0633-9496, written before the design was approved. Not posted as approved. The next run checks it against the approved design first.
+Drafted by run 20261129-0633-9496 before the design was approved. Run 20261129-0941-0357 checked it against the approved design (small depth: self-checked, LOOP.md section 8). Every name, field and rule matches design.md.
 
 ## Goal
 
@@ -28,7 +28,7 @@ One typed table of every marker kind the design names, the fields each kind carr
 | 1 | test | `test/core/markers/kinds.test.ts`: `MARKER_KINDS` holds exactly the 14 kinds named in the issue (claim, investigated, design-approved, spec-approved, plan-approved, tests-approved, built, proved, review, fixed, needs-ask, parked, landed, verify-failed), each once, in the design's fixed order, and no other. The expected list is written out in the test, not read from the code. |
 | 2 | test | `isMarkerKind` gives true for each of the 14 kinds and false for `stop`, `note`, `Claim`, ` claim`, `claim `, `""`, `toString`, `__proto__`, `constructor`, a number, null, undefined, an object and an array. |
 | 3 | test | Every kind's `markerFields(kind)` starts with `run` (type run) then `at` (type time), both `required: true`; `run` is the only field with `requiredOnRead: true`. `COMMON_MARKER_FIELDS` is exactly run then at. |
-| 4 | test | The own fields of each kind match the issue: review has `round` (count) and `stage` (choice, values exactly `design`, `spec`, `plan`, `tests`, optional); fixed has `round` (count); needs-ask has `who` (choice, values exactly `owner`, `approver`) and `for` (choice, values exactly `question`, `merge`, optional); parked has `approver` (login); landed has `pr` (count) and `decisions` (decisions, optional). Only `decisions`, `stage` and `for` have `required: false`; every other kind has an empty own-field list. |
+| 4 | test | The own fields of each kind match the issue: review has `round` (count) and `stage` (choice, values exactly `design`, `spec`, `plan`, `tests`, optional); fixed has `round` (count); needs-ask has `who` (choice, values exactly `owner`, `approver`) and `for` (choice, values exactly `question`, `merge`, optional); parked has `approver` (login); landed has `pr` (count) and `decisions` (decisions, optional). Only `decisions`, `stage` and `for` have `required: false`. The other nine kinds (claim, investigated, the four approved kinds, built, proved, verify-failed) have an empty own-field list. |
 | 5 | test | Field rules: `values` is there and non-empty only on choice fields; no field name repeats in a kind; no own field is named run, at, kind or legacy; every field has a non-empty `what`. |
 | 6 | test | Each `MARKER_TABLE` row: its key equals its `kind`; the row keys are `MARKER_KINDS` in the same order; `writer` is a non-empty one-line string; `readers` holds one or more non-empty one-line strings. |
 | 7 | test | `MARKER_KINDS`, `COMMON_MARKER_FIELDS`, `MARKER_TABLE`, every row, every field list, every field and every `values` list are frozen; a write throws in strict mode and changes nothing. |

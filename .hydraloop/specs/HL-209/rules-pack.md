@@ -1,6 +1,6 @@
 # Rules pack: HL-209
 
-Built by run 20261129-0633-9496. The builder, the tester and the reviewers get this same pack.
+Built by run 20261129-0633-9496, checked again by run 20261129-0941-0357 after BASE moved. The builder, the tester and the reviewers get this same pack.
 
 ## 1. Hard rules (CLAUDE.md)
 
@@ -48,7 +48,8 @@ A PR must never break these. A run that breaks one fixes it in the same PR, what
 - `config/source-map-empties.md` (scope `src/core/config/`, anchor `merge.ts`, unchanged since captured): applied as a check. This task maps each kind to its fields, so the design states the rule for an empty value: an optional field, the `decisions` list when a land numbers none, and a kind with no own fields.
 - `config/string-kinds.md`, `config/zod-issue-internals.md`, `config/intl-varies.md`, `config/name-kind-messages.md`: do not match. No schema, no zod, no Intl, no config kind. Value checks are HL-210's.
 - `config/prove-not-read.md`, `config/live-check-own-command.md`: do not match. No file reads, no live check.
-- `shape/approve-after-gap-rounds.md` (qa, captured 2026-11-29, fresh): applies only if a shape review runs out of rounds.
+- `shape/approve-after-gap-rounds.md` (qa, captured 2026-11-29, fresh): applied. The HL-209 design ran out of rounds with only gaps left, and Son picked (a).
+- `markers/read-rule-and-every-epic.md` (pattern, scope `src/core/markers/`, captured 2026-11-29 after this design): applied. The approved design already has a read rule per field and the fields found by a grep of every epic.
 - `cli/*.md`, `npm/*.md`, `github/rest-only.md`: do not match. No CLI, no dependency, no GitHub.
 
 ## 6. Notes for this task

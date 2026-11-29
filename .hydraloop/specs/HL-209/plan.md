@@ -1,6 +1,6 @@
 # Plan: HL-209
 
-Draft by run 20261129-0633-9496, written before the design was approved. The next run checks it against the approved design first.
+Drafted by run 20261129-0633-9496 before the design was approved. Run 20261129-0941-0357 checked it against the approved design and spec.md (small depth: self-checked). The files exist or are new: `src/core/index.ts` exists; `src/core/markers/` and `test/core/markers/` are new.
 
 ## Files
 
