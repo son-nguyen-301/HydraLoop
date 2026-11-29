@@ -55,3 +55,12 @@ test/core/config/schema.test.ts(491,5): error TS2578: Unused '@ts-expect-error' 
 ~~~
 
 The tester also ran the tests against a scratch schema written from `design.md`, in a copy outside the repo: all 220 pass and `tsc -p tsconfig.test.json` is clean. Six changes to that scratch schema each made a test fail: `.default({})` in place of `.prefault({})` on limits, a strict limits object, a string allowed in limits.daily (typecheck), an extra top-level key not in the list, a run key missing from `BLOCK_KEYS.run`, and runner typed as `z.unknown().optional()`. A bad run base (start typed as a number) also fails, at the base check.
+
+## Approved test files
+
+Approved by a fresh test spec reviewer in run 20261129-0252-96d0, after the tester applied its four nits. The build does not change these files.
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/config/schema.test.ts` | `4c89df87a09bf55a560c70785d7a19fb7bb1fe77` |
+| `test/fixtures/config/homereel.yaml` | `42fd0a37c8b64896dfb91e72ff8783259b13c45d` |
