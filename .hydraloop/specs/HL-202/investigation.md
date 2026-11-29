@@ -29,7 +29,7 @@ The review of PR #391 left four notes on #22:
 1. Warn on unknown keys inside each block too, with `BLOCK_KEYS`. In scope: a typo such as `merge.wait_for_cl` silently keeps the default.
 2. A bad notify block must show the inner issue (`notify.channel` and the allowed channels). In scope: it is the union digging above.
 3. A block with no value must say it is empty and how to fix it. In scope.
-4. `owner` takes inner spaces. Check it as a GitHub login where it goes into a REST path. Out of scope: this loader puts nothing in a REST path. It stays a note for the task that does (E3).
+4. `owner` takes inner spaces. Check it as a GitHub login where it goes into a REST path. Out of scope: this loader puts nothing in a REST path. The run carries it to #54 (HL-308, `whoAmI`, Sprint 2), the first task that compares `owner` with a GitHub login, as a `note` comment, and lists it under "Found, not fixed" in the PR.
 
 ## Depth
 
