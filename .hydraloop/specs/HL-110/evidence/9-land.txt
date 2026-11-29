@@ -1,0 +1,23 @@
+.hydraloop/DECISIONS.md
+.hydraloop/memory/docs/draft-decisions-from-plan.md
+.hydraloop/specs/HL-110/decisions.md
+.hydraloop/specs/HL-110/evidence/1-command.txt
+.hydraloop/specs/HL-110/evidence/2-command.txt
+.hydraloop/specs/HL-110/evidence/3-land.txt
+.hydraloop/specs/HL-110/evidence/3-pre.txt
+.hydraloop/specs/HL-110/evidence/4-pre.txt
+.hydraloop/specs/HL-110/evidence/5-pre.txt
+.hydraloop/specs/HL-110/evidence/6-test.txt
+.hydraloop/specs/HL-110/evidence/7-command.txt
+.hydraloop/specs/HL-110/evidence/8-pre.txt
+.hydraloop/specs/HL-110/evidence/9-pre.txt
+.hydraloop/specs/HL-110/investigation.md
+.hydraloop/specs/HL-110/plan.md
+.hydraloop/specs/HL-110/proofs.sh
+.hydraloop/specs/HL-110/rules-pack.md
+.hydraloop/specs/HL-110/spec.md
+.hydraloop/specs/HL-110/tests.md
+AGENTS.md
+docs/architecture.md
+test/docs/agent-files.test.ts
+PASS: diff touches only the allowed files
