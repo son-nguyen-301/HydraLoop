@@ -1,0 +1,124 @@
+# A Homereel-shaped hydraloop.yaml for the config tests.
+# It is rebuilt from the planning files (story 2.1 in planning/epics/E02-config.yaml,
+# and E05, E06, E07, E09, E12 and E14), because the design doc could not be read
+# from the session that wrote it. Son pastes the design's own Homereel example
+# over this file to check it (HL-201 item 12).
+# HL-202 reuses this file and edits it. Do not make a second copy.
+# It has every block from story 2.1. The host names are made up.
+
+runbook: 1.0
+repo: son-nguyen-301/homereel
+owner: son-nguyen-301
+approvers: [son-nguyen-301]
+notify:
+  channel: ntfy
+  server: https://ntfy.sh
+  topic: homereel-runs
+id: HR
+branch: hr
+trigger: claude-routine
+
+setup:
+  - npm ci
+  - cd backend && npm ci
+checks:
+  - npm run lint
+  - npm run typecheck
+  - npm test
+  - cd backend && npm test
+
+rules:
+  hard: [CLAUDE.md#hard-rules]
+  conventions: [CLAUDE.md, docs/architecture.md]
+  design_system: docs/design-system.md
+  principles: .hydraloop/principles.md
+  tool_check_after: 3
+
+guard_paths:
+  - .github/
+  - hydraloop.yaml
+  - backend/src/auth/
+live:
+  - a real deploy to the homelab
+  - playback on the living room TV
+
+limits:
+  daily: 20
+  review_rounds: 3
+  stale_lock_minutes: 90
+  max_new_issues: 3
+
+planning: queue
+merge:
+  method: squash
+  wait_for_ci: true
+  owner_paths:
+    - hydraloop.yaml
+    - .github/workflows/
+
+models:
+  default: claude-code/sonnet
+  effort:
+    small: low
+    feature: medium
+    full: high
+  roles:
+    reviewer: claude-code/opus
+    security_reviewer: codex/default
+  advisor:
+    model: claude-code/opus
+    when: [after-plan, before-merge]
+    max_per_run: 5
+  escalate:
+    to: claude-code/opus
+    when: [second-failed-proof]
+  fallback: [codex/default]
+
+memory:
+  dir: .hydraloop/memory
+shape:
+  review_rounds: 2
+  ui_paths: [app/, components/]
+  approver_approves: [decision-change]
+  migration_paths: [backend/db/migrations/**]
+  service_paths: [services/*]
+
+run:
+  start: npm run dev
+  wait_for: http://localhost:3000
+  timeout: 120s
+  seed: npm run seed
+  stop: npm run stop
+
+smoke:
+  - curl -fsS http://homereel.home.arpa/health answers 200
+  - the home page shows the library
+
+ops:
+  setup: ./scripts/homelab-ssh-setup.sh
+  ready_line: homelab ssh ready
+  allow:
+    - ssh homelab docker ps --filter name=homereel
+    - ssh homelab docker logs --tail 200 homereel-*
+    - ssh homelab docker compose -f /srv/homereel/compose.yaml pull
+  never:
+    - any other sudo
+    - edit files on the server
+    - read or print secrets
+
+before_build:
+  - ssh homelab docker ps --filter name=homereel
+
+after_merge:
+  wait_for: deploy
+  poll: curl -fsS http://homereel.home.arpa/health
+  every: 60s
+  timeout: 30m
+  done_when: url answers 200 with version from backend/package.json
+  on_fail: stop-and-alert
+
+never:
+  - write to the production database from a task run
+  - change the deploy workflow in a task PR
+
+paused: false
