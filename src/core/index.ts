@@ -14,3 +14,5 @@ export {
 } from "./config/global-schema.js";
 export * from "./config/load-global.js";
 export * from "./config/merge.js";
+export * from "./env.js";
+export * from "./config/index.js";
