@@ -1,4 +1,10 @@
 .hydraloop/specs/HL-110/decisions.md
+.hydraloop/specs/HL-110/evidence/3-pre.txt
+.hydraloop/specs/HL-110/evidence/4-pre.txt
+.hydraloop/specs/HL-110/evidence/5-pre.txt
+.hydraloop/specs/HL-110/evidence/6-test.txt
+.hydraloop/specs/HL-110/evidence/8-pre.txt
+.hydraloop/specs/HL-110/evidence/9-pre.txt
 .hydraloop/specs/HL-110/investigation.md
 .hydraloop/specs/HL-110/plan.md
 .hydraloop/specs/HL-110/proofs.sh

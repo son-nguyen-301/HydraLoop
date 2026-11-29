@@ -26,7 +26,9 @@ case "$1" in
 2)
   removed=$(git diff "$BASE" -- .hydraloop/DECISIONS.md | grep -c '^-[^-]')
   added=$(git diff "$BASE" -- .hydraloop/DECISIONS.md | grep '^+[^+]' | grep -o '^+| D-[0-9]*' | sed 's/^+| D-//' | tr '\n' ' ')
-  echo "removed lines: $removed; added rows: $added"
+  nadd=$(git diff "$BASE" -- .hydraloop/DECISIONS.md | grep -c '^+[^+]')
+  echo "removed lines: $removed; added lines: $nadd; added rows: $added"
+  [ "$nadd" -eq 13 ] && ok "13 added lines" || bad "$nadd added lines (want 13)"
   [ "$removed" -eq 0 ] && ok "no removed line" || bad "$removed removed lines"
   [ "$added" = "$(seq -f '%03g' 23 35 | tr '\n' ' ')" ] && ok "added rows are D-023 to D-035" || bad "added rows: $added"
   ;;
@@ -42,7 +44,7 @@ const want = [
   ['the .hydraloop/ folder', /one folder, `\.hydraloop\/`/],
   ['cross-agent review', /reviewer may be a different agent than the builder/],
   ['own memory', /HydraLoop has its own memory/],
-  ['design approval', /An approver .* approves every UI design and every design that changes a row/],
+  ['design approval', /An approver .* approves the kinds of design that `shape\.approver_approves` lists: by default every UI design and every design that changes a row/],
   ['no scouting', /does not scout for new work/],
   ['no queue file', /^There is no queue file\./],
   ['no STATUS.md', /^There is no STATUS\.md\./],
@@ -95,7 +97,7 @@ JS
   l81=$(sed -n 81p docs/architecture.md); l90=$(sed -n 90p docs/architecture.md)
   echo "line 81: $l81"; echo "line 90: $l90"
   [ -n "$q" ] && [ -n "$s" ] && echo "$l81" | grep -q "$q" && echo "$l81" | grep -q "$s" && ok "line 81 names $q and $s" || bad "line 81 does not name both D-numbers"
-  echo "$l90" | grep -q "$q" && echo "$l90" | grep -q "$s" && ok "line 90 names $q and $s" || bad "line 90 does not name both D-numbers"
+  [ -n "$q" ] && [ -n "$s" ] && echo "$l90" | grep -q "$q" && echo "$l90" | grep -q "$s" && ok "line 90 names $q and $s" || bad "line 90 does not name both D-numbers"
   if sed -n '81p;90p' docs/architecture.md | grep -qi 'planned'; then bad "lines 81 or 90 still say planned"; else ok "lines 81 and 90 do not say planned"; fi
   ;;
 8)
