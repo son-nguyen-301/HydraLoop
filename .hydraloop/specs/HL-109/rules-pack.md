@@ -58,9 +58,9 @@ Applied:
 
 - `docs/reader-run-last.md` "Run the fresh reader agent after the last README change, not before review": item 1 runs after the doc text is settled, and again after each later doc change.
 - `shape/approve-after-gap-rounds.md` "When shape review rounds run out with only gaps left, Son approves the stage as is": the test spec still had "changes needed" after round 2, so the run asked Son with option (a) as the pick, and Son picked (a).
+- `config/live-check-own-command.md` (scope `.hydraloop/specs/`): item 7, the live check, has exact steps and an exact pass, and the PR body gives the same steps.
 
 Read, not applied:
-- `config/live-check-own-command.md`: scope `.hydraloop/specs/`. The live check here is a read by Son, with exact steps, not a command over a fixture.
 - `ci/probe-pins-the-file.md`, `config/name-kind-messages.md`, `markers/read-rule-and-every-epic.md`, `npm/npx-no-swallows-name.md`: scope holds `.hydraloop/specs/`; this task runs no CI probe, adds no value kind or marker, and its proofs call no `npx`.
 - `github/rest-only.md`: the doc says GitHub access in `src/` is REST only (hard rule 2, D-003). It writes no GitHub code.
 - The other `cli/*`, `config/*`, `markers/*`, `npm/*` and `tooling/*` entries: their scopes and anchors are paths this diff does not touch.

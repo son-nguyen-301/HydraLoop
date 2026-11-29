@@ -1,6 +1,6 @@
 # HydraLoop architecture
 
-HydraLoop is one small core with two front doors, thin adapters for each coding agent, and triggers that start each run. The core does every step with one right answer. The agent does only the steps that need judgment. All live state sits in GitHub.
+HydraLoop is one small core with two front doors, thin adapters for each coding agent, and triggers that start each run. In the design, the core does every step with one right answer. The agent does only the steps that need judgment. All live state sits in GitHub.
 
 This doc follows the [HydraLoop plugin design](https://claude.ai/code/artifact/a14891a2-9485-4b29-bf29-a4291b30ccc4) and the plan in [planning/](../planning/README.md). HydraLoop is early, so each part says what exists today and which epic builds the rest. [README](../README.md) has the short form, [CONTRIBUTING](../CONTRIBUTING.md) says how to add code, and [DECISIONS](../.hydraloop/DECISIONS.md) holds the decisions in force.
 
@@ -35,7 +35,7 @@ This split is P-001 and hard rule 3. A model spends tokens on fixed work and can
 
 ## Core
 
-`src/core/` holds the fixed steps. It never calls a model and never depends on an agent (hard rule 3). It talks to GitHub through the REST API only, never GraphQL (hard rule 2, D-003), because cloud sessions block GraphQL.
+`src/core/` holds the fixed steps. It never calls a model and never depends on an agent (hard rule 3). When it talks to GitHub (E3), it uses the REST API only, never GraphQL (hard rule 2, D-003), because cloud sessions block GraphQL.
 
 The core holds no agent-specific code (hard rule 3). It reads the config and returns a result. Once the GitHub client lands (E3), it also reads and writes GitHub. The agent decides what to do with the result.
 
@@ -50,7 +50,7 @@ Planned: the logger with a run ID (E1), the never-rules checker and task IDs (E2
 
 ## CLI and MCP server: two front doors
 
-The CLI and the MCP server are two front doors to the same core. Neither holds fixed-step logic of its own (P-001). The plan has both give the same result: the MCP server runs the CLI's own handlers (planned in E10, story 10.1).
+The CLI and the MCP server are two front doors to the same core. Neither holds fixed-step logic of its own (P-001). As planned, both give the same result: the MCP server runs the CLI's own handlers (E10, story 10.1).
 
 - **CLI** (`src/cli/`): the `hydraloop` command. Each command is a `Command` in a registry (`src/cli/registry.ts`). A handler returns `{ ok, text, data }`. Plain output prints `text`; `--json` prints one JSON line. An error prints one line on stderr and exits with its code (D-008, D-009). Today it has one command, `version`. [CONTRIBUTING](../CONTRIBUTING.md) says how to add one.
 - **MCP server** (`src/mcp/`, not built yet, E10): `hydraloop mcp` starts a stdio MCP server with one tool per run command. As planned in story 10.1, each tool returns the same JSON as the command's `--json`. Any agent that speaks MCP gets the same tools, so the server is built once and every adapter reuses it.
@@ -70,7 +70,7 @@ A trigger starts a run. A repo picks one with the `trigger` key in `hydraloop.ya
 
 - **claude-routine**: a Claude routine on "Pull request: labeled" with `loop-go`, or Run now. Planned in E10: a 3-line prompt that runs `hydraloop run` and follows the plan it prints.
 - **github-actions** (E13): a workflow on the `loop-go` label that starts the agent headless.
-- **local** (E13): `hydraloop daemon` watches the repos in `~/.hydraloop/repos.yaml` and starts the agent headless.
+- **local** (E13): `hydraloop daemon` watches the repos in `~/.hydraloop/repos.yaml` and starts the agent headless or opens the IDE workflow.
 
 Each run takes one task from pick to merge. After the merge, the run adds `loop-go` to the PR it merged, and that label starts the next run. That is the chain (LOOP.md section 17). A run that stops on purpose (sprint end, the daily limit, a question for the owner, a failed verify) adds no label, so the chain rests. The sweep (`.github/workflows/hydraloop-sweep.yml`) runs on a cron with no model and restarts a chain that stopped with no reason (LOOP.md section 19).
 
