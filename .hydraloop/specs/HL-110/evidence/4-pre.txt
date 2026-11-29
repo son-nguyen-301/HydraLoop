@@ -1,0 +1,2 @@
+PASS: '## Hard rules' is the same in both files, byte for byte (13 lines)
+PASS: '## Who may merge' is the same in both files, byte for byte (6 lines)

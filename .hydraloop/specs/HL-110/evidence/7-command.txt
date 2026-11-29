@@ -1,0 +1,8 @@
+PASS: docs/architecture.md no longer names HL-110
+no queue file: D-030; no STATUS.md: D-031
+line 81: Live state lives in GitHub. History lives in merged PRs and closed issues. Of the loop's own records, the design keeps only `DECISIONS.md`, specs and memory in the repo. That comes from two owner decisions: there is no queue file (D-030) and no STATUS.md (D-031).
+line 90: There is no queue file (D-030) and no status file (D-031). A file in the repo reaches the base branch only when a PR merges, so it could never be current, and each open PR would carry its own copy. When the queue lands (E4), the core computes the task order from GitHub each time it needs it.
+PASS: line 81 names D-030 and D-031
+PASS: line 90 names D-030 and D-031
+PASS: lines 81 and 90 do not say planned
+PASS: lines 81 and 90 do not say only the first is in force

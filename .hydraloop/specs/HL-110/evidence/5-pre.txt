@@ -1,0 +1,2 @@
+PASS: source line before line 7: 5:`CLAUDE.md` is the source. When its Hard rules or Who may merge section changes, this file changes the same way in the same PR. `test/docs/agent-files.test.ts` fails when they differ.
+PASS: no emoji in AGENTS.md

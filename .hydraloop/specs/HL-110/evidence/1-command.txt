@@ -1,0 +1,3 @@
+grep -c '^| D-' .hydraloop/DECISIONS.md -> 35
+PASS: 15 or more rows
+PASS: D-001 to D-035, each once, in order
