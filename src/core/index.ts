@@ -13,3 +13,4 @@ export {
   type GlobalConfigInput,
 } from "./config/global-schema.js";
 export * from "./config/load-global.js";
+export * from "./config/merge.js";
