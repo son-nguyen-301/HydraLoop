@@ -5,8 +5,10 @@ import { defineConfig } from 'eslint/config'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig(
-  // Son's files, owner paths, run records and tool output. See .prettierignore.
-  { ignores: ['dist/', 'coverage/', 'planning/', '.github/', '.hydraloop/'] },
+  // Son's files, owner paths, run records, test inputs and tool output. See .prettierignore.
+  {
+    ignores: ['dist/', 'coverage/', 'planning/', '.github/', '.hydraloop/', 'test/fixtures/'],
+  },
   js.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
   {
@@ -20,7 +22,7 @@ export default defineConfig(
   },
   {
     // No tsconfig covers the JavaScript files, so they get the rules without type info.
-    files: ['**/*.js', '**/*.mjs'],
+    files: ['**/*.js', '**/*.mjs', '**/*.cjs'],
     extends: [tseslint.configs.disableTypeChecked],
   },
   prettier,

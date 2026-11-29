@@ -50,4 +50,7 @@ Applied:
 - `npm/install-edgesout-crash.md` "npm 10.9 crashes on npm install of Vitest; use npm 11 for the install". Same step.
 - `review/parallel-reviewers-one-worktree.md` "Two reviewers in one worktree must not both run npm ci". The parallel reviewers are told not to run `npm ci`.
 
-Not applied (scope does not match): `cli/*`, `config/*`, `github/rest-only.md`, `markers/*`, `shape/approve-after-gap-rounds.md` (small depth has no shape reviewer).
+Read, not applied:
+- `cli/*`, `config/*` and `markers/*`: their scopes match, since the reformat and the lint fixes touch `src/cli/`, `src/core/config/` and `src/core/markers/`. They are about what the code does, and this task changes only style. The markers guards (`markers/html-comment-enders.md`, `markers/null-prototype-table.md`) must still hold after the reformat; the review checks that.
+- `github/rest-only.md`: no GitHub code changes.
+- `shape/approve-after-gap-rounds.md`: small depth has no shape reviewer.

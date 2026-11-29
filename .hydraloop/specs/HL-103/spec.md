@@ -7,7 +7,7 @@ A tool checks code style, not the reviewer. `npm run lint` runs ESLint with the 
 ## In scope
 
 - Dev dependencies, pinned with `~`: `eslint` 10.x, `@eslint/js` 10.x, `typescript-eslint` 8.x, `prettier` 3.x, `eslint-config-prettier` 10.x. The lockfile changes with npm 11.
-- `eslint.config.js`: flat config. `@eslint/js` recommended, typescript-eslint `recommendedTypeChecked` typed through `tsconfig.test.json`, type-checked rules off for `.js` and `.mjs` files, `eslint-config-prettier` last.
+- `eslint.config.js`: flat config. `@eslint/js` recommended, typescript-eslint `recommendedTypeChecked` typed through `tsconfig.test.json`, type-checked rules off for `.js`, `.mjs` and `.cjs` files, `eslint-config-prettier` last.
 - `.prettierrc`: `singleQuote: true`, `semi: false`, `printWidth: 100`.
 - `.prettierignore`: skips Son's files and owner paths, run records, Markdown, fixtures, and tool output.
 - Scripts: `lint` = `eslint .`, `format` = `prettier --write .`.
