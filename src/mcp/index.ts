@@ -1,2 +1,2 @@
 // The MCP server.
-export {};
+export {}
