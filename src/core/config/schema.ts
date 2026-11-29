@@ -6,6 +6,7 @@
 // loader can warn on each unknown key with its path.
 
 import { z } from "zod";
+import { command, commands, duration, line, lines, model, positiveInt } from "./kinds.js";
 
 // The value lists.
 
@@ -15,29 +16,6 @@ export const NOTIFY_CHANNELS = ["agent-push", "ntfy", "telegram", "none"] as con
 export const ON_FAIL_ACTIONS = ["stop-and-alert"] as const;
 export const MERGE_METHODS = ["squash", "merge", "rebase"] as const;
 export const WAIT_FOR_KINDS = ["release", "deploy"] as const;
-
-// The value kinds.
-
-/** One line with at least one non-space character. */
-const line = z.string().regex(/^[^\r\n]*\S[^\r\n]*$/, "must be one line of text");
-
-/** A line with no space at the start or end. */
-const command = z
-  .string()
-  .regex(/^\S(?:[^\r\n]*\S)?$/, "must be one command line with no space at the start or end");
-
-/** Whole seconds (1 or more), or a whole number with s, m or h: 60s, 30m, 2h. */
-const duration = z.union([
-  z.number().int().min(1),
-  z.string().regex(/^[1-9][0-9]*[smh]$/, "must be a duration such as 60s, 30m or 2h"),
-]);
-
-/** A model written as agent/model, for example claude-code/sonnet. */
-const model = z.string().regex(/^[^\s/]+\/[^\s/]+$/, "must be agent/model");
-
-const positiveInt = z.number().int().min(1);
-const lines = z.array(line);
-const commands = z.array(command);
 
 // One sub-schema per block. Later tasks extend these by name.
 
