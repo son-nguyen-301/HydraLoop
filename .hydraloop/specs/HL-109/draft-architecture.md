@@ -1,0 +1,107 @@
+# HydraLoop architecture
+
+HydraLoop is one small core with two front doors, thin adapters for each coding agent, and triggers that start each run. The core does every step with one right answer. The agent does only the steps that need judgment. All live state sits in GitHub.
+
+This doc follows the [HydraLoop plugin design](https://claude.ai/code/artifact/a14891a2-9485-4b29-bf29-a4291b30ccc4) and the plan in [planning/](../planning/README.md). HydraLoop is early, so each part says what exists today and which epic builds the rest. [README](../README.md) has the short form, [CONTRIBUTING](../CONTRIBUTING.md) says how to add code, and [DECISIONS](../.hydraloop/DECISIONS.md) holds the decisions in force.
+
+## The parts at a glance
+
+```text
+ trigger (claude-routine | github-actions | local)
+    |
+    v
+ agent  ----------------------------------------------+
+ (Claude Code, Codex, ...)                             |
+    |  via its adapter (src/adapters/<agent>/)         |  thinking steps:
+    v                                                  |  build, triage, review
+ CLI (src/cli/)        MCP server (src/mcp/)           |
+    \                   /                              |
+     +----> core (src/core/) <-------------------------+
+              |  fixed steps: lock, pick, label, merge, chain
+              v
+           GitHub (REST only): issues, labels, PRs, comments with markers, milestones
+```
+
+## The split: fixed steps and thinking steps
+
+A run is a list of phases. Each phase is either a fixed step or a thinking step.
+
+- **Fixed steps** have one right answer: clear the `loop-go` label, check the lock, pick the next task, number an issue, post a marker, wait for CI, merge, close upward, chain. The core does them.
+- **Thinking steps** need judgment: investigate, shape the task, build, triage, review, learn. The agent does them, following the runbook.
+
+This split is P-001 and hard rule 3. A model spends tokens on fixed work and can get it wrong, so fixed work moves into code. Today `.hydraloop/LOOP.md` section 1 lists each phase and the core command that will replace it.
+
+## Core
+
+`src/core/` holds the fixed steps. It never calls a model and never depends on an agent (hard rule 3). It talks to GitHub through the REST API only, never GraphQL (hard rule 2, D-003), because cloud sessions block GraphQL.
+
+The core does not know which agent runs it. It reads the config, reads and writes GitHub, and returns a result. The agent decides what to do with the result.
+
+Today the core has:
+
+- `src/core/errors.ts`: `HydraError` and the exit code table (D-008). An expected stop (lock held, nothing ready, limit, paused) has its own code, so a trigger tells a stop from a crash.
+- `src/core/env.ts`: tells a cloud run from a local run (D-017).
+- `src/core/config/`: loads, checks and merges `hydraloop.yaml` and the global file (D-011 to D-016).
+- `src/core/markers/`: the marker kinds and their text (D-018, D-019).
+
+Planned: the GitHub REST client and its fake (E3), the queue (E4), the loop commands such as run, claim, land and chain (E5), shape (E6), prove and verify (E7), memory (E8), the rules pack (E9), setup (E11) and model routing (E14). Model routing picks a model name from config for each step; the agent still makes the call, so the core still never calls a model.
+
+## CLI and MCP server: two front doors
+
+The CLI and the MCP server are two front doors to the same core. Both call the same core functions and give the same result. Neither holds fixed-step logic of its own (P-001).
+
+- **CLI** (`src/cli/`): the `hydraloop` command. Each command is a `Command` in a registry (`src/cli/registry.ts`). A handler returns `{ ok, text, data }`. Plain output prints `text`; `--json` prints one JSON line. An error prints one line on stderr and exits with its code (D-008, D-009). Today it has one command, `version`. [CONTRIBUTING](../CONTRIBUTING.md) says how to add one.
+- **MCP server** (`src/mcp/`, not built yet, E10): `hydraloop mcp` starts a stdio MCP server with one tool per run command. Each tool returns the same JSON as the command's `--json`. Any agent that speaks MCP gets the same tools, so the server is built once and every adapter reuses it.
+
+## Adapters
+
+An adapter (`src/adapters/<agent>/`) is a thin layer that tells one coding agent how to call the core. It installs entry points such as skills, prompts, hooks and the MCP server config. It holds no loop logic, and the core holds no agent-specific logic (hard rule 3).
+
+Today `src/adapters/` is an empty stub; no adapter is built yet. Planned:
+
+- **Claude Code** (E10): a plugin with the setup, run and status skills, a read-only reviewer subagent, a hook that blocks a push to main, a force-push, a tag and a release, and the MCP server config.
+- **Codex, Gemini CLI and Antigravity** (E13), each with setup and run entry points and the MCP server. E13 also adds `hydraloop review --spawn`, so a reviewer can be a fresh process of another agent.
+
+## Triggers
+
+A trigger starts a run. A repo picks one with the `trigger` key in `hydraloop.yaml`: `claude-routine`, `github-actions` or `local` (`src/core/config/schema.ts`).
+
+- **claude-routine**: a Claude routine on "Pull request: labeled" with `loop-go`, or Run now. Planned in E10: a 3-line prompt that runs `hydraloop run` and follows the plan it prints.
+- **github-actions** (E13): a workflow on the `loop-go` label that starts the agent headless.
+- **local** (E13): `hydraloop daemon` watches the repos in `~/.hydraloop/repos.yaml` and starts the agent headless.
+
+Each run takes one task from pick to merge. After the merge, the run adds `loop-go` to the PR it merged, and that label starts the next run. That is the chain (LOOP.md section 17). A run that stops on purpose (sprint end, the daily limit, a question for the owner, a failed verify) adds no label, so the chain rests. The sweep (`.github/workflows/hydraloop-sweep.yml`) runs on a cron with no model and restarts a chain that stopped with no reason (LOOP.md section 19).
+
+Today this repo uses a claude-routine trigger: the scheduled task "HydraLoop task runner" runs `.hydraloop/LOOP.md` by hand (D-001), with `.hydraloop/ROUTINE.md` as its setup.
+
+## State model
+
+Live state lives in GitHub. History lives in merged PRs and closed issues. The repo keeps only `DECISIONS.md`, specs and memory.
+
+**Live state, in GitHub.** GitHub is the only task list.
+
+- Issues are the tasks. Labels carry the type, priority, size and area. Milestones are the sprints (D-002). The `**Needs:**` line and blocked-by links say what a task waits on.
+- A task PR is the work in progress.
+- Comments carry HTML markers such as `<!-- hydraloop:claim run=... -->`. The markers say who holds a task (the lock), which stage it reached, and what waits on the owner (D-018, D-019).
+- The `loop-go` label is the chain.
+
+There is no queue file and no status file. A file in the repo reaches the base branch only when a PR merges, so it could never be current, and each open PR would carry its own copy. The core computes the task order from GitHub each time it needs it (E4).
+
+**History, in merged PRs and closed issues.** A merged PR holds the diff, its spec folder, its proof table and its review rounds. The closed issue links to it.
+
+**What the repo keeps.**
+
+- `.hydraloop/DECISIONS.md`: the decisions in force, one row each. A task PR writes drafts in its spec folder; the run numbers them when the task lands (LOOP.md sections 9 and 15).
+- Specs: `.hydraloop/specs/<ID>/`, one folder per task: the investigation, rules pack, spec, plan, test spec and evidence.
+- Memory: `.hydraloop/memory/`, one file per entry, lessons and saved answers that later runs recall.
+
+`.hydraloop/principles.md` (how code is written) and the config files sit beside them.
+
+## Config
+
+Two files feed one typed config.
+
+- `hydraloop.yaml` in the repo root: the repo's values, such as the checks, limits, owner paths and trigger. Only the owner changes it, in the owner's own PR (hard rule 8).
+- `~/.hydraloop/config.yaml`: the owner's global file. Only a local run reads it. A cloud run reads only `hydraloop.yaml` (D-017).
+
+The merge rule, where each value came from, and the error format are in D-013 to D-016 and `src/core/config/`.
