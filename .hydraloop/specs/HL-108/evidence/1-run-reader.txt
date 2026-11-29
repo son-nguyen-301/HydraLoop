@@ -1,0 +1,25 @@
+Item 1, reader part. A fresh agent with no other context, in an empty temp folder, followed README.md alone.
+Run 20261129-1146-472d, fourth reader run, after the review round 2 fixes. Earlier runs on e756ac8, 4810973 and b73a2db also passed.
+The clone line was swapped for: git clone -b hl/108-readme-contributing https://github.com/son-nguyen-301/HydraLoop.git
+
+- git clone -b hl/108-readme-contributing https://github.com/son-nguyen-301/HydraLoop.git: exit 0
+- cd HydraLoop: exit 0
+- npm ci: exit 0 (162 packages added, 0 vulnerabilities)
+- npm run lint: exit 0
+- npm run typecheck: exit 0
+- npm test: exit 0 (35 test files, 2319 tests, all passed)
+- npm run build: exit 0 (wrote dist/)
+- node dist/cli/main.js --help: exit 0, output matched README (diff)
+- node dist/cli/main.js --version: exit 0, output matched README (0.0.0)
+- node dist/cli/main.js version --json: exit 0, output matched README ({"ok":true,"text":"0.0.0","data":{"version":"0.0.0"}})
+
+node: v22.23.5
+npm: 10.9.9
+commit: e9f98cf30048bc23f276c6fa6fd5ad5bf11c1e2d
+STEPS NOT FOLLOWED: none
+
+Points the reader noted, none of which stopped it:
+- The Node floor is stated three ways; it is not clear whether 20.0 to 20.18 is enough to run only the built CLI.
+- "The four checks" sit in a block that also has the clone, cd and npm ci lines.
+- The MCP server and adapters are "Not built yet", but the build writes dist/mcp/ and dist/adapters/ (empty stubs).
+- It did not need CONTRIBUTING.md to build and test.

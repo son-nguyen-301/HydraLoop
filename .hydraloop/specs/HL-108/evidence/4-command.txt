@@ -1,0 +1,64 @@
+HL-108 item 4 (command): every relative link and repo path in backticks in both files exists on the branch (or is made by Add a command); no emoji
+date: 2026-11-29T12:28:44Z
+commit: e9f98cf30048bc23f276c6fa6fd5ad5bf11c1e2d
+node: v22.23.5  npm: 10.9.9
+
+$ node /home/user/HydraLoop.worktrees/hl-108-readme-contributing/.hydraloop/specs/HL-108/check-docs.mjs item4 /tmp/hl108-proofs.64rRPi/tracked.txt /tmp/hl108-proofs.64rRPi/README.md /tmp/hl108-proofs.64rRPi/CONTRIBUTING.md
+paths the Add a command steps create: src/cli/hello.ts test/cli/hello.test.ts
+README.md line 6: link planning/README.md: on the branch
+README.md line 6: link planning/BACKLOG.md: on the branch
+README.md line 8: link CONTRIBUTING.md: on the branch
+README.md line 91: link .hydraloop/LOOP.md: on the branch
+README.md line 91: link hydraloop.yaml: on the branch
+README.md line 92: link .hydraloop/ROUTINE.md: on the branch
+README.md line 93: link .hydraloop/DECISIONS.md: on the branch
+README.md line 93: link .hydraloop/memory/: on the branch
+README.md line 94: link .github/workflows/hydraloop-sweep.yml: on the branch
+README.md line 14: path src/core/: on the branch
+README.md line 15: path src/cli/: on the branch
+README.md line 16: path src/mcp/: on the branch
+README.md line 17: path src/adapters/: on the branch
+README.md: 9 relative links, 4 paths in backticks checked
+README.md: 0 emoji
+CONTRIBUTING.md line 3: link CLAUDE.md: on the branch
+CONTRIBUTING.md line 7: name .nvmrc: found
+CONTRIBUTING.md line 15: name package-lock.json: found
+CONTRIBUTING.md line 23: path src/: on the branch
+CONTRIBUTING.md line 23: path test/: on the branch
+CONTRIBUTING.md line 24: name tsconfig.test.json: found
+CONTRIBUTING.md line 24: path src/: on the branch
+CONTRIBUTING.md line 24: path test/: on the branch
+CONTRIBUTING.md line 24: name vitest.config.ts: found
+CONTRIBUTING.md line 27: name tsconfig.json: found
+CONTRIBUTING.md line 27: path src/: on the branch
+CONTRIBUTING.md line 31: path .github/workflows/ci.yml: on the branch
+CONTRIBUTING.md line 33: path planning/: on the branch
+CONTRIBUTING.md line 43: path src/core/: on the branch
+CONTRIBUTING.md line 45: path src/cli/hello.ts: made by Add a command
+CONTRIBUTING.md line 69: path src/core/errors.ts: on the branch
+CONTRIBUTING.md line 72: path src/cli/commands.ts: on the branch
+CONTRIBUTING.md line 86: path test/cli/hello.test.ts: made by Add a command
+CONTRIBUTING.md line 174: path test/: on the branch
+CONTRIBUTING.md line 174: path src/: on the branch
+CONTRIBUTING.md line 174: path src/cli/run.ts: on the branch
+CONTRIBUTING.md line 174: path test/cli/: on the branch
+CONTRIBUTING.md line 175: path src/: on the branch
+CONTRIBUTING.md line 175: path src/: on the branch
+CONTRIBUTING.md line 176: path test/cli/registry.test.ts: on the branch
+CONTRIBUTING.md line 178: path test/fixtures/: on the branch
+CONTRIBUTING.md line 186: path planning/: on the branch
+CONTRIBUTING.md line 186: path .hydraloop/: on the branch
+CONTRIBUTING.md line 186: path .github/: on the branch
+CONTRIBUTING.md line 194: path .hydraloop/LOOP.md: on the branch
+CONTRIBUTING.md line 195: path planning/: on the branch
+CONTRIBUTING.md line 195: name hydraloop.yaml: found
+CONTRIBUTING.md line 195: path .hydraloop/LOOP.md: on the branch
+CONTRIBUTING.md line 195: path .hydraloop/ROUTINE.md: on the branch
+CONTRIBUTING.md line 195: path .github/hydraloop/: on the branch
+CONTRIBUTING.md line 196: path .hydraloop/DECISIONS.md: on the branch
+CONTRIBUTING.md line 196: path .hydraloop/DECISIONS.md: on the branch
+CONTRIBUTING.md line 197: path src/: on the branch
+CONTRIBUTING.md: 1 relative links, 37 paths in backticks checked
+CONTRIBUTING.md: 0 emoji
+[exit 0]
+RESULT: PASS

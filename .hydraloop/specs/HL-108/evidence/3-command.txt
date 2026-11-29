@@ -1,0 +1,28 @@
+HL-108 item 3 (command): CONTRIBUTING has set up, scripts, add a command, tests and PR rules, names every package.json script, and every npm run in both files is a real script
+date: 2026-11-29T12:28:44Z
+commit: e9f98cf30048bc23f276c6fa6fd5ad5bf11c1e2d
+node: v22.23.5  npm: 10.9.9
+
+$ node /home/user/HydraLoop.worktrees/hl-108-readme-contributing/.hydraloop/specs/HL-108/check-docs.mjs item3 /tmp/hl108-proofs.64rRPi/CONTRIBUTING.md /tmp/hl108-proofs.64rRPi/README.md /tmp/hl108-proofs.64rRPi/package.json /tmp/hl108-proofs.64rRPi/planning-package.json
+headings: # Contributing to HydraLoop | ## Set up | ## Scripts | ## Add a command | ## Tests | ## Code style | ## PR rules
+package.json scripts: build typecheck lint format test test:watch clean
+CONTRIBUTING.md: npm run lint: a script
+CONTRIBUTING.md: npm run typecheck: a script
+CONTRIBUTING.md: npm run test: a script
+CONTRIBUTING.md: npm run test:watch: a script
+CONTRIBUTING.md: npm run build: a script
+CONTRIBUTING.md: npm run format: a script
+CONTRIBUTING.md: npm run clean: a script
+CONTRIBUTING.md: npm run check: a script
+CONTRIBUTING.md: npm run format: a script
+CONTRIBUTING.md: npm run lint: a script
+CONTRIBUTING.md: npm run typecheck: a script
+CONTRIBUTING.md: npm run build: a script
+CONTRIBUTING.md: npm run format: a script
+CONTRIBUTING.md: npm run lint: a script
+README.md: npm run lint: a script
+README.md: npm run typecheck: a script
+README.md: npm run build: a script
+README.md: npm run build: a script
+[exit 0]
+RESULT: PASS

@@ -1,0 +1,198 @@
+HL-108 item 5 (run): following CONTRIBUTING's Add a command in a fresh clone: lint, typecheck, test and build pass; the new command runs and --help lists it
+date: 2026-11-29T12:28:44Z
+commit: e9f98cf30048bc23f276c6fa6fd5ad5bf11c1e2d
+node: v22.23.5  npm: 10.9.9
+
+$ node /home/user/HydraLoop.worktrees/hl-108-readme-contributing/.hydraloop/specs/HL-108/check-docs.mjs item5 /tmp/hl108-proofs.64rRPi/CONTRIBUTING.md /tmp/hl108-proofs.64rRPi/src.git /tmp/hl108-proofs.64rRPi/i5 /tmp/hl108-proofs.64rRPi/tracked.txt
+steps: 5. Files created: src/cli/hello.ts test/cli/hello.test.ts. Files changed: src/cli/commands.ts.
+the example command: hello
+$ git clone -q /tmp/hl108-proofs.64rRPi/src.git /tmp/hl108-proofs.64rRPi/i5/contrib   (in /tmp/hl108-proofs.64rRPi/i5)
+[exit 0]
+$ npm ci   (in /tmp/hl108-proofs.64rRPi/i5/contrib)
+
+added 162 packages in 2s
+[exit 0]
+-- the Add a command steps, in order:
+wrote src/cli/hello.ts (16 lines, from line 47)
+wrote src/cli/commands.ts (9 lines, from line 74)
+wrote test/cli/hello.test.ts (59 lines, from line 88)
+$ npm run format
+
+> hydraloop@0.0.0 format
+> prettier --write .
+
+.prettierrc 35ms (unchanged)
+eslint.config.js 14ms (unchanged)
+package.json 2ms (unchanged)
+src/adapters/index.ts 41ms (unchanged)
+src/cli/commands.ts 10ms (unchanged)
+src/cli/hello.ts 11ms (unchanged)
+src/cli/index.ts 2ms (unchanged)
+src/cli/main.ts 5ms (unchanged)
+src/cli/output.ts 17ms (unchanged)
+src/cli/registry.ts 10ms (unchanged)
+src/cli/run.ts 23ms (unchanged)
+src/cli/version.ts 5ms (unchanged)
+src/core/config/global-schema.ts 16ms (unchanged)
+src/core/config/index.ts 8ms (unchanged)
+src/core/config/issue-lines.ts 60ms (unchanged)
+src/core/config/kinds.ts 6ms (unchanged)
+src/core/config/load-global.ts 11ms (unchanged)
+src/core/config/load-repo.ts 7ms (unchanged)
+src/core/config/merge.ts 25ms (unchanged)
+src/core/config/parse-yaml.ts 22ms (unchanged)
+src/core/config/schema.ts 16ms (unchanged)
+src/core/env.ts 5ms (unchanged)
+src/core/errors.ts 7ms (unchanged)
+src/core/index.ts 3ms (unchanged)
+src/core/markers/index.ts 40ms (unchanged)
+src/core/markers/kinds.ts 24ms (unchanged)
+src/mcp/index.ts 1ms (unchanged)
+test/cli/errors-escape.test.ts 20ms (unchanged)
+test/cli/errors-run.test.ts 68ms (unchanged)
+test/cli/hello.test.ts 8ms (unchanged)
+test/cli/output.test.ts 22ms (unchanged)
+test/cli/registry.test.ts 14ms (unchanged)
+test/cli/run.test.ts 19ms (unchanged)
+test/core/config/exports.test.ts 2ms (unchanged)
+test/core/config/global-exports.test.ts 3ms (unchanged)
+test/core/config/global-review.test.ts 15ms (unchanged)
+test/core/config/global-schema.test.ts 23ms (unchanged)
+test/core/config/index-no-read.test.ts 16ms (unchanged)
+test/core/config/index.test.ts 69ms (unchanged)
+test/core/config/issue-lines.test.ts 9ms (unchanged)
+test/core/config/load-global.test.ts 80ms (unchanged)
+test/core/config/load-repo.test.ts 45ms (unchanged)
+test/core/config/merge-loaders.test.ts 10ms (unchanged)
+test/core/config/merge-review.test.ts 8ms (unchanged)
+test/core/config/merge.test.ts 87ms (unchanged)
+test/core/config/schema-review.test.ts 6ms (unchanged)
+test/core/config/schema.test.ts 49ms (unchanged)
+test/core/env.test.ts 20ms (unchanged)
+test/core/errors.test.ts 10ms (unchanged)
+test/core/markers/index-exports.test.ts 3ms (unchanged)
+test/core/markers/index-fields.test.ts 9ms (unchanged)
+test/core/markers/index-frame.test.ts 13ms (unchanged)
+test/core/markers/index-parser.test.ts 34ms (unchanged)
+test/core/markers/index-quoting.test.ts 11ms (unchanged)
+test/core/markers/index-review.test.ts 2ms (unchanged)
+test/core/markers/index-types.test.ts 11ms (unchanged)
+test/core/markers/index-values.test.ts 25ms (unchanged)
+test/core/markers/index-writer.test.ts 24ms (unchanged)
+test/core/markers/index.test.ts 19ms (unchanged)
+test/core/markers/kinds-guards.test.ts 4ms (unchanged)
+test/core/markers/kinds-types.test.ts 24ms (unchanged)
+test/core/markers/kinds.test.ts 33ms (unchanged)
+test/sample.test.ts 1ms (unchanged)
+tsconfig.json 1ms (unchanged)
+tsconfig.test.json 1ms (unchanged)
+vitest.config.ts 1ms (unchanged)
+[exit 0]
+$ npm run lint
+
+> hydraloop@0.0.0 lint
+> eslint .
+
+[exit 0]
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+[exit 0]
+$ npm test
+
+> hydraloop@0.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /tmp/hl108-proofs.64rRPi/i5/contrib
+
+
+ Test Files  36 passed (36)
+      Tests  2322 passed (2322)
+   Start at  12:28:59
+   Duration  3.43s (transform 993ms, setup 0ms, import 3.41s, tests 1.97s, environment 4ms)
+
+[exit 0]
+$ npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p .
+
+[exit 0]
+$ node dist/cli/main.js hello --name Son
+hello Son
+[exit 0]
+[output matches the text block]
+-- the checks:
+$ npm run lint   (in /tmp/hl108-proofs.64rRPi/i5/contrib)
+
+> hydraloop@0.0.0 lint
+> eslint .
+
+[exit 0]
+$ npm run typecheck   (in /tmp/hl108-proofs.64rRPi/i5/contrib)
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+[exit 0]
+$ npm run test   (in /tmp/hl108-proofs.64rRPi/i5/contrib)
+
+> hydraloop@0.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /tmp/hl108-proofs.64rRPi/i5/contrib
+
+
+ Test Files  36 passed (36)
+      Tests  2322 passed (2322)
+   Start at  12:29:14
+   Duration  3.46s (transform 1.06s, setup 0ms, import 3.48s, tests 2.04s, environment 4ms)
+
+[exit 0]
+$ npm run build   (in /tmp/hl108-proofs.64rRPi/i5/contrib)
+
+> hydraloop@0.0.0 build
+> tsc -p .
+
+[exit 0]
+$ node_modules/.bin/vitest run test/cli/hello.test.ts   (in /tmp/hl108-proofs.64rRPi/i5/contrib)
+
+ RUN  v4.1.12 /tmp/hl108-proofs.64rRPi/i5/contrib
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  12:29:19
+   Duration  244ms (transform 60ms, setup 0ms, import 89ms, tests 11ms, environment 0ms)
+
+[exit 0]
+$ node dist/cli/main.js hello   (in /tmp/hl108-proofs.64rRPi/i5/contrib)
+hello world
+[exit 0]
+$ node dist/cli/main.js --help   (in /tmp/hl108-proofs.64rRPi/i5/contrib)
+Usage: hydraloop [options] [command]
+
+Options:
+  -V, --version        output the version number
+  --json               print the result as one JSON line
+  --repo <owner/name>  the GitHub repo to act on
+  --verbose            print more detail
+  -h, --help           display help for command
+
+Commands:
+  version              print the HydraLoop version
+  hello [options]      say hello
+  help [command]       display help for command
+[exit 0]
+--help lists hello
+$ node_modules/.bin/prettier --check src/cli/hello.ts test/cli/hello.test.ts src/cli/commands.ts   (in /tmp/hl108-proofs.64rRPi/i5/contrib)
+Checking formatting...
+All matched files use Prettier code style!
+[exit 0]
+info, not a fault: prettier --check on the files the steps wrote exited 0
+[exit 0]
+RESULT: PASS

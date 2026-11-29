@@ -1,0 +1,26 @@
+HL-108 item 7 (command): git diff --name-only origin/main...HEAD lists only README.md, CONTRIBUTING.md and files under .hydraloop/specs/HL-108/
+date: 2026-11-29T12:29:36Z
+commit: e9f98cf30048bc23f276c6fa6fd5ad5bf11c1e2d
+node: v22.23.5  npm: 10.9.9
+
+$ git diff --name-only origin/main...HEAD
+.hydraloop/specs/HL-108/check-docs.mjs
+.hydraloop/specs/HL-108/evidence/1-run-reader.txt
+.hydraloop/specs/HL-108/evidence/1-run.txt
+.hydraloop/specs/HL-108/evidence/2-command.txt
+.hydraloop/specs/HL-108/evidence/3-command.txt
+.hydraloop/specs/HL-108/evidence/4-command.txt
+.hydraloop/specs/HL-108/evidence/5-run.txt
+.hydraloop/specs/HL-108/evidence/6-command.txt
+.hydraloop/specs/HL-108/evidence/7-command.txt
+.hydraloop/specs/HL-108/investigation.md
+.hydraloop/specs/HL-108/plan.md
+.hydraloop/specs/HL-108/proofs.sh
+.hydraloop/specs/HL-108/rules-pack.md
+.hydraloop/specs/HL-108/spec.md
+.hydraloop/specs/HL-108/tests.md
+CONTRIBUTING.md
+README.md
+[exit 0]
+paths outside README.md, CONTRIBUTING.md and .hydraloop/specs/HL-108/: none
+RESULT: PASS
