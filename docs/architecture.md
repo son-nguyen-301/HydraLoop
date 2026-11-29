@@ -37,7 +37,7 @@ This split is P-001 and hard rule 3. A model spends tokens on fixed work and can
 
 `src/core/` holds the fixed steps. It never calls a model and never depends on an agent (hard rule 3). It talks to GitHub through the REST API only, never GraphQL (hard rule 2, D-003), because cloud sessions block GraphQL.
 
-The core holds no agent-specific code. It names an agent only as a value from config. It reads the config and returns a result. Once the GitHub client lands (E3), it also reads and writes GitHub. The agent decides what to do with the result.
+The core holds no agent-specific code (hard rule 3). It reads the config and returns a result. Once the GitHub client lands (E3), it also reads and writes GitHub. The agent decides what to do with the result.
 
 Today the core has:
 
@@ -74,7 +74,7 @@ A trigger starts a run. A repo picks one with the `trigger` key in `hydraloop.ya
 
 Each run takes one task from pick to merge. After the merge, the run adds `loop-go` to the PR it merged, and that label starts the next run. That is the chain (LOOP.md section 17). A run that stops on purpose (sprint end, the daily limit, a question for the owner, a failed verify) adds no label, so the chain rests. The sweep (`.github/workflows/hydraloop-sweep.yml`) runs on a cron with no model and restarts a chain that stopped with no reason (LOOP.md section 19).
 
-Today this repo uses a claude-routine trigger: the scheduled task "HydraLoop task runner" starts a cloud session, and the agent follows `.hydraloop/LOOP.md` step by step, fixed steps included, until the core can run the loop (D-001). The task uses `.hydraloop/ROUTINE.md` as its setup.
+Today this repo uses a claude-routine trigger: the scheduled task "HydraLoop task runner" starts a cloud session, and the agent follows `.hydraloop/LOOP.md` step by step, fixed steps included, until the core can run the loop (D-001). `.hydraloop/ROUTINE.md` holds the steps that set up the task and the prompt it runs.
 
 ## State model
 
