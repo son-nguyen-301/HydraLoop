@@ -89,3 +89,13 @@ To check that the tests agree with each other and with the design, I ran them in
 
 - Added `test/core/config/index-no-read.test.ts` (7 tests). Before, nothing proved that a cloud run never opens the global file: a version that read it and dropped any error passed. The new file records each read path and fails on such a version. It uses no FIFO and cannot hang.
 - `env.test.ts`: "unset does not count" ran once per signal but did not use the name. It now runs once, outside the per-signal block (90 tests to 89).
+
+## Approved test files
+
+Approved by a fresh reviewer in test spec review round 1. Its three minor findings: the no-read test is added (`index-no-read.test.ts`), the twice-run "unset" test runs once, and the two exact-export tests stay, since the design says "only these".
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/env.test.ts` | `f9497df81352a9cdb745b9a7f93a326a48825624` |
+| `test/core/config/index.test.ts` | `81ea9f3946d82fb6f6d0ff70299916b677edabf1` |
+| `test/core/config/index-no-read.test.ts` | `b35db4394732e44fdf4fa0ce3df8e0138c510dc3` |
