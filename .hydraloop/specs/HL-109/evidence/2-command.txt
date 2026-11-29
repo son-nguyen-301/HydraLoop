@@ -1,9 +1,9 @@
 HL-109 item 2 (command): the doc has a section per part, names the three triggers and the three kept things, says the core never calls a model and the CLI and MCP server are two front doors to the same core
-date: 2026-11-29T13:52:28Z
-commit: 0ca58d410f3afd31594433ebf18a0ca04e8ea328
+date: 2026-11-29T14:03:15Z
+commit: 104dce599962aa0ecb1300af82600f0d2e16658c
 node: v22.23.5  npm: 10.9.9
 
-$ node /home/user/HydraLoop.worktrees/hl-109-architecture-doc/.hydraloop/specs/HL-109/check-doc.mjs item2 /tmp/hl109-proofs.Cw8t1J/doc.md
+$ node /home/user/HydraLoop.worktrees/hl-109-architecture-doc/.hydraloop/specs/HL-109/check-doc.mjs item2 /tmp/hl109-proofs.UmYr9C/doc.md
 headings: # HydraLoop architecture | ## The parts at a glance | ## The split: fixed steps and thinking steps | ## Core | ## CLI and MCP server: two front doors | ## Adapters | ## Triggers | ## State model | ## Config
 core: "Core" (line 34)
 CLI: "CLI and MCP server: two front doors" (line 49)

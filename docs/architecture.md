@@ -4,6 +4,8 @@ HydraLoop is one small core with two front doors, thin adapters for each coding 
 
 This doc follows the [HydraLoop plugin design](https://claude.ai/code/artifact/a14891a2-9485-4b29-bf29-a4291b30ccc4) and the plan in [planning/](../planning/README.md). HydraLoop is early, so each part says what exists today and which epic builds the rest. [README](../README.md) has the short form, [CONTRIBUTING](../CONTRIBUTING.md) says how to add code, and [DECISIONS](../.hydraloop/DECISIONS.md) holds the decisions in force.
 
+A line marked planned says what the plan in `planning/` holds today. It is not a rule in force. The task that builds the part makes it one, with a decision where it needs one.
+
 ## The parts at a glance
 
 ```text
@@ -27,7 +29,7 @@ This doc follows the [HydraLoop plugin design](https://claude.ai/code/artifact/a
 A run is a list of phases. Each phase is either a fixed step or a thinking step.
 
 - **Fixed steps** have one right answer: clear the `loop-go` label, check the lock, pick the next task, number an issue, post a marker, wait for CI, merge, close upward, chain. The core does them.
-- **Thinking steps** need judgment: investigate, shape the task, build, triage, review, learn. The agent does them, following the runbook.
+- **Thinking steps** need judgment: build, triage and review. The agent does them, following the runbook. The agent also writes the text inside investigate, shape and learn, such as the spec, the plan and a memory entry. The fixed part of each of those phases is a core command (LOOP.md section 1).
 
 This split is P-001 and hard rule 3. A model spends tokens on fixed work and can get it wrong, so fixed work moves into code. Today `.hydraloop/LOOP.md` section 1 lists each phase and the core command that will replace it.
 
@@ -44,7 +46,7 @@ Today the core has:
 - `src/core/config/`: loads, checks and merges `hydraloop.yaml` and the global file (D-011 to D-016).
 - `src/core/markers/`: the marker kinds and their text (D-018, D-019).
 
-Planned: the GitHub REST client and its fake (E3), the queue (E4), the loop commands such as run, claim, land and chain (E5), shape (E6), prove and verify (E7), memory (E8), the rules pack (E9), setup (E11) and model routing (E14). Model routing picks a model name from config for each step; the agent still makes the call, so the core still never calls a model.
+Planned: the logger with a run ID (E1), the never-rules checker and task IDs (E2), the GitHub REST client and its fake (E3), the queue (E4), the loop commands such as run, claim, land and chain (E5), shape (E6), prove and verify (E7), memory (E8), the rules pack (E9), the push rules (E10), setup (E11) and model routing (E14). Model routing picks a model name from config for each step; the agent still makes the call, so the core still never calls a model.
 
 ## CLI and MCP server: two front doors
 
@@ -95,7 +97,7 @@ There is no queue file (LOOP.md section 4). The design also plans no status file
 - Specs: `.hydraloop/specs/<ID>/`, one folder per task: the investigation, rules pack, spec, plan, test spec and evidence.
 - Memory: `.hydraloop/memory/`, one file per entry, lessons and saved answers that later runs recall.
 
-The repo also holds files the loop reads: `hydraloop.yaml` and `CLAUDE.md`, which the owner writes, and `.hydraloop/principles.md` (how code is written), which the owner writes and where a run may add a derived principle in its task PR.
+The repo also holds files the loop reads: `hydraloop.yaml`, which only the owner changes (hard rule 8), `CLAUDE.md`, which holds the hard rules, and `.hydraloop/principles.md` (how code is written), where a run may add a derived principle in its task PR.
 
 ## Config
 
