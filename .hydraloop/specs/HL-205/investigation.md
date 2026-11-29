@@ -38,7 +38,7 @@ small, from the `size:small` label. One area (`src/core/config/`), no new comman
 
 None that stop the task. Choices made in `design.md`:
 
-- The design's own example cannot be read. Build the fixture from the sources above and send Son a live check: paste the design's example over `test/fixtures/config/global.yaml` and run the test. Unknown keys only warn (D-012), so an extra key in the design's example still parses.
+- The design's own example cannot be read. Build the fixture from the sources above and send Son a live check. (Replaced in review round 1: Son runs `parseGlobalConfig` on the example as `evidence/14-live.txt` says, and does not paste it over the fixture.) Unknown keys only warn (D-012), so an extra key in the design's example still parses.
 - `approvers` is not in the issue's key list but is in the story. Add it as an optional top-level key.
 - The global schema fills no defaults, so HL-206 can tell a global value from a built-in default.
 - The YAML and unknown-key code in `load-repo.ts` moves to one shared parser, so both loaders give the same lines (D-013).
