@@ -95,7 +95,7 @@ One regex finds each marker frame (global, in text order):
 ```
 
 - The kind is 1 to 64 of `A-Z a-z 0-9 _ -`. Whitespace or the closing `-->` comes right after it.
-- The fields part is at most 1024 characters, holds no `<!--` and no `-->`, and ends at the first `-->`. So a marker with no `-->`, or a longer one, is not a marker, and the next good marker after it is still found.
+- The fields part is at most 1024 characters, holds no `<!--`, no `-->` and no `--!>` (a browser ends a comment there too; added in review round 1), and ends at the first `-->`. So a marker with no `-->`, or a longer one, is not a marker, and the next good marker after it is still found.
 - `hydraloop:` is lower case. `<!-- HydraLoop:claim ... -->` and `<!-- runner:claim ... -->` are not matched (HL-211 adds `runner:`).
 - Text around a marker, other markers, and other HTML comments in the body change nothing.
 - Other `hydraloop:` comments the epics name that are not marker kinds (E05 `section`, E11 `contract`, `priority`, `live-check`, E14 `advice`, `stats`, and LOOP.md's `stop` and `note`) are other modules' formats. They are skipped here as unknown kinds, with a debug line.
@@ -106,7 +106,9 @@ For each frame, in order:
 2. `splitMarkerFields` gives null: skip. Debug `marker skipped: <kind> fields do not parse`.
 3. `run` is missing or breaks its rule: skip (D-018, the read rule). Debug `marker skipped: <kind> has no valid run`.
 4. Each other field of the kind (`markerFields(kind)`), when its key is there: kept when it meets its rule, else left out. Debug `marker field dropped: <kind> <field> is not valid`.
-5. Each key that is not a field of the kind (`kind`, `legacy`, `__proto__`, LOOP.md's `reason`, a later field): ignored. Debug `marker key ignored: <kind> <key>`.
+5. Each key that is not a field of the kind (`kind`, `legacy`, `constructor`, LOOP.md's `reason`, a later field): ignored. Debug `marker key ignored: <kind> <key>`. (`__proto__` never gets here: a key starts with a lower-case letter, so step 2 skips the marker.)
+
+Steps 4 and 5 run over the keys in text order, so the debug lines of one marker follow the text.
 
 The kinds and keys in the debug lines are safe to show: the frame and the key parser allow only letters, digits, `_` and `-`, at most 64 characters. A value is never shown.
 

@@ -130,7 +130,7 @@ The debug lines test runs one marker per step in one body and checks the five li
 
 - `__proto__` as a key. Design step 5 and spec item 8 list it with the ignored keys, but the key grammar of design "Quoting and escaping" is `[a-z][a-z0-9_-]{0,63}`, which rejects a leading `_`. The tests follow the grammar: `splitMarkerFields("__proto__=x")` is `null`, and a marker with `__proto__=x` is skipped with `marker skipped: <kind> fields do not parse`. Either way it is never set. `constructor` is the prototype key the tests use for "ignored, never set".
 - The result object: "a plain object". The tests take `Object.prototype` or a null prototype.
-- Debug lines: one marker gives its lines in step order, and markers give theirs in text order. When one marker drops several fields, the tests compare the lines as a sorted list. A text that is not a frame (a 65-character kind, a fields part over 1024, another prefix) gives no line.
+- Debug lines: one marker gives its lines in text order (design step 5 note; changed after review round 1, no test depends on it), and markers give theirs in text order. When one marker drops several fields, the tests compare the lines as a sorted list. A text that is not a frame (a 65-character kind, a fields part over 1024, another prefix) gives no line.
 - A `debug` hook that throws: the tests check the parse goes on and the hook was called, not how many times.
 - `null` on a field (required or optional) is a bad value (`is not valid`), since only a missing key or `undefined` counts as missing.
 - An own key that is not a field throws even when it holds `undefined`.

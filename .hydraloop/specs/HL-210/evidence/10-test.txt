@@ -1,5 +1,5 @@
 HL-210 item 10-test, run on edbcfee
-$ bash -c npm run typecheck && npx vitest run test/core/markers/index-types.test.ts
+$ bash -c "npm run typecheck && npx vitest run test/core/markers/index-types.test.ts"
 
 > hydraloop@0.0.0 typecheck
 > tsc -p tsconfig.test.json

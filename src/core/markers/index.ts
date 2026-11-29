@@ -28,10 +28,11 @@ const MAX_FIELDS_LENGTH = 1024;
 
 /**
  * The marker frame: <!--, optional whitespace, hydraloop:, the kind, then whitespace and the
- * fields part (at most 1024 characters, no <!-- and no -->), then the first -->. No u flag,
+ * fields part (at most 1024 characters, no <!--, --> or --!>), then the first -->. A browser also
+ * ends a comment at --!>, so a frame that holds one is not a marker. No u flag,
  * so lengths are UTF-16 code units, as in writeMarker.
  */
-const FRAME = /<!--\s*hydraloop:([A-Za-z0-9_-]{1,64})(?=\s|-->)((?:(?!<!--|-->)[\s\S]){0,1024}?)-->/g;
+const FRAME = /<!--\s*hydraloop:([A-Za-z0-9_-]{1,64})(?=\s|-->)((?:(?!<!--|-->|--!>)[\s\S]){0,1024}?)-->/g;
 
 /** One key and its =, read at a given place (sticky). */
 const KEY = /([a-z][a-z0-9_-]{0,63})=/y;

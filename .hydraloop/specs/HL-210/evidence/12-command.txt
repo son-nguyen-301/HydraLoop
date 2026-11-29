@@ -1,5 +1,5 @@
 HL-210 item 12-command, run on edbcfee
-$ bash -c npm run typecheck && npm test && npm run build && (cd planning && npm run check); echo 'npm run lint: not added yet (HL-103)'
+$ bash -c "npm run typecheck && npm test && npm run build && (cd planning && npm run check); echo 'npm run lint: not added yet (HL-103)'"
 
 > hydraloop@0.0.0 typecheck
 > tsc -p tsconfig.test.json
