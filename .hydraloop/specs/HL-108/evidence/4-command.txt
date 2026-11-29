@@ -1,9 +1,9 @@
 HL-108 item 4 (command): every relative link and repo path in backticks in both files exists on the branch (or is made by Add a command); no emoji
-date: 2026-11-29T12:22:48Z
-commit: b73a2db4fdd924b0299d3e91da6504d478d561d8
+date: 2026-11-29T12:28:44Z
+commit: e9f98cf30048bc23f276c6fa6fd5ad5bf11c1e2d
 node: v22.23.5  npm: 10.9.9
 
-$ node /home/user/HydraLoop.worktrees/hl-108-readme-contributing/.hydraloop/specs/HL-108/check-docs.mjs item4 /tmp/hl108-proofs.uGEiYw/tracked.txt /tmp/hl108-proofs.uGEiYw/README.md /tmp/hl108-proofs.uGEiYw/CONTRIBUTING.md
+$ node /home/user/HydraLoop.worktrees/hl-108-readme-contributing/.hydraloop/specs/HL-108/check-docs.mjs item4 /tmp/hl108-proofs.64rRPi/tracked.txt /tmp/hl108-proofs.64rRPi/README.md /tmp/hl108-proofs.64rRPi/CONTRIBUTING.md
 paths the Add a command steps create: src/cli/hello.ts test/cli/hello.test.ts
 README.md line 6: link planning/README.md: on the branch
 README.md line 6: link planning/BACKLOG.md: on the branch

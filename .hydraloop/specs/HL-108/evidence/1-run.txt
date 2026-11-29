@@ -1,14 +1,14 @@
 HL-108 item 1 (run): README's Build and test and Quick start commands run in order in a fresh clone; each exits 0; Quick start prints what README shows
-date: 2026-11-29T12:22:30Z
-commit: b73a2db4fdd924b0299d3e91da6504d478d561d8
+date: 2026-11-29T12:28:25Z
+commit: e9f98cf30048bc23f276c6fa6fd5ad5bf11c1e2d
 node: v22.23.5  npm: 10.9.9
 
-README.md from HEAD; the git clone line clones HEAD from /tmp/hl108-proofs.uGEiYw/src.git
-$ node /home/user/HydraLoop.worktrees/hl-108-readme-contributing/.hydraloop/specs/HL-108/check-docs.mjs item1 /tmp/hl108-proofs.uGEiYw/README.md /tmp/hl108-proofs.uGEiYw/src.git /tmp/hl108-proofs.uGEiYw/i1
+README.md from HEAD; the git clone line clones HEAD from /tmp/hl108-proofs.64rRPi/src.git
+$ node /home/user/HydraLoop.worktrees/hl-108-readme-contributing/.hydraloop/specs/HL-108/check-docs.mjs item1 /tmp/hl108-proofs.64rRPi/README.md /tmp/hl108-proofs.64rRPi/src.git /tmp/hl108-proofs.64rRPi/i1
 Build and test: 7 commands. Quick start: 3 commands.
-Running in /tmp/hl108-proofs.uGEiYw/i1/reader (empty). The git clone line clones /tmp/hl108-proofs.uGEiYw/src.git at its HEAD.
+Running in /tmp/hl108-proofs.64rRPi/i1/reader (empty). The git clone line clones /tmp/hl108-proofs.64rRPi/src.git at its HEAD.
 $ git clone https://github.com/son-nguyen-301/HydraLoop.git
-  (ran as: git clone -q '/tmp/hl108-proofs.uGEiYw/src.git' 'HydraLoop')
+  (ran as: git clone -q '/tmp/hl108-proofs.64rRPi/src.git' 'HydraLoop')
 [exit 0]
 $ cd HydraLoop
 [exit 0]
@@ -34,13 +34,13 @@ $ npm test
 > vitest run
 
 
- RUN  v4.1.12 /tmp/hl108-proofs.uGEiYw/i1/reader/HydraLoop
+ RUN  v4.1.12 /tmp/hl108-proofs.64rRPi/i1/reader/HydraLoop
 
 
  Test Files  35 passed (35)
       Tests  2319 passed (2319)
-   Start at  12:22:43
-   Duration  3.28s (transform 1.03s, setup 0ms, import 3.33s, tests 1.93s, environment 4ms)
+   Start at  12:28:38
+   Duration  3.40s (transform 906ms, setup 0ms, import 3.41s, tests 1.92s, environment 4ms)
 
 [exit 0]
 $ npm run build
