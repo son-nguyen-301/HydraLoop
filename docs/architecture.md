@@ -76,7 +76,7 @@ Today this repo uses a claude-routine trigger: the scheduled task "HydraLoop tas
 
 ## State model
 
-Live state lives in GitHub. History lives in merged PRs and closed issues. Of the loop's own records, the repo keeps only `DECISIONS.md`, specs and memory. This comes from the design's owner decisions "no queue file" and "no STATUS.md", which HL-110 adds to `.hydraloop/DECISIONS.md` (planned). Until then, LOOP.md section 4 holds the first: "There is no queue file."
+Live state lives in GitHub. History lives in merged PRs and closed issues. In the design, the repo keeps only `DECISIONS.md`, specs and memory of the loop's own records. That comes from two owner decisions in the design, "no queue file" and "no STATUS.md". They are planned: HL-110 adds them to `.hydraloop/DECISIONS.md`. Today only the first is in force, in LOOP.md section 4: "There is no queue file."
 
 **Live state, in GitHub.** GitHub is the only task list.
 
@@ -85,7 +85,7 @@ Live state lives in GitHub. History lives in merged PRs and closed issues. Of th
 - Comments carry HTML markers such as `<!-- hydraloop:claim run=... -->`. The markers say who holds a task (the lock), which stage it reached, and what waits on the owner (D-018, D-019).
 - The `loop-go` label is the chain.
 
-There is no queue file and no status file (the same planned decisions). A file in the repo reaches the base branch only when a PR merges, so it could never be current, and each open PR would carry its own copy. The core computes the task order from GitHub each time it needs it (E4).
+There is no queue file (LOOP.md section 4). The design also plans no status file (HL-110, planned). A file in the repo reaches the base branch only when a PR merges, so it could never be current, and each open PR would carry its own copy. The core computes the task order from GitHub each time it needs it (E4).
 
 **History, in merged PRs and closed issues.** A merged PR holds the diff, its spec folder, its proof table and its review rounds. The closed issue links to it.
 
@@ -95,7 +95,7 @@ There is no queue file and no status file (the same planned decisions). A file i
 - Specs: `.hydraloop/specs/<ID>/`, one folder per task: the investigation, rules pack, spec, plan, test spec and evidence.
 - Memory: `.hydraloop/memory/`, one file per entry, lessons and saved answers that later runs recall.
 
-These are the loop's records. The repo also holds what the owner writes for the loop to read: `.hydraloop/principles.md` (how code is written), `hydraloop.yaml` and `CLAUDE.md`.
+The repo also holds files the loop reads: `hydraloop.yaml` and `CLAUDE.md`, which the owner writes, and `.hydraloop/principles.md` (how code is written), which the owner writes and where a run may add a derived principle in its task PR.
 
 ## Config
 
