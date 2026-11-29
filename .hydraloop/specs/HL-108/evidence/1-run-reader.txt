@@ -1,0 +1,25 @@
+Item 1, reader part. A fresh agent with no other context, in an empty temp folder, followed README.md alone.
+Run 20261129-1146-472d, second reader run (the first, on e756ac8, also passed; README got two clearer lines after it).
+The clone line was swapped for: git clone -b hl/108-readme-contributing https://github.com/son-nguyen-301/HydraLoop.git
+
+- git clone -b hl/108-readme-contributing https://github.com/son-nguyen-301/HydraLoop.git: exit 0
+- cd HydraLoop: exit 0
+- npm ci: exit 0 (added 162 packages, 0 vulnerabilities)
+- npm run lint: exit 0
+- npm run typecheck: exit 0
+- npm test: exit 0 (35 test files and 2319 tests passed, Vitest v4.1.12)
+- npm run build: exit 0 (dist/cli/main.js was created)
+- node dist/cli/main.js --help: exit 0, matched README (checked with diff, no differences)
+- node dist/cli/main.js --version: exit 0, matched README (0.0.0)
+- node dist/cli/main.js version --json: exit 0, matched README ({"ok":true,"text":"0.0.0","data":{"version":"0.0.0"}})
+
+node: v22.23.5
+npm: 10.9.9
+commit: 48109730680ee653c9104c9d6d6ca3b9db65d094
+STEPS NOT FOLLOWED: none
+
+Points the reader noted, none of which stopped it:
+- Build and test needed nothing from CONTRIBUTING.md; it was not clear whether to read it first.
+- README says the CLI has one command, version; --help also lists help [command], commander's built-in.
+- Only Node 22 was there, so the Node 20.19 floor was not tried.
+- The loop section links files not needed to build; it did not open them.
