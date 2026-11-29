@@ -1,6 +1,6 @@
 HL-104 item 3 (command): .github/workflows/ci.yml has the shape in scope; broken copies fail the same check
-date: 2026-11-29T11:29:05Z
-commit: cbbdc1348510d4e38e8faeeb3a264be097c94c64
+date: 2026-11-29T11:33:34Z
+commit: d933c290d77fe83f6c4fbb2c530d1d1ca1af8727
 node: v22.23.5  npm: 10.9.9
 
 yaml: 2.9.1
@@ -89,7 +89,7 @@ ok   the file names no pull_request_target
 all 45 checks hold
 [exit 0]
 -- broken copies:
-$ node .hydraloop/specs/HL-104/mutate-ci.mjs .github/workflows/ci.yml /tmp/hl104-proofs.6bhbJ7/broken
+$ node .hydraloop/specs/HL-104/mutate-ci.mjs .github/workflows/ci.yml /tmp/hl104-proofs.Q5Kp3V/broken
 control
 step-dropped
 steps-swapped

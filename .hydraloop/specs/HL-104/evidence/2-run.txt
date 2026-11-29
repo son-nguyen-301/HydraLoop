@@ -1,6 +1,6 @@
 HL-104 item 2 (run): a lint error makes both checks fail at the lint step; the next commit makes both pass
-date: 2026-11-29T11:29:03Z
-commit: cbbdc1348510d4e38e8faeeb3a264be097c94c64
+date: 2026-11-29T11:33:32Z
+commit: d933c290d77fe83f6c4fbb2c530d1d1ca1af8727
 node: v22.23.5  npm: 10.9.9
 
 PROBE_SHA=b9a831369195042e738880a7f573545c65d60330 FIXED_SHA=cbbdc1348510d4e38e8faeeb3a264be097c94c64
@@ -11,7 +11,7 @@ $ gh api repos/son-nguyen-301/HydraLoop/commits/b9a831369195042e738880a7f573545c
 [exit 0]
 $ gh api repos/son-nguyen-301/HydraLoop/actions/runs?head_sha=b9a831369195042e738880a7f573545c65d60330&per_page=100
 [exit 0]
-$ node .hydraloop/specs/HL-104/check-runs.mjs runs /tmp/hl104-proofs.6bhbJ7/cr.json /tmp/hl104-proofs.6bhbJ7/wr.json failure
+$ node .hydraloop/specs/HL-104/check-runs.mjs runs /tmp/hl104-proofs.Q5Kp3V/cr.json /tmp/hl104-proofs.Q5Kp3V/wr.json failure
 check runs: 2 (read 2)
   141328795614  "check (node 22)"  github-actions  completed  failure  suite 125129663746  https://github.com/son-nguyen-301/HydraLoop/actions/runs/46257314406/job/141328795614
   141328795370  "check (node 20)"  github-actions  completed  failure  suite 125129663746  https://github.com/son-nguyen-301/HydraLoop/actions/runs/46257314406/job/141328795370
@@ -24,7 +24,7 @@ JOB 141328795614
 [exit 0]
 $ gh api repos/son-nguyen-301/HydraLoop/actions/jobs/141328795370
 [exit 0]
-$ node .hydraloop/specs/HL-104/check-runs.mjs lint /tmp/hl104-proofs.6bhbJ7/job.json
+$ node .hydraloop/specs/HL-104/check-runs.mjs lint /tmp/hl104-proofs.Q5Kp3V/job.json
 job 141328795370 "check (node 20)" failure
   step 1 "Set up job" success
   step 2 "Run actions/checkout@v4" success
@@ -40,7 +40,7 @@ job 141328795370 "check (node 20)" failure
 [exit 0]
 $ gh api repos/son-nguyen-301/HydraLoop/actions/jobs/141328795614
 [exit 0]
-$ node .hydraloop/specs/HL-104/check-runs.mjs lint /tmp/hl104-proofs.6bhbJ7/job.json
+$ node .hydraloop/specs/HL-104/check-runs.mjs lint /tmp/hl104-proofs.Q5Kp3V/job.json
 job 141328795614 "check (node 22)" failure
   step 1 "Set up job" success
   step 2 "Run actions/checkout@v4" success
@@ -59,7 +59,7 @@ $ gh api repos/son-nguyen-301/HydraLoop/commits/cbbdc1348510d4e38e8faeeb3a264be0
 [exit 0]
 $ gh api repos/son-nguyen-301/HydraLoop/actions/runs?head_sha=cbbdc1348510d4e38e8faeeb3a264be097c94c64&per_page=100
 [exit 0]
-$ node .hydraloop/specs/HL-104/check-runs.mjs runs /tmp/hl104-proofs.6bhbJ7/cr.json /tmp/hl104-proofs.6bhbJ7/wr.json success
+$ node .hydraloop/specs/HL-104/check-runs.mjs runs /tmp/hl104-proofs.Q5Kp3V/cr.json /tmp/hl104-proofs.Q5Kp3V/wr.json success
 check runs: 2 (read 2)
   141328963762  "check (node 22)"  github-actions  completed  success  suite 125129804905  https://github.com/son-nguyen-301/HydraLoop/actions/runs/46257366660/job/141328963762
   141328963608  "check (node 20)"  github-actions  completed  success  suite 125129804905  https://github.com/son-nguyen-301/HydraLoop/actions/runs/46257366660/job/141328963608
