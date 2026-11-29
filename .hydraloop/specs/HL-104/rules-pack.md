@@ -57,4 +57,6 @@ Read, not applied:
 - `tooling/format-and-lint-before-commit.md`: scope `src/`, `test/`, the lint and format configs. This task adds no code there. It holds for the lint-error probe commit only in reverse: that commit breaks lint on purpose and is taken back out.
 - `config/live-check-own-command.md`: scope `.hydraloop/specs/`. Holds if a live check is needed; none is planned.
 - `shape/approve-after-gap-rounds.md`: small depth has no shape reviewer.
-- `cli/*`, `config/*` (other entries), `markers/*`: their scopes are `src/` and `test/` paths this task does not touch.
+- `config/name-kind-messages.md` "A design that adds a value kind names its exact message and its one line per bad value": its scope holds `.hydraloop/specs/`, which this diff touches. Not applied: this task adds no value kind and no config message.
+- `markers/read-rule-and-every-epic.md` "A marker design needs a read rule per field and a grep of every epic for that marker": its scope holds `.hydraloop/specs/`. Not applied: this task adds no marker kind or field.
+- The other `cli/*`, `config/*` and `markers/*` entries: their scopes are only `src/` and `test/` paths, which this task does not touch.

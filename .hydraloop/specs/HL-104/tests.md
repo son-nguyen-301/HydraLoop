@@ -18,7 +18,7 @@ It prints `item <n>: PASS`, `FAIL - <reason>` or `SKIP - <reason>` for each item
 
 Tokens: `gh` needs one for items 1 and 2. The script copies `GH_TOKEN` (or `GITHUB_TOKEN`) into a shell variable that is not exported, then unsets `GITHUB_TOKEN`, `GH_TOKEN`, `PLANNING_TOKEN`, `NPM_TOKEN` and `NODE_AUTH_TOKEN`. Only the `gh api` call gets the token, in its own env. The evidence holds the REST path and a summary of the answer, never the env. At the end the script greps the evidence for the token; a file that holds it is removed and the `token:` line fails.
 
-GitHub access is `gh api -X GET` on REST paths only. No GraphQL, no `gh pr`, no `gh run` (memory `github/rest-only.md`). Network: the three REST reads per SHA, plus `npm ci` only if `node_modules/` or `planning/node_modules/` is missing.
+GitHub access is `gh api -X GET` on REST paths only. No GraphQL, no `gh pr`, no `gh run` (memory `github/rest-only.md`). Network: two REST reads per SHA (check runs and workflow runs), plus one job read per failed check, plus `npm ci` only if `node_modules/` or `planning/node_modules/` is missing.
 
 The script leaves the tree as it found it. It writes only to `evidence/` and to a temp folder that a trap removes on `EXIT`, `INT` and `TERM`. At the end it compares `git status --porcelain --untracked-files=all` (without `evidence/`) with the state it found. `npm run build` leaves `dist/`, which git ignores.
 
