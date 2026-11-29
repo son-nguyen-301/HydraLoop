@@ -1,0 +1,11 @@
+$ npx vitest run test/core/config/merge.test.ts -t "item 5:" --reporter=verbose
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-206-merge-config
+
+ ✓ test/core/config/merge.test.ts > item 5: models merge per key > the repo sets models.default and the global file fills models.roles
+ ✓ test/core/config/merge.test.ts > item 5: models merge per key > each models key keeps its own source
+ ✓ test/core/config/merge.test.ts > item 5: models merge per key > a repo models: {} is a gap for every models key
+ ✓ test/core/config/merge.test.ts > item 5: models merge per key > no models key when neither file has one
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 80 skipped (84)
+

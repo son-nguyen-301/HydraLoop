@@ -1,0 +1,28 @@
+$ npx vitest run test/core/config/merge.test.ts -t "item 2:" --reporter=verbose
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-206-merge-config
+
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > 'person.name to person': a gap gets the global value, with source global
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > 'person.github to owner': a gap gets the global value, with source global
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > 'approvers to approvers': a gap gets the global value, with source global
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > 'notify to notify': a gap gets the global value, with source global
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > 'defaults.review_rounds to limits.revi…': a gap gets the global value, with source global
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > 'defaults.daily_limit to limits.daily': a gap gets the global value, with source global
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > 'defaults.stale_lock_minutes to limits…': a gap gets the global value, with source global
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > 'defaults.max_new_issues to limits.max…': a gap gets the global value, with source global
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > 'models.default to models.default': a gap gets the global value, with source global
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > 'models.effort to models.effort': a gap gets the global value, with source global
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > 'models.roles to models.roles': a gap gets the global value, with source global
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > 'models.advisor to models.advisor': a gap gets the global value, with source global
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > 'models.escalate to models.escalate': a gap gets the global value, with source global
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > 'models.fallback to models.fallback': a gap gets the global value, with source global
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > person.github fills owner for an input built with no owner
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > an input with no owner and no person.github throws
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > a missing limits block is a gap for all four limits
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > a repo limits: {} is a gap for all four limits
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > a global max_new_issues of 0 fills the gap
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > a repo key that holds undefined is a gap
+ ✓ test/core/config/merge.test.ts > item 2: the global file fills gaps > a repo with only the required keys gets every fill field from the global file
+
+ Test Files  1 passed (1)
+      Tests  21 passed | 63 skipped (84)
+

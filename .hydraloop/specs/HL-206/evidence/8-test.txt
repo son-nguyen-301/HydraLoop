@@ -1,0 +1,12 @@
+$ npx vitest run test/core/config/merge.test.ts -t "item 8:" --reporter=verbose
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-206-merge-config
+
+ ✓ test/core/config/merge.test.ts > item 8: the inputs stay as they are > both inputs deep-equal copies made before the merge
+ ✓ test/core/config/merge.test.ts > item 8: the inputs stay as they are > works on deep-frozen inputs
+ ✓ test/core/config/merge.test.ts > item 8: the inputs stay as they are > no object in the result is an object from either input
+ ✓ test/core/config/merge.test.ts > item 8: the inputs stay as they are > no object in the result is from the repo input when the global file is null
+ ✓ test/core/config/merge.test.ts > item 8: the inputs stay as they are > a change to the result does not reach the inputs
+
+ Test Files  1 passed (1)
+      Tests  5 passed | 79 skipped (84)
+

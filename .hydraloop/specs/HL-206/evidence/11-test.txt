@@ -1,0 +1,12 @@
+$ npx vitest run test/core/config/merge.test.ts -t "item 11:" --reporter=verbose
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-206-merge-config
+
+ ✓ test/core/config/merge.test.ts > item 11: the two fixtures together > parses both fixtures with no warnings
+ ✓ test/core/config/merge.test.ts > item 11: the two fixtures together > keeps every Homereel value, fills only person and joins the never lists
+ ✓ test/core/config/merge.test.ts > item 11: the two fixtures together > keeps the Homereel notify, approvers, limits and models whole
+ ✓ test/core/config/merge.test.ts > item 11: the two fixtures together > gives source global only to what Homereel leaves out
+ ✓ test/core/config/merge.test.ts > item 11: the two fixtures together > leaves the global-only keys out of the merged config
+
+ Test Files  1 passed (1)
+      Tests  5 passed | 79 skipped (84)
+

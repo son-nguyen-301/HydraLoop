@@ -1,0 +1,12 @@
+$ npx vitest run test/core/config/merge.test.ts -t "item 6:" --reporter=verbose
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-206-merge-config
+
+ ✓ test/core/config/merge.test.ts > item 6: what is not mapped > global-only keys and unknown global keys never show up in the merged config
+ ✓ test/core/config/merge.test.ts > item 6: what is not mapped > a global file with only unmapped keys gives the same result as no global file
+ ✓ test/core/config/merge.test.ts > item 6: what is not mapped > keeps an unknown repo key at the top level, with source repo
+ ✓ test/core/config/merge.test.ts > item 6: what is not mapped > keeps an unknown repo key in a block, with source repo
+ ✓ test/core/config/merge.test.ts > item 6: what is not mapped > writes an odd key in brackets
+
+ Test Files  1 passed (1)
+      Tests  5 passed | 79 skipped (84)
+

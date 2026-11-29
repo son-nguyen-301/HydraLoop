@@ -1,0 +1,38 @@
+$ npm run lint
+npm error Missing script: "lint"
+exit 1
+(not added yet: HL-103 is open)
+
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+exit 0
+
+$ npm test
+
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-206-merge-config
+
+
+ Test Files  19 passed (19)
+      Tests  793 passed (793)
+
+exit 0
+
+$ npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p .
+
+exit 0
+
+$ cd planning && npm run check
+
+> check
+> node scripts/sync.mjs --check
+
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+exit 0
+

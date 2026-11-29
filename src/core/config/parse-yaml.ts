@@ -25,7 +25,7 @@ export function parseConfigText<S extends z.ZodType>(
   text: string,
   file: string,
   spec: ConfigSpec<S>,
-): { data: z.output<S>; warnings: string[] } {
+): { data: z.output<S>; input: z.input<S>; warnings: string[] } {
   // logLevel "error" keeps yaml from writing warnings on stderr itself.
   const doc = parseDocument(text, { logLevel: "error" });
   if (doc.errors.length > 0) {
@@ -58,7 +58,8 @@ export function parseConfigText<S extends z.ZodType>(
     ...doc.warnings.map((warning) => yamlLine(file, warning)),
     ...unknownKeys(data as Record<string, unknown>, file, spec),
   ]);
-  return { data: result.data, warnings };
+  // input is the data the schema checked, as written: no defaults filled.
+  return { data: result.data, input: data as z.input<S>, warnings };
 }
 
 /** The message of a thrown value, read through a guard. */

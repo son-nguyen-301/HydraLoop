@@ -1,0 +1,11 @@
+$ npx vitest run test/core/config/merge.test.ts -t "item 9:" --reporter=verbose
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-206-merge-config
+
+ ✓ test/core/config/merge.test.ts > item 9: CONFIG_FIELD_MAP > holds the rows of the design's field map and nothing else
+ ✓ test/core/config/merge.test.ts > item 9: CONFIG_FIELD_MAP > has one row per models key
+ ✓ test/core/config/merge.test.ts > item 9: CONFIG_FIELD_MAP > joins only never
+ ✓ test/core/config/merge.test.ts > item 9: CONFIG_FIELD_MAP > is deep frozen: the list, each row and each path
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 80 skipped (84)
+
