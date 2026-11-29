@@ -61,3 +61,14 @@ test/core/config/load-repo.test.ts(23,15): error TS2305: Module '"../../../src/c
 ~~~
 
 The rest of the suite still passes: `npx vitest run --exclude test/core/config/load-repo.test.ts` gives 9 files, 393 tests passed. `npm run build` passes.
+
+## Approved test files
+
+Approved by a fresh test spec reviewer in run 20261129-0412-ddaf (round 1). The build must not change these.
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/config/load-repo.test.ts` | `49c0e494c7e1e746a202c13d6aa2177a070962d7` |
+| `test/fixtures/config/broken.yaml` | `05dfdb5c07c0f886e70e3c5bd15d9ab7d81914a4` |
+
+The reviewer left three optional notes, not changed here: the 10 blocks in the item 6 test are listed by hand (a new block in `BLOCK_KEYS` gets no warning test); yaml puts an unclosed quote at the line after the file ends, not at the quote; `runbook: 1.0` in `broken.yaml` is valid and has no comment.
