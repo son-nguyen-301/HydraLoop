@@ -50,7 +50,8 @@ A PR must never break these. A run that breaks one fixes it in the same PR, what
 
 - `npm/lockfile-npm11.md` (scope `package.json`, `package-lock.json`): applied. Add zod and yaml with `npx -y npm@11 install`, check the lockfile diff adds only them, then check a plain `npm ci`.
 - `npm/install-edgesout-crash.md` (scope `package.json`, `package-lock.json`): applied with the entry above (use npm 11 for the install).
-- `cli/bin-proofs.md`, `cli/catch-everything.md` (scope `src/cli/`): do not match. This task does not touch `src/cli/`.
+- `cli/bin-proofs.md` (scope `src/cli/`, `package.json`): matches by scope, since this task changes `package.json`, but does not apply. It is about proving the bin, and this task does not change the bin.
+- `cli/catch-everything.md` (scope `src/cli/`, `src/core/errors.ts`): does not match. This task touches neither.
 - `github/rest-only.md`: does not match.
 
 ## 6. Notes for this task

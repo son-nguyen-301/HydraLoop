@@ -139,11 +139,12 @@ export const afterMergeSchema = z.looseObject({
 // The whole repo file.
 
 export const repoConfigSchema = z.looseObject({
-  runbook: z.union([z.string(), z.number()]).optional(),
+  runbook: z.union([line, z.number()]).optional(),
+  // A part made only of dots ("..") is not a name: it would change a REST path.
   repo: z
     .string()
-    .regex(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/, "must be owner/name"),
-  owner: line,
+    .regex(/^(?!\.+\/)[A-Za-z0-9_.-]+\/(?!\.+$)[A-Za-z0-9_.-]+$/, "must be owner/name"),
+  owner: command,
   id: z.string().regex(/^[A-Z]{2,5}$/, "must be 2 to 5 capital letters"),
   runner: line.optional(),
   person: line.optional(),
@@ -187,8 +188,21 @@ export const REPO_CONFIG_KEYS: readonly string[] = Object.freeze(
 
 const blockKeys = (shape: object): readonly string[] => Object.freeze(Object.keys(shape));
 
+/** The top-level object blocks, in the order of BLOCK_KEYS. */
+export type BlockName =
+  | "notify"
+  | "rules"
+  | "limits"
+  | "merge"
+  | "models"
+  | "memory"
+  | "shape"
+  | "run"
+  | "ops"
+  | "after_merge";
+
 /** The known keys of each top-level object block. notify is its block form. */
-export const BLOCK_KEYS: Readonly<Record<string, readonly string[]>> = Object.freeze({
+export const BLOCK_KEYS: Readonly<Record<BlockName, readonly string[]>> = Object.freeze({
   notify: blockKeys(notifyBlockSchema.shape),
   rules: blockKeys(rulesSchema.shape),
   limits: blockKeys(limitsSchema.shape),
