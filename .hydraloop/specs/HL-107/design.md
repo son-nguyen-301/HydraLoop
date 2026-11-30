@@ -4,9 +4,9 @@ Run 20261130-0941-359f. Depth small; a short design because this picks the run I
 
 ## The parts
 
-- New `src/core/run-id.ts`: makes a run ID, reads `HYDRALOOP_RUN_ID`, and keeps one ID per process. It uses `node:crypto` for the random part and the clock for the date. Only `runId()` reads `process.env`, and only once.
+- New `src/core/run-id.ts`: makes a run ID, reads `HYDRALOOP_RUN_ID`, and keeps one ID per process. It uses `node:crypto` for the random part and the clock for the date. `runId()` reads `process.env` once, through `resolveRunId()`.
 - New `src/core/log.ts`: a logger with `debug`, `info`, `warn` and `error`. It writes one line per call to stderr, or to a `write` function it is given. `debug` writes only when `verbose` is true.
-- `src/core/markers/index.ts`: export the run rule it already has as `isRunId(value: unknown): boolean`. The marker rule and the override check stay one rule. No other change there.
+- `src/core/markers/index.ts`: export the run rule it already has as `isRunId(value: unknown): value is string` (true only for a string that passes `RUN`). The `run` field rule (`run: textRule(...)`) and the old-marker run check in the parser call it, so the marker rule and the override check are one rule. No other change there. This is a guard path: the code review gets a second, security-only reviewer.
 - `src/cli/registry.ts`: `CommandContext` gets `log: Logger`.
 - `src/cli/run.ts`: `runCli` builds `createLogger({ verbose: global.verbose, write: io.stderr })` for each handler call.
 - `src/core/index.ts`: `export * from './log.js'` and `export * from './run-id.js'`.
@@ -32,9 +32,10 @@ export function newRunId(options?: NewRunIdOptions): string
 
 /**
  * The run ID for this env: HYDRALOOP_RUN_ID when it is set, else a new one.
+ * env defaults to process.env, as in env.ts (D-017).
  * Throws HydraError CONFIG_INVALID when the value cannot be a run ID.
  */
-export function resolveRunId(env?: Env, options?: NewRunIdOptions): string
+export function resolveRunId(env: Env = process.env, options?: NewRunIdOptions): string
 
 /** This process's run ID. The first call resolves it from process.env; every later call returns the same ID. */
 export function runId(): string
@@ -82,7 +83,7 @@ export function formatLogLine(level: LogLevel, message: string): string
 
 Rules:
 
-1. A line is `hydraloop: <level>: <message>\n`. The level is lower case. A run of CR and LF in the message, with the spaces around it, becomes one space, and the message is trimmed, as `formatError` does. So one call always writes exactly one line.
+1. A line is `hydraloop: <level>: <message>\n`. The level is lower case. A run of CR and LF in the message, with the spaces around it, becomes one space, and the message is trimmed, as `formatError` does. So one call always writes exactly one line. An empty message after that (empty, only spaces, only line breaks) writes `hydraloop: <level>:\n`, with no space after the colon.
 2. A value that is not a string (a caller outside TypeScript) is written as `String(value)`; if that throws, the message is `unknown message`. The logger never throws on its own.
 3. `verbose` is `options.verbose === true`. `debug` writes nothing unless it is true. `info`, `warn` and `error` always write.
 4. `write` is called once per line, at the call. A throw from `write` goes up to the caller (as `loadConfig`'s `log`). The default calls `process.stderr.write` at the call, not at `createLogger`, so a test that swaps `process.stderr.write` sees the line.
@@ -92,7 +93,7 @@ Rules:
 ## What changes for other modules
 
 - Handlers get `ctx.log`. A handler that does not use it is unchanged. A test that builds a `CommandContext` by hand must add `log`; today no test does (they all go through `runCli`).
-- In `runCli`, a throw from `ctx.log` (a broken `io.stderr`) is a handler throw: one line and exit 22, as today.
+- In `runCli`, a throw from `ctx.log` goes up like any handler throw. When `io.stderr` throws only for the log line, the result is one error line and exit 22. When `io.stderr` always throws, the error line cannot be printed either, and `runCli` rejects, as it does today for any error on a broken stderr. This task does not change that.
 - `loadConfig`'s `log` and `parseMarkers`'s `debug` stay as they are. A later caller can pass `log.info` or `log.debug` to them.
 
 ## Options
