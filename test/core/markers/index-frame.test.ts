@@ -124,7 +124,7 @@ describe('item 7: the frame', () => {
   it.each([
     ['HydraLoop:', '<!-- HydraLoop:claim run=x -->'],
     ['HYDRALOOP:', '<!-- HYDRALOOP:claim run=x -->'],
-    ['runner:', '<!-- runner:claim run=x -->'],
+    ['oldbot:', '<!-- oldbot:claim run=x -->'],
     ['no colon', '<!-- hydraloop claim run=x -->'],
     ['a space after the colon', '<!-- hydraloop: claim run=x -->'],
     ['another word before hydraloop:', '<!-- see hydraloop:claim run=x -->'],
@@ -155,7 +155,7 @@ describe('item 7: the frame', () => {
       '<!-- planning:id=HL-210 -->',
       'Some **text** with `code` and a --> and a <!-- comment -->.',
       '<!-- hydraloop:claim run=a -->',
-      '<!-- runner:claim run=old -->',
+      '<!-- oldbot:claim run=old -->',
       '<!-- hydraloop:stop run=z reason="done" -->',
       '<!-- hydraloop:built run=b -->',
     ].join('\n')

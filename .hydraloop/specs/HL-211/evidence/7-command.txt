@@ -1,0 +1,25 @@
+$ git diff --name-only origin/main...HEAD
+.hydraloop/DECISIONS.md
+.hydraloop/memory/shape/tests-follow-spec-edits.md
+.hydraloop/specs/HL-211/decisions.md
+.hydraloop/specs/HL-211/evidence/1-test.txt
+.hydraloop/specs/HL-211/evidence/2-test.txt
+.hydraloop/specs/HL-211/evidence/3-test.txt
+.hydraloop/specs/HL-211/evidence/4-test.txt
+.hydraloop/specs/HL-211/evidence/5-test.txt
+.hydraloop/specs/HL-211/evidence/6-command.txt
+.hydraloop/specs/HL-211/evidence/7-command.txt
+.hydraloop/specs/HL-211/investigation.md
+.hydraloop/specs/HL-211/plan.md
+.hydraloop/specs/HL-211/rules-pack.md
+.hydraloop/specs/HL-211/spec.md
+.hydraloop/specs/HL-211/tests.md
+src/core/index.ts
+src/core/markers/index.ts
+src/core/markers/kinds.ts
+src/core/markers/legacy.ts
+test/core/markers/index-frame.test.ts
+test/core/markers/legacy.test.ts
+test/fixtures/markers/runner-comments.txt
+
+Every path is under src/core/markers/, src/core/index.ts, test/core/markers/, test/fixtures/markers/, .hydraloop/specs/HL-211/ or .hydraloop/memory/ (not archive/), plus the D-038 row in .hydraloop/DECISIONS.md, which Land adds (LOOP.md section 15).

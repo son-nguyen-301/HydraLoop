@@ -347,7 +347,7 @@ export type Marker<K extends MarkerKind = MarkerKind> = K extends MarkerKind
   ? { readonly kind: K; readonly run: string; readonly at: string } & Readonly<MarkerFieldValues[K]>
   : never
 
-/** One marker as read from GitHub: only kind and run are sure; legacy marks an old runner: marker (HL-211). */
+/** One marker as read from GitHub: only kind and run are sure; legacy marks an old hk-loop: or runner: marker (HL-211). */
 export type ParsedMarker<K extends MarkerKind = MarkerKind> = K extends MarkerKind
   ? {
       readonly kind: K

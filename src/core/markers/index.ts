@@ -1,7 +1,7 @@
 // Marker text: <!-- hydraloop:<kind> key=value ... -->. writeMarker turns a marker into
 // text, parseMarkers finds every marker in a comment body. The kinds and fields are in
-// kinds.ts (HL-209, D-018). The old runner: prefix is HL-211's; the latest marker of a
-// kind is HL-212's.
+// kinds.ts (HL-209, D-018). The old hk-loop: and runner: markers map through legacy.ts
+// (HL-211); the latest marker of a kind is HL-212's.
 //
 // Pure: no I/O, no clock.
 
@@ -14,6 +14,7 @@ import {
   type MarkerKind,
   type ParsedMarker,
 } from './kinds.js'
+import { LEGACY_PREFIXES, LEGACY_RUN, legacyKind } from './legacy.js'
 
 /** The fields writeMarker takes for a kind: all of Marker<K> but kind. */
 export type MarkerInput<K extends MarkerKind = MarkerKind> = K extends MarkerKind
@@ -29,13 +30,16 @@ export interface ParseMarkersOptions {
 const MAX_FIELDS_LENGTH = 1024
 
 /**
- * The marker frame: <!--, optional whitespace, hydraloop:, the kind, then whitespace and the
- * fields part (at most 1024 characters, no <!--, --> or --!>), then the first -->. A browser also
- * ends a comment at --!>, so a frame that holds one is not a marker. No u flag,
- * so lengths are UTF-16 code units, as in writeMarker.
+ * The marker frame: <!--, optional whitespace, the prefix (hydraloop:, or an old hk-loop: or
+ * runner:, lower case), the kind, then whitespace and the fields part (at most 1024 characters,
+ * no <!--, --> or --!>), then the first -->. A browser also ends a comment at --!>, so a frame
+ * that holds one is not a marker. No u flag, so lengths are UTF-16 code units, as in writeMarker.
+ * The old prefixes come from LEGACY_PREFIXES in legacy.ts, so any prefix but hydraloop is old.
  */
-const FRAME =
-  /<!--\s*hydraloop:([A-Za-z0-9_-]{1,64})(?=\s|-->)((?:(?!<!--|-->|--!>)[\s\S]){0,1024}?)-->/g
+const FRAME = new RegExp(
+  String.raw`<!--\s*(hydraloop|${LEGACY_PREFIXES.join('|')}):([A-Za-z0-9_-]{1,64})(?=\s|-->)((?:(?!<!--|-->|--!>)[\s\S]){0,1024}?)-->`,
+  'g',
+)
 
 /** One key and its =, read at a given place (sticky). */
 const KEY = /([a-z][a-z0-9_-]{0,63})=/y
@@ -316,27 +320,51 @@ export function writeMarker<K extends MarkerKind>(kind: K, fields: MarkerInput<K
   return `<!-- hydraloop:${kind}${body}-->`
 }
 
-/** One frame into a marker, or null when it is skipped. Logs each skip, drop and ignored key. */
+/**
+ * One frame into a marker, or null when it is skipped. Logs each skip, drop and ignored key.
+ * An old frame (any prefix but hydraloop) maps its kind through legacyKind, needs no run, and
+ * gets legacy: true.
+ */
 function readFrame(
+  prefix: string,
   kindText: string,
   fieldsText: string,
   log: (line: string) => void,
 ): ParsedMarker | null {
-  if (!isMarkerKind(kindText)) {
+  const legacy = prefix !== 'hydraloop'
+  let kind: MarkerKind
+  if (legacy) {
+    const mapped = legacyKind(kindText)
+    if (mapped === null) {
+      log(`marker skipped: unknown old kind ${prefix}:${kindText}`)
+      return null
+    }
+    kind = mapped
+  } else if (isMarkerKind(kindText)) {
+    kind = kindText
+  } else {
     log(`marker skipped: unknown kind ${kindText}`)
     return null
   }
-  const kind = kindText
   const raw = splitMarkerFields(fieldsText)
   if (raw === null) {
-    log(`marker skipped: ${kind} fields do not parse`)
+    log(
+      legacy
+        ? `marker skipped: old ${prefix}:${kindText} fields do not parse`
+        : `marker skipped: ${kind} fields do not parse`,
+    )
     return null
   }
-  const run = raw.get('run')
-  if (run === undefined || !RUN.test(run)) {
+  const given = raw.get('run')
+  const hasRun = given !== undefined && RUN.test(given)
+  if (!hasRun && !legacy) {
     log(`marker skipped: ${kind} has no valid run`)
     return null
   }
+  if (!hasRun && given !== undefined) {
+    log(`marker field dropped: ${kind} run is not valid`)
+  }
+  const run = hasRun ? given : LEGACY_RUN
   const known = markerFields(kind)
   const byName = new Map(known.map((field) => [field.name, field]))
   const kept = new Map<string, unknown>()
@@ -364,12 +392,17 @@ function readFrame(
       marker[field.name] = kept.get(field.name)
     }
   }
+  if (legacy) {
+    marker.legacy = true
+  }
   return Object.freeze(marker) as unknown as ParsedMarker
 }
 
 /**
  * Every marker in a comment body, in text order, each a frozen object: kind and run, then each
- * kept field in MARKER_TABLE order. Skips an unknown kind, a marker whose fields do not parse and
+ * kept field in MARKER_TABLE order. An old hk-loop: or runner: marker maps its kind through
+ * legacy.ts, takes LEGACY_RUN when it has no valid run, and ends with legacy: true; an old kind
+ * not in the table is skipped. Skips an unknown kind, a marker whose fields do not parse and
  * a marker with no valid run; drops any other field that breaks its rule; ignores unknown keys.
  * Each of these gives one debug line when options.debug is a function. Never throws: text that is
  * not a string gives [], and a debug hook that throws is ignored.
@@ -403,7 +436,7 @@ export function parseMarkers(text: string, options?: ParseMarkersOptions): Parse
       return markers
     }
     for (const match of text.matchAll(FRAME)) {
-      const marker = readFrame(match[1] ?? '', match[2] ?? '', log)
+      const marker = readFrame(match[1] ?? '', match[2] ?? '', match[3] ?? '', log)
       if (marker !== null) {
         markers.push(marker)
       }

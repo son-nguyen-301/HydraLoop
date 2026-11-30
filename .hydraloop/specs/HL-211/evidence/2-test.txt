@@ -1,0 +1,36 @@
+$ npx vitest run test/core/markers/legacy.test.ts -t 'item 2:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-211-old-runner-markers
+
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > <!-- hk-loop:claim --> gives a legacy marker with run legacy 3ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > <!-- hk-loop:review --> gives a legacy marker with run legacy 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > <!-- hk-loop:fixed --> gives a legacy marker with run legacy 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > <!-- runner:claim --> gives a legacy marker with run legacy 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > <!-- runner:review --> gives a legacy marker with run legacy 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > <!-- runner:fixed --> gives a legacy marker with run legacy 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > hk-loop: takes the frame with no spaces, tabs or a line feed 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > runner: takes the frame with no spaces, tabs or a line feed 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > hk-loop: keeps a valid run= and round=2 on review 1ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > runner: keeps a valid run= and round=2 on review 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > hk-loop: keeps every valid own field of the new kind, in any order 1ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > runner: keeps every valid own field of the new kind, in any order 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > hk-loop: an invalid run="bad run" is replaced by LEGACY_RUN, and the marker is kept 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > hk-loop: an invalid run=-x is replaced by LEGACY_RUN, and the marker is kept 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > hk-loop: an invalid run="" is replaced by LEGACY_RUN, and the marker is kept 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > hk-loop: an invalid run="rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr" is replaced by LEGACY_RUN, and the marker is kept 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > runner: an invalid run="bad run" is replaced by LEGACY_RUN, and the marker is kept 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > runner: an invalid run=-x is replaced by LEGACY_RUN, and the marker is kept 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > runner: an invalid run="" is replaced by LEGACY_RUN, and the marker is kept 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > runner: an invalid run="rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr" is replaced by LEGACY_RUN, and the marker is kept 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > hk-loop: a bad run= names the new kind in its line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > runner: a bad run= names the new kind in its line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > the runner: and hk-loop: results are the same for the same text 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > hk-loop: text cannot unset legacy or change the kind 0ms
+ ✓ test/core/markers/legacy.test.ts > item 2: runner: frames read like hk-loop: frames > runner: text cannot unset legacy or change the kind 0ms
+
+ Test Files  1 passed (1)
+      Tests  25 passed | 139 skipped (164)
+   Start at  08:59:25
+   Duration  432ms (transform 177ms, setup 0ms, import 284ms, tests 11ms, environment 0ms)
+
+exit 0

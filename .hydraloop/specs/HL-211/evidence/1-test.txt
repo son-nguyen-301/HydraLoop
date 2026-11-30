@@ -1,0 +1,19 @@
+$ npx vitest run test/core/markers/legacy.test.ts -t 'item 1:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-211-old-runner-markers
+
+ ✓ test/core/markers/legacy.test.ts > item 1: the real runner comments > the fixture holds three comments, each with one marker 4ms
+ ✓ test/core/markers/legacy.test.ts > item 1: the real runner comments > the fixture keeps the CRLF line ends of the pasted text 1ms
+ ✓ test/core/markers/legacy.test.ts > item 1: the real runner comments > comment 0 gives one claim marker, with run legacy and legacy true 2ms
+ ✓ test/core/markers/legacy.test.ts > item 1: the real runner comments > comment 1 gives one review marker, with run legacy and legacy true 1ms
+ ✓ test/core/markers/legacy.test.ts > item 1: the real runner comments > comment 2 gives one fixed marker, with run legacy and legacy true 0ms
+ ✓ test/core/markers/legacy.test.ts > item 1: the real runner comments > the whole fixture as one body gives claim, review, fixed in text order 0ms
+ ✓ test/core/markers/legacy.test.ts > item 1: the real runner comments > an old marker gives the same object as a new one with run=legacy, plus legacy 1ms
+ ✓ test/core/markers/legacy.test.ts > item 1: the real runner comments > the same comment with LF line ends gives the same markers 0ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed | 156 skipped (164)
+   Start at  08:59:24
+   Duration  527ms (transform 245ms, setup 0ms, import 366ms, tests 11ms, environment 0ms)
+
+exit 0

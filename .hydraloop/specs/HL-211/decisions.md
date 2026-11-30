@@ -1,0 +1,5 @@
+# Draft decisions: HL-211
+
+| Decision | Why |
+| --- | --- |
+| `parseMarkers` also reads the old runner markers, prefix `hk-loop:` or `runner:` (lower case), in the same frame and with the same limits as `hydraloop:` (D-019). The table in `src/core/markers/legacy.ts` maps an old kind to a new one: `claim`, `review` and `fixed`, each to the same name. An old kind not in the table is skipped. An old marker needs no `run`: it gets its own valid `run=`, else `LEGACY_RUN` (`legacy`). It comes back with `legacy: true`, which a `hydraloop:` marker never has. The core never writes an old marker. A new old kind is added to the table only from real runner text. `hydraloop:` markers still need a valid `run` (D-018, D-019). Adds to D-018 and D-019. | The real old markers (son-nguyen-301/hydrakit PRs #192 and #196, pasted by Son in PR #424) are `<!-- hk-loop:<kind> -->` with no fields, while the plan calls them `runner:`. Open PRs from the old runner must still count for the lock and review rounds (E05, E12). From HL-211 (PR #424). |

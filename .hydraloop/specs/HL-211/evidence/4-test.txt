@@ -1,0 +1,91 @@
+$ npx vitest run test/core/markers/legacy.test.ts -t 'item 4:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-211-old-runner-markers
+
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind hk-loop:landed is skipped with its debug line 3ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind hk-loop:__proto__ is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind hk-loop:toString is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind hk-loop:constructor is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind hk-loop:hasOwnProperty is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind hk-loop:valueOf is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind hk-loop:built is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind hk-loop:investigated is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind hk-loop:stop is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind hk-loop:Claim is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind hk-loop:CLAIM is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind runner:landed is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind runner:__proto__ is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind runner:toString is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind runner:constructor is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind runner:hasOwnProperty is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind runner:valueOf is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind runner:built is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind runner:investigated is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind runner:stop is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind runner:Claim is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind runner:CLAIM is skipped with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > hk-loop: the kind is checked first, so an unknown old kind with bad fields gives only its line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > runner: the kind is checked first, so an unknown old kind with bad fields gives only its line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an unknown old kind with fields and a run is still skipped 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > prototype kinds change nothing outside the parser 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > HK-LOOP: is not matched, with no debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > Hk-Loop: is not matched, with no debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > Runner: is not matched, with no debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > RUNNER: is not matched, with no debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > hk_loop: is not matched, with no debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > hkloop: is not matched, with no debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > runners: is not matched, with no debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > xrunner: is not matched, with no debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > old-runner: is not matched, with no debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > another word before hk-loop: is not matched, with no debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > a space after the colon is not matched, with no debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > no colon is not matched, with no debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > no kind is not matched, with no debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > a missing ! in <!-- is not matched, with no debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > a kind followed by a character it cannot hold is not matched, with no debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > a kind of 65 characters is not matched, with no debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > an old kind of 64 characters is a frame (skipped as unknown) 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > hk-loop: a frame that holds <!-- is not a marker 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > runner: a frame that holds <!-- is not a marker 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > hk-loop: a frame that holds --!> is not a marker 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > runner: a frame that holds --!> is not a marker 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > hk-loop: the fields part ends at the first --> 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > runner: the fields part ends at the first --> 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > hk-loop: a fields part of 1024 characters is a marker 1ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > runner: a fields part of 1024 characters is a marker 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > hk-loop: a fields part of 1025 characters is not a marker, and the next good one is found 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > runner: a fields part of 1025 characters is not a marker, and the next good one is found 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > hk-loop: old fields with an unclosed quote are skipped with their debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > hk-loop: old fields with an unclosed quote on a field are skipped with their debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > hk-loop: old fields with an item with no = are skipped with their debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > hk-loop: old fields with a key that comes twice are skipped with their debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > hk-loop: old fields with an upper-case key are skipped with their debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > hk-loop: old fields with an unknown escape are skipped with their debug line 2ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > hk-loop: old fields with a bad \u escape are skipped with their debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > hk-loop: old fields with text right after a closing quote are skipped with their debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > hk-loop: old fields with a quote inside a bare value are skipped with their debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > runner: old fields with an unclosed quote are skipped with their debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > runner: old fields with an unclosed quote on a field are skipped with their debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > runner: old fields with an item with no = are skipped with their debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > runner: old fields with a key that comes twice are skipped with their debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > runner: old fields with an upper-case key are skipped with their debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > runner: old fields with an unknown escape are skipped with their debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > runner: old fields with a bad \u escape are skipped with their debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > runner: old fields with text right after a closing quote are skipped with their debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > runner: old fields with a quote inside a bare value are skipped with their debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > hk-loop: a field that breaks its rule is dropped, with its debug line 1ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > runner: a field that breaks its rule is dropped, with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > hk-loop: an unknown key is ignored, with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > runner: an unknown key is ignored, with its debug line 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > a debug line never shows a value 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > parseMarkers never throws on any of these 4ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > a 65,536-character body of "<!-- hk-loop:" starts parses in under 1 second and gives [] 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > a 65,536-character body of "<!-- runner:claim " starts with no end parses in under 1 second and gives [] 0ms
+ ✓ test/core/markers/legacy.test.ts > item 4: what is skipped > a 65,536-character body of "<!-- hk-loop:claim round=1 " starts with no end parses in under 1 second and gives [] 0ms
+
+ Test Files  1 passed (1)
+      Tests  80 passed | 84 skipped (164)
+   Start at  08:59:27
+   Duration  471ms (transform 223ms, setup 0ms, import 328ms, tests 27ms, environment 0ms)
+
+exit 0
