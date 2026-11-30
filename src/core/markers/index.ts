@@ -61,7 +61,7 @@ const DECISION = /^D-[0-9]{3,6}$/
  * 60), such as 2026-11-30T04:12:00Z or 2026-11-30T04:12:00.500Z. Any value that is not a string,
  * a String object too, gives false. The marker at field and a comment's created_at (query.ts) use it.
  */
-export function isMarkerTime(text: unknown): boolean {
+export function isMarkerTime(text: string): boolean {
   if (typeof text !== 'string' || !TIME.test(text)) {
     return false
   }
