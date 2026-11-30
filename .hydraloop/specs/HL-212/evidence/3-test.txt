@@ -1,0 +1,15 @@
+ ✓ test/core/markers/query.test.ts > item 3: at is filled from created_at, and old markers count > an old hk-loop:claim gets the comment time, keys in parseMarkers order, legacy: true 5ms
+ ✓ test/core/markers/query.test.ts > item 3: at is filled from created_at, and old markers count > an old runner:claim is filled the same way 1ms
+ ✓ test/core/markers/query.test.ts > item 3: at is filled from created_at, and old markers count > a hydraloop: marker with no at gets the comment time, with no legacy key 2ms
+ ✓ test/core/markers/query.test.ts > item 3: at is filled from created_at, and old markers count > the filled at is the created_at text as given, milliseconds too 1ms
+ ✓ test/core/markers/query.test.ts > item 3: at is filled from created_at, and old markers count > a filled marker keeps its own fields after at, in MARKER_TABLE order 1ms
+ ✓ test/core/markers/query.test.ts > item 3: at is filled from created_at, and old markers count > an old review with own fields: kind, run, at, own fields, then legacy 0ms
+ ✓ test/core/markers/query.test.ts > item 3: at is filled from created_at, and old markers count > a marker's own at is kept, with atFromComment: false, as parseMarkers gives it 1ms
+ ✓ test/core/markers/query.test.ts > item 3: at is filled from created_at, and old markers count > an old marker with its own at keeps it, with legacy: true 1ms
+ ✓ test/core/markers/query.test.ts > item 3: at is filled from created_at, and old markers count > an at that breaks the time rule is dropped by parseMarkers, so the comment time fills it 1ms
+ ✓ test/core/markers/query.test.ts > item 3: at is filled from created_at, and old markers count > an old claim newer than a new claim is the latest, with legacy: true 1ms
+ ✓ test/core/markers/query.test.ts > item 3: at is filled from created_at, and old markers count > a new claim newer than an old claim is the latest, with no legacy key 1ms
+ ✓ test/core/markers/query.test.ts > item 3: at is filled from created_at, and old markers count > old review and fixed markers count, from both old prefixes 1ms
+ ✓ test/core/markers/query.test.ts > item 3: at is filled from created_at, and old markers count > an old marker from an untrusted author is ignored too 1ms
+ Test Files  1 passed (1)
+      Tests  13 passed | 185 skipped (198)

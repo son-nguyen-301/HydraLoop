@@ -1,0 +1,29 @@
+ ✓ test/core/markers/query.test.ts > item 6: exports > src/core/index.ts gives the same functions and list as the modules 2ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > APPROVED_STAGES holds the five resume kinds in stage order, frozen 3ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > the core exports work as the module ones do 2ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime accepts 2026-11-30T04:12:00Z 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime accepts 2026-11-30T04:12:00.500Z 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime accepts 2026-11-30T04:12:00.000Z 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime accepts 2024-02-29T00:00:00Z 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime accepts 2026-12-31T23:59:59.999Z 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime rejects "2026-02-30T00:00:00Z" 1ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime rejects "2026-11-30T24:00:00Z" 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime rejects "2026-11-30 04:12:00Z" 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime rejects "2025-02-29T00:00:00Z" 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime rejects "2026-11-30T04:12:60Z" 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime rejects "2026-11-30T04:12:00.5Z" 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime rejects "2026-11-30T04:12:00+00:00" 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime rejects "2026-11-30T04:12:00" 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime rejects "2026-11-30t04:12:00z" 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime rejects "" 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime rejects " 2026-11-30T04:12:00Z" 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime rejects "2026-11-30T04:12:00Z\n" 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime rejects a non-string: a number 1ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime rejects a non-string: null 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime rejects a non-string: undefined 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime rejects a non-string: a Date 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime rejects a non-string: an object whose toString is a time 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime rejects a non-string: a String object 0ms
+ ✓ test/core/markers/query.test.ts > item 6: exports > isMarkerTime keeps the old rule: writeMarker takes an at exactly when it says yes 1ms
+ Test Files  1 passed (1)
+      Tests  27 passed | 171 skipped (198)

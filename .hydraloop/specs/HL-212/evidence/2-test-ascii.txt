@@ -1,0 +1,8 @@
+ ✓ test/core/markers/query-ascii.test.ts > logins fold only A-Z > an author with the Kelvin sign does not match a login with k 2ms
+ ✓ test/core/markers/query-ascii.test.ts > logins fold only A-Z > a login with the Kelvin sign does not trust the author kate 0ms
+ ✓ test/core/markers/query-ascii.test.ts > logins fold only A-Z > a dotted capital I does not match i 0ms
+ ✓ test/core/markers/query-ascii.test.ts > logins fold only A-Z > ASCII case still does not matter 1ms
+ ✓ test/core/markers/query-ascii.test.ts > the lists are read by index, not by their iterator > an own iterator on trustedAuthors adds no login 0ms
+ ✓ test/core/markers/query-ascii.test.ts > the lists are read by index, not by their iterator > an own iterator on comments changes nothing 0ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)

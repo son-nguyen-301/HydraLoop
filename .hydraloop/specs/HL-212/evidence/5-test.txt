@@ -1,0 +1,80 @@
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > the winner counts when it is good, so each skip below is real 3ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment that is not an object (undefined) is skipped 1ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment that is not an object (null) is skipped 1ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment that is not an object (a number) is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment that is not an object (a string with a marker) is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment that is not an object (a boolean) is skipped 1ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment that is not an object (a symbol) is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment that is not an object (a BigInt) is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose author is missing is skipped 1ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose author is empty is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose author is blank is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose author is tab and line feed is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose author is a number is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose author is null is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose author is a String object is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose author is an object whose toString is the owner is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose author is an array of the owner is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose created_at is missing is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose created_at is empty is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose created_at is not a real day is skipped 1ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose created_at is hour 24 is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose created_at is second 60 is skipped 2ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose created_at is a space for T is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose created_at is an offset is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose created_at is no zone is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose created_at is one digit of milliseconds is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose created_at is no seconds is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose created_at is lower case t and z is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose created_at is a leading space is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose created_at is a line feed after is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose created_at is a number is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose created_at is a Date is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose created_at is a String object is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose created_at is null is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose body is missing is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose body is null is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose body is a number is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose body is an array of the text is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose body is a String object is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose body is an object whose toString is the text is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose author getter throws is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose created_at getter throws is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment whose body getter throws is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a comment that is a proxy throwing on every read is skipped 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > many bad comments around good ones: the newest good one still counts 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > comments that is undefined gives null and none 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > comments that is null gives null and none 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > comments that is a number gives null and none 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > comments that is a string gives null and none 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > comments that is one comment, not in a list gives null and none 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > comments that is an array-like object gives null and none 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > comments that is a Set of comments gives null and none 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > comments that is a Map gives null and none 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > comments that is an array proxy that throws gives null and none 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a kind that is undefined gives null 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a kind that is null gives null 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a kind that is empty gives null 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a kind that is upper case gives null 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a kind that is an unknown kind gives null 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a kind that is an old prefix gives null 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a kind that is __proto__ gives null 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a kind that is toString gives null 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a kind that is constructor gives null 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a kind that is a number gives null 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a kind that is an object gives null 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a kind that is an array gives null 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a kind that is a String object gives null 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a kind that is a symbol gives null 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > options that is undefined gives null and none 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > options that is null gives null and none 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > options that is a number gives null and none 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > options that is a string gives null and none 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > options that is an array of logins gives null and none 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > options that is an empty object gives null and none 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > options that is an object whose trustedAuthors getter throws gives null and none 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > options that is a proxy that throws gives null and none 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > a trust list whose only entry has a getter that throws trusts nobody 0ms
+ ✓ test/core/markers/query.test.ts > item 5: bad input never throws > no argument at all gives null and none 0ms
+ Test Files  1 passed (1)
+      Tests  78 passed | 120 skipped (198)
