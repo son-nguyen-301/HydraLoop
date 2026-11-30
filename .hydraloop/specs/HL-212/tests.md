@@ -118,7 +118,11 @@ To check the tests themselves, the tester ran them in a scratch copy outside the
 
 ## Approved test files
 
-Filled at approval.
+Approved in test spec review round 2 (run 20261130-0905-3af3).
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/markers/query.test.ts` | `06183dd0b3e8ccb2ff2ddbf7b33b9a76b113cb2f` |
 
 ## Notes for the builder
 
