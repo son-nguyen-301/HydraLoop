@@ -8,7 +8,7 @@ Run 20261130-0941-359f. Depth small; a short design because this picks the run I
 - New `src/core/log.ts`: a logger with `debug`, `info`, `warn` and `error`. It writes one line per call to stderr, or to a `write` function it is given. `debug` writes only when `verbose` is true.
 - `src/core/markers/index.ts`: export the run rule it already has as `isRunId(value: unknown): value is string` (true only for a string that passes `RUN`). The `run` field rule (`run: textRule(...)`) and the old-marker run check in the parser call it, so the marker rule and the override check are one rule. No other change there. This is a guard path: the code review gets a second, security-only reviewer.
 - `src/cli/registry.ts`: `CommandContext` gets `log: Logger`.
-- `src/cli/run.ts`: `runCli` builds `createLogger({ verbose: global.verbose, write: io.stderr })` for each handler call.
+- `src/cli/run.ts`: `runCli` builds `createLogger({ verbose: global.verbose, write: (text) => io.stderr(text) })` for each handler call. The arrow keeps `io` bound, as `writeErr` does today, and passes `@typescript-eslint/unbound-method`.
 - `src/core/index.ts`: `export * from './log.js'` and `export * from './run-id.js'`.
 - `docs/architecture.md`: move the logger and the run ID from "Planned" to the list of what the core has today.
 
@@ -68,10 +68,11 @@ export interface LoggerOptions {
 
 export interface Logger {
   readonly verbose: boolean
-  debug(message: string): void
-  info(message: string): void
-  warn(message: string): void
-  error(message: string): void
+  /** Function properties, not methods: they need no this, so a caller may pass log.info on. */
+  readonly debug: (message: string) => void
+  readonly info: (message: string) => void
+  readonly warn: (message: string) => void
+  readonly error: (message: string) => void
 }
 
 /** A logger that writes one line per call, to stderr unless write is given. */
