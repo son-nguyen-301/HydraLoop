@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-107-logger-run-id
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  10:25:01
+   Duration  382ms (transform 140ms, setup 0ms, import 252ms, tests 5ms, environment 0ms)
+

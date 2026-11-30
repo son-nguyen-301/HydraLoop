@@ -1,0 +1,5 @@
+$ grep -n "logger\|run ID" docs/architecture.md
+46:- `src/core/log.ts`: the logger. It writes one line per call on stderr, so stdout stays clean for `--json`. `debug` writes only with `--verbose`. Each CLI handler gets it as `ctx.log`.
+47:- `src/core/run-id.ts`: one run ID per process, such as `20261130-0941-359f`. `HYDRALOOP_RUN_ID` sets it, so the agent and the core share one ID in a run.
+$ grep -c "Planned: the logger" docs/architecture.md
+0
