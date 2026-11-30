@@ -1,5 +1,12 @@
 $ git diff --name-only origin/main...HEAD
 .hydraloop/specs/HL-211/decisions.md
+.hydraloop/specs/HL-211/evidence/1-test.txt
+.hydraloop/specs/HL-211/evidence/2-test.txt
+.hydraloop/specs/HL-211/evidence/3-test.txt
+.hydraloop/specs/HL-211/evidence/4-test.txt
+.hydraloop/specs/HL-211/evidence/5-test.txt
+.hydraloop/specs/HL-211/evidence/6-command.txt
+.hydraloop/specs/HL-211/evidence/7-command.txt
 .hydraloop/specs/HL-211/investigation.md
 .hydraloop/specs/HL-211/plan.md
 .hydraloop/specs/HL-211/rules-pack.md
@@ -11,3 +18,5 @@ src/core/markers/legacy.ts
 test/core/markers/index-frame.test.ts
 test/core/markers/legacy.test.ts
 test/fixtures/markers/runner-comments.txt
+
+Every path is under src/core/markers/, src/core/index.ts, test/core/markers/, test/fixtures/markers/ or .hydraloop/specs/HL-211/. This file is in the same folder.
