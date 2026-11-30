@@ -1,7 +1,7 @@
 // Marker text: <!-- hydraloop:<kind> key=value ... -->. writeMarker turns a marker into
 // text, parseMarkers finds every marker in a comment body. The kinds and fields are in
 // kinds.ts (HL-209, D-018). The old hk-loop: and runner: markers map through legacy.ts
-// (HL-211); the latest marker of a kind is HL-212's.
+// (HL-211). The latest marker of a kind in a comment list is in query.ts (HL-212).
 //
 // Pure: no I/O, no clock.
 
@@ -56,9 +56,13 @@ const COUNT = /^[1-9][0-9]*$/
 const LOGIN = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/
 const DECISION = /^D-[0-9]{3,6}$/
 
-/** True for a UTC time in the strict pattern that is also a real time (no Feb 30, hour 24, second 60). */
-function isTime(text: string): boolean {
-  if (!TIME.test(text)) {
+/**
+ * True for a UTC time in the strict pattern that is also a real time (no Feb 30, hour 24, second
+ * 60), such as 2026-11-30T04:12:00Z or 2026-11-30T04:12:00.500Z. Any value that is not a string,
+ * a String object too, gives false. The marker at field and a comment's created_at (query.ts) use it.
+ */
+export function isMarkerTime(text: string): boolean {
+  if (typeof text !== 'string' || !TIME.test(text)) {
     return false
   }
   const date = new Date(text)
@@ -96,7 +100,7 @@ function textRule(test: (text: string, field: MarkerField) => boolean): ValueRul
 /** One rule per field type, the same for write and read. */
 const RULES: Readonly<Record<MarkerFieldType, ValueRule>> = {
   run: textRule((text) => RUN.test(text)),
-  time: textRule(isTime),
+  time: textRule(isMarkerTime),
   choice: textRule((text, field) => field.values !== undefined && field.values.includes(text)),
   login: textRule((text) => LOGIN.test(text)),
   count: {
