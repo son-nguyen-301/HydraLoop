@@ -57,6 +57,15 @@ const LOGIN = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/
 const DECISION = /^D-[0-9]{3,6}$/
 
 /**
+ * True for a run ID the marker run field takes: a string of 1 to 64 of A-Z a-z 0-9 . _ -,
+ * starting with a letter or digit. The run field rule, the old-marker run check and
+ * HYDRALOOP_RUN_ID (run-id.ts) all use it.
+ */
+export function isRunId(value: unknown): value is string {
+  return typeof value === 'string' && RUN.test(value)
+}
+
+/**
  * True for a UTC time in the strict pattern that is also a real time (no Feb 30, hour 24, second
  * 60), such as 2026-11-30T04:12:00Z or 2026-11-30T04:12:00.500Z. Any value that is not a string,
  * a String object too, gives false. The marker at field and a comment's created_at (query.ts) use it.
@@ -99,7 +108,7 @@ function textRule(test: (text: string, field: MarkerField) => boolean): ValueRul
 
 /** One rule per field type, the same for write and read. */
 const RULES: Readonly<Record<MarkerFieldType, ValueRule>> = {
-  run: textRule((text) => RUN.test(text)),
+  run: textRule((text) => isRunId(text)),
   time: textRule(isMarkerTime),
   choice: textRule((text, field) => field.values !== undefined && field.values.includes(text)),
   login: textRule((text) => LOGIN.test(text)),
@@ -360,7 +369,7 @@ function readFrame(
     return null
   }
   const given = raw.get('run')
-  const hasRun = given !== undefined && RUN.test(given)
+  const hasRun = isRunId(given)
   if (!hasRun && !legacy) {
     log(`marker skipped: ${kind} has no valid run`)
     return null

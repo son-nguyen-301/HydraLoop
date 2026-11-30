@@ -1,0 +1,10 @@
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-107-logger-run-id
+
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  10:30:52
+   Duration  185ms (transform 33ms, setup 0ms, import 45ms, tests 22ms, environment 0ms)
+
+before fix (src/core/log.ts at d74c072): 15 of 17 tests in this file failed
