@@ -1,6 +1,6 @@
 # Tests: HL-211
 
-Run 20261130-0838-9708. The tester wrote these before the build. All tests are in `test/core/markers/legacy.test.ts` (160 tests, vitest). Items 6 and 7 are command proofs, not tests.
+Run 20261130-0838-9708. The tester wrote these before the build. All tests are in `test/core/markers/legacy.test.ts` (164 tests, vitest). Items 6 and 7 are command proofs, not tests.
 
 ## The fixture
 
@@ -19,16 +19,17 @@ Run 20261130-0838-9708. The tester wrote these before the build. All tests are i
 | Item | describe block (tests) | Input | Expected |
 | --- | --- | --- | --- |
 | 1 | `item 1: the real runner comments` (8) | The fixture: 3 parts, each with one `<!--` and one `-->`, the footer, CRLF line ends | The fixture is as pasted |
-| 1 | same | Each comment alone | `[{ kind: 'claim' / 'review' / 'fixed', run: 'legacy', legacy: true }]`, keys only kind, run, legacy, frozen, no line |
+| 1 | same | Each comment alone | `[{ kind: 'claim' / 'review' / 'fixed', run: 'legacy', legacy: true }]`, `Object.keys` exactly `['kind', 'run', 'legacy']` in that order, frozen, no line |
 | 1 | same | The whole file as one body | claim, review, fixed in that order, each frozen, no line |
 | 1 | same | Each comment vs `<!-- hydraloop:<kind> run=legacy -->` | The same object plus `legacy: true` |
-| 1 | same | The file with LF line ends | The same markers |
-| 2 | `item 2: runner: frames read like hk-loop: frames` (23) | `<!-- hk-loop:<k> -->` and `<!-- runner:<k> -->` for claim, review, fixed | `{ kind: k, run: 'legacy', legacy: true }`, frozen, no line |
+| 1 | same | The file with LF line ends, and with CRLF | Both give claim, review, fixed with `run: 'legacy'` and `legacy: true` |
+| 2 | `item 2: runner: frames read like hk-loop: frames` (25) | `<!-- hk-loop:<k> -->` and `<!-- runner:<k> -->` for claim, review, fixed | `{ kind: k, run: 'legacy', legacy: true }`, frozen, no line |
 | 2 | same | `<!--runner:claim-->`, tab, line feed and extra spaces, both prefixes | The same claim marker |
-| 2 | same | `<!-- <prefix>:review run=20261130-0412-a3f9 round=2 -->` | `{ kind: 'review', run: '20261130-0412-a3f9', round: 2, legacy: true }`, frozen, no line |
-| 2 | same | `review stage=plan at=... round=3 run=...`; `fixed round=1`; `claim at=...` | Every valid own field kept, with `legacy: true` |
-| 2 | same | `review run=<bad> round=2`, bad = `"bad run"`, `-x`, `""`, 65 characters | Kept, with `run: 'legacy'` (`LEGACY_RUN`), `round: 2`, frozen, no `marker skipped` line |
-| 2 | same | The same tail after `runner:` and `hk-loop:` | Equal results |
+| 2 | same | `<!-- <prefix>:review run=20261130-0412-a3f9 round=2 -->` | `{ kind: 'review', run: '20261130-0412-a3f9', round: 2, legacy: true }`, keys `['kind', 'run', 'round', 'legacy']`, frozen, no line |
+| 2 | same | `review stage=plan at=... round=3 run=...`; `fixed round=1`; `claim at=...` | Every valid own field kept, with `legacy: true`; the review keys are exactly `['kind', 'run', 'at', 'round', 'stage', 'legacy']` (kind, run, kept fields in `MARKER_TABLE` order, then legacy) |
+| 2 | same | `review run=<bad> round=2`, bad = `"bad run"`, `-x`, `""`, 65 characters | Kept, with `run: 'legacy'` (`LEGACY_RUN`), `round: 2`, keys `['kind', 'run', 'round', 'legacy']`, frozen; lines exactly `['marker field dropped: review run is not valid']` |
+| 2 | same | `<prefix>:claim run=-x` | `{ kind: 'claim', run: 'legacy', legacy: true }`; line `marker field dropped: claim run is not valid` |
+| 2 | same | `review run=... at=... round=2 stage=spec` after `runner:` and after `hk-loop:` | Both give `{ kind: 'review', run, at, round: 2, stage: 'spec', legacy: true }` |
 | 2 | same | `<prefix>:claim legacy=false kind=review run=...` | `{ kind: 'claim', run, legacy: true }`; lines `marker key ignored: claim legacy`, `marker key ignored: claim kind` |
 | 3 | `item 3: old and new markers in one body` (6) | One body of `hydraloop:`, `hk-loop:` and `runner:` markers, two on one line | All 7 in text order; only the old ones have own `legacy`; all frozen; no line |
 | 3 | same | `hydraloop:review ... legacy=true` then `hk-loop:review` | The first has no `legacy` key; line `marker key ignored: review legacy` |
@@ -36,7 +37,8 @@ Run 20261130-0838-9708. The tester wrote these before the build. All tests are i
 | 3 | same | `<!-- hydraloop:claim -->` next to `<!-- hk-loop:claim -->` | Only the old one; line `marker skipped: claim has no valid run` |
 | 3 | same | Skips, drops and ignores mixed across old and new | The 7 lines in text order (see the test) |
 | 3 (scope 6) | same | `writeMarker` for claim, review, fixed | Text starts `<!-- hydraloop:`, never `hk-loop:` or `runner:`; parses back with no `legacy` |
-| 4 | `item 4: what is skipped` (78) | `<prefix>:<k>` for k = landed, `__proto__`, toString, constructor, hasOwnProperty, valueOf, built, investigated, stop, Claim, CLAIM | `[]`; line `marker skipped: unknown old kind <prefix>:<k>` |
+| 4 | `item 4: what is skipped` (80) | `<prefix>:<k>` for k = landed, `__proto__`, toString, constructor, hasOwnProperty, valueOf, built, investigated, stop, Claim, CLAIM | `[]`; line `marker skipped: unknown old kind <prefix>:<k>` |
+| 4 | same | `<prefix>:landed run="x` and `<prefix>:__proto__ round=1 round=2` (unknown kind and fields that do not parse) | `[]`; lines exactly `['marker skipped: unknown old kind <prefix>:<k>']`: the kind is checked first |
 | 4 | same | `hk-loop:landed run=... pr=12` | `[]`; the same unknown old kind line |
 | 4 | same | Prototype kinds with a `polluted=yes` field | `Object.prototype` keeps the same keys |
 | 4 | same | `HK-LOOP:`, `Hk-Loop:`, `Runner:`, `RUNNER:`, `hk_loop:`, `hkloop:`, `runners:`, `xrunner:`, `old-runner:`, a word before the prefix, a space after the colon, no colon, no kind, `<--`, `claim/x`, a 65-character kind | `[]`, no line |
@@ -63,11 +65,16 @@ Run 20261130-0838-9708. The tester wrote these before the build. All tests are i
 
 ## Run before the build
 
-`npx vitest run test/core/markers/legacy.test.ts` fails now, as it should. The suite does not load: `Error: Cannot find module '../../../src/core/markers/legacy.js'` (Test Files 1 failed, Tests: no tests). `npx prettier --check` passes. `npx eslint` fails only with `no-unsafe-*` errors that come from the missing module (its imports are error typed).
+`npx vitest run test/core/markers/legacy.test.ts` fails now, as it should. The suite does not load: `Error: Cannot find module '../../../src/core/markers/legacy.js'` (Test Files 1 failed, Tests: no tests). `npx prettier --check` passes. `npx eslint` fails only with `no-unsafe-*` errors that come from the missing module (its imports are error typed). `npx vitest run test/core/markers/index-frame.test.ts` passes with the `oldbot:` change (37 tests); prettier and eslint pass on it.
+
+## An approved HL-210 test file changes
+
+`test/core/markers/index-frame.test.ts` is HL-210's, already approved. Two spots in it used `runner:` as a prefix that is not a frame: the `'runner:' is not matched` row (line 127) and the `<!-- runner:claim run=old -->` line of "text around markers" (line 158). This task makes `runner:` a frame on purpose (spec, "Old tests that change"), so both now use `oldbot:`, which keeps their intent. Only those two lines change. `legacy.test.ts` covers `runner:`.
 
 ## Notes for the builder
 
-- Two HL-210 tests in `test/core/markers/index-frame.test.ts` expect `runner:` frames to give nothing: `'runner:' is not matched` (`<!-- runner:claim run=x -->`) and `text around markers, other markers and other HTML comments change nothing` (`<!-- runner:claim run=old -->`). Spec item 2 makes both give a legacy claim, so they will fail. The plan says the old tests must pass unchanged; that cannot hold for these two. They need a change in this PR.
-- The spec does not say what debug line, if any, an old marker with an invalid `run=` gives. The tests only check it gives no `marker skipped` line.
-- The spec does not fix the key order of an old marker or the order of `LEGACY_KINDS`. The tests do not check either.
-- For an unknown old kind whose fields also do not parse, the spec does not say which line wins. No test covers it.
+- A bad old `run=` gives exactly `marker field dropped: <new kind> run is not valid`, and the marker is kept with `run: 'legacy'`. A missing old `run=` gives no line.
+- The kind is checked before the fields: an unknown old kind gives only `marker skipped: unknown old kind <prefix>:<kind>`, even when its fields do not parse.
+- The tests check the key order of an old marker: `kind`, `run`, the kept fields in `MARKER_TABLE` order, then `legacy`.
+- The order of the pairs in `LEGACY_KINDS` is not fixed. The tests compare the pairs in any order.
+- Before the build, every positive test fails. The negative ones (not a frame, no throw, the large bodies, `hydraloop:` behaviour, `writeMarker`) pass today and must still pass after it.

@@ -88,7 +88,7 @@ describe('item 1: the real runner comments', () => {
   ])('comment %i gives one %s marker, with run legacy and legacy true', (index, kind) => {
     const { markers, lines } = parseWithLines(COMMENTS[index] ?? '')
     expect(markers).toEqual([{ kind, run: 'legacy', legacy: true }])
-    expect(Object.keys(markers[0] ?? {}).sort()).toEqual(['kind', 'legacy', 'run'])
+    expect(Object.keys(markers[0] ?? {})).toEqual(['kind', 'run', 'legacy'])
     expect(markers[0]?.['run']).toBe(LEGACY_RUN)
     expect(markers[0]?.['legacy']).toBe(true)
     expect(Object.isFrozen(markers[0])).toBe(true)
@@ -116,7 +116,13 @@ describe('item 1: the real runner comments', () => {
   })
 
   it('the same comment with LF line ends gives the same markers', () => {
-    expect(parse(FIXTURE.replace(/\r\n/g, '\n'))).toEqual(parse(FIXTURE))
+    const want = [
+      { kind: 'claim', run: 'legacy', legacy: true },
+      { kind: 'review', run: 'legacy', legacy: true },
+      { kind: 'fixed', run: 'legacy', legacy: true },
+    ]
+    expect(parse(FIXTURE.replace(/\r\n/g, '\n'))).toEqual(want)
+    expect(parse(FIXTURE)).toEqual(want)
   })
 })
 
@@ -142,14 +148,23 @@ describe('item 2: runner: frames read like hk-loop: frames', () => {
   it.each(PREFIXES)('%s: keeps a valid run= and round=2 on review', (prefix) => {
     const { markers, lines } = parseWithLines(`<!-- ${prefix}:review run=${RUN} round=2 -->`)
     expect(markers).toEqual([{ kind: 'review', run: RUN, round: 2, legacy: true }])
+    expect(Object.keys(markers[0] ?? {})).toEqual(['kind', 'run', 'round', 'legacy'])
     expect(Object.isFrozen(markers[0])).toBe(true)
     expect(lines).toEqual([])
   })
 
   it.each(PREFIXES)('%s: keeps every valid own field of the new kind, in any order', (prefix) => {
-    expect(parse(`<!-- ${prefix}:review stage=plan at=${AT} round=3 run=${RUN} -->`)).toEqual([
-      { kind: 'review', run: RUN, at: AT, round: 3, stage: 'plan', legacy: true },
-    ])
+    const [review] = parse(`<!-- ${prefix}:review stage=plan at=${AT} round=3 run=${RUN} -->`)
+    expect(review).toEqual({
+      kind: 'review',
+      run: RUN,
+      at: AT,
+      round: 3,
+      stage: 'plan',
+      legacy: true,
+    })
+    // kind, run, the kept fields in MARKER_TABLE order, then legacy.
+    expect(Object.keys(review ?? {})).toEqual(['kind', 'run', 'at', 'round', 'stage', 'legacy'])
     expect(parse(`<!-- ${prefix}:fixed round=1 -->`)).toEqual([
       { kind: 'fixed', run: 'legacy', round: 1, legacy: true },
     ])
@@ -165,13 +180,23 @@ describe('item 2: runner: frames read like hk-loop: frames', () => {
   )('%s: an invalid run=%s is replaced by LEGACY_RUN, and the marker is kept', (prefix, run) => {
     const { markers, lines } = parseWithLines(`<!-- ${prefix}:review run=${run} round=2 -->`)
     expect(markers).toEqual([{ kind: 'review', run: LEGACY_RUN, round: 2, legacy: true }])
+    expect(Object.keys(markers[0] ?? {})).toEqual(['kind', 'run', 'round', 'legacy'])
     expect(Object.isFrozen(markers[0])).toBe(true)
-    expect(lines.filter((line) => line.startsWith('marker skipped'))).toEqual([])
+    expect(lines).toEqual(['marker field dropped: review run is not valid'])
+  })
+
+  it.each(PREFIXES)('%s: a bad run= names the new kind in its line', (prefix) => {
+    expect(parseWithLines(`<!-- ${prefix}:claim run=-x -->`)).toEqual({
+      markers: [{ kind: 'claim', run: 'legacy', legacy: true }],
+      lines: ['marker field dropped: claim run is not valid'],
+    })
   })
 
   it('the runner: and hk-loop: results are the same for the same text', () => {
     const tail = `review run=${RUN} at=${AT} round=2 stage=spec -->`
-    expect(parse(`<!-- runner:${tail}`)).toEqual(parse(`<!-- hk-loop:${tail}`))
+    const want = [{ kind: 'review', run: RUN, at: AT, round: 2, stage: 'spec', legacy: true }]
+    expect(parse(`<!-- runner:${tail}`)).toEqual(want)
+    expect(parse(`<!-- hk-loop:${tail}`)).toEqual(want)
   })
 
   it.each(PREFIXES)('%s: text cannot unset legacy or change the kind', (prefix) => {
@@ -304,6 +329,20 @@ describe('item 4: what is skipped', () => {
       const { markers, lines } = parseWithLines(`<!-- ${prefix}:${kind} -->`)
       expect(markers).toEqual([])
       expect(lines).toEqual([`marker skipped: unknown old kind ${prefix}:${kind}`])
+    },
+  )
+
+  it.each(PREFIXES)(
+    '%s: the kind is checked first, so an unknown old kind with bad fields gives only its line',
+    (prefix) => {
+      expect(parseWithLines(`<!-- ${prefix}:landed run="x -->`)).toEqual({
+        markers: [],
+        lines: [`marker skipped: unknown old kind ${prefix}:landed`],
+      })
+      expect(parseWithLines(`<!-- ${prefix}:__proto__ round=1 round=2 -->`)).toEqual({
+        markers: [],
+        lines: [`marker skipped: unknown old kind ${prefix}:__proto__`],
+      })
     },
   )
 
