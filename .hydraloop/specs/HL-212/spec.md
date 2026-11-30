@@ -9,13 +9,13 @@ The core can ask a comment list "what is the latest marker of this kind" and "wh
 ## In scope
 
 1. `src/core/markers/query.ts`, pure, with `MarkerComment`, `MarkerQueryOptions`, `FoundMarker`, `APPROVED_STAGES`, `ApprovedStage`, `latestMarker` and `lastApprovedStage`, as `design.md` says.
-2. Trust: only comments whose `author` is in `trustedAuthors` count. Logins are compared without case. An entry that is not a non-blank string is ignored. No valid entry trusts nobody.
+2. Trust: only comments whose `author` is in `trustedAuthors` count. Logins are compared without case and are not trimmed: ` son ` is not `son`. An entry that is not a non-blank string is ignored. No valid entry trusts nobody. A list that throws when read, at any entry, trusts nobody (fail closed).
 3. Latest: the newest comment by `created_at`, compared in milliseconds; a tie goes to the later comment in the list; in one comment, the last marker of the kind in text order.
 4. `at`: a chosen marker with no `at` gets the comment's `created_at`, with `atFromComment: true`; one with its own `at` keeps it, with `atFromComment: false`. Keys in `parseMarkers` order. The result and its marker are frozen; `comment` is the object given.
 5. `lastApprovedStage`: the kind of the newest marker of a kind in `APPROVED_STAGES`, or `none`.
 6. Old markers (D-038) count, with `legacy: true`.
 7. Never throws. Bad `comments`, `kind` or `options` give `null` or `none`. A bad comment is skipped: not an object, a blank or non-string `author`, a `created_at` that breaks the time rule, a `body` that is not a string, or a getter that throws.
-8. `src/core/markers/index.ts` exports its time rule as `isMarkerTime` (same rule as before). `src/core/index.ts` exports the query module.
+8. `src/core/markers/index.ts` exports its time rule as `isMarkerTime`: the same rule as before, plus a `typeof` string check, so a String object is not a time. `created_at` must be a string itself. `src/core/index.ts` exports the query module.
 9. The draft decision in `decisions.md`.
 
 ## Out of scope
