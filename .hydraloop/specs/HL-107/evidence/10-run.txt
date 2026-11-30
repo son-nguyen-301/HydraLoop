@@ -1,7 +1,7 @@
 $ HYDRALOOP_RUN_ID=20261130-ab12 node -e runId()
 20261130-ab12
 $ (HYDRALOOP_RUN_ID unset) node -e runId()
-20261130-1026-3b7d
+20261130-1031-64a7
 matches ^[0-9]{8}-[0-9]{4}-[0-9a-f]{4}$
 $ HYDRALOOP_RUN_ID=legacy node -e runId()
 HydraError CONFIG_INVALID 20

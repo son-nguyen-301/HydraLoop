@@ -85,3 +85,11 @@ Approved by a fresh test spec reviewer in round 1 (run 20261130-1011-4943). One 
 | `test/core/markers/run-rule.test.ts` | `083b6e1b1a65d8a6c61fd4dbe5cde507a49b8842` |
 | `test/cli/log.test.ts` | `67b846c52fce1af6634dbd703e6fe6e55481430f` |
 | `test/core/log-exports.test.ts` | `29a38bd1b02930b5d46600d409c0157973a75fdd` |
+
+## Added after review round 1
+
+`test/core/log-safe.test.ts` (item 12) was written by the builder after review round 1, for the two `log.ts` findings. It is not an approved test file; the round 2 reviewers check it. The five approved files above are unchanged.
+
+| Item | Test file | Test names | Inputs | Expected |
+| --- | --- | --- | --- | --- |
+| 12 | `test/core/log-safe.test.ts` | line break folds, control character becomes a space, tab stays, only control characters, faked error line, linear time, logger writes the safe line | VT, FF, U+0085, U+2028, U+2029; ESC, NUL, BEL, DEL, U+009B; `a` + 200,000 spaces + `b` | one space per run of breaks; a space per control character; no control character left in the line; under 1 s |

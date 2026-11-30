@@ -14,10 +14,10 @@ exit 0
 
 $ npm test
 
- Test Files  48 passed (48)
-      Tests  3148 passed (3148)
-   Start at  10:25:51
-   Duration  4.44s (transform 1.07s, setup 0ms, import 4.60s, tests 2.58s, environment 5ms)
+ Test Files  49 passed (49)
+      Tests  3165 passed (3165)
+   Start at  10:31:50
+   Duration  4.42s (transform 1.00s, setup 0ms, import 4.50s, tests 2.67s, environment 4ms)
 
 exit 0
 

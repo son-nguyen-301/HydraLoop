@@ -50,6 +50,11 @@ const HEX4 = /^[0-9A-Fa-f]{4}$/
 const BARE = /^[A-Za-z0-9._:@+,/-]+$/
 
 const RUN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
+const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/
+const COUNT = /^[1-9][0-9]*$/
+/** The rule of login in src/core/config/kinds.ts, copied so this module needs no zod. */
+const LOGIN = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/
+const DECISION = /^D-[0-9]{3,6}$/
 
 /**
  * True for a run ID the marker run field takes: a string of 1 to 64 of A-Z a-z 0-9 . _ -,
@@ -59,11 +64,6 @@ const RUN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
 export function isRunId(value: unknown): value is string {
   return typeof value === 'string' && RUN.test(value)
 }
-const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/
-const COUNT = /^[1-9][0-9]*$/
-/** The rule of login in src/core/config/kinds.ts, copied so this module needs no zod. */
-const LOGIN = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/
-const DECISION = /^D-[0-9]{3,6}$/
 
 /**
  * True for a UTC time in the strict pattern that is also a real time (no Feb 30, hour 24, second
