@@ -1,6 +1,6 @@
 # Tests: HL-212
 
-Run 20261130-0905-3af3. The tester wrote these before the build. All tests are in `test/core/markers/query.test.ts` (181 tests, vitest), one `describe` block per acceptance item 1 to 6. Items 7 and 8 are command proofs, not tests.
+Run 20261130-0905-3af3. The tester wrote these before the build. All tests are in `test/core/markers/query.test.ts` (198 tests, vitest), one `describe` block per acceptance item 1 to 6. Items 7 and 8 are command proofs, not tests.
 
 Every comment is built in the test as `{ author, created_at, body }`. Marker text comes from `writeMarker`, or is literal text for a marker with no `at` (`<!-- hydraloop:claim run=... -->`) and for old markers (`<!-- hk-loop:claim -->`, `<!-- runner:review round=2 -->`). No GitHub call.
 
@@ -33,7 +33,7 @@ Every comment is built in the test as `{ author, created_at, body }`. Marker tex
 | 1 | same | A comment with extra keys `id`, `user` | `comment` is the given object, keys readable with their type |
 | 1 | same | After both calls | The given comment and list are not changed and not frozen |
 | 1 | same | A frozen list of frozen comments, frozen options | Works; the newer comment |
-| 2 | `item 2: only trusted authors count` (33) | Trusted at `T0`, `STRANGER` at `LATER`, both orders | The trusted one |
+| 2 | `item 2: only trusted authors count` (50) | Trusted at `T0`, `STRANGER` at `LATER`, both orders | The trusted one |
 | 2 | same | Trusted and stranger at the same time, stranger later in the list | The trusted one |
 | 2 | same | Only strangers | `null` |
 | 2 | same | Bot at `T2`, owner at `T1`; each with the other trusted only | Bot; `null`; `null` |
@@ -47,6 +47,11 @@ Every comment is built in the test as `{ author, created_at, body }`. Marker tex
 | 2 | same | Authors `__proto__`, `toString`, `constructor`, `hasOwnProperty`, `valueOf`, `__defineGetter__` at `LATER` | Ignored: the older owner comment, or `null`; `none` (6 cases) |
 | 2 | same | Trusted only `__proto__`, `toString`, `constructor`; authors owner, bot, `hasOwnProperty` | `null` and `none` |
 | 2 | same | Trusted `toString`; authors `TOSTRING` and `constructor` | Only the `TOSTRING` comment |
+| 2 | same | Author ` son-nguyen-301 `, ` son-nguyen-301`, `son-nguyen-301 `, `son-nguyen-301\n`, `\tson-nguyen-301`, with `TRUST` | `null` and `none`: logins are not trimmed (5 cases) |
+| 2 | same | Trust list of one of those five, author `son-nguyen-301` | `null` and `none` (5 cases) |
+| 2 | same | Trust list `[' son-nguyen-301 ']`; authors ` SON-NGUYEN-301 ` and `son-nguyen-301` | Only the spaced comment: a login with spaces matches only itself, without case |
+| 2 | same | Trust list with a throwing getter entry after the trusted login, before it, and between two trusted logins | `null` and `none`, no throw: fail closed (3 cases) |
+| 2 | same | Trust list that is an array proxy throwing on `length`, on every index, or on the index after the trusted login | `null` and `none`, no throw (3 cases) |
 | 2 | same | The trust list after a call | Not changed |
 | 3 | `item 3: at is filled from created_at, and old markers count` (13) | `<!-- hk-loop:claim -->` at `T1` | `{ kind: 'claim', run: 'legacy', at: T1, legacy: true }`, keys `kind, run, at, legacy`, `atFromComment: true`, frozen |
 | 3 | same | `<!-- runner:claim -->` at `T2` | The same shape, `at: T2` |
@@ -94,7 +99,7 @@ Every comment is built in the test as `{ author, created_at, body }`. Marker tex
 | 7 | command | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `cd planning && npm run check` | All pass |
 | 8 | command | `git diff --name-only origin/main...HEAD` | Only the paths spec item 8 names |
 
-Test count: 181 (item 1: 15, item 2: 33, item 3: 13, item 4: 15, item 5: 78, item 6: 27).
+Test count: 198 (item 1: 15, item 2: 50, item 3: 13, item 4: 15, item 5: 78, item 6: 27).
 
 ## Run before the build
 
@@ -107,9 +112,9 @@ Test Files  1 failed (1)
      Tests  no tests
 ~~~
 
-`npx prettier --write` left the file in house style. `npx eslint` reports only `no-unsafe-*` errors (265), all from the missing module, whose imports are error typed.
+`npx prettier --write` left the file in house style. `npx eslint` reports only `no-unsafe-*` errors (275), all from the missing module, whose imports are error typed.
 
-To check the tests themselves, the tester ran them in a scratch copy outside the worktree, with a short reference `query.ts`, the `isMarkerTime` export and the barrel line. There all 181 pass, and `tsc -p tsconfig.test.json`, `eslint` and `prettier --check` pass on the test file. Mutations of the reference were caught: times compared as text (3 tests fail), `>` for `>=` (6), no lower case (3), an unfrozen filled marker (2), no blank check (5), `at` after the own fields (8), no type check in `isMarkerTime` (2). Nothing of that copy is committed.
+To check the tests themselves, the tester ran them in a scratch copy outside the worktree, with a short reference `query.ts`, the `isMarkerTime` export and the barrel line. There all 198 pass, and `tsc -p tsconfig.test.json`, `eslint` and `prettier --check` pass on the test file. Mutations of the reference were caught: times compared as text (3 tests fail), `>` for `>=` (6), no lower case (3), an unfrozen filled marker (2), no blank check (5), `at` after the own fields (8), no type check in `isMarkerTime` (2), logins trimmed (11), a throwing trust entry skipped instead of failing closed (4). Nothing of that copy is committed.
 
 ## Approved test files
 
@@ -117,9 +122,9 @@ Filled at approval.
 
 ## Notes for the builder
 
-- `isMarkerTime` needs a `typeof text === 'string'` check. With the old body, a String object of a good time passes: `TIME.test` turns it into text, and `text.length === 20` takes the short path. For every string the rule stays the same. Two tests check this: `isMarkerTime rejects a non-string: a String object`, and a comment whose `created_at` is a String object is skipped (else `at` would be filled with an object). The comment reader should also check `typeof created_at === 'string'` itself.
-- The trust list does not trim. ` son-nguyen-301 ` is a non-blank string and so a login, but not the same login as `son-nguyen-301`. The spec does not say; no test covers it.
-- A trust list entry whose getter throws: the test only checks the case where it is the only entry (`null`, `none`). Whether one such entry voids the rest of the list is not set; the plan reads the whole list in one try, so it would.
+- `isMarkerTime` needs a `typeof text === 'string'` check (spec item 8). With the old body, a String object of a good time passes: `TIME.test` turns it into text, and `text.length === 20` takes the short path. For every string the rule stays the same. Two tests check this: `isMarkerTime rejects a non-string: a String object`, and a comment whose `created_at` is a String object is skipped (else `at` would be filled with an object). The comment reader should also check `typeof created_at === 'string'` itself.
+- Logins are compared without case and are not trimmed (spec item 2). ` son-nguyen-301 ` is a login, but not `son-nguyen-301`; `son-nguyen-301\n` is not either. This holds for authors and for trust list entries. Do not trim either side.
+- A trust list that throws when read, at any entry, trusts nobody (spec item 2, fail closed). A throwing entry before, after or between trusted logins, and an array proxy that throws on `length` or on an index, give `null` and `none` and never throw. Read the whole list in one try and drop it all on a throw; do not skip only the bad entry.
 - Any non-blank string is a login (design rule 1), so a trusted entry `toString` matches the author `TOSTRING`. One test checks this, to prove the trust is a real set lookup.
 - `comments` that is an array proxy throwing on every read gives `null` and `none`: nothing could be read.
 - The filled `at` is the `created_at` text as given: `09:05:00.000Z` stays as it is.

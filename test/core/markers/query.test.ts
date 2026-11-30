@@ -85,6 +85,44 @@ function throwingGetter(key: string, base: Record<string, unknown>): unknown {
   return value
 }
 
+/** A copy of logins with one more entry, at the given index, whose getter throws. */
+function throwingEntryList(logins: readonly string[], index: number): unknown[] {
+  const list: unknown[] = [...logins.slice(0, index), 'placeholder', ...logins.slice(index)]
+  Object.defineProperty(list, index, {
+    enumerable: true,
+    get(): never {
+      throw new Error('boom')
+    },
+  })
+  return list
+}
+
+/** True for an array index key, such as '0'. */
+function isIndex(key: string | symbol): boolean {
+  return typeof key === 'string' && /^(0|[1-9][0-9]*)$/.test(key)
+}
+
+/** An array proxy of logins that throws when a read hits a key that `throwsOn` picks. */
+function throwingListProxy(
+  logins: readonly string[],
+  throwsOn: (key: string | symbol) => boolean,
+): unknown[] {
+  return new Proxy([...logins], {
+    get(target, key, receiver): unknown {
+      if (throwsOn(key)) {
+        throw new Error('boom')
+      }
+      return Reflect.get(target, key, receiver)
+    },
+    getOwnPropertyDescriptor(target, key): PropertyDescriptor | undefined {
+      if (throwsOn(key)) {
+        throw new Error('boom')
+      }
+      return Reflect.getOwnPropertyDescriptor(target, key)
+    },
+  })
+}
+
 /** A proxy that throws on every trap. */
 function throwingProxy<T extends object>(target: T): T {
   const boom = (): never => {
@@ -369,6 +407,58 @@ describe('item 2: only trusted authors count', () => {
     const named = comment(T1, claim(RUN_A), 'TOSTRING')
     const other = comment(T2, claim(RUN_B), 'constructor')
     expect(latestMarker([named, other], 'claim', options)?.comment).toBe(named)
+  })
+
+  it.each([` ${OWNER} `, ` ${OWNER}`, `${OWNER} `, `${OWNER}\n`, `\t${OWNER}`])(
+    'logins are not trimmed: author %j is not the trusted login',
+    (author) => {
+      const given = comment(T1, `${claim(RUN_A)}\n${stage('spec-approved')}`, author)
+      expect(latestMarker([given], 'claim', TRUST)).toBeNull()
+      expect(lastApprovedStage([given], TRUST)).toBe('none')
+    },
+  )
+
+  it.each([` ${OWNER} `, ` ${OWNER}`, `${OWNER} `, `${OWNER}\n`, `\t${OWNER}`])(
+    'logins are not trimmed: trusted entry %j does not trust the login',
+    (entry) => {
+      const given = comment(T1, `${claim(RUN_A)}\n${stage('spec-approved')}`, OWNER)
+      const options = { trustedAuthors: [entry] }
+      expect(latestMarker([given], 'claim', options)).toBeNull()
+      expect(lastApprovedStage([given], options)).toBe('none')
+    },
+  )
+
+  it('a login with spaces matches only itself, without case', () => {
+    const spaced = comment(T1, claim(RUN_A), ` ${OWNER.toUpperCase()} `)
+    const plain = comment(T2, claim(RUN_B), OWNER)
+    const options = { trustedAuthors: [` ${OWNER} `] }
+    expect(latestMarker([spaced, plain], 'claim', options)?.comment).toBe(spaced)
+  })
+
+  it.each([
+    ['a throwing entry after the trusted login', throwingEntryList([OWNER, BOT], 2)],
+    ['a throwing entry before the trusted login', throwingEntryList([BOT, OWNER], 0)],
+    ['a throwing entry between trusted logins', throwingEntryList([OWNER, BOT], 1)],
+    [
+      'an array proxy that throws on length',
+      throwingListProxy([OWNER, BOT], (key) => key === 'length'),
+    ],
+    ['an array proxy that throws on every index', throwingListProxy([OWNER, BOT], isIndex)],
+    [
+      'an array proxy that throws on the index after the trusted login',
+      throwingListProxy([OWNER, BOT], (key) => key === '1'),
+    ],
+  ])('a trust list that throws when read (%s) trusts nobody', (_name, trustedAuthors) => {
+    const list = [comment(T1, `${claim(RUN_A, T1)}\n${stage('plan-approved')}`, OWNER)]
+    const options = { trustedAuthors }
+    let found: unknown = 'not run'
+    let answer: unknown = 'not run'
+    expect(() => {
+      found = latestLoose(list, 'claim', options)
+      answer = stageLoose(list, options)
+    }).not.toThrow()
+    expect(found).toBeNull()
+    expect(answer).toBe('none')
   })
 
   it('the trust list is not changed', () => {
