@@ -1,0 +1,63 @@
+$ npx vitest run test/core/markers/legacy.test.ts -t 'item 5:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-211-old-runner-markers
+
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > the old prefixes are hk-loop and runner, frozen 2ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > LEGACY_RUN is legacy 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > the table holds exactly the three pairs from the real text 1ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > the table and each pair are frozen, and writes to them fail 1ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind(claim) is claim 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind(review) is review 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind(fixed) is fixed 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind agrees with the table 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for every new kind not in the table 1ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for another string 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for the empty string 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for an upper-case kind 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for all upper case 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for a space before 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for a space after 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for the prefix and kind 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for the runner prefix and kind 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for __proto__ 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for toString 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for constructor 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for hasOwnProperty 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for valueOf 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for isPrototypeOf 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for __defineGetter__ 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for zero 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for one 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for NaN 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for a BigInt 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for true 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for false 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for null 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for undefined 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for an empty object 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for an object with no prototype 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for an object whose toString gives claim 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for a String object 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for an empty array 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for an array holding claim 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for a cyclic object 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for a symbol 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for a well-known symbol 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > legacyKind is null for a function 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > isLegacyPrefix is true only for hk-loop and runner 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > src/core/index.ts gives the same exports as markers/legacy.ts 0ms
+ ✓ test/core/markers/legacy.test.ts > item 5: the legacy table and exports > the core parseMarkers reads old markers too 1ms
+
+ Test Files  1 passed (1)
+      Tests  45 passed | 119 skipped (164)
+   Start at  08:55:17
+   Duration  445ms (transform 195ms, setup 0ms, import 305ms, tests 10ms, environment 0ms)
+
+exit 0
+
+$ npx vitest run test/core/markers/ (old marker tests, core barrel)
+ Test Files  14 passed (14)
+      Tests  1515 passed (1515)
+   Start at  08:55:18
+   Duration  1.48s (transform 679ms, setup 0ms, import 1.43s, tests 542ms, environment 1ms)
+
