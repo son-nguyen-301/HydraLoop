@@ -2,16 +2,16 @@ $ npx vitest run test/core/markers/legacy.test.ts -t 'item 3:' --reporter=verbos
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-211-old-runner-markers
 
- ✓ test/core/markers/legacy.test.ts > item 3: old and new markers in one body > come back in text order; a hydraloop: marker has no legacy key 6ms
- ✓ test/core/markers/legacy.test.ts > item 3: old and new markers in one body > legacy=true in a hydraloop: marker is still an ignored key 1ms
+ ✓ test/core/markers/legacy.test.ts > item 3: old and new markers in one body > come back in text order; a hydraloop: marker has no legacy key 4ms
+ ✓ test/core/markers/legacy.test.ts > item 3: old and new markers in one body > legacy=true in a hydraloop: marker is still an ignored key 0ms
  ✓ test/core/markers/legacy.test.ts > item 3: old and new markers in one body > a hydraloop: marker with run=legacy is not legacy 0ms
  ✓ test/core/markers/legacy.test.ts > item 3: old and new markers in one body > a hydraloop: marker still needs a valid run, while the old one next to it does not 0ms
- ✓ test/core/markers/legacy.test.ts > item 3: old and new markers in one body > the debug lines follow the text order across old and new markers 1ms
- ✓ test/core/markers/legacy.test.ts > item 3: old and new markers in one body > writeMarker still writes only hydraloop: markers, which parse back with no legacy 2ms
+ ✓ test/core/markers/legacy.test.ts > item 3: old and new markers in one body > the debug lines follow the text order across old and new markers 0ms
+ ✓ test/core/markers/legacy.test.ts > item 3: old and new markers in one body > writeMarker still writes only hydraloop: markers, which parse back with no legacy 1ms
 
  Test Files  1 passed (1)
       Tests  6 passed | 158 skipped (164)
-   Start at  08:55:15
-   Duration  502ms (transform 223ms, setup 0ms, import 367ms, tests 12ms, environment 0ms)
+   Start at  08:59:26
+   Duration  383ms (transform 159ms, setup 0ms, import 257ms, tests 7ms, environment 0ms)
 
 exit 0

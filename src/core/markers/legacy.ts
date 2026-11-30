@@ -13,7 +13,11 @@ export const LEGACY_PREFIXES = Object.freeze(['hk-loop', 'runner'] as const)
 
 export type LegacyPrefix = (typeof LEGACY_PREFIXES)[number]
 
-/** The run of an old marker that carries no valid run=. A real run ID starts with a date. */
+/**
+ * The run of an old marker that carries no valid run=. A real run ID starts with a date, but
+ * text can still write run=legacy on a hydraloop: marker, and every old marker with no run
+ * shares it. Tell an old marker by legacy: true, never by this run.
+ */
 export const LEGACY_RUN = 'legacy'
 
 /** Each old kind and the marker kind it maps to. Frozen, each pair too. */

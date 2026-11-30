@@ -13,7 +13,7 @@ $ npx vitest run test/core/markers/legacy.test.ts -t 'item 1:' --reporter=verbos
 
  Test Files  1 passed (1)
       Tests  8 passed | 156 skipped (164)
-   Start at  08:55:12
-   Duration  455ms (transform 196ms, setup 0ms, import 301ms, tests 11ms, environment 0ms)
+   Start at  08:59:24
+   Duration  527ms (transform 245ms, setup 0ms, import 366ms, tests 11ms, environment 0ms)
 
 exit 0

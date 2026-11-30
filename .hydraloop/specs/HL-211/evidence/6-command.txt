@@ -16,8 +16,8 @@ $ npm test
 
  Test Files  41 passed (41)
       Tests  2565 passed (2565)
-   Start at  08:55:33
-   Duration  5.25s (transform 1.78s, setup 0ms, import 5.82s, tests 3.28s, environment 5ms)
+   Start at  08:59:41
+   Duration  4.52s (transform 1.12s, setup 0ms, import 4.84s, tests 2.95s, environment 4ms)
 
 exit 0
 

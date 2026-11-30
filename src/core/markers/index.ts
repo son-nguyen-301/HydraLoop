@@ -14,7 +14,7 @@ import {
   type MarkerKind,
   type ParsedMarker,
 } from './kinds.js'
-import { LEGACY_RUN, legacyKind } from './legacy.js'
+import { LEGACY_PREFIXES, LEGACY_RUN, legacyKind } from './legacy.js'
 
 /** The fields writeMarker takes for a kind: all of Marker<K> but kind. */
 export type MarkerInput<K extends MarkerKind = MarkerKind> = K extends MarkerKind
@@ -34,10 +34,12 @@ const MAX_FIELDS_LENGTH = 1024
  * runner:, lower case), the kind, then whitespace and the fields part (at most 1024 characters,
  * no <!--, --> or --!>), then the first -->. A browser also ends a comment at --!>, so a frame
  * that holds one is not a marker. No u flag, so lengths are UTF-16 code units, as in writeMarker.
- * The old prefixes are LEGACY_PREFIXES in legacy.ts.
+ * The old prefixes come from LEGACY_PREFIXES in legacy.ts, so any prefix but hydraloop is old.
  */
-const FRAME =
-  /<!--\s*(hydraloop|hk-loop|runner):([A-Za-z0-9_-]{1,64})(?=\s|-->)((?:(?!<!--|-->|--!>)[\s\S]){0,1024}?)-->/g
+const FRAME = new RegExp(
+  String.raw`<!--\s*(hydraloop|${LEGACY_PREFIXES.join('|')}):([A-Za-z0-9_-]{1,64})(?=\s|-->)((?:(?!<!--|-->|--!>)[\s\S]){0,1024}?)-->`,
+  'g',
+)
 
 /** One key and its =, read at a given place (sticky). */
 const KEY = /([a-z][a-z0-9_-]{0,63})=/y
