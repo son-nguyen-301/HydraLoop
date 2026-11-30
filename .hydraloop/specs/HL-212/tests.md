@@ -133,3 +133,7 @@ Approved in test spec review round 2 (run 20261130-0905-3af3).
 - `comments` that is an array proxy throwing on every read gives `null` and `none`: nothing could be read.
 - The filled `at` is the `created_at` text as given: `09:05:00.000Z` stays as it is.
 - The result holds exactly `marker`, `comment` and `atFromComment` (`toEqual` on the whole result).
+
+## Added in code review round 1
+
+`test/core/markers/query-ascii.test.ts` (6 tests) adds to the approved file and changes nothing in it. It checks that logins fold only A-Z (the Kelvin sign and a dotted capital I match nothing; ASCII case still does not matter) and that both lists are read by index, so an own `Symbol.iterator` changes nothing. 4 of the 6 fail on the code before the fix (commit 50b2efe); the 2 that pass there are guards.

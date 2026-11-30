@@ -21,7 +21,10 @@ export interface MarkerQueryOptions {
   readonly trustedAuthors: readonly string[]
 }
 
-/** A marker and the comment it came from. Frozen; comment is the object given, not a copy. */
+/**
+ * A marker and the comment it came from. Frozen; comment is the object given, not a copy, so
+ * trust marker.at and atFromComment, not a second read of the comment.
+ */
 export interface FoundMarker<
   K extends MarkerKind = MarkerKind,
   C extends MarkerComment = MarkerComment,
@@ -59,6 +62,11 @@ interface Best {
   readonly time: number
 }
 
+/** A login in lower case. Only A-Z fold: GitHub logins are ASCII, and toLowerCase would fold U+212A to k. */
+function foldLogin(login: string): string {
+  return login.replace(/[A-Z]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) + 32))
+}
+
 /** The trusted logins, lower case. Bad options or no valid entry give an empty set. */
 function trustedSet(options: unknown): ReadonlySet<string> {
   const trusted = new Set<string>()
@@ -70,9 +78,12 @@ function trustedSet(options: unknown): ReadonlySet<string> {
     if (!Array.isArray(list)) {
       return trusted
     }
-    for (const item of list as unknown[]) {
+    // An index loop, so an own Symbol.iterator on the list cannot add logins.
+    const items = list as unknown[]
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i]
       if (typeof item === 'string' && item.trim() !== '') {
-        trusted.add(item.toLowerCase())
+        trusted.add(foldLogin(item))
       }
     }
   } catch {
@@ -89,7 +100,7 @@ function readComment(value: unknown, trusted: ReadonlySet<string>): GoodComment 
     }
     const comment = value as { author?: unknown; created_at?: unknown; body?: unknown }
     const author = comment.author
-    if (typeof author !== 'string' || author.trim() === '' || !trusted.has(author.toLowerCase())) {
+    if (typeof author !== 'string' || author.trim() === '' || !trusted.has(foldLogin(author))) {
       return null
     }
     const createdAt = comment.created_at
@@ -113,7 +124,9 @@ function scan(
   trusted: ReadonlySet<string>,
 ): Best | null {
   let best: Best | null = null
-  for (const comment of comments) {
+  // An index loop, so an own Symbol.iterator on the list cannot change what is read.
+  for (let i = 0; i < comments.length; i += 1) {
+    const comment = comments[i]
     const good = readComment(comment, trusted)
     if (good === null) {
       continue
@@ -157,6 +170,8 @@ function found(best: Best): FoundMarker {
  * the later comment in the list; in one comment, the last marker in text order. A marker with no
  * at gets the comment's created_at and atFromComment: true. Old hk-loop: and runner: markers
  * count, with legacy: true. Never throws: bad input gives null, and a bad comment is skipped.
+ * Null also means no trusted author or a list that could not be read, so a lock that treats
+ * null as "no claim" checks trustedAuthors first.
  */
 export function latestMarker<K extends MarkerKind, C extends MarkerComment>(
   comments: readonly C[],

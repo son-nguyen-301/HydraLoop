@@ -9,7 +9,7 @@ The core can ask a comment list "what is the latest marker of this kind" and "wh
 ## In scope
 
 1. `src/core/markers/query.ts`, pure, with `MarkerComment`, `MarkerQueryOptions`, `FoundMarker`, `APPROVED_STAGES`, `ApprovedStage`, `latestMarker` and `lastApprovedStage`, as `design.md` says.
-2. Trust: only comments whose `author` is in `trustedAuthors` count. Logins are compared without case and are not trimmed: ` son ` is not `son`. An entry that is not a non-blank string is ignored. No valid entry trusts nobody. A list that throws when read, at any entry, trusts nobody (fail closed).
+2. Trust: only comments whose `author` is in `trustedAuthors` count. Logins are compared without ASCII case (only A-Z fold, so U+212A is not `k`; review round 1) and are not trimmed: ` son ` is not `son`. An entry that is not a non-blank string is ignored. No valid entry trusts nobody. A list that throws when read, at any entry, trusts nobody (fail closed).
 3. Latest: the newest comment by `created_at`, compared in milliseconds; a tie goes to the later comment in the list; in one comment, the last marker of the kind in text order.
 4. `at`: a chosen marker with no `at` gets the comment's `created_at`, with `atFromComment: true`; one with its own `at` keeps it, with `atFromComment: false`. Keys in `parseMarkers` order. The result and its marker are frozen; `comment` is the object given.
 5. `lastApprovedStage`: the kind of the newest marker of a kind in `APPROVED_STAGES`, or `none`.

@@ -1,9 +1,10 @@
 $ npm run lint
+  61:21  error  This assertion is unnecessary since it does not change the type of the expression  @typescript-eslint/no-unnecessary-type-assertion
 
-> hydraloop@0.0.0 lint
-> eslint .
+✖ 1 problem (1 error, 0 warnings)
+  1 error and 0 warnings potentially fixable with the `--fix` option.
 
-exit 0
+exit 1
 
 $ npm run typecheck
 
@@ -13,10 +14,10 @@ $ npm run typecheck
 exit 0
 
 $ npm run test
- Test Files  42 passed (42)
-      Tests  2763 passed (2763)
-   Start at  09:24:48
-   Duration  5.03s (transform 1.39s, setup 0ms, import 5.50s, tests 3.38s, environment 5ms)
+ Test Files  43 passed (43)
+      Tests  2769 passed (2769)
+   Start at  09:30:56
+   Duration  4.62s (transform 1.19s, setup 0ms, import 5.01s, tests 2.71s, environment 5ms)
 
 exit 0
 
