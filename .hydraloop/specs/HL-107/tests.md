@@ -73,3 +73,15 @@ Nothing in the spec or design contradicts. These are the readings the tests take
 8. `debug` with no verbose must not call `write` at all. A throwing `write` then does not throw.
 9. The `runId` tests load a fresh module, so its `HydraError` is a fresh class. They check `name`, `code` and `message`, not `instanceof`.
 10. In `test/cli/log.test.ts` the fake stderr throws for text that starts with `hydraloop: debug:`, `info:`, `warn:` or `error:`. The error line `hydraloop: INTERNAL: ...` is upper case, so it still prints.
+
+## Approved test files
+
+Approved by a fresh test spec reviewer in round 1 (run 20261130-1011-4943). One optional nit, not applied: the cross-checks in `run-rule.test.ts` lines 113 to 142 call `isRunId` to work out what to expect; the separate GOOD and BAD tests already pin the rule.
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/run-id.test.ts` | `53efbf9e422db342d82faf0141feed0dc8be667b` |
+| `test/core/log.test.ts` | `5bab0cfc66a94895614b85573a876b2c17196f0d` |
+| `test/core/markers/run-rule.test.ts` | `083b6e1b1a65d8a6c61fd4dbe5cde507a49b8842` |
+| `test/cli/log.test.ts` | `67b846c52fce1af6634dbd703e6fe6e55481430f` |
+| `test/core/log-exports.test.ts` | `29a38bd1b02930b5d46600d409c0157973a75fdd` |
