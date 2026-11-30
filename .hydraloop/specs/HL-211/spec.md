@@ -20,7 +20,7 @@ The issue and the epics (E02 story 2.4, E05 HL-5xx claim-stale, E11 migrate guar
 
 1. `src/core/markers/legacy.ts`: the old prefixes, `hk-loop` and `runner`, and a table old kind to new kind, built from the real text: `claim` to `claim`, `review` to `review`, `fixed` to `fixed`. The table is a null-prototype lookup; prototype keys such as `__proto__`, `toString` and `constructor` are not old kinds.
 2. `parseMarkers` finds old frames as well as `hydraloop:` frames, in one pass, in text order. An old frame has the same limits as a `hydraloop:` frame (D-019): lower-case prefix, a kind of 1 to 64 of `A-Z a-z 0-9 _ -`, a fields part of at most 1024 characters with no `<!--`, `-->` or `--!>`, ended by the first `-->`.
-3. An old marker comes back as a frozen object `{ kind: <new kind>, run, legacy: true }`, plus any field its fields part carries that is valid for the new kind (same read rules as D-019). `run` is the marker's own `run=` when it is valid, else the fixed text `legacy` (`LEGACY_RUN`).
+3. An old marker comes back as a frozen object `{ kind: <new kind>, run, legacy: true }`, plus any field its fields part carries that is valid for the new kind (same read rules as D-019). `run` is the marker's own `run=` when it is valid, else the fixed text `legacy` (`LEGACY_RUN`). An old `run=` that breaks the run rule gives `marker field dropped: <new kind> run is not valid`, and the marker is kept. The kind is checked first: an unknown old kind is skipped whatever its fields hold. Key order: `kind`, `run`, the kept fields in `MARKER_TABLE` order, then `legacy`.
 4. An old kind that is not in the table is skipped with the debug line `marker skipped: unknown old kind <prefix>:<kind>`. An old marker whose fields part does not parse is skipped with `marker skipped: old <prefix>:<kind> fields do not parse`. A field that breaks its rule is dropped and an unknown key is ignored, with the same debug lines as a `hydraloop:` marker.
 5. A `hydraloop:` marker never has `legacy`, and text cannot set it (`legacy=true` stays an ignored key).
 6. `writeMarker` still writes only `hydraloop:` markers.
@@ -31,7 +31,11 @@ The issue and the epics (E02 story 2.4, E05 HL-5xx claim-stale, E11 migrate guar
 
 - Old kinds Son did not paste. They are skipped until the table gets them; a backlog issue asks Son for the list.
 - Filling `at` from the comment time (HL-212), the lock rules (E05), status counts.
-- Upper-case or mixed-case prefixes (`HK-LOOP:`): the `hydraloop:` frame is lower-case only too.
+- Upper-case or mixed-case prefixes (`HK-LOOP:`): the `hydraloop:` frame is lower-case only too. Like a broken `hydraloop:` frame, such text is not a frame and gives no debug line.
+
+## Old tests that change
+
+Two HL-210 tests in `test/core/markers/index-frame.test.ts` say `runner:` is not a frame: the `'runner:' is not matched` row (line 127) and the `runner:claim run=old` line of "text around markers" (line 158). This task makes `runner:` a frame on purpose. Both keep their intent with a prefix that is not one (`oldbot:`), and `legacy.test.ts` covers `runner:`.
 
 ## Acceptance items
 
