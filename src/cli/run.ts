@@ -2,6 +2,7 @@
 // Kept apart from main.ts so tests can call it with a fake stdout and stderr.
 import { Command as Program, CommanderError } from 'commander'
 import { EXIT_CODES, EXIT_OK, HydraError, toHydraError } from '../core/errors.js'
+import { createLogger } from '../core/log.js'
 import { printError, printResult } from './output.js'
 import type { CliIo } from './output.js'
 import { commandWords } from './registry.js'
@@ -81,7 +82,9 @@ export async function runCli(argv: string[], options: RunOptions): Promise<numbe
       sub.action(async (opts: Record<string, unknown>, cmd: Program) => {
         const global = toGlobal(cmd.optsWithGlobals())
         json = global.json
-        result = await command.handler({ options: opts, global })
+        // An arrow keeps io bound; a throw from a log line goes up to the catch below.
+        const log = createLogger({ verbose: global.verbose, write: (text) => io.stderr(text) })
+        result = await command.handler({ options: opts, global, log })
       })
     }
 

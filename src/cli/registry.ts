@@ -1,5 +1,6 @@
 // The command registry. Each command is a name, a summary, its options and a
 // handler that returns one result object. The CLI builds its parser from it.
+import type { Logger } from '../core/log.js'
 
 /** Options every command takes. */
 export interface GlobalOptions {
@@ -27,6 +28,8 @@ export interface CommandContext {
   /** The command's own options, as commander parsed them. */
   options: Record<string, unknown>
   global: GlobalOptions
+  /** The logger: one line per call on stderr; debug only with --verbose. */
+  log: Logger
 }
 
 export interface Command {

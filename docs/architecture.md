@@ -43,10 +43,12 @@ Today the core has:
 
 - `src/core/errors.ts`: `HydraError` and the exit code table (D-008). An expected stop (lock held, nothing ready, limit, paused) has its own code, so a trigger tells a stop from a crash.
 - `src/core/env.ts`: tells a cloud run from a local run (D-017).
+- `src/core/log.ts`: the logger. It writes one line per call on stderr, so stdout stays clean for `--json`. `debug` writes only with `--verbose`. Each CLI handler gets it as `ctx.log`.
+- `src/core/run-id.ts`: one run ID per process, such as `20261130-0941-359f`. `HYDRALOOP_RUN_ID` sets it, so the agent and the core share one ID in a run.
 - `src/core/config/`: loads, checks and merges `hydraloop.yaml` and the global file (D-011 to D-016).
 - `src/core/markers/`: the marker kinds and their text (D-018, D-019).
 
-Planned: the logger with a run ID (E1), the never-rules checker and task IDs (E2), the GitHub REST client and its fake (E3), the queue (E4), the loop commands such as run, claim, land and chain (E5), shape (E6), prove and verify (E7), memory (E8), the rules pack (E9), the push rules (E10), setup (E11) and model routing (E14). Model routing picks a model name from config for each step; the agent still makes the call, so the core still never calls a model.
+Planned: the never-rules checker and task IDs (E2), the GitHub REST client and its fake (E3), the queue (E4), the loop commands such as run, claim, land and chain (E5), shape (E6), prove and verify (E7), memory (E8), the rules pack (E9), the push rules (E10), setup (E11) and model routing (E14). Model routing picks a model name from config for each step; the agent still makes the call, so the core still never calls a model.
 
 ## CLI and MCP server: two front doors
 

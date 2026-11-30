@@ -50,6 +50,15 @@ const HEX4 = /^[0-9A-Fa-f]{4}$/
 const BARE = /^[A-Za-z0-9._:@+,/-]+$/
 
 const RUN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
+
+/**
+ * True for a run ID the marker run field takes: a string of 1 to 64 of A-Z a-z 0-9 . _ -,
+ * starting with a letter or digit. The run field rule, the old-marker run check and
+ * HYDRALOOP_RUN_ID (run-id.ts) all use it.
+ */
+export function isRunId(value: unknown): value is string {
+  return typeof value === 'string' && RUN.test(value)
+}
 const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/
 const COUNT = /^[1-9][0-9]*$/
 /** The rule of login in src/core/config/kinds.ts, copied so this module needs no zod. */
@@ -99,7 +108,7 @@ function textRule(test: (text: string, field: MarkerField) => boolean): ValueRul
 
 /** One rule per field type, the same for write and read. */
 const RULES: Readonly<Record<MarkerFieldType, ValueRule>> = {
-  run: textRule((text) => RUN.test(text)),
+  run: textRule((text) => isRunId(text)),
   time: textRule(isMarkerTime),
   choice: textRule((text, field) => field.values !== undefined && field.values.includes(text)),
   login: textRule((text) => LOGIN.test(text)),
@@ -360,7 +369,7 @@ function readFrame(
     return null
   }
   const given = raw.get('run')
-  const hasRun = given !== undefined && RUN.test(given)
+  const hasRun = isRunId(given)
   if (!hasRun && !legacy) {
     log(`marker skipped: ${kind} has no valid run`)
     return null
