@@ -1,6 +1,15 @@
 $ git diff --name-only origin/main...HEAD
 .hydraloop/specs/HL-212/decisions.md
 .hydraloop/specs/HL-212/design.md
+.hydraloop/specs/HL-212/evidence/1-test.txt
+.hydraloop/specs/HL-212/evidence/2-test-ascii.txt
+.hydraloop/specs/HL-212/evidence/2-test.txt
+.hydraloop/specs/HL-212/evidence/3-test.txt
+.hydraloop/specs/HL-212/evidence/4-test.txt
+.hydraloop/specs/HL-212/evidence/5-test.txt
+.hydraloop/specs/HL-212/evidence/6-test.txt
+.hydraloop/specs/HL-212/evidence/7-command.txt
+.hydraloop/specs/HL-212/evidence/8-command.txt
 .hydraloop/specs/HL-212/investigation.md
 .hydraloop/specs/HL-212/plan.md
 .hydraloop/specs/HL-212/rules-pack.md
@@ -9,4 +18,5 @@ $ git diff --name-only origin/main...HEAD
 src/core/index.ts
 src/core/markers/index.ts
 src/core/markers/query.ts
+test/core/markers/query-ascii.test.ts
 test/core/markers/query.test.ts
