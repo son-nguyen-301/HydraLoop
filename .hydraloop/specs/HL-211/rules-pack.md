@@ -1,6 +1,8 @@
 # Rules pack: HL-211
 
-Built by run 20261129-1600-16b1. The builder, the tester and the reviewers get this same pack.
+Built by run 20261129-1600-16b1, checked again by run 20261130-0838-9708 (no new decision, principle or memory entry since). The builder, the tester and the reviewers get this same pack.
+
+Son's answer in PR #424: the real old markers are `<!-- hk-loop:<kind> -->` with no fields (claim, review, fixed seen). See `spec.md`.
 
 ## 1. Hard rules (CLAUDE.md)
 
@@ -44,7 +46,7 @@ A PR must never break these. A run that breaks one fixes it in the same PR, what
 ## 5. Memory (.hydraloop/memory/)
 
 - `markers/null-prototype-table.md` (pattern, scope `src/core/markers/`): applied. The old-to-new kind table is keyed by comment text. Build it on `Object.create(null)` or a Map, and test `__proto__`, `toString` and `constructor` as old kinds.
-- `markers/html-comment-enders.md` (pattern, scope `src/core/markers/`): applied. The `runner:` frame must stop at `<!--`, `-->` and `--!>` like the `hydraloop:` frame.
+- `markers/html-comment-enders.md` (pattern, scope `src/core/markers/`): applied. The old `hk-loop:` and `runner:` frame must stop at `<!--`, `-->` and `--!>` like the `hydraloop:` frame.
 - `markers/read-rule-and-every-epic.md` (pattern, scope `src/core/markers/`): applied. Grep every epic for the old markers: E05 (`runner:claim`, HL-5xx claim-stale), E11 (migrate guard), E12 (`runner:review` round counts).
 - `config/live-check-own-command.md` (pattern, scope `test/fixtures/`): applied as a check. The fixture of real runner text is a test input; never ask Son to paste over an approved fixture.
 - `tooling/format-and-lint-before-commit.md` (pattern, scope `src/`, `test/`): applied at build.
