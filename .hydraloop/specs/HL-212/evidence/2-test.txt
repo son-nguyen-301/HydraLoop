@@ -1,0 +1,52 @@
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > an untrusted author's marker is ignored, even when it is the newest 3ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > an untrusted author loses a tie too, even later in the list 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > only untrusted authors give null 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > the bot and the owner both count; the newer of them wins 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > login case does not matter: author Son-Nguyen-301, trusted ["son-nguyen-301"] 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > login case does not matter: author SON-NGUYEN-301, trusted ["son-nguyen-301"] 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > login case does not matter: author son-nguyen-301, trusted ["Son-Nguyen-301"] 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > login case does not matter: author HydraLoop[Bot], trusted ["hydraloop[bot]"] 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > login case does not matter: author hydraloop[bot], trusted ["HYDRALOOP[BOT]"] 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > a login with [bot] works, and is not the same login as the one without it 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > a login must match whole: no prefix or part match 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > an empty trustedAuthors trusts nobody 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > trustedAuthors with only bad entries (blank strings) trusts nobody 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > trustedAuthors with only bad entries (numbers and null) trusts nobody 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > trustedAuthors with only bad entries (objects that look like the login) trusts nobody 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > trustedAuthors with only bad entries (other values) trusts nobody 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > bad entries next to a good login are ignored, and the good login still counts 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > trustedAuthors that is not an array (missing) trusts nobody 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > trustedAuthors that is not an array (undefined) trusts nobody 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > trustedAuthors that is not an array (null) trusts nobody 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > trustedAuthors that is not an array (a string) trusts nobody 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > trustedAuthors that is not an array (a Set) trusts nobody 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > trustedAuthors that is not an array (an array-like object) trusts nobody 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > trustedAuthors that is not an array (a number) trusts nobody 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > an author named __proto__ is not trusted by accident 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > an author named toString is not trusted by accident 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > an author named constructor is not trusted by accident 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > an author named hasOwnProperty is not trusted by accident 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > an author named valueOf is not trusted by accident 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > an author named __defineGetter__ is not trusted by accident 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > trusted entries __proto__, toString and constructor trust no other login 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > a trusted entry named toString matches only that login, without case 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > logins are not trimmed: author " son-nguyen-301 " is not the trusted login 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > logins are not trimmed: author " son-nguyen-301" is not the trusted login 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > logins are not trimmed: author "son-nguyen-301 " is not the trusted login 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > logins are not trimmed: author "son-nguyen-301\n" is not the trusted login 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > logins are not trimmed: author "\tson-nguyen-301" is not the trusted login 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > logins are not trimmed: trusted entry " son-nguyen-301 " does not trust the login 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > logins are not trimmed: trusted entry " son-nguyen-301" does not trust the login 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > logins are not trimmed: trusted entry "son-nguyen-301 " does not trust the login 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > logins are not trimmed: trusted entry "son-nguyen-301\n" does not trust the login 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > logins are not trimmed: trusted entry "\tson-nguyen-301" does not trust the login 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > a login with spaces matches only itself, without case 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > a trust list that throws when read (a throwing entry after the trusted login) trusts nobody 1ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > a trust list that throws when read (a throwing entry before the trusted login) trusts nobody 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > a trust list that throws when read (a throwing entry between trusted logins) trusts nobody 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > a trust list that throws when read (an array proxy that throws on length) trusts nobody 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > a trust list that throws when read (an array proxy that throws on every index) trusts nobody 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > a trust list that throws when read (an array proxy that throws on the index after the trusted login) trusts nobody 0ms
+ ✓ test/core/markers/query.test.ts > item 2: only trusted authors count > the trust list is not changed 1ms
+ Test Files  1 passed (1)
+      Tests  50 passed | 148 skipped (198)

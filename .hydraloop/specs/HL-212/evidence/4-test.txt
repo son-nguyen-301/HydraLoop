@@ -1,0 +1,17 @@
+ ✓ test/core/markers/query.test.ts > item 4: lastApprovedStage > gives investigated when it is the only approval 4ms
+ ✓ test/core/markers/query.test.ts > item 4: lastApprovedStage > gives design-approved when it is the only approval 1ms
+ ✓ test/core/markers/query.test.ts > item 4: lastApprovedStage > gives spec-approved when it is the only approval 0ms
+ ✓ test/core/markers/query.test.ts > item 4: lastApprovedStage > gives plan-approved when it is the only approval 0ms
+ ✓ test/core/markers/query.test.ts > item 4: lastApprovedStage > gives tests-approved when it is the only approval 1ms
+ ✓ test/core/markers/query.test.ts > item 4: lastApprovedStage > gives the newest of the five, not the furthest 1ms
+ ✓ test/core/markers/query.test.ts > item 4: lastApprovedStage > orders by the comment time in milliseconds, not as text 0ms
+ ✓ test/core/markers/query.test.ts > item 4: lastApprovedStage > a tie goes to the later comment in the list 1ms
+ ✓ test/core/markers/query.test.ts > item 4: lastApprovedStage > in one comment, the last approval in text order wins 1ms
+ ✓ test/core/markers/query.test.ts > item 4: lastApprovedStage > an approval with no at counts, by its comment time 0ms
+ ✓ test/core/markers/query.test.ts > item 4: lastApprovedStage > ignores newer markers of other kinds 1ms
+ ✓ test/core/markers/query.test.ts > item 4: lastApprovedStage > ignores an untrusted author, even the newest 0ms
+ ✓ test/core/markers/query.test.ts > item 4: lastApprovedStage > old hk-loop: and runner: approval text is not a marker, so it gives none 0ms
+ ✓ test/core/markers/query.test.ts > item 4: lastApprovedStage > gives none when there is no approval 0ms
+ ✓ test/core/markers/query.test.ts > item 4: lastApprovedStage > the answer is always one of APPROVED_STAGES or none 7ms
+ Test Files  1 passed (1)
+      Tests  15 passed | 183 skipped (198)

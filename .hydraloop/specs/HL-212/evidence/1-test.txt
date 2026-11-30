@@ -1,0 +1,17 @@
+ ✓ test/core/markers/query.test.ts > item 1: latest wins > the newest comment by created_at wins, in any list order 5ms
+ ✓ test/core/markers/query.test.ts > item 1: latest wins > a time with milliseconds is newer than the same second without them, in both list orders 0ms
+ ✓ test/core/markers/query.test.ts > item 1: latest wins > a time one millisecond older loses, with and without milliseconds 0ms
+ ✓ test/core/markers/query.test.ts > item 1: latest wins > a tie goes to the later comment in the list 0ms
+ ✓ test/core/markers/query.test.ts > item 1: latest wins > 09:05:00Z and 09:05:00.000Z are the same time: the later in the list wins 0ms
+ ✓ test/core/markers/query.test.ts > item 1: latest wins > a tie of three goes to the last of them in the list, even with an older one after it 0ms
+ ✓ test/core/markers/query.test.ts > item 1: latest wins > in one comment, the last marker of the kind in text order wins 0ms
+ ✓ test/core/markers/query.test.ts > item 1: latest wins > the marker's own at does not order: the comment time does 0ms
+ ✓ test/core/markers/query.test.ts > item 1: latest wins > only the asked kind counts: newer markers of other kinds are passed over 1ms
+ ✓ test/core/markers/query.test.ts > item 1: latest wins > comments with no marker, or an empty list, give null 0ms
+ ✓ test/core/markers/query.test.ts > item 1: latest wins > the result holds the marker and the same comment object, and is frozen 1ms
+ ✓ test/core/markers/query.test.ts > item 1: latest wins > a result with at filled from the comment is frozen too 0ms
+ ✓ test/core/markers/query.test.ts > item 1: latest wins > the comment keeps its other keys and comes back with its own type 0ms
+ ✓ test/core/markers/query.test.ts > item 1: latest wins > does not change, copy or freeze the given comments and list 1ms
+ ✓ test/core/markers/query.test.ts > item 1: latest wins > reads a frozen list of frozen comments 0ms
+ Test Files  1 passed (1)
+      Tests  15 passed | 183 skipped (198)
