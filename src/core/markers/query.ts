@@ -196,7 +196,8 @@ export function latestMarker<K extends MarkerKind, C extends MarkerComment>(
 /**
  * The kind of the newest marker in APPROVED_STAGES, by the same trust and order rules as
  * latestMarker, or none. The newest, not the furthest: a run resumes from the newest approval.
- * Never throws: bad input gives none.
+ * Never throws: bad input gives none. None also means no trusted author or a list that could
+ * not be read.
  */
 export function lastApprovedStage(
   comments: readonly MarkerComment[],
