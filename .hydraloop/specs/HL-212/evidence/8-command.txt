@@ -1,4 +1,7 @@
 $ git diff --name-only origin/main...HEAD
+.hydraloop/DECISIONS.md
+.hydraloop/memory/markers/ascii-login-fold.md
+.hydraloop/memory/tooling/widening-breaks-test-casts.md
 .hydraloop/specs/HL-212/decisions.md
 .hydraloop/specs/HL-212/design.md
 .hydraloop/specs/HL-212/evidence/1-test.txt
