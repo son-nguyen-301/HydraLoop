@@ -77,4 +77,12 @@ Run 20261130-0838-9708. The tester wrote these before the build. All tests are i
 - The kind is checked before the fields: an unknown old kind gives only `marker skipped: unknown old kind <prefix>:<kind>`, even when its fields do not parse.
 - The tests check the key order of an old marker: `kind`, `run`, the kept fields in `MARKER_TABLE` order, then `legacy`.
 - The order of the pairs in `LEGACY_KINDS` is not fixed. The tests compare the pairs in any order.
-- Before the build, every positive test fails. The negative ones (not a frame, no throw, the large bodies, `hydraloop:` behaviour, `writeMarker`) pass today and must still pass after it.
+- Before the build, the file does not load (no `legacy.ts`). The negative tests (not a frame, the large bodies, `hydraloop:` behaviour, `writeMarker`) pass once `legacy.ts` exists, and must still pass after the build.
+
+## Approved test files
+
+Approved by test spec review round 2 (run 20261130-0838-9708). `git hash-object` of each:
+
+- `test/core/markers/legacy.test.ts`: `9bfd1691018a4ac5931b4efdb596f2836d1722cd`
+- `test/core/markers/index-frame.test.ts`: `ec05d9766e8e6ed5c2f06ae172a9d76e75f3c91a`
+- `test/fixtures/markers/runner-comments.txt`: `5f471be555fb9478f5bc3cbf9df959e51de29bcf`

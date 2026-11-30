@@ -20,7 +20,7 @@ Run 20261130-0838-9708. Self-checked (small depth).
 
 ## Tests to add
 
-`test/core/markers/legacy.test.ts` as above. The old tests in `test/core/markers/` must keep passing unchanged.
+`test/core/markers/legacy.test.ts` as above. The old tests in `test/core/markers/` must keep passing. Only the two `runner:` lines of `index-frame.test.ts` that the spec names change, to `oldbot:`.
 
 ## Risks
 
