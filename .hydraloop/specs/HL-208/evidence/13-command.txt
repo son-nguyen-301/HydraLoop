@@ -1,0 +1,40 @@
+$ npm run lint
+
+> hydraloop@0.0.0 lint
+> eslint .
+
+exit 0
+
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+exit 0
+
+$ npm run test
+
+ Test Files  52 passed (52)
+      Tests  3290 passed (3290)
+   Start at  05:57:04
+   Duration  5.49s (transform 1.55s, setup 0ms, import 5.71s, tests 3.99s, environment 5ms)
+
+exit 0
+
+$ npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p .
+
+exit 0
+
+$ cd planning && npm run check
+> check
+> node scripts/sync.mjs --check
+
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+exit 0
+
+$ TZ=America/New_York npx vitest run test/core/config/repos-write.test.ts
+ Test Files  1 passed (1)
+      Tests  47 passed (47)

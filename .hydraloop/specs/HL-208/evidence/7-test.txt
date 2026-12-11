@@ -1,0 +1,16 @@
+$ npx vitest run test/core/config/repos.test.ts -t 'item 7:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-208-repos-yaml
+
+ ✓ test/core/config/repos.test.ts > item 7: the same repo twice > a repo listed twice with only case different throws 17ms
+ ✓ test/core/config/repos.test.ts > item 7: the same repo twice > a repo listed twice as written throws 6ms
+ ✓ test/core/config/repos.test.ts > item 7: the same repo twice > one line per later copy, each naming the first 6ms
+ ✓ test/core/config/repos.test.ts > item 7: the same repo twice > the Kelvin sign is not k: it fails the repo rule, not the same-repo check 6ms
+ ✓ test/core/config/repos.test.ts > item 7: the same repo twice > a dotted capital I is not i 5ms
+ ✓ test/core/config/repos.test.ts > item 7: the same repo twice > names that differ in more than case are different repos 5ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed | 67 skipped (73)
+   Start at  05:51:41
+   Duration  491ms (transform 211ms, setup 0ms, import 316ms, tests 46ms, environment 0ms)
+

@@ -1,0 +1,29 @@
+$ npx vitest run test/core/config/repos.test.ts -t 'item 5:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-208-repos-yaml
+
+ ✓ test/core/config/repos.test.ts > item 5: value rules > repo: an empty value, only spaces, spaces at the ends and two lines each give one line 38ms
+ ✓ test/core/config/repos.test.ts > item 5: value rules > repo: a null value gives the empty line 5ms
+ ✓ test/core/config/repos.test.ts > item 5: value rules > path: an empty value, only spaces, spaces at the ends and two lines each give one line 19ms
+ ✓ test/core/config/repos.test.ts > item 5: value rules > path: a null value gives the empty line 5ms
+ ✓ test/core/config/repos.test.ts > item 5: value rules > added: an empty value, only spaces, spaces at the ends and two lines each give one line 18ms
+ ✓ test/core/config/repos.test.ts > item 5: value rules > added: a null value gives the empty line 5ms
+ ✓ test/core/config/repos.test.ts > item 5: value rules > trigger: a null value gives the empty line 5ms
+ ✓ test/core/config/repos.test.ts > item 5: value rules > repo: a part made only of dots is rejected 15ms
+ ✓ test/core/config/repos.test.ts > item 5: value rules > repo: other shapes that are not owner/name are rejected 13ms
+ ✓ test/core/config/repos.test.ts > item 5: value rules > repo: dots, dashes and underscores inside a part pass 8ms
+ ✓ test/core/config/repos.test.ts > item 5: value rules > path: relative or starting with ~ is rejected 16ms
+ ✓ test/core/config/repos.test.ts > item 5: value rules > path: an absolute path with spaces inside passes as written 4ms
+ ✓ test/core/config/repos.test.ts > item 5: value rules > added: a date that is not real is rejected 17ms
+ ✓ test/core/config/repos.test.ts > item 5: value rules > added: a value that is not YYYY-MM-DD is rejected 17ms
+ ✓ test/core/config/repos.test.ts > item 5: value rules > added: a leap day passes 4ms
+ ✓ test/core/config/repos.test.ts > item 5: value rules > added: a number gives the wrong-type line 4ms
+ ✓ test/core/config/repos.test.ts > item 5: value rules > repo: a number gives the wrong-type line 4ms
+ ✓ test/core/config/repos.test.ts > item 5: value rules > an unquoted date is read as text, also under a %YAML 1.1 line 6ms
+ ✓ test/core/config/repos.test.ts > item 5: value rules > each trigger passes 8ms
+
+ Test Files  1 passed (1)
+      Tests  19 passed | 54 skipped (73)
+   Start at  05:51:39
+   Duration  639ms (transform 195ms, setup 0ms, import 304ms, tests 212ms, environment 0ms)
+

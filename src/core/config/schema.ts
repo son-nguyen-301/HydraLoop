@@ -6,11 +6,13 @@
 // loader can warn on each unknown key with its path.
 
 import { z } from 'zod'
-import { command, commands, duration, line, lines, model, positiveInt } from './kinds.js'
+import { command, commands, duration, line, lines, model, positiveInt, repoName } from './kinds.js'
 
 // The value lists.
 
 export const TRIGGERS = ['claude-routine', 'github-actions', 'local'] as const
+/** How runs of a repo start. */
+export type Trigger = (typeof TRIGGERS)[number]
 export const PLANNING_MODES = ['queue', 'sprint'] as const
 export const NOTIFY_CHANNELS = ['agent-push', 'ntfy', 'telegram', 'none'] as const
 export const ON_FAIL_ACTIONS = ['stop-and-alert'] as const
@@ -118,10 +120,7 @@ export const afterMergeSchema = z.looseObject({
 
 export const repoConfigSchema = z.looseObject({
   runbook: z.union([line, z.number()]).optional(),
-  // A part made only of dots ("..") is not a name: it would change a REST path.
-  repo: z
-    .string()
-    .regex(/^(?!\.+\/)[A-Za-z0-9_.-]+\/(?!\.+$)[A-Za-z0-9_.-]+$/, 'must be owner/name'),
+  repo: repoName,
   owner: command,
   id: z.string().regex(/^[A-Z]{2,5}$/, 'must be 2 to 5 capital letters'),
   runner: line.optional(),

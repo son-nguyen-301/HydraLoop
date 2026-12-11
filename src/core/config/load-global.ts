@@ -15,7 +15,7 @@ import {
   globalConfigSchema,
   type GlobalConfig,
 } from './global-schema.js'
-import { errorCode, parseConfigText } from './parse-yaml.js'
+import { errorCode, parseConfigText, shownPath } from './parse-yaml.js'
 
 export const GLOBAL_CONFIG_FILE = 'config.yaml'
 
@@ -131,15 +131,4 @@ function resolveStyle(style: string, home: string, userHome: string): string {
     return path.join(userHome, style.slice(2))
   }
   return path.resolve(home, style)
-}
-
-/** The path with the user's home shown as "~", when it is inside it. */
-function shownPath(file: string, userHome: string): string {
-  const full = path.resolve(file)
-  const base = path.resolve(userHome)
-  if (full === base) {
-    return '~'
-  }
-  const prefix = base.endsWith(path.sep) ? base : base + path.sep
-  return full.startsWith(prefix) ? `~${path.sep}${full.slice(prefix.length)}` : full
 }
