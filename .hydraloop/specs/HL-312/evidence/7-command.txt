@@ -1,0 +1,10 @@
+$ grep -niE graphql src/core/github/dependencies.ts src/core/github/client.ts src/core/github/rest-client.ts
+exit 1 (1 = no match)
+$ grep -n rest-client src/core/github/dependencies.ts
+3:// and this file never imports rest-client.ts.
+$ grep -n "^import" src/core/github/dependencies.ts
+10:import type { RepoRef } from './client.js'
+11:import { GitHubApiError, paginate, request } from './request.js'
+12:import type { HttpMethod, RequestOptions } from './request.js'
+13:import type { Issue } from './types.js'
+The only match for rest-client is the header comment. No import names it.

@@ -1,0 +1,28 @@
+$ npm run lint
+
+> hydraloop@0.0.0 lint
+> eslint .
+
+exit 0
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+exit 0
+$ npm test
+      Tests  5911 passed (5911)
+   Start at  18:12:37
+   Duration  8.63s (transform 1.99s, setup 0ms, import 8.87s, tests 8.24s, environment 7ms)
+
+exit 0
+$ npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p . && node scripts/build-schema.mjs
+
+exit 0
+$ cd planning && npm run check
+
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+exit 0
