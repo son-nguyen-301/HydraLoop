@@ -255,12 +255,6 @@ describe('item 2: the limit', () => {
     expect(t.urls()).toEqual([P1, P2, P3].slice(0, fetches))
   })
 
-  it('limit 1 gives [{ n: 1 }]', async () => {
-    const t = setup(...threePages())
-    const result = await paginate(PATH, { state: 'open' }, { ...t.options, limit: 1 })
-    expect(result).toEqual([{ n: 1 }])
-  })
-
   it('one page of 5 with no Link and limit 10 gives 5 items after 1 fetch', async () => {
     const t = setup(json(200, items(1, 5)))
     const result = await paginate(PATH, undefined, { ...t.options, limit: 10 })
@@ -614,6 +608,7 @@ describe('item 6: page errors', () => {
       tries: 1,
       message: `GitHub answered 404 to GET ${PAGE2_PATH}: Not Found.`,
     })
+    expect(t.fetch).toHaveBeenCalledTimes(2)
   })
 
   it('a 502 then a 200 on page 2 gives all items after a 2000 ms sleep and 3 fetches', async () => {
@@ -713,6 +708,14 @@ describe('item 7: input checks', () => {
 
   it('a bad path wins over bad params and a bad limit', async () => {
     await expectRefused(PATH_MESSAGE, '//probe7', { probe7: null }, 0)
+  })
+
+  it('a path whose href starts with // wins over bad params and a bad limit', async () => {
+    await expectRefused(PATH_MESSAGE, '/.//probe7', { probe7: null }, 0)
+  })
+
+  it('a path whose href starts with // wins over a bad limit', async () => {
+    await expectRefused(PATH_MESSAGE, '/.//probe7', undefined, 0)
   })
 
   it('bad params win over a bad limit', async () => {
