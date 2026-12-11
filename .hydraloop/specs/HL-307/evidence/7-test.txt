@@ -1,0 +1,3 @@
+$ npx vitest run test/core/github/labels.test.ts -t '^item 7: '
+ Test Files  1 passed (1)
+      Tests  7 passed | 138 skipped (145)
