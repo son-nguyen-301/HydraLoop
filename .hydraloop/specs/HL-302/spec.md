@@ -15,7 +15,7 @@ The core makes one REST call to api.github.com through one function that retries
 - `GitHubApiError`, a subclass of `HydraError` with `code` `GITHUB_ERROR` and the fields `status` (`number | null`), `method`, `path` and `tries`.
 - `request(method, path, body?, options?)`, with the flow, the retries, the rate-limit rule, the errors and the logging of `design.md`.
 
-Two parts go past the issue's words, both on purpose:
+These parts go past the issue's words, all on purpose:
 
 - A full URL that starts with `https://api.github.com/` is taken. HL-303 follows `Link` URLs, and the check that keeps the token on one host belongs here.
 - A POST is not retried on a 5xx or a network error unless the caller passes `idempotent: true`. This narrows the issue's "retry 5xx and network errors", because GitHub can apply a write and still answer with an error (memory `github/rest-only.md`). The PR text calls it out for Son.

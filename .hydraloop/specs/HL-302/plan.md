@@ -5,7 +5,7 @@
 - New `src/core/github/request.ts`: everything in `spec.md` "In scope", as `design.md` says.
 - Change `src/core/index.ts`: add `export * from './github/request.js'`.
 - Change `docs/architecture.md` "Core": one line for `src/core/github/request.ts`.
-- New `test/core/github/request.test.ts` (the tester writes it).
+- New `test/core/github/request.test.ts` and `.hydraloop/specs/HL-302/tests.md` (the tester writes them).
 - `.hydraloop/specs/HL-302/decisions.md` (already on the branch): update a draft row if the build changes what it says.
 
 ## Steps
@@ -18,14 +18,14 @@
    4. `readHeaderInt(headers, name)`: the trimmed value when it is digits only, else null.
    5. `rateLimitWait(res, now)`: null when the answer is not a rate limit, else the time to wait in ms and whether it is reset-based, by the rule in `design.md`. The cap check uses the time; a reset-based sleep adds 1000 after it.
    6. `githubMessage(text)`: GitHub's `message` from a JSON object body, own key, string; folded with `oneLine`, cut to 200 code points (`Array.from`), trimmed, trailing periods and spaces dropped (in that order); null when nothing is left or there is no such message.
-   7. `request`: check the input; read and check the token; loop up to `1 + RETRY_DELAYS_MS.length` tries; in each, `fetch` then `res.text()` in one try; sort the answer by the table in `design.md`; log and sleep before each retry. The `<s>` in the log line is `Math.ceil(ms / 1000)`; tests use a `now` on a whole second.
+   7. `request`: check the input; read and check the token; loop up to `1 + RETRY_DELAYS_MS.length` tries; in each, `fetch` then `res.text()` in one try; sort the answer by the table in `design.md`; log and sleep before each retry. The `<s>` in the log line is `Math.ceil(ms / 1000)`; most tests use a `now` on a whole second; item 8's rounding case uses one 400 ms past a whole second. A flag, set when a try of a method other than GET gets a 5xx or a network error and never on a rate-limit answer, adds the "may have gone through" line to the error.
 3. Export from `src/core/index.ts`. Add the line in `docs/architecture.md`.
 4. Update `decisions.md` if the build changed a draft row.
 5. Format, scan the new files for control characters, then run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `cd planning && npm run check`, `git diff --name-only origin/main...HEAD` (the scope of item 11) and `grep -rn -i graphql src/core/github/`. Commit and push after each step.
 
 ## Tests to add
 
-`test/core/github/request.test.ts`, one `describe` per acceptance item 1 to 9. A helper builds the fake `fetch` from a list of answers (`Response` objects or errors to reject with) and records each call's URL and `RequestInit`. The fake `sleep` records its waits. `now` is a fixed number. The token is `test-token-1` through the `token` option. Item 7's default-token case stubs `GITHUB_TOKEN` with `vi.stubEnv` and calls `clearTokenCache()` first and after. Item 7's no-token case never reaches the real `gh`: it passes `token: () => findToken({ env: {}, ghToken: async () => null })` (no cache, so a token an earlier test left in the `getToken` cache cannot leak in), or a fake that rejects with the `NO_TOKEN_MESSAGE` `HydraError`.
+`test/core/github/request.test.ts`, one `describe` per acceptance item 1 to 9. A helper builds the fake `fetch` from a list of answers (`Response` objects or errors to reject with; a body whose read throws is a `Response` on a `ReadableStream` that errors; each answer is a fresh `Response`, since a body reads only once) and records each call's URL and `RequestInit`. The fake `sleep` records its waits. `now` is a fixed number. The token is `test-token-1` through the `token` option. Item 7's default-token case stubs `GITHUB_TOKEN` with `vi.stubEnv` and calls `clearTokenCache()` first and after, and `vi.unstubAllEnvs()` after (`vitest.config.ts` does not unstub on its own). Item 7's no-token case never reaches the real `gh`: it passes `token: () => findToken({ env: {}, ghToken: async () => null })` (no cache, so a token an earlier test left in the `getToken` cache cannot leak in), or a fake that rejects with the `NO_TOKEN_MESSAGE` `HydraError`.
 
 A shared `beforeEach` spies on `process.stdout.write`, `process.stderr.write` and `console.log`, `info`, `warn`, `error` and `debug`; item 8 checks none was called, and an `afterEach` checks it for every test.
 

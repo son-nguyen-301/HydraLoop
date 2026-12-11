@@ -89,8 +89,8 @@ export function request<T = unknown>(
 
 | Answer | What happens |
 | --- | --- |
-| 2xx | Return `{ status, data, headers }`. An empty body gives `data: null`. A body that is not JSON is a `GitHubApiError`. |
-| `fetch` throws, or reading the body throws | A network error. Retry with backoff when idempotent and a retry is left. Else `GitHubApiError` with `status: null`. |
+| 2xx | Return `{ status, data, headers }`. An empty body gives `data: null`. A body that is not JSON is a `GitHubApiError`. GitHub's REST API always answers in JSON, so this case is not given the "may have gone through" line. |
+| `fetch` throws, or reading the body throws | A network error. Retry with backoff when idempotent and a retry is left. Else `GitHubApiError` with `status: null`. A body read that fails drops the status on purpose: the answer is not whole, so it is not trusted. |
 | 403 or 429, rate-limited (below) | Wait, then retry, for every method: GitHub did not run the call. A time to wait of 5 minutes or more fails at once with no sleep (the story: wait if the reset is under 5 minutes). The extra skew second is added after this check. No retry left: the plain error. |
 | 500 to 599 | Retry with backoff when idempotent and a retry is left. Else the plain error. |
 | Anything else (3xx, 4xx, 1xx) | The plain error at once. |
@@ -101,11 +101,11 @@ A 403 or 429 is rate-limited when it has a valid `retry-after`, or `x-ratelimit-
 
 ## Errors
 
-Every failure after the input check is a `GitHubApiError`: `code` `GITHUB_ERROR`, exit 21, with `status`, `method` and `path`, and no `cause`, so no error from `fetch` (which can hold the headers) rides along. Messages:
+Every failure after the token is read is a `GitHubApiError` (the no-token error of `getToken` goes up as the plain `HydraError` it is): `code` `GITHUB_ERROR`, exit 21, with `status`, `method` and `path`, and no `cause`, so no error from `fetch` (which can hold the headers) rides along. Messages:
 
 | Case | Message |
 | --- | --- |
-| A non-2xx answer | `GitHub answered <status> to <METHOD> <path>: <message>.` GitHub's `message` from a JSON object body (own key, a string), folded with `oneLine`, cut to 200 code points (never inside a surrogate pair), trimmed again, with any trailing periods and spaces dropped (GitHub writes `Bad credentials.`), so the line ends in one period. With no such message, or one that is empty after this: `GitHub answered <status> to <METHOD> <path>.` |
+| A non-2xx answer | `GitHub answered <status> to <METHOD> <path>: <message>.` GitHub's `message` from a JSON object body (own key, a string), folded with `oneLine`, cut by code points to 200, trimmed again, with any trailing periods and spaces dropped (GitHub writes `Bad credentials.`), so the line ends in one period. With no such message, or one that is empty after this: `GitHub answered <status> to <METHOD> <path>.` |
 | Not reached | `Could not reach GitHub for <METHOD> <path>.` |
 | A 2xx body that is not JSON | `GitHub sent a body that is not JSON for <METHOD> <path>.` |
 | A rate-limit wait of 5 minutes or more | `GitHub rate limit on <METHOD> <path>: the wait is not under 5 minutes.` (no number: a header can hold any digits) |
