@@ -1,0 +1,6 @@
+$ grep -c "^| " .hydraloop/specs/HL-306/decisions.md
+4
+$ grep -n "USAGE" .hydraloop/specs/HL-306/decisions.md
+8:| D-0NN | 2026-12-11 | The `updateIssue` guard (D-056, now built): a title or body change without `force: true` is refused with `HydraError` code `USAGE` (exit 23). With no `login` option it is refu
+$ grep -n "D-056" .hydraloop/specs/HL-306/decisions.md
+8:| D-0NN | 2026-12-11 | The `updateIssue` guard (D-056, now built): a title or body change without `force: true` is refused with `HydraError` code `USAGE` (exit 23). With no `login` option it is refu

@@ -1,0 +1,2 @@
+$ grep -rniE "graphql" src/core/github/rest-client.ts src/core/github/client.ts
+exit 1 (1 = no match)
