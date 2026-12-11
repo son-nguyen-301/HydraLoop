@@ -10,7 +10,7 @@
 | `src/core/never/check.ts` | New. `CheckContext`, `CheckResult`, `checkCommand`, the context check, the git and gh readers, one rule function per built-in rule, the reasons table, and a module comment that sums up what it does not see. |
 | `src/core/index.ts` | `export { checkCommand, type CheckContext, type CheckResult } from './never/check.js'`. |
 | `docs/architecture.md` | Core list: a line for `src/core/never/check.ts`. Planned line: drop "the never-rules checker". |
-| `test/core/never/check.test.ts` | New, by the tester. The command table and items 1 to 13. |
+| `test/core/never/check.test.ts` | New, by the tester. The command table, items 1 to 13 and 16. |
 | `test/core/never/shell.test.ts` | New, by the tester. Item 14. |
 | `test/core/never/exports.test.ts` | New, by the tester. Item 15. |
 | `.hydraloop/specs/HL-214/` | Stage files, `decisions.md`, `evidence/`. |
@@ -25,11 +25,11 @@
 6. Export from `src/core/index.ts`. Update `docs/architecture.md`.
 7. Run `npm run format` and `npm run lint` before each commit of code. Before the last commit run `npm run typecheck`, `npm test`, `npm run build` and `cd planning && npm run check`. Scan `src/core/never/` and `test/core/never/` for real U+2028, U+2029 and other control characters with a short python `ord(c)` scan, and put the `\u` escapes back.
 8. Write `decisions.md` with the three drafts of `design.md`: the dependency and its import, the interface and order, and the rules with what the checker does not see. Each draft states only what the code does.
-9. Prove: items 16, 17 and 19 are commands and a run, saved in `evidence/`.
+9. Prove: items 17 to 20 are commands and item 21 is a run, saved in `evidence/`.
 
 ## Tests to add
 
-Written by the tester from `spec.md`: `test/core/never/check.test.ts` (items 1 to 13), `test/core/never/shell.test.ts` (item 14), `test/core/never/exports.test.ts` (item 15). They fail before the build because the modules do not exist.
+Written by the tester from `spec.md`: `test/core/never/check.test.ts` (items 1 to 13 and 16), `test/core/never/shell.test.ts` (item 14), `test/core/never/exports.test.ts` (item 15). They fail before the build because the modules do not exist.
 
 ## Risks
 
