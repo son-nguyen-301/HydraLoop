@@ -1,0 +1,11 @@
+# Item 1 at 4e081f7
+$ rm -f schema/hydraloop.schema.json && npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p . && node scripts/build-schema.mjs
+
+exit=0
+$ ls -l schema/hydraloop.schema.json
+12748 schema/hydraloop.schema.json
+$ git diff --exit-code -- schema/
+exit=0

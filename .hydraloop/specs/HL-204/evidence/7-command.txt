@@ -1,0 +1,7 @@
+# Item 7 at 4e081f7
+$ grep -Fx '# yaml-language-server: $schema=./node_modules/hydraloop/schema/hydraloop.schema.json' README.md
+# yaml-language-server: $schema=./node_modules/hydraloop/schema/hydraloop.schema.json
+exit=0
+$ grep -F '| `npm run build` |' CONTRIBUTING.md | grep -F 'schema/hydraloop.schema.json'
+| `npm run build` | `tsc` with `tsconfig.json`: `src/` only, into `dist/`. Then `scripts/build-schema.mjs` writes `schema/hydraloop.schema.json` from the built config schema. Commit that file when it changes. |
+exit=0

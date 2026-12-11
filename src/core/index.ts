@@ -15,6 +15,7 @@ export {
 export * from './config/load-global.js'
 export * from './config/merge.js'
 export * from './config/repos.js'
+export * from './config/json-schema.js'
 export * from './env.js'
 export * from './log.js'
 export * from './run-id.js'

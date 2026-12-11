@@ -15,4 +15,5 @@ test/fixtures/
 # Written by tools.
 package-lock.json
 dist/
+schema/
 coverage/
