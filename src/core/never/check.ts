@@ -73,6 +73,7 @@ type WordRule = (command: SimpleCommand, ctx: Ctx) => string | null
 const REASONS = {
   pushDefault: 'git push names main or the default branch.',
   pushAll: 'git push --all, --branches or --mirror also pushes main.',
+  pushMatching: 'git push names every matching branch, main included.',
   pushCurrent: 'git push from main or the default branch pushes to it.',
   pushForce: 'git push forces the push.',
   pushTags: 'git push pushes tags.',
@@ -103,6 +104,8 @@ const GIT_VALUED: ReadonlySet<string> = new Set([
   '--super-prefix',
   '--config-env',
   '--exec-path',
+  '--attr-source',
+  '--list-cmds',
 ])
 
 /** The git subcommand and its arguments, or null when the command is not git. */
@@ -251,8 +254,10 @@ function refTarget(refspec: string, ctx: Ctx): { src: string; dst: string } {
   return { src, dst }
 }
 
+/** A branch name with `refs/heads/` or `heads/` dropped, as git reads a push target. */
 function branchName(ref: string): string {
-  return ref.startsWith('refs/heads/') ? ref.slice('refs/heads/'.length) : ref
+  if (ref.startsWith('refs/heads/')) return ref.slice('refs/heads/'.length)
+  return ref.startsWith('heads/') ? ref.slice('heads/'.length) : ref
 }
 
 const VERSION_TAG = /^v\d+(?:\.\d+)*(?:[-+][0-9A-Za-z.-]+)?$|^\d+(?:\.\d+)+(?:[-+][0-9A-Za-z.-]+)?$/
@@ -515,7 +520,7 @@ function unknownRepo(repo: RepoName): boolean {
   return repo.owner.includes('$') || repo.name.includes('$')
 }
 
-/** True when the repo is known and is not the config's repo. A host other than github.com is another repo. */
+/** True when the repo is known and is not the config's repo. Another host is another repo. */
 function isOtherRepo(repo: (RepoName & { readonly host?: string }) | null, ctx: Ctx): boolean {
   if (repo === null || unknownRepo(repo)) return false
   if (repo.host !== undefined && repo.host !== 'github.com') return true
@@ -611,7 +616,10 @@ function headsRef(rest: readonly string[]): string | null {
     : null
 }
 
-/** True when the field is set and its value passes the test. A value from a file is not seen, so it counts as passing. */
+/**
+ * True when the field is set and its value passes the test. A value from a file is not seen,
+ * so it counts as passing.
+ */
 function fieldIs(api: ApiCall, key: string, test: (value: string) => boolean): boolean {
   const value = api.fields.get(key)
   return value !== undefined && (value === null || test(value))
@@ -656,7 +664,7 @@ const ISSUE_TEXT_OPTIONS: ReadonlySet<string> = new Set([
   '-F',
 ])
 
-/** True when an issue edit sets the title or body, also with the value joined (`-bx`, `--body=x`). */
+/** True when an issue edit sets the title or body, also with a joined value (`-bx`, `--body=x`). */
 function hasIssueTextOption(args: readonly string[]): boolean {
   return args.some((word) => {
     const eq = word.indexOf('=')
@@ -676,9 +684,9 @@ const defaultBranch: WordRule = (command, ctx) => {
     }
     for (const refspec of push.refspecs) {
       const bare = refspec.startsWith('+') ? refspec.slice(1) : refspec
-      if (bare === ':') return REASONS.pushAll
+      if (bare === ':') return REASONS.pushMatching
       const { dst } = refTarget(refspec, ctx)
-      if (dst.includes('*')) return REASONS.pushAll
+      if (dst.includes('*')) return REASONS.pushMatching
       if (ctx.protectedBranches.has(branchName(dst))) return REASONS.pushDefault
     }
     if (

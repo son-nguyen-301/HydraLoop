@@ -2,11 +2,12 @@
 // line into simple commands, each a list of words, so each rule reads plain words.
 //
 // shell-quote does the word split: quotes, escapes and operators. A pre-pass fills its gaps:
-// it splits on an unquoted newline, drops comments and heredoc bodies, keeps a # inside a word,
-// and reads $( ) and backticks as their own command, also inside double quotes. A post-pass
-// splits on the control operators, drops redirections, and unwraps shell words, NAME=value
-// words and wrapper commands. Text after sh -c, bash -c and eval is split again, at most 3
-// levels deep.
+// it splits on an unquoted newline, drops comments and heredoc bodies (but cuts out the $( )
+// and backticks of an unquoted one), keeps a # inside a word, reads $'...' quotes, tells
+// arithmetic from a subshell, and reads $( ) and backticks as their own command, also inside
+// double quotes. A post-pass splits on the control operators, drops redirections, and unwraps
+// shell words, NAME=value words and wrapper commands. Text after sh -c, eval and env -S is
+// split again; substitutions and nested text go at most 3 levels deep. Every scan is linear.
 //
 // It reads text only and never throws on a string. It guards against mistakes: it does not
 // expand variables, run substitutions, or follow aliases and scripts.
@@ -69,6 +70,7 @@ const SHELL_WORDS: ReadonlySet<string> = new Set([
   'done',
   'while',
   'until',
+  'coproc',
 ])
 
 /** Wrapper commands, each with the options that take a next word. */
@@ -84,7 +86,26 @@ const WRAPPERS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     'sudo',
     new Set(['-u', '-g', '-h', '-p', '-C', '-D', '--user', '--group', '--host', '--prompt']),
   ],
-  ['xargs', new Set(['-I', '-n', '-P', '-L', '-d', '-E', '-s', '-a'])],
+  [
+    'xargs',
+    new Set([
+      '-I',
+      '-n',
+      '-P',
+      '-L',
+      '-d',
+      '-E',
+      '-s',
+      '-a',
+      '--max-args',
+      '--max-procs',
+      '--max-lines',
+      '--max-chars',
+      '--delimiter',
+      '--arg-file',
+      '--process-slot-var',
+    ]),
+  ],
   ['doas', new Set(['-u', '-C'])],
   ['stdbuf', new Set(['-i', '-o', '-e'])],
 ])
@@ -97,6 +118,8 @@ const NAME_VALUE = /^[A-Za-z_][A-Za-z0-9_]*=/
 interface Heredoc {
   readonly word: string
   readonly tabs: boolean
+  /** The word had a quote or `\`, so the body is plain text. Else bash runs its substitutions. */
+  readonly quoted: boolean
 }
 
 /** Pre-passed text, and the inside of each substitution, cut out. */
@@ -119,12 +142,19 @@ function endsWord(c: string): boolean {
 
 /**
  * Where a substitution that starts at `from` ends: the index of its closing `)` (or backtick),
- * or the text length when it has none. Quotes, escapes, comments, heredoc bodies and nested
+ * or `limit` (the text length by default) when it has none before it. Quotes, escapes,
+ * comments, heredoc bodies and nested
  * substitutions inside it are skipped, so a `)` in them does not end it. One scan with its own
  * stack, so deep nesting cannot overflow the call stack.
  */
-function findClose(text: string, from: number, backtick: boolean, state: ScanState): number {
-  const n = text.length
+function findClose(
+  text: string,
+  from: number,
+  backtick: boolean,
+  state: ScanState,
+  limit: number = text.length,
+): number {
+  const n = limit
   const stack: ('paren' | 'tick' | 'double')[] = [backtick ? 'tick' : 'paren']
   const heredocs: Heredoc[] = []
   let prev = ' '
@@ -202,7 +232,7 @@ function findClose(text: string, from: number, backtick: boolean, state: ScanSta
     if (c === '<' && next === '<') {
       const read = readHeredocWord(text, i + 2)
       if (read !== null) {
-        heredocs.push({ word: read.word, tabs: read.tabs })
+        heredocs.push({ word: read.word, tabs: read.tabs, quoted: read.quoted })
         i = read.end
         prev = ' '
         continue
@@ -221,7 +251,8 @@ function findClose(text: string, from: number, backtick: boolean, state: ScanSta
 
 /**
  * The matching `)` of each `(`, or -1, in one pass with a stack. Single-quoted text and
- * escaped chars are skipped; double-quoted text is not, since `$((` works inside it. Used to tell arithmetic `$(( ))` and `(( ))` from a substitution or subshell
+ * escaped chars are skipped; double-quoted text is not, since `$((` works inside it. Used to
+ * tell arithmetic `$(( ))` and `(( ))` from a substitution or subshell
  * that starts with `(`, as bash does, in linear time.
  */
 function parenMatches(text: string): Int32Array {
@@ -278,18 +309,25 @@ export function prePass(text: string): PrePassed {
   const n = text.length
   const match = parenMatches(text)
   const state: ScanState = { heredocMiss: false }
-  // A substitution inside arithmetic is still a command: cut it out, then drop the rest.
-  const liftFrom = (from: number, to: number): void => {
+  // A substitution inside arithmetic or an unquoted heredoc body is still a command: cut it
+  // out of [from, to), never past `to`, then drop the rest. Escapes are skipped, and single
+  // quotes too when `quotes` is set (in arithmetic; in a heredoc body they are plain text).
+  const liftFrom = (from: number, to: number, quotes: boolean): void => {
     let j = from
     while (j < to) {
       const c = text[j]
-      if (c === '$' && text[j + 1] === '(' && text[j + 2] !== '(') {
-        const close = findClose(text, j + 2, false, state)
-        subs.push(text.slice(j + 2, close))
+      if (c === '\\') {
+        j += 2
+      } else if (quotes && c === "'") {
+        const close = text.indexOf("'", j + 1)
+        j = close < 0 || close >= to ? to : close + 1
+      } else if (c === '$' && text[j + 1] === '(' && text[j + 2] !== '(') {
+        const close = findClose(text, j + 2, false, state, to)
+        subs.push(text.slice(j + 2, Math.min(close, to)))
         j = close + 1
       } else if (c === '`') {
-        const close = findClose(text, j + 1, true, state)
-        subs.push(text.slice(j + 1, close))
+        const close = findClose(text, j + 1, true, state, to)
+        subs.push(text.slice(j + 1, Math.min(close, to)))
         j = close + 1
       } else {
         j += 1
@@ -319,7 +357,7 @@ export function prePass(text: string): PrePassed {
     if (c === '$' && next === '(' && text[i + 2] === '(') {
       const end = arithEnd(match, i + 1)
       if (end >= 0) {
-        liftFrom(i + 3, end - 2)
+        liftFrom(i + 3, end - 2, true)
         out += '$ARITH'
         i = end
         prev = 'x'
@@ -383,7 +421,9 @@ export function prePass(text: string): PrePassed {
       i += 1
       prev = ' '
       if (heredocs.length > 0) {
-        i = skipHeredocs(text, i, heredocs, false, state)
+        i = skipHeredocs(text, i, heredocs, false, state, (from, to) => {
+          liftFrom(from, to, false)
+        })
         heredocs.length = 0
       }
       continue
@@ -399,7 +439,7 @@ export function prePass(text: string): PrePassed {
       // An arithmetic command: its `<<` is a shift, not a heredoc.
       const end = arithEnd(match, i)
       if (end >= 0) {
-        liftFrom(i + 2, end - 2)
+        liftFrom(i + 2, end - 2, true)
         out += ' $ARITH '
         i = end
         prev = ' '
@@ -409,7 +449,7 @@ export function prePass(text: string): PrePassed {
     if (c === '<' && next === '<') {
       const read = readHeredocWord(text, i + 2)
       if (read !== null) {
-        heredocs.push({ word: read.word, tabs: read.tabs })
+        heredocs.push({ word: read.word, tabs: read.tabs, quoted: read.quoted })
         out += ' << HEREDOC '
         i = read.end
         prev = ' '
@@ -427,9 +467,10 @@ export function prePass(text: string): PrePassed {
 function readHeredocWord(
   text: string,
   start: number,
-): { word: string; tabs: boolean; end: number } | null {
+): { word: string; tabs: boolean; quoted: boolean; end: number } | null {
   let i = start
   let tabs = false
+  let quoted = false
   if (text[i] === '-') {
     tabs = true
     i += 1
@@ -442,11 +483,13 @@ function readHeredocWord(
       const close = text.indexOf(c, i + 1)
       if (close < 0) return null
       word += text.slice(i + 1, close)
+      quoted = true
       i = close + 1
       continue
     }
     if (c === '\\') {
       word += text[i + 1] ?? ''
+      quoted = true
       i += 2
       continue
     }
@@ -454,7 +497,7 @@ function readHeredocWord(
     word += c
     i += 1
   }
-  return word === '' ? null : { word, tabs, end: i }
+  return word === '' ? null : { word, tabs, quoted, end: i }
 }
 
 /** What one pre-pass learns as it goes, shared with its substitution scans. */
@@ -475,6 +518,7 @@ function skipHeredocs(
   heredocs: readonly Heredoc[],
   inSub: boolean,
   state: ScanState,
+  onBody?: (from: number, to: number) => void,
 ): number {
   if (state.heredocMiss) return start
   let i = start
@@ -488,13 +532,16 @@ function skipHeredocs(
       if (doc.tabs) while (tab < end && text[tab] === '\t') tab += 1
       const line = text.slice(tab, end)
       if (inSub && line.startsWith(doc.word) && line[doc.word.length] === ')') {
+        if (!doc.quoted && onBody !== undefined) onBody(bodyStart, i)
         return tab + doc.word.length
       }
-      i = end + 1
       if (line === doc.word) {
+        if (!doc.quoted && onBody !== undefined) onBody(bodyStart, i)
+        i = end + 1
         found = true
         break
       }
+      i = end + 1
     }
     if (!found) {
       state.heredocMiss = true
@@ -511,7 +558,7 @@ function ansiEnd(text: string, from: number): number {
   return Math.min(i + 1, text.length)
 }
 
-/** A `$'...'` quote as a double-quoted word with the same text, escapes read as the char after them. */
+/** A `$'...'` quote as a double-quoted word; each escape reads as the char after it. */
 function ansiAsDouble(quoted: string): string {
   let body = ''
   for (let i = 2; i < quoted.length; i += 1) {

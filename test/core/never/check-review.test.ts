@@ -1,4 +1,4 @@
-// Rows from code review rounds 1 and 2 of HL-214 (PR #439). Each was a wrong result in an
+// Rows from code review rounds 1 to 3 of HL-214 (PR #439). Each was a wrong result in an
 // earlier build; the approved acceptance tests stay as they were.
 import { describe, expect, it } from 'vitest'
 import { checkCommand, type CheckContext } from '../../../src/core/never/check.js'
@@ -178,6 +178,70 @@ describe('code review round 2 rows', () => {
       '('.repeat(100_000) + ')'.repeat(100_000),
       '$(('.repeat(30_000) + '))'.repeat(30_000),
       '"$((cd x) ); '.repeat(15_000),
+    ]
+    for (const cmd of inputs) {
+      const start = performance.now()
+      checkCommand(cmd, BASE)
+      expect(performance.now() - start).toBeLessThan(2000)
+    }
+  })
+})
+
+const ROUND_3: readonly (readonly [Want, string])[] = [
+  // An unquoted heredoc body runs its $( ) and backticks; a quoted one does not.
+  [
+    'force-push',
+    lines('git commit -m "$(cat <<EOF', 'HL-1: refuse `git push --force origin hl/1`', 'EOF', ')"'),
+  ],
+  [
+    'tags-releases',
+    lines(
+      'gh pr create --title x --body "$(cat <<EOF',
+      'The checker now refuses `git tag v1` and `gh release create v1`.',
+      'EOF',
+      ')"',
+    ),
+  ],
+  ['default-branch', lines('cat > notes.md <<EOF', '$(git push origin main)', 'EOF')],
+  [
+    'ok',
+    lines(
+      `git commit -m "$(cat <<'EOF'`,
+      'HL-1: refuse `git push --force origin hl/1`',
+      'EOF',
+      ')"',
+    ),
+  ],
+  ['ok', lines('cat > notes.md <<\\EOF', '$(git push origin main)', 'EOF')],
+  ['ok', lines('cat > f.md <<EOF', "it's `echo ok` and \\$(git push origin main)", 'EOF')],
+  // git reads a push target `heads/main` as refs/heads/main.
+  ['default-branch', 'git push origin hl/1:heads/main'],
+  ['default-branch', 'git push origin HEAD:heads/main'],
+  // Long options that take a spaced value, and coproc.
+  ['default-branch', 'xargs --max-args 1 git push origin main'],
+  ['default-branch', 'git --attr-source x push origin main'],
+  ['default-branch', 'coproc git push origin main'],
+]
+
+describe('code review round 3 rows', () => {
+  it.each(ROUND_3)('%s: %j', (want, cmd) => {
+    check(want, cmd)
+  })
+
+  it('the reason for a matching refspec does not name --all', () => {
+    const result = checkCommand('git push origin :', BASE)
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.reason).not.toContain('--all')
+  })
+
+  it('substitutions in arithmetic and heredoc bodies stay linear', () => {
+    const inputs = [
+      'x)))((`\n'.repeat(25_000),
+      '$(( $(# ))) '.repeat(16_000),
+      ' )$((\\$(")))'.repeat(16_000),
+      ')))$(($(<<<#<<<x'.repeat(12_000),
+      'cat <<EOF\n$(x\n'.repeat(15_000) + 'EOF\n',
+      'cat <<EOF\n' + '`a` $(b) '.repeat(20_000) + '\nEOF\n',
     ]
     for (const cmd of inputs) {
       const start = performance.now()
