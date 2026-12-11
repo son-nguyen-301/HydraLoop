@@ -134,17 +134,32 @@ function expectTypeError(err: unknown, message: string, value?: unknown): void {
   }
 }
 
-/** The client's call as a function that takes anything, bound to the client. */
-function callOf(client: GitHubClient, call: CallName): (...args: unknown[]) => unknown {
+/**
+ * The client's call as a function that takes anything. By default it runs with the client as
+ * this; with a thisArg (undefined for a detached call) it runs with that.
+ */
+function callOf(
+  client: GitHubClient,
+  call: CallName,
+  thisArg: { readonly value: unknown } = { value: client },
+): (...args: unknown[]) => unknown {
   const fn = (client as unknown as Record<CallName, (...args: unknown[]) => unknown>)[call]
-  return (...args: unknown[]) => fn.apply(client, args)
+  return (...args: unknown[]) => fn.apply(thisArg.value, args)
 }
 
-/** Calls it, checks it did not throw and gave a promise, and gives what the promise rejects with. */
-async function rejectionOf(client: GitHubClient, call: CallName, args: readonly unknown[]) {
+/**
+ * Calls it, checks it did not throw and gave a promise, and gives what the promise rejects with.
+ * thisArg as in callOf.
+ */
+async function rejectionOf(
+  client: GitHubClient,
+  call: CallName,
+  args: readonly unknown[],
+  thisArg?: { readonly value: unknown },
+) {
   let result: unknown
   expect(() => {
-    result = callOf(client, call)(...args)
+    result = callOf(client, call, thisArg)(...args)
   }).not.toThrow()
   expect(result).toBeInstanceOf(Promise)
   const outcome = await (result as Promise<unknown>).then(
@@ -201,6 +216,8 @@ describe('item 3: config', () => {
     ['an object with no repo', {}],
     ['an object with another key', { repository: 'o/r' }],
     ['an inherited repo', Object.create({ repo: 'o/r' }) as object],
+    ['a function with an own repo', Object.assign(function config() {}, { repo: 'a/b' })],
+    ['an arrow function with an own repo', Object.assign(() => 'a/b', { repo: 'a/b' })],
   ]
 
   it.each(badConfigs)('refuses %s', (_name, config) => {
@@ -276,6 +293,9 @@ describe('item 4: options', () => {
     ['a string', 'probe7'],
     ['a number', 42],
     ['true', true],
+    ['a function', () => undefined],
+    ['a function with an own login', Object.assign(function options() {}, { login: 'test-bot' })],
+    ['a function with the five options', Object.assign(() => undefined, { fetch: () => 1 })],
   ]
 
   it.each(badOptions)('refuses %s', (_name, options) => {
@@ -502,6 +522,30 @@ describe('item 7: the empty real client', () => {
       expectNotBuilt(await rejectionOf(client, call, []), call, task)
     },
   )
+
+  it.each(CALLS)('%s called detached from its client rejects the same way', async (call, task) => {
+    const client = createClient({ repo: 'o/r' }, spyOptions())
+    for (const value of [undefined, null, {}, 'probe7']) {
+      expectNotBuilt(await rejectionOf(client, call, TYPED_ARGS[call], { value }), call, task)
+      expectNotBuilt(await rejectionOf(client, call, [], { value }), call, task)
+    }
+    expectNothingCalled()
+  })
+
+  it('rejects the same way on const f = client.getIssue; f(1)', async () => {
+    const client = createClient({ repo: 'o/r' }, spyOptions())
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- the spec calls it detached on purpose
+    const f = client.getIssue
+    let result: Promise<unknown> | undefined
+    expect(() => {
+      result = f(1)
+    }).not.toThrow()
+    expect(result).toBeInstanceOf(Promise)
+    await expect(result).rejects.toThrow(
+      new HydraError('INTERNAL', 'GitHubClient.getIssue is not built yet (HL-306).'),
+    )
+    expectNothingCalled()
+  })
 
   it('works through the typed calls with await', async () => {
     const client = createClient({ repo: 'o/r' })
