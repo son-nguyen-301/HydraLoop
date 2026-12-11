@@ -13,8 +13,8 @@ $ npm test
 
  Test Files  60 passed (60)
       Tests  3964 passed (3964)
-   Start at  11:07:11
-   Duration  5.61s (transform 1.23s, setup 0ms, import 5.44s, tests 5.23s, environment 4ms)
+   Start at  11:10:56
+   Duration  5.75s (transform 1.26s, setup 0ms, import 5.58s, tests 5.26s, environment 4ms)
 exit 0
 $ npm run build
 
