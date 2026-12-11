@@ -4,10 +4,10 @@
 
 | File | Change |
 | --- | --- |
-| `package.json`, `package-lock.json` | Add `shell-quote` `~1.12.0` to `dependencies` with `npx -y npm@11 install shell-quote@~1.12.0 --save`. Then fix the range to `~1.12.0` if npm wrote `^`. |
+| `package.json`, `package-lock.json` | Add `shell-quote` `~1.12.0` to `dependencies` with `npx -y npm@11 install shell-quote@~1.12.0 --save`. If npm writes `^`, run the install again with `--save-prefix=~`. Check that `package.json` and the lockfile root entry both show `~1.12.0` before the `npm ci`. |
 | `src/core/never/shell.ts` | New. `splitCommands(cmd: string): SimpleCommand[]`, each `{ assigns, words }`. Pre-pass (substitutions cut out), `parse` from `shell-quote/parse.js`, the fallback split, post-pass, unwrap, nested `sh -c`, `eval`, `env -S` and substitutions up to 3 levels. |
-| `src/core/never/targets.ts` | New. `sameRepo(a, b)` (A-Z fold), `isGitUrl(word)` and `repoFromGitUrl(word)` (host and the last two path parts), `repoFromGhArg(word)` (`owner/name`, `HOST/owner/name`, `https://github.com/owner/name/...`), `isGitHubUrl(word)`, `hasTokenShape(text)`. |
-| `src/core/never/check.ts` | New. `CheckContext`, `CheckResult`, `checkCommand`, the context check, the git and gh readers, one rule function per built-in rule, the reasons table. |
+| `src/core/never/targets.ts` | New. `sameRepo(a, b)` (A-Z fold), `isGitUrl(word)` and `repoFromGitUrl(word)` (the host, and the path only when it is exactly `owner/name`, `.git` dropped; any other path is not the config's repo), `repoFromGhArg(word)` (`owner/name`, `HOST/owner/name`, `https://github.com/owner/name/...`), `isGitHubUrl(word)`, `hasTokenShape(text)`. |
+| `src/core/never/check.ts` | New. `CheckContext`, `CheckResult`, `checkCommand`, the context check, the git and gh readers, one rule function per built-in rule, the reasons table, and a module comment that sums up what it does not see. |
 | `src/core/index.ts` | `export { checkCommand, type CheckContext, type CheckResult } from './never/check.js'`. |
 | `docs/architecture.md` | Core list: a line for `src/core/never/check.ts`. Planned line: drop "the never-rules checker". |
 | `test/core/never/check.test.ts` | New, by the tester. The command table and items 1 to 13. |
@@ -23,8 +23,9 @@
 4. Write `targets.ts`. No regex that can backtrack on long input; the token shape check uses a fixed prefix test and a counted scan.
 5. Write `check.ts`. A table with no prototype (`Object.create(null)` or a `Map`) for gh subcommands and wrappers. Each rule function returns a reason key or null; the reasons table maps keys to fixed text. Freeze each result.
 6. Export from `src/core/index.ts`. Update `docs/architecture.md`.
-7. `npm run format`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. Scan the new files for real U+2028 and U+2029.
-8. Write `decisions.md`.
+7. Run `npm run format` and `npm run lint` before each commit of code. Before the last commit run `npm run typecheck`, `npm test`, `npm run build` and `cd planning && npm run check`. Scan `src/core/never/` and `test/core/never/` for real U+2028, U+2029 and other control characters with a short python `ord(c)` scan, and put the `\u` escapes back.
+8. Write `decisions.md` with the three drafts of `design.md`: the dependency and its import, the interface and order, and the rules with what the checker does not see. Each draft states only what the code does.
+9. Prove: items 16, 17 and 19 are commands and a run, saved in `evidence/`.
 
 ## Tests to add
 
@@ -32,7 +33,7 @@ Written by the tester from `spec.md`: `test/core/never/check.test.ts` (items 1 t
 
 ## Risks
 
-- shell-quote's own regex on a long input. Item 14 has a time limit; if it is slow, the pre-pass caps or splits the text first.
+- shell-quote's own regex on a long input. Item 14 has a time limit. A scratch run on 200,000-character inputs took under 0.3 seconds. No step ever cuts the text: a command after a cut would never be checked.
 - `export =` types with a default import under `NodeNext`. Step 2 checks it first.
 - Over-refusing: the version-tag shape, `gh secret list`, every `gh release`. Each is in the design on purpose and named in the decision.
 - The global `join` overload in shell-quote's `index.d.ts`: never import `shell-quote` bare.
