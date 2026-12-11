@@ -60,3 +60,12 @@ The tester also ran the tests against a throwaway build of the spec, in a copy o
 
 - A call must not read `this`: item 7 calls each one detached.
 - `ClientOptions` is checked with `toEqualTypeOf` against a flat object type. The design's `interface ClientOptions extends Pick<RequestOptions, ...>` passes; a type alias written as an intersection (`Pick<...> & { login?: string }`) fails that check.
+
+## Approved test files
+
+Approved by the test spec reviewer in round 1 (one gap, applied in 3902a21). Hashes from `git hash-object`:
+
+| File | Hash |
+| --- | --- |
+| `test/core/github/client.test.ts` | `7d2a0301234cd2c10a0477249bc988140507d7bd` |
+| `test/core/github/client-types.test.ts` | `5595ea92d1c284b0c5b509936858434bb7124693` |
