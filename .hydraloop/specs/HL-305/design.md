@@ -106,7 +106,7 @@ export type CiStatus = 'pending' | 'success' | 'failure' | 'none'
 
 export interface CheckState {
   readonly state: CiStatus
-  /** The names of failed or cancelled checks, for the run summary. Empty unless state is failure. */
+  /** The names of failed or cancelled checks, for the run summary. Empty unless state is failure (HL-311). */
   readonly failed: readonly string[]
 }
 ```
@@ -146,6 +146,7 @@ export interface NewIssue {
 export interface IssueFields {
   readonly title?: string
   readonly body?: string
+  /** Replaces every label on the issue. To add or remove one, use addLabels or removeLabel. */
   readonly labels?: readonly string[]
   /** null takes the issue out of its milestone. */
   readonly milestone?: number | null
@@ -205,6 +206,12 @@ Every call is async and gives a promise. The interface fixes the names, the argu
 
 A full `RepoConfig` from `loadConfig` works, since it has `repo`.
 
+List results are plain mutable arrays of readonly items: the caller owns the array it gets.
+
+## Tests
+
+Hard rule 4: `createClient` and the stub calls are code, so they get tests in `test/core/github/client.test.ts`: a bad `config` or `repo`, a bad `options` or `login`, the fixed messages that never echo the value, no token read and no `fetch` call, the frozen `repo` and options copy, inherited and `undefined` options left out, and each stub call rejecting with `INTERNAL` and its task ID. The tester writes them from the spec.
+
 ## The empty real client (`rest-client.ts`)
 
 ```ts
@@ -221,7 +228,7 @@ Each call returns a promise that rejects with `new HydraError('INTERNAL', 'GitHu
 ## What changes for other modules
 
 - `src/core/index.ts` re-exports `types.js` and `client.js`. It does not re-export `rest-client.js`: the constructor checks nothing, so `createClient` stays the one checked way in from outside `src/core/github/`. No name clashes with the barrel today: `Label`, `Issue`, `Comment`, `Milestone` and the rest are new names there (checked by `npm run typecheck`, which fails on a clash in `export *`).
-- `docs/architecture.md` "Core" gets a line for the client and its types; the "Planned" line keeps "the GitHub calls and the fake (E3)".
+- `docs/architecture.md` "Core" gets a line for the client and its types, which says each call rejects with `INTERNAL` until HL-306 and HL-307 build it. In the "Planned" line, "the GitHub REST client and its fake (E3)" becomes "the GitHub calls and the fake (E3)".
 - Nothing else calls the client yet.
 
 ## Options considered
