@@ -57,7 +57,7 @@ export interface PullRequest {
   readonly state: IssueState
   /** HL-309 returns it; markReady turns it off. */
   readonly draft: boolean
-  /** merged_at !== null, so a list answer (which has no merged field) fills it too. Merge state (HL-316). */
+  /** merged_at !== null, so a list answer (which has no merged field) fills it too. Merge state (HL-309, HL-316). */
   readonly merged: boolean
   /** The daily limit counts merges by this time (LOOP.md section 17). */
   readonly merged_at: string | null
@@ -93,7 +93,7 @@ export interface Milestone {
   readonly title: string
   /** currentMilestone takes only open ones (HL-314). */
   readonly state: IssueState
-  /** null when the milestone has no due date. currentMilestone picks by it (HL-314). */
+  /** null when the milestone has no due date. HL-314 reads it; how it orders sprints is for that task. */
   readonly due_on: string | null
   /** 0 means the sprint is done, so land closes it (LOOP.md section 15). */
   readonly open_issues: number
