@@ -1,0 +1,13 @@
+$ npx vitest run test/core/github/paginate.test.ts -t 'item 2:' --reporter=verbose
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-303-pagination
+ ✓ test/core/github/paginate.test.ts > item 2: the limit > limit 1 on the 3 pages gives 1 items after 1 fetches 23ms
+ ✓ test/core/github/paginate.test.ts > item 2: the limit > limit 100 on the 3 pages gives 100 items after 1 fetches 4ms
+ ✓ test/core/github/paginate.test.ts > item 2: the limit > limit 101 on the 3 pages gives 101 items after 2 fetches 2ms
+ ✓ test/core/github/paginate.test.ts > item 2: the limit > limit 200 on the 3 pages gives 200 items after 2 fetches 2ms
+ ✓ test/core/github/paginate.test.ts > item 2: the limit > limit 201 on the 3 pages gives 201 items after 3 fetches 3ms
+ ✓ test/core/github/paginate.test.ts > item 2: the limit > limit 237 on the 3 pages gives 237 items after 3 fetches 2ms
+ ✓ test/core/github/paginate.test.ts > item 2: the limit > limit 1000 on the 3 pages gives 237 items after 3 fetches 3ms
+ ✓ test/core/github/paginate.test.ts > item 2: the limit > one page of 5 with no Link and limit 10 gives 5 items after 1 fetch 1ms
+ ✓ test/core/github/paginate.test.ts > item 2: the limit > once the limit is reached, the Link header is not read: a bad next link does not fail 4ms
+ Test Files  1 passed (1)
+      Tests  9 passed | 126 skipped (135)

@@ -1,0 +1,12 @@
+$ npx vitest run test/core/github/paginate.test.ts -t 'item 3:' --reporter=verbose
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-303-pagination
+ ✓ test/core/github/paginate.test.ts > item 3: the first URL > no params: /repos/o/r/issues with undefined fetches https://api.github.com/repos/o/r/issues?per_page=100 28ms
+ ✓ test/core/github/paginate.test.ts > item 3: the first URL > state and labels: /repos/o/r/issues with { state: 'open', labels: 'task,P0' } fetches https://api.github.com/repos/o/r/issues?state=open&labels=task%2CP0&per_page=100 2ms
+ ✓ test/core/github/paginate.test.ts > item 3: the first URL > a query in the path, a param of the same name: /repos/o/r/issues?state=all&per_page=30 with { state: 'open' } fetches https://api.github.com/repos/o/r/issues?state=open&per_page=100 1ms
+ ✓ test/core/github/paginate.test.ts > item 3: the first URL > per_page in the params: /repos/o/r/issues with { per_page: 5 } fetches https://api.github.com/repos/o/r/issues?per_page=100 1ms
+ ✓ test/core/github/paginate.test.ts > item 3: the first URL > a number, a boolean and a space: /repos/o/r/issues with { page: 3, draft: true, q: 'a b' } fetches https://api.github.com/repos/o/r/issues?page=3&draft=true&q=a+b&per_page=100 1ms
+ ✓ test/core/github/paginate.test.ts > item 3: the first URL > a full URL: https://api.github.com/repos/o/r/issues?state=closed with undefined fetches https://api.github.com/repos/o/r/issues?state=closed&per_page=100 1ms
+ ✓ test/core/github/paginate.test.ts > item 3: the first URL > a fragment: /repos/o/r/issues#top with undefined fetches https://api.github.com/repos/o/r/issues?per_page=100 1ms
+ ✓ test/core/github/paginate.test.ts > item 3: the first URL > empty params: /repos/o/r/issues with {} fetches https://api.github.com/repos/o/r/issues?per_page=100 1ms
+ Test Files  1 passed (1)
+      Tests  8 passed | 127 skipped (135)

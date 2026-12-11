@@ -1,0 +1,9 @@
+$ npx vitest run test/core/github/paginate.test.ts -t 'item 8:' --reporter=verbose
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-303-pagination
+ ✓ test/core/github/paginate.test.ts > item 8: the options > the token option is called once per page 21ms
+ ✓ test/core/github/paginate.test.ts > item 8: the options > a log gets the retry line of a retried page 2ms
+ ✓ test/core/github/paginate.test.ts > item 8: the options > now reaches request: a reset 30 s later on page 1 waits 31000 ms 2ms
+ ✓ test/core/github/paginate.test.ts > item 8: the options > idempotent: false given at run time is not passed on: a 502 page is still retried 2ms
+ ✓ test/core/github/paginate.test.ts > item 8: the options > with no options at all, a one-page call works 3ms
+ Test Files  1 passed (1)
+      Tests  5 passed | 130 skipped (135)

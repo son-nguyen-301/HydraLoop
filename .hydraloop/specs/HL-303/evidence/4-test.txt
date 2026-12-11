@@ -1,0 +1,41 @@
+$ npx vitest run test/core/github/paginate.test.ts -t 'item 4:' --reporter=verbose
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-303-pagination
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > <https://api.github.com/repositories/1/issues?per_page=100&page=2>; rel="next", <https://api.github.com/repositories/1/issues?per_page=100&page=5>; rel="last" 6ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > <https://api.github.com/x?labels=a,b&page=2>; rel="next" 1ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > <a>; title="x, y; rel=last"; rel="next" 1ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > <a>;rel=next 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > <a>; REL="Next" 1ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > <a>; rel="prev next" 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > <a>; rel="next", <b>; rel="next" 1ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > <a>; rel="next"; rel="last" 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > junk, <b>; rel="next" 1ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > <a>; rel="next", <b; rel="last" 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > <a> 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > <a>; rel="" 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > <a>; title="next" 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > <a>; rel="\"next\"" 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > <a>; rel=next junk, <b>; rel=last 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > <a> junk; rel=next 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > __proto__ and constructor are plain keys 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > spaces around = 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > tabs everywhere 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > names split by a tab 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > an empty token rel 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > only A-Z is folded 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > a space before the comma 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > null gives an empty Map and does not throw 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > '' gives an empty Map and does not throw 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > 42 gives an empty Map and does not throw 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > undefined gives an empty Map and does not throw 0ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > gives a new Map on each call 1ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > a header of 1,000,000 characters made of "<" parses in under 1 second 2ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > a header of 1,000,000 characters made of ">" parses in under 1 second 8ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > a header of 1,000,000 characters made of "," parses in under 1 second 37ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > a header of 1,000,000 characters made of ";" parses in under 1 second 8ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > a header of 1,000,000 characters made of "\"" parses in under 1 second 10ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > a header of 1,000,000 characters made of "\\" parses in under 1 second 7ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > a header of 1,000,000 characters made of "<a>; rel=" parses in under 1 second 51ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > a header of 1,000,000 characters made of "<a>;rel=\"" parses in under 1 second 8ms
+ ✓ test/core/github/paginate.test.ts > item 4: parseLinkHeader > a header of 1,000,000 characters made of " " parses in under 1 second 6ms
+ Test Files  1 passed (1)
+      Tests  37 passed | 98 skipped (135)

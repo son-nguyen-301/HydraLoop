@@ -1,0 +1,51 @@
+$ npx vitest run test/core/github/paginate.test.ts -t 'item 7:' --reporter=verbose
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-303-pagination
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > path undefined is refused 7ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > path null is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > path 42 is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > path '' is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > path repos/probe7 is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > path //probe7 is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > path /probe7 x is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > path /probe7 and a line feed is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > path /éprobe7 is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > path https://example.com/probe7 is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > path https://api.github.com.example.com/probe7 is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > path http://api.github.com/probe7 is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > path https://api.github.com//probe7 is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > path /.//probe7 is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > path /a/..//probe7 is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > path /%2e//probe7 is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > path /..//probe7 is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > path https://api.github.com/.//probe7 is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > params null are refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > params [] are refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > params 'probe7' are refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > params 42 are refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > params { probe7: null } are refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > params { probe7: undefined } are refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > params { probe7: {} } are refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > params { probe7: [] } are refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > params { probe7: NaN } are refused 4ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > params { probe7: Infinity } are refused 0ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > params { probe7: 1n } are refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > params { probe7: Symbol('probe7') } are refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > params { probe7: () => 1 } are refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > limit 0 is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > limit -1 is refused 0ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > limit 1.5 is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > limit NaN is refused 0ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > limit Infinity is refused 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > limit '5' is refused 0ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > limit 2 ** 53 is refused 0ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > limit null is refused 0ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > a bad path wins over bad params and a bad limit 0ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > a path whose href starts with // wins over bad params and a bad limit 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > a path whose href starts with // wins over a bad limit 0ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > bad params win over a bad limit 0ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > a dot segment that leaves one / is taken: /./repos/o/r/issues fetches U?per_page=100 28ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > the largest safe integer is a valid limit 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > only own enumerable string keys are read: inherited keys and symbol keys are skipped 1ms
+ ✓ test/core/github/paginate.test.ts > item 7: input checks > params with no prototype are taken 1ms
+ Test Files  1 passed (1)
+      Tests  47 passed | 88 skipped (135)
