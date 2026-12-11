@@ -428,10 +428,10 @@ describe('item 4: parseLinkHeader', () => {
   })
 
   it.each(['<', '>', ',', ';', '"', '\\', '<a>; rel=', '<a>;rel="', ' '])(
-    'a header of 200,000 characters made of %j parses in under 1 second',
+    'a header of 1,000,000 characters made of %j parses in under 1 second',
     (unit) => {
-      const header = unit.repeat(Math.ceil(200_000 / unit.length)).slice(0, 200_000)
-      expect(header).toHaveLength(200_000)
+      const header = unit.repeat(Math.ceil(1_000_000 / unit.length)).slice(0, 1_000_000)
+      expect(header).toHaveLength(1_000_000)
       const start = performance.now()
       const map = parseLinkHeader(header)
       const ms = performance.now() - start
@@ -671,6 +671,11 @@ describe('item 7: input checks', () => {
     ['https://api.github.com.example.com/probe7', 'https://api.github.com.example.com/probe7'],
     ['http://api.github.com/probe7', 'http://api.github.com/probe7'],
     ['https://api.github.com//probe7', 'https://api.github.com//probe7'],
+    ['/.//probe7', '/.//probe7'],
+    ['/a/..//probe7', '/a/..//probe7'],
+    ['/%2e//probe7', '/%2e//probe7'],
+    ['/..//probe7', '/..//probe7'],
+    ['https://api.github.com/.//probe7', 'https://api.github.com/.//probe7'],
   ])('path %s is refused', async (_name, path) => {
     await expectRefused(PATH_MESSAGE, path, undefined)
   })
@@ -712,6 +717,12 @@ describe('item 7: input checks', () => {
 
   it('bad params win over a bad limit', async () => {
     await expectRefused(PARAMS_MESSAGE, PATH, { probe7: null }, 0)
+  })
+
+  it('a dot segment that leaves one / is taken: /./repos/o/r/issues fetches U?per_page=100', async () => {
+    const t = setup(json(200, []))
+    expect(await paginate('/./repos/o/r/issues', undefined, t.options)).toEqual([])
+    expect(t.urls()).toEqual([`${U}?per_page=100`])
   })
 
   it('the largest safe integer is a valid limit', async () => {
