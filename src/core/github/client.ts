@@ -1,6 +1,7 @@
 // The GitHubClient interface, the one way commands make their GitHub calls for one repo, and
-// createClient, the checked way to build the real client. Story 3.2 starts the interface with the
-// issue calls and the label calls; stories 3.3 and 3.4 add theirs.
+// createClient, the checked way to build the real client. It has the issue and label calls of
+// story 3.2 and the PR calls of story 3.3. The comment and CI calls of story 3.3 and the calls of
+// story 3.4 come later.
 //
 // createClient reads no token and sends nothing. The first call that needs GitHub reads the token,
 // through request.
@@ -9,7 +10,7 @@ import { repoName } from '../config/kinds.js'
 import type { RepoConfig } from '../config/schema.js'
 import type { RequestOptions } from './request.js'
 import { RestGitHubClient } from './rest-client.js'
-import type { CloseReason, Issue, IssueState, Label } from './types.js'
+import type { CloseReason, Issue, IssueState, Label, MergeResult, PullRequest } from './types.js'
 
 export interface RepoRef {
   readonly owner: string
@@ -48,6 +49,37 @@ export interface UpdateIssueOptions {
   readonly force?: boolean
 }
 
+export type PullRequestListState = IssueState | 'all'
+
+export type MergeMethod = 'merge' | 'squash' | 'rebase'
+
+export interface NewPullRequest {
+  /** A branch of this repo, with no owner: prefix. */
+  readonly head: string
+  /** The branch to merge into. */
+  readonly base: string
+  readonly title: string
+  readonly body: string
+  /** Default: false. The REST API cannot mark a draft ready later. */
+  readonly draft?: boolean
+}
+
+export interface PullRequestQuery {
+  /** Default: open. */
+  readonly state?: PullRequestListState
+  /** Only PRs from this branch of this repo. Sent as head=<owner>:<head>. */
+  readonly head?: string
+}
+
+export interface MergeOptions {
+  /** The head sha the caller checked, 40 lower-case hex digits. GitHub refuses the merge when the head moved. */
+  readonly sha: string
+  /** The commit title. */
+  readonly title: string
+  /** Default: squash. */
+  readonly method?: MergeMethod
+}
+
 /** The request options the client passes on to request and paginate. */
 export interface ClientOptions extends Pick<
   RequestOptions,
@@ -59,9 +91,10 @@ export interface ClientOptions extends Pick<
 
 /**
  * The GitHub calls the core makes, for one repo. The real client (RestGitHubClient) and the fake
- * (HL-316) both implement it. Story 3.2 adds the issue and label calls; stories 3.3 and 3.4 add
- * theirs. A create, an update or a close that failed with "may have gone through" may still have
- * run: read the state back before you try again.
+ * (HL-316) both implement it. It has the issue and label calls of story 3.2 and the PR calls of
+ * story 3.3; the comment and CI calls of story 3.3 and the calls of story 3.4 come later. A create,
+ * an update, a close or a merge that failed with "may have gone through" may still have run: read
+ * the state back before you try again.
  */
 export interface GitHubClient {
   readonly repo: RepoRef
@@ -86,6 +119,25 @@ export interface GitHubClient {
    * only A-Z folded) and never changes one; gives the created names. HYDRALOOP_LABELS is the set.
    */
   ensureLabels(set: readonly Label[]): Promise<string[]>
+  /**
+   * Opens a PR from head to base. Not retried on a 5xx: after a "may have gone through" error,
+   * look for it with listPullRequests({ head }) before you try again.
+   */
+  openPullRequest(input: NewPullRequest): Promise<PullRequest>
+  getPullRequest(number: number): Promise<PullRequest>
+  /** In GitHub's order. A list answer has no mergeable fields: mergeable is null, mergeable_state ''. */
+  listPullRequests(query?: PullRequestQuery): Promise<PullRequest[]>
+  /**
+   * Sends the REST update with draft false. GitHub's REST API leaves a draft a draft, so this
+   * rejects with GITHUB_ERROR while the PR is still a draft, and the caller stops.
+   */
+  markReady(number: number): Promise<PullRequest>
+  /**
+   * Merges at sha (default method: squash). Not retried on a 5xx: read getPullRequest(n).merged
+   * before you try again. A 405 (not mergeable) or a 409 (the head moved) rejects with a message
+   * that starts "GitHub did not merge #<n>".
+   */
+  mergePullRequest(number: number, options: MergeOptions): Promise<MergeResult>
 }
 
 /** The option keys createClient keeps. Frozen. */
