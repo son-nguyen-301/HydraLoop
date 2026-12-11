@@ -121,7 +121,7 @@ export async function addRepo(entry: NewRepoEntry, options: ReposOptions = {}): 
   }
   list.items.push(doc.createNode({ ...added }))
 
-  await writeRepos(where, doc)
+  await writeRepos(where, doc, read.eol)
   return added
 }
 
@@ -160,7 +160,7 @@ export async function removeRepo(repo: string, options: ReposOptions = {}): Prom
     }
   }
 
-  await writeRepos(where, doc)
+  await writeRepos(where, doc, read.eol)
   return true
 }
 
@@ -174,6 +174,8 @@ interface Place {
 interface ReadRepos {
   /** The parsed file, or null when there is no file. */
   doc: Document | null
+  /** The file's line break: CRLF when its first line break is CRLF, else LF. */
+  eol: '\n' | '\r\n'
   repos: RepoEntry[]
   warnings: string[]
 }
@@ -196,7 +198,7 @@ async function readRepos(where: Place): Promise<ReadRepos> {
   } catch (err) {
     const code = errorCode(err)
     if (code === 'ENOENT') {
-      return { doc: null, repos: [], warnings: [] }
+      return { doc: null, eol: '\n', repos: [], warnings: [] }
     }
     throw new ConfigError([`${where.label}: cannot read it (${code ?? 'unknown error'})`], {
       cause: err,
@@ -204,6 +206,7 @@ async function readRepos(where: Place): Promise<ReadRepos> {
   }
 
   const { label } = where
+  const eol = /^[^\n]*\r\n/.test(text) ? '\r\n' : '\n'
   // The core schema reads 2026-12-11 as text, even under a %YAML 1.1 line.
   const doc = parseDocument(text, { logLevel: 'error', schema: 'core' })
   if (doc.errors.length > 0) {
@@ -219,7 +222,7 @@ async function readRepos(where: Place): Promise<ReadRepos> {
 
   const yamlWarnings = doc.warnings.map((warning) => yamlLine(label, warning))
   if (data === null || data === undefined) {
-    return { doc, repos: [], warnings: unique(yamlWarnings) }
+    return { doc, eol, repos: [], warnings: unique(yamlWarnings) }
   }
   if (!Array.isArray(data)) {
     throw new ConfigError([`${label}: must be a list of repos, not ${kindOf(data)}`])
@@ -252,13 +255,25 @@ async function readRepos(where: Place): Promise<ReadRepos> {
       }
     }
   })
-  return { doc, repos, warnings: unique([...yamlWarnings, ...unknown]) }
+  return { doc, eol, repos, warnings: unique([...yamlWarnings, ...unknown]) }
 }
 
-/** Writes in place, so a symlink stays a symlink and the mode stays. */
-async function writeRepos(where: Place, doc: Document): Promise<void> {
-  // lineWidth 0: a long path or comment is never folded.
-  const text = doc.toString({ lineWidth: 0 })
+/**
+ * Writes in place, so a symlink stays a symlink and the mode stays. A CRLF
+ * file stays CRLF.
+ */
+async function writeRepos(where: Place, doc: Document, eol: '\n' | '\r\n'): Promise<void> {
+  let text: string
+  try {
+    // lineWidth 0: a long path or comment is never folded.
+    text = doc.toString({ lineWidth: 0 })
+  } catch (err) {
+    // For example an alias whose anchor was in the removed entry.
+    throw new ConfigError([`${where.label}: ${firstLine(messageOf(err))}`], { cause: err })
+  }
+  if (eol === '\r\n') {
+    text = text.replace(/\n/g, '\r\n')
+  }
   try {
     await mkdir(where.home, { recursive: true })
     await writeFile(where.file, text, 'utf8')

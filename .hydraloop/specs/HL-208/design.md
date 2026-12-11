@@ -123,6 +123,12 @@ The home rule is the same as `loadGlobalConfig`: `options.home` when not blank (
 
 `doc.toString({ lineWidth: 0 })`: no line folding, so a long path or comment is never wrapped. Entries not touched keep their comments, key order, quoting and blank lines. The library redraws indentation (a `-    repo:` item comes out as `- repo:`) and the space before an inline comment, so a write does not promise the same bytes for them.
 
+Added in code review round 1:
+
+- The file's line break stays: when its first line break is CRLF, the written file uses CRLF; else LF.
+- Building the text is inside the same guard as the write. A text the library cannot build, such as an alias whose anchor was in the removed entry, throws `<file>: <first line of the message>`, and nothing is written.
+- A known cost of an add: when the last entry ends with an indented comment, yaml folds every comment line after it into that entry, the file's end comment included. The new entry is added after it, so that end comment now sits above the new entry. No line is lost.
+
 ## What changes for other modules
 
 - `init` (HL-1129) calls `addRepo`. Running `init` again on a listed repo gets the duplicate error; HL-1129 decides whether to skip or `removeRepo` first.

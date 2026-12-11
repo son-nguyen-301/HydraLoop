@@ -2,16 +2,16 @@ $ npx vitest run test/core/config/repos.test.ts -t 'item 12:' --reporter=verbose
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-208-repos-yaml
 
- ✓ test/core/config/repos.test.ts > item 12: core exports > exports the repos API from the core 2ms
+ ✓ test/core/config/repos.test.ts > item 12: core exports > exports the repos API from the core 9ms
  ✓ test/core/config/repos.test.ts > item 12: core exports > does not export the value kinds or the YAML helpers 1ms
- ✓ test/core/config/repos.test.ts > item 12: core exports > exports the types 20ms
+ ✓ test/core/config/repos.test.ts > item 12: core exports > exports the types 30ms
 
  Test Files  1 passed (1)
       Tests  3 passed | 70 skipped (73)
-   Start at  05:51:46
-   Duration  426ms (transform 191ms, setup 0ms, import 292ms, tests 24ms, environment 0ms)
+   Start at  05:56:44
+   Duration  468ms (transform 207ms, setup 0ms, import 313ms, tests 42ms, environment 0ms)
 
 
 $ npm test (every earlier test passes as is)
  Test Files  52 passed (52)
-      Tests  3286 passed (3286)
+      Tests  3290 passed (3290)

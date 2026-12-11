@@ -4,8 +4,9 @@ The acceptance tests for items 1 to 12 of `spec.md`. Item 13 is a command proof.
 
 - `test/core/config/repos.test.ts`: items 1 to 7 and 12. 73 tests.
 - `test/core/config/repos-write.test.ts`: items 8 to 11. 47 tests.
+- `test/core/config/repos-write-error.test.ts`: added by the builder, not by the tester (see "Builder additions"). 5 tests.
 
-120 tests in all. Each test makes its own temp folder (`mkdtemp`, prefix `hl-208-`) with a stand-in user home `<root>/user` and the HydraLoop home `<root>/user/.hydraloop`, and removes it after the test. Every call passes `home` or `HYDRALOOP_HOME` in `env`, and `userHome`. No test reads `process.env`, `os.homedir()` or the real `~/.hydraloop`. Calls that add pass `now` (2026-12-11T10:00:00Z unless the test says).
+125 tests in all: 120 from the tester, 5 from the builder. Each test makes its own temp folder (`mkdtemp`, prefix `hl-208-`) with a stand-in user home `<root>/user` and the HydraLoop home `<root>/user/.hydraloop`, and removes it after the test. Every call passes `home` or `HYDRALOOP_HOME` in `env`, and `userHome`. No test reads `process.env`, `os.homedir()` or the real `~/.hydraloop`. Calls that add pass `now` (2026-12-11T10:00:00Z unless the test says).
 
 `<file>` below is `~/.hydraloop/repos.yaml`. Each refusal is checked as a `ConfigError` and a `HydraError` with code `CONFIG_INVALID`, exit code 20, `message` equal to the lines joined with `; `, and no line break in a line. "Unchanged" means the file bytes are equal before and after. A write may redraw indentation and the space before an inline comment, so the comment checks look for each comment line and its place next to the entries, not for the whole file byte for byte.
 
@@ -150,9 +151,16 @@ To check the tests themselves, the tester wrote a throwaway build of `design.md`
    - a bad new entry gives its lines in key order (repo, path, trigger, added), and a missing key gives `(new entry): repo is required`;
    - `removeRepo` checks `repo` before it reads, so a bad repo throws even with no file;
    - `addRepo` and `removeRepo` give the same `cannot read it (EISDIR)` line as `listRepos`, and a home folder that is a file gives `cannot read it (ENOTDIR)`.
-3. **No test for `cannot write it (<code>)`.** Spec item 11 does not list it, and this session runs as root, so a read-only folder does not stop a write.
+3. **No test for `cannot write it (<code>)`.** Spec item 11 does not list it, and this session runs as root, so a read-only folder does not stop a write. The builder added one later; see "Builder additions".
 4. **The symlink test runs on win32 too**, as asked; only the mode test is skipped there. Windows needs a symlink right to make one. CI is Linux only.
 5. **Item 8, "keeps quoting and blank lines".** The test sets aside leading spaces and the spaces before `#`, then checks the old text is the start of the new text. Any other change to an untouched entry fails it.
+
+## Builder additions
+
+`test/core/config/repos-write-error.test.ts` is new. It does not change an approved file. It covers points the reviews found after the test spec was approved:
+
+- the test spec reviewer (round 1): a dangling symlink reads as no file, then `addRepo` throws `<file>: cannot write it (ENOENT)`;
+- the code reviewer (round 1): a text the yaml library cannot build (an alias whose anchor was in the removed entry) throws a `ConfigError` with one line and leaves the file unchanged; a CRLF file stays CRLF on an add and a remove, and an LF file stays LF; an add after an end comment that yaml folds into the last entry keeps every comment line, in order.
 
 ## Approved test files
 

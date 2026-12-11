@@ -15,9 +15,9 @@ exit 0
 $ npm run test
 
  Test Files  52 passed (52)
-      Tests  3286 passed (3286)
-   Start at  05:52:08
-   Duration  4.92s (transform 1.27s, setup 0ms, import 5.02s, tests 3.66s, environment 4ms)
+      Tests  3290 passed (3290)
+   Start at  05:57:04
+   Duration  5.49s (transform 1.55s, setup 0ms, import 5.71s, tests 3.99s, environment 5ms)
 
 exit 0
 

@@ -2,25 +2,29 @@ $ npx vitest run test/core/config/repos-write.test.ts -t 'item 11:' --reporter=v
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-208-repos-yaml
 
- ✓ test/core/config/repos-write.test.ts > item 11: how a write lands > an add and a remove keep the file mode 32ms
- ✓ test/core/config/repos-write.test.ts > item 11: how a write lands > a symlinked repos.yaml stays a symlink, and the target changes 12ms
- ✓ test/core/config/repos-write.test.ts > item 11: how a write lands > a folder named repos.yaml: each call throws cannot read it (EISDIR) 6ms
- ✓ test/core/config/repos-write.test.ts > item 11: how a write lands > a home folder that is a file: cannot read it (ENOTDIR), not an empty list 4ms
+ ✓ test/core/config/repos-write.test.ts > item 11: how a write lands > an add and a remove keep the file mode 29ms
+ ✓ test/core/config/repos-write.test.ts > item 11: how a write lands > a symlinked repos.yaml stays a symlink, and the target changes 11ms
+ ✓ test/core/config/repos-write.test.ts > item 11: how a write lands > a folder named repos.yaml: each call throws cannot read it (EISDIR) 5ms
+ ✓ test/core/config/repos-write.test.ts > item 11: how a write lands > a home folder that is a file: cannot read it (ENOTDIR), not an empty list 3ms
 
  Test Files  1 passed (1)
       Tests  4 passed | 43 skipped (47)
-   Start at  05:51:45
-   Duration  450ms (transform 186ms, setup 0ms, import 287ms, tests 56ms, environment 0ms)
+   Start at  05:56:43
+   Duration  484ms (transform 205ms, setup 0ms, import 318ms, tests 51ms, environment 0ms)
 
 
 $ npx vitest run test/core/config/repos-write-error.test.ts --reporter=verbose
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-208-repos-yaml
 
- ✓ test/core/config/repos-write-error.test.ts > addRepo when the write fails > throws "cannot write it (ENOENT)" for a symlink to a folder that does not exist 17ms
+ ✓ test/core/config/repos-write-error.test.ts > a text the yaml library cannot build > throws a ConfigError and leaves the file as it was 21ms
+ ✓ test/core/config/repos-write-error.test.ts > line endings > keeps a CRLF file CRLF on an add and a remove 17ms
+ ✓ test/core/config/repos-write-error.test.ts > line endings > keeps an LF file LF 7ms
+ ✓ test/core/config/repos-write-error.test.ts > an add after an end comment folded into the last entry > keeps every comment line, in order, and the entries read back 8ms
+ ✓ test/core/config/repos-write-error.test.ts > addRepo when the write fails > throws "cannot write it (ENOENT)" for a symlink to a folder that does not exist 5ms
 
  Test Files  1 passed (1)
-      Tests  1 passed (1)
-   Start at  05:51:47
-   Duration  439ms (transform 195ms, setup 0ms, import 302ms, tests 18ms, environment 0ms)
+      Tests  5 passed (5)
+   Start at  05:56:45
+   Duration  417ms (transform 162ms, setup 0ms, import 256ms, tests 59ms, environment 0ms)
 
