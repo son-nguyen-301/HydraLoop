@@ -59,6 +59,10 @@ export class GitHubApiError extends HydraError {
   readonly path: string
   /** How many tries were sent, 1 to 5. 0 when the call failed before the first try. */
   readonly tries: number
+  constructor(
+    message: string,
+    fields: { status: number | null; method: HttpMethod; path: string; tries: number },
+  )
 }
 
 export function request<T = unknown>(
@@ -68,6 +72,8 @@ export function request<T = unknown>(
   options?: RequestOptions,
 ): Promise<GitHubResponse<T>>
 ```
+
+`GitHubApiError` keeps `name` `'HydraError'` (the literal `HydraError` fixes) and its constructor calls `super('GITHUB_ERROR', message)` with no cause. The fake client (HL-305, HL-316) builds the same error with the same constructor. Its `path`, its message and the log line use the path after the `https://api.github.com` prefix is cut, never the full URL.
 
 `T` is the caller's claim about the JSON; nothing checks it. HL-305 maps answers to typed values.
 
@@ -85,11 +91,11 @@ export function request<T = unknown>(
 | --- | --- |
 | 2xx | Return `{ status, data, headers }`. An empty body gives `data: null`. A body that is not JSON is a `GitHubApiError`. |
 | `fetch` throws, or reading the body throws | A network error. Retry with backoff when idempotent and a retry is left. Else `GitHubApiError` with `status: null`. |
-| 403 or 429, rate-limited (below) | Wait, then retry, for every method: GitHub did not run the call. A wait of 5 minutes or more fails at once with no sleep (the story: wait if it is under 5 minutes). No retry left: the plain error. |
+| 403 or 429, rate-limited (below) | Wait, then retry, for every method: GitHub did not run the call. A time to wait of 5 minutes or more fails at once with no sleep (the story: wait if the reset is under 5 minutes). The extra skew second is added after this check. No retry left: the plain error. |
 | 500 to 599 | Retry with backoff when idempotent and a retry is left. Else the plain error. |
 | Anything else (3xx, 4xx, 1xx) | The plain error at once. |
 
-A 403 or 429 is rate-limited when it has a valid `retry-after`, or `x-ratelimit-remaining` is `0`, or the status is 429. The wait is, in this order: `retry-after` seconds; else, when `x-ratelimit-remaining` is `0` and `x-ratelimit-reset` is valid, `max(0, reset * 1000 - now()) + 1000` (one second for clock skew); else `DEFAULT_RATE_LIMIT_WAIT_MS`. A valid header value is digits only, after trim. A 403 with none of these is a permission error, not a limit.
+A 403 or 429 is rate-limited when it has a valid `retry-after`, or `x-ratelimit-remaining` is `0`, or the status is 429. The wait is, in this order: `retry-after` seconds; else, when `x-ratelimit-remaining` is `0` and `x-ratelimit-reset` is valid, `max(0, reset * 1000 - now())`; else `DEFAULT_RATE_LIMIT_WAIT_MS`. This time is checked against the 5 minute cap. A reset-based wait then gets one more second for clock skew, so the sleep is the time plus 1000. A valid header value is digits only, after trim. A 403 with none of these is a permission error, not a limit.
 
 5. **Retrying writes.** GitHub can answer a write with a 5xx and still apply it (memory `github/rest-only.md`). A POST (create an issue, a comment, a PR) would then run twice. So `idempotent` defaults to false for POST and true for the rest. A caller whose POST is safe to repeat (add labels) passes `idempotent: true`. A PUT, PATCH or DELETE is retried, but its first try may have worked: a merge that went through behind a 502 gets a 405 on the retry, a DELETE a 404. So the error says when the change may have gone through (below), and `tries` tells the caller a retry happened.
 
@@ -99,7 +105,7 @@ Every failure after the input check is a `GitHubApiError`: `code` `GITHUB_ERROR`
 
 | Case | Message |
 | --- | --- |
-| A non-2xx answer | `GitHub answered <status> to <METHOD> <path>: <message>.` GitHub's `message` from a JSON object body (own key, a string), folded with `oneLine`, cut to 200 characters, with any trailing periods dropped (GitHub writes `Bad credentials.`), so the line ends in one period. With no such message, or one that is empty after this: `GitHub answered <status> to <METHOD> <path>.` |
+| A non-2xx answer | `GitHub answered <status> to <METHOD> <path>: <message>.` GitHub's `message` from a JSON object body (own key, a string), folded with `oneLine`, cut to 200 code points (never inside a surrogate pair), trimmed again, with any trailing periods and spaces dropped (GitHub writes `Bad credentials.`), so the line ends in one period. With no such message, or one that is empty after this: `GitHub answered <status> to <METHOD> <path>.` |
 | Not reached | `Could not reach GitHub for <METHOD> <path>.` |
 | A 2xx body that is not JSON | `GitHub sent a body that is not JSON for <METHOD> <path>.` |
 | A rate-limit wait of 5 minutes or more | `GitHub rate limit on <METHOD> <path>: the wait is not under 5 minutes.` (no number: a header can hold any digits) |
@@ -109,7 +115,7 @@ A write (any method but GET) adds ` The change may have gone through; check befo
 
 ## Logging
 
-Each retry writes one debug line through `options.log`: `GitHub <METHOD> <path>: <reason>. Retry <n> of 4 in <s> s.`, where the reason is `answered <status>`, `network error` or `rate limit`. The line never holds the token, a header or the text of an error. With no `log`, nothing is written. The module never writes to stdout or stderr.
+Each retry writes one debug line through `options.log`: `GitHub <METHOD> <path>: <reason>. Retry <n> of 4 in <s> s.`, with `<s>` the wait in seconds rounded up, where the reason is `answered <status>`, `network error` or `rate limit`. The line never holds the token, a header or the text of an error. With no `log`, nothing is written. The module never writes to stdout or stderr.
 
 ## What changes for other modules
 
@@ -125,5 +131,5 @@ Each retry writes one debug line through `options.log`: `GitHub <METHOD> <path>:
 - **`@octokit/request`.** The story allows it. A new dependency (a decision) and its own retry rules. Plain `fetch` is enough and keeps the rules here. Not picked.
 - **Follow redirects.** `fetch` keeps the `Authorization` header on a same-host redirect and drops it on another host only in newer undici. `redirect: 'manual'` makes a redirect a plain error. A renamed repo then needs its new name in the config. Picked: manual.
 - **A secondary rate limit as a 403 with no `retry-after` and a non-zero `x-ratelimit-remaining`.** GitHub documents it, but the story says to wait only "with rate-limit headers". Such a 403 fails at once as a permission error. A caller sees GitHub's message. Picked: follow the story.
-- **A per-try timeout.** Not asked. A hung connection would hang the call. Left to triage.
-- **`GH_HOST`.** A token from `gh auth token` with `GH_HOST` set is for that host. The fix sits in `token.ts` (D-051). Left to triage.
+- **A per-try timeout.** Not asked. A hung connection would hang the call. Triage opens a backlog issue for it.
+- **`GH_HOST`.** A token from `gh auth token` with `GH_HOST` set is for that host, and today it would go to api.github.com. The fix is `gh auth token --hostname github.com` in `token.ts`, a D-051 change. Triage opens a backlog issue for it.
