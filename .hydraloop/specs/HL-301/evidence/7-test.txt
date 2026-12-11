@@ -1,0 +1,14 @@
+$ npx vitest run test/core/github/token.test.ts -t 'item 7'
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-301-find-github-token
+
+ ✓ test/core/github/token.test.ts > item 7: core exports > src/core/index.ts gives the same exports as token.ts 2ms
+ ✓ test/core/github/token.test.ts > item 7: core exports > each function is a function 1ms
+ ✓ test/core/github/token.test.ts > item 7: core exports > the core exports work as the module ones do 2ms
+ ✓ test/core/github/token.test.ts > item 7: core exports > the older core exports are still there 0ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 146 skipped (150)
+   Start at  11:02:11
+   Duration  391ms (transform 198ms, setup 0ms, import 297ms, tests 6ms, environment 0ms)
+

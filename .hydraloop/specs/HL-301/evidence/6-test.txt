@@ -1,0 +1,25 @@
+$ npx vitest run test/core/github/token.test.ts -t 'item 6'
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-301-find-github-token
+
+ ✓ test/core/github/token.test.ts > item 6: no logging > findToken > a lookup that finds a token in the env writes nothing 4ms
+ ✓ test/core/github/token.test.ts > item 6: no logging > findToken > a lookup that finds a token from gh writes nothing 1ms
+ ✓ test/core/github/token.test.ts > item 6: no logging > findToken > a lookup that fails writes nothing 1ms
+ ✓ test/core/github/token.test.ts > item 6: no logging > findToken > a gh that throws an error holding a token: the error does not hold it 4ms
+ ✓ test/core/github/token.test.ts > item 6: no logging > findToken > a gh that rejects with an error holding a token: the error does not hold it 1ms
+ ✓ test/core/github/token.test.ts > item 6: no logging > findToken > a gh that rejects with a string holding a token: the error does not hold it 1ms
+ ✓ test/core/github/token.test.ts > item 6: no logging > findToken > the default gh failing with a token in its error and stderr: no leak 1ms
+ ✓ test/core/github/token.test.ts > item 6: no logging > getToken > a lookup that finds a token in the env writes nothing 0ms
+ ✓ test/core/github/token.test.ts > item 6: no logging > getToken > a lookup that finds a token from gh writes nothing 0ms
+ ✓ test/core/github/token.test.ts > item 6: no logging > getToken > a lookup that fails writes nothing 0ms
+ ✓ test/core/github/token.test.ts > item 6: no logging > getToken > a gh that throws an error holding a token: the error does not hold it 1ms
+ ✓ test/core/github/token.test.ts > item 6: no logging > getToken > a gh that rejects with an error holding a token: the error does not hold it 1ms
+ ✓ test/core/github/token.test.ts > item 6: no logging > getToken > a gh that rejects with a string holding a token: the error does not hold it 1ms
+ ✓ test/core/github/token.test.ts > item 6: no logging > getToken > the default gh failing with a token in its error and stderr: no leak 3ms
+ ✓ test/core/github/token.test.ts > item 6: no logging > readGhToken writes nothing when it works or fails 1ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed | 135 skipped (150)
+   Start at  11:02:11
+   Duration  361ms (transform 169ms, setup 0ms, import 250ms, tests 22ms, environment 0ms)
+

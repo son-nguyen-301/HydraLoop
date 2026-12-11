@@ -1,0 +1,39 @@
+$ npx vitest run test/core/github/token.test.ts -t 'item 2'
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-301-find-github-token
+
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > NO_TOKEN_MESSAGE is the plain hint 2ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > findToken > no env token and gh gives null: GITHUB_ERROR 1ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > findToken > no env token and gh gives an empty string: GITHUB_ERROR 1ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > findToken > no env token and gh gives a blank string: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > findToken > no env token and gh gives undefined: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > findToken > no env token and gh gives a number: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > findToken > no env token and gh gives true: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > findToken > no env token and gh gives a list: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > findToken > no env token and gh gives a Buffer: GITHUB_ERROR 1ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > findToken > no env token and gh gives an object with toString: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > findToken > no env token and gh throws: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > findToken > no env token and gh rejects with an Error: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > findToken > no env token and gh rejects with a string: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > findToken > blank env tokens and gh null: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > findToken > the error is a HydraError from the core 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > getToken > no env token and gh gives null: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > getToken > no env token and gh gives an empty string: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > getToken > no env token and gh gives a blank string: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > getToken > no env token and gh gives undefined: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > getToken > no env token and gh gives a number: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > getToken > no env token and gh gives true: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > getToken > no env token and gh gives a list: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > getToken > no env token and gh gives a Buffer: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > getToken > no env token and gh gives an object with toString: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > getToken > no env token and gh throws: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > getToken > no env token and gh rejects with an Error: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > getToken > no env token and gh rejects with a string: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > getToken > blank env tokens and gh null: GITHUB_ERROR 0ms
+ ✓ test/core/github/token.test.ts > item 2: the no-token error > getToken > the error is a HydraError from the core 0ms
+
+ Test Files  1 passed (1)
+      Tests  29 passed | 121 skipped (150)
+   Start at  11:02:07
+   Duration  411ms (transform 212ms, setup 0ms, import 311ms, tests 10ms, environment 0ms)
+

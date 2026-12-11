@@ -1,0 +1,33 @@
+$ npx vitest run test/core/github/token.test.ts -t 'item 1'
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-301-find-github-token
+
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > TOKEN_ENV_KEYS is GITHUB_TOKEN then GH_TOKEN, frozen 2ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > findToken > GITHUB_TOKEN wins over GH_TOKEN and gh 1ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > findToken > GITHUB_TOKEN wins whatever the key order in the env 1ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > findToken > GITHUB_TOKEN alone wins over gh 0ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > findToken > GH_TOKEN wins over gh 0ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > findToken > GH_TOKEN is used when GITHUB_TOKEN is undefined 0ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > findToken > gh is used, once, when both env keys are unset 0ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > findToken > gh is used when both env keys are undefined 0ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > findToken > only the exact key names count 1ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > findToken > reads a frozen env and does not change it 1ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > getToken > GITHUB_TOKEN wins over GH_TOKEN and gh 0ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > getToken > GITHUB_TOKEN wins whatever the key order in the env 0ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > getToken > GITHUB_TOKEN alone wins over gh 0ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > getToken > GH_TOKEN wins over gh 0ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > getToken > GH_TOKEN is used when GITHUB_TOKEN is undefined 0ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > getToken > gh is used, once, when both env keys are unset 0ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > getToken > gh is used when both env keys are undefined 0ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > getToken > only the exact key names count 0ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > getToken > reads a frozen env and does not change it 0ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > the defaults: process.env and readGhToken > with no options, GITHUB_TOKEN in process.env wins 0ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > the defaults: process.env and readGhToken > with no env option, GH_TOKEN in process.env is next 0ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > the defaults: process.env and readGhToken > with no ghToken option, gh auth token runs 1ms
+ ✓ test/core/github/token.test.ts > item 1: the order of the sources > the defaults: process.env and readGhToken > with no ghToken option and no gh login, the lookup fails 1ms
+
+ Test Files  1 passed (1)
+      Tests  23 passed | 127 skipped (150)
+   Start at  11:02:06
+   Duration  422ms (transform 210ms, setup 0ms, import 308ms, tests 13ms, environment 0ms)
+
