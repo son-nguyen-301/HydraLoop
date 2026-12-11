@@ -11,7 +11,7 @@ Issue #53. Story 3.2 (#50), epic E3 (#44), Sprint 2. Labels `P0`, `size:small`, 
 - `test/core/github/client.test.ts` (HL-305, changed in HL-306): items 6 and 7 still expect the four label calls to reject "not built yet". Once they work, these parts no longer hold.
 - `src/core/index.ts`: the core barrel exports `github/types.js` and `github/client.js`.
 - `docs/architecture.md` line 54: says the label calls reject with `INTERNAL` until HL-307.
-- No HydraLoop label set exists in code. The repo has 13 of the 14 labels the story names (all but `parked`), with colors and descriptions.
+- No HydraLoop label set exists in code. The repo has 12 of the 13 labels the story names (all but `parked`), with colors and descriptions.
 - Backlog #451 (P3) holds the HL-306 review notes on a Proxy argument and a detached call. Memory `github/fixed-errors-cover-proxy-traps.md` says new argument checks should put the object check, the own-key check and the read in one `try`.
 
 ## What the issue asks
