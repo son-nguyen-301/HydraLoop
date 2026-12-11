@@ -45,3 +45,11 @@ Error: Cannot find module '/src/core/github/token.js' imported from .../test/cor
 `npm run typecheck`: 22 errors, all in the new file: 3 TS2307 (cannot find `../../../src/core/github/token.js`), 18 TS2339 (the token exports missing on `src/core/index`), 1 TS2694 (`TokenOptions` missing on the core). `npx eslint test/core/github/token.test.ts`: 179 errors, all from the missing module (`no-unsafe-*` on types that cannot be resolved).
 
 The tester also ran the tests against a throwaway build of the plan, made in the worktree and removed before the commit. All 150 passed; `npx eslint` on the test file and `npm run typecheck` were clean. Each of 14 one-line breaks of that build failed at least one test: no trim; failures cached; the cache cleared by any failed lookup, not only its own; stdout given on an error; the env key order swapped; a cause on the error; the gh error text in the message; no timeout; no cache; a `console.error` on failure; no catch around `execFile`; `shell: true`; a forgotten lookup writing its token into the cache; a non-string taken with `String()`.
+
+## Approved test files
+
+Small depth: the code reviewer checks the test spec in review (LOOP.md section 8).
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/github/token.test.ts` | `e311409639af46e7ca98b62a903d20db39c000ad` |
