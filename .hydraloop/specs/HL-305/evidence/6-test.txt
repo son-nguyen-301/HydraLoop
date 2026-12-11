@@ -1,8 +1,8 @@
-# HEAD d731c27
+# HEAD f5471c7
 # Item 6: the tests that tests.md maps to item 6, in the full run of both files below.
 $ npx vitest run test/core/github/client.test.ts test/core/github/client-types.test.ts --reporter=verbose
 
- RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-305-github-client-interface
+ RUN  v4.1.12 <worktree>
 
  ✓ test/core/github/client-types.test.ts > item 2: the data types > builds a value of each type, and each is plain JSON 2ms
  ✓ test/core/github/client-types.test.ts > item 2: the data types > has the unions of design.md 0ms
@@ -19,26 +19,26 @@ $ npx vitest run test/core/github/client.test.ts test/core/github/client-types.t
  ✓ test/core/github/client-types.test.ts > item 2: the client types > has the input types of design.md 0ms
  ✓ test/core/github/client-types.test.ts > item 2: the client types > ClientOptions is the five request options and login 0ms
  ✓ test/core/github/client-types.test.ts > item 2: the client types > GitHubClient has the repo and the 9 calls of design.md 0ms
- ✓ test/core/github/client.test.ts > item 3: config > refuses null 3ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses null 2ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses undefined 1ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses an array 0ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses an array with a repo key 0ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses a string 0ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses a number 0ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses an object with no repo 0ms
- ✓ test/core/github/client.test.ts > item 3: config > refuses an object with another key 1ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses an object with another key 0ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses an inherited repo 1ms
- ✓ test/core/github/client.test.ts > item 3: config > refuses a function with an own repo 1ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses a function with an own repo 0ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses an arrow function with an own repo 0ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "" 1ms
- ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "a" 1ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "a" 0ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "a/b/c" 0ms
- ✓ test/core/github/client.test.ts > item 3: config > refuses the repo " a/b" 3ms
- ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "a/b " 1ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo " a/b" 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "a/b " 0ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "a/b\nc" 0ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "./b" 0ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "../b" 0ms
- ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "a/." 1ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "a/." 0ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "a/.." 0ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses the repo 42 0ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses the repo null 0ms
@@ -49,7 +49,7 @@ $ npx vitest run test/core/github/client.test.ts test/core/github/client-types.t
  ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "probe7/x/y" 0ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses the repo " probe7/x" 0ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "probe7/x " 0ms
- ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "probe7/x\ny" 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "probe7/x\ny" 2ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "../probe7" 0ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "probe7/.." 0ms
  ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "probe7 /x" 0ms
@@ -66,7 +66,7 @@ $ npx vitest run test/core/github/client.test.ts test/core/github/client-types.t
  ✓ test/core/github/client.test.ts > item 4: options > refuses a function 0ms
  ✓ test/core/github/client.test.ts > item 4: options > refuses a function with an own login 0ms
  ✓ test/core/github/client.test.ts > item 4: options > refuses a function with the five options 0ms
- ✓ test/core/github/client.test.ts > item 4: options > refuses a login empty 1ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a login empty 0ms
  ✓ test/core/github/client.test.ts > item 4: options > refuses a login 101 characters 0ms
  ✓ test/core/github/client.test.ts > item 4: options > refuses a login 101 characters with a marker 0ms
  ✓ test/core/github/client.test.ts > item 4: options > refuses a login with a space 0ms
@@ -74,7 +74,7 @@ $ npx vitest run test/core/github/client.test.ts test/core/github/client-types.t
  ✓ test/core/github/client.test.ts > item 4: options > refuses a login with a tab 0ms
  ✓ test/core/github/client.test.ts > item 4: options > refuses a login with a line break 0ms
  ✓ test/core/github/client.test.ts > item 4: options > refuses a login with a carriage return 0ms
- ✓ test/core/github/client.test.ts > item 4: options > refuses a login with a non-ASCII character 3ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a login with a non-ASCII character 0ms
  ✓ test/core/github/client.test.ts > item 4: options > refuses a login with U+007F 0ms
  ✓ test/core/github/client.test.ts > item 4: options > refuses a login with U+0000 0ms
  ✓ test/core/github/client.test.ts > item 4: options > refuses a login with U+2028 0ms
@@ -114,14 +114,14 @@ $ npx vitest run test/core/github/client.test.ts test/core/github/client-types.t
  ✓ test/core/github/client.test.ts > item 7: the empty real client > closeIssue rejects with INTERNAL naming HL-306 0ms
  ✓ test/core/github/client.test.ts > item 7: the empty real client > addLabels rejects with INTERNAL naming HL-307 0ms
  ✓ test/core/github/client.test.ts > item 7: the empty real client > removeLabel rejects with INTERNAL naming HL-307 0ms
- ✓ test/core/github/client.test.ts > item 7: the empty real client > listRepoLabels rejects with INTERNAL naming HL-307 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > listRepoLabels rejects with INTERNAL naming HL-307 3ms
  ✓ test/core/github/client.test.ts > item 7: the empty real client > ensureLabels rejects with INTERNAL naming HL-307 0ms
- ✓ test/core/github/client.test.ts > item 7: the empty real client > listIssues rejects the same way with no arguments or odd ones 2ms
- ✓ test/core/github/client.test.ts > item 7: the empty real client > getIssue rejects the same way with no arguments or odd ones 2ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > listIssues rejects the same way with no arguments or odd ones 1ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > getIssue rejects the same way with no arguments or odd ones 1ms
  ✓ test/core/github/client.test.ts > item 7: the empty real client > createIssue rejects the same way with no arguments or odd ones 1ms
  ✓ test/core/github/client.test.ts > item 7: the empty real client > updateIssue rejects the same way with no arguments or odd ones 1ms
  ✓ test/core/github/client.test.ts > item 7: the empty real client > closeIssue rejects the same way with no arguments or odd ones 1ms
- ✓ test/core/github/client.test.ts > item 7: the empty real client > addLabels rejects the same way with no arguments or odd ones 4ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > addLabels rejects the same way with no arguments or odd ones 1ms
  ✓ test/core/github/client.test.ts > item 7: the empty real client > removeLabel rejects the same way with no arguments or odd ones 1ms
  ✓ test/core/github/client.test.ts > item 7: the empty real client > listRepoLabels rejects the same way with no arguments or odd ones 1ms
  ✓ test/core/github/client.test.ts > item 7: the empty real client > ensureLabels rejects the same way with no arguments or odd ones 1ms
@@ -150,7 +150,7 @@ $ npx vitest run test/core/github/client.test.ts test/core/github/client-types.t
 
  Test Files  2 passed (2)
       Tests  143 passed (143)
-   Start at  15:37:02
-   Duration  671ms (transform 540ms, setup 0ms, import 896ms, tests 84ms, environment 0ms)
+   Start at  15:40:45
+   Duration  471ms (transform 392ms, setup 0ms, import 613ms, tests 60ms, environment 0ms)
 
 exit 0

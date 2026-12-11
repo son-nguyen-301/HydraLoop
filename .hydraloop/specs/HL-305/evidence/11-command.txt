@@ -1,4 +1,4 @@
-# HEAD d731c27
+# HEAD f5471c7
 $ cat dist/core/github/types.js
 // The plain data the GitHub client gives: readonly objects with only JSON values, so a command
 // can print them with --json as they are and the fake can build them by hand. Field names follow

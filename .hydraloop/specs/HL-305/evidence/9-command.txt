@@ -1,4 +1,4 @@
-# HEAD d731c27
+# HEAD f5471c7
 $ npm run lint
 
 > hydraloop@0.0.0 lint
@@ -9,8 +9,8 @@ $ npm test
 
  Test Files  65 passed (65)
       Tests  4442 passed (4442)
-   Start at  15:37:12
-   Duration  6.61s (transform 1.30s, setup 0ms, import 6.58s, tests 5.96s, environment 5ms)
+   Start at  15:40:55
+   Duration  6.14s (transform 1.36s, setup 0ms, import 6.31s, tests 5.47s, environment 5ms)
 
 exit 0
 $ npm run build
