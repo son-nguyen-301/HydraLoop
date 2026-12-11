@@ -1,0 +1,11 @@
+$ npx vitest run test/core/github/request.test.ts -t 'item 2:' --reporter=verbose
+ ✓ test/core/github/request.test.ts > item 2: retries > a 502 then a 200 gives the 200 result after one retry of 2000 ms 32ms
+ ✓ test/core/github/request.test.ts > item 2: retries > five 5xx answers: 5 fetches, waits 2000, 4000, 8000, 16000, then the last status 4ms
+ ✓ test/core/github/request.test.ts > item 2: retries > a 599 is retried as a 5xx 4ms
+ ✓ test/core/github/request.test.ts > item 2: retries > a fetch that rejects then a 200 gives the 200 result 1ms
+ ✓ test/core/github/request.test.ts > item 2: retries > a GET whose fetch always rejects: 5 fetches, the same waits, status null 1ms
+ ✓ test/core/github/request.test.ts > item 2: retries > a body read that throws then a 200 gives the 200 result 2ms
+ ✓ test/core/github/request.test.ts > item 2: retries > a GET whose body read always throws: 5 fetches, the same waits, status null 1ms
+ ✓ test/core/github/request.test.ts > item 2: retries > a 5xx answer and a network error mix in one call 1ms
+ Test Files  1 passed (1)
+      Tests  8 passed | 183 skipped (191)

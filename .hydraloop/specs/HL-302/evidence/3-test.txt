@@ -1,0 +1,21 @@
+$ npx vitest run test/core/github/request.test.ts -t 'item 3:' --reporter=verbose
+ ✓ test/core/github/request.test.ts > item 3: writes > a POST is not retried on a 5xx, and its error says the change may have gone through 32ms
+ ✓ test/core/github/request.test.ts > item 3: writes > a POST is not retried on a network error 2ms
+ ✓ test/core/github/request.test.ts > item 3: writes > a POST is not retried when its body read throws 2ms
+ ✓ test/core/github/request.test.ts > item 3: writes > a POST with idempotent: true is retried on a 5xx and on a network error 2ms
+ ✓ test/core/github/request.test.ts > item 3: writes > a POST with idempotent: true that runs out of tries says the change may have gone through 3ms
+ ✓ test/core/github/request.test.ts > item 3: writes > a GET with idempotent: false is not retried, and has no such line 2ms
+ ✓ test/core/github/request.test.ts > item 3: writes > PUT retries a 5xx and a network error by default 1ms
+ ✓ test/core/github/request.test.ts > item 3: writes > PATCH retries a 5xx and a network error by default 1ms
+ ✓ test/core/github/request.test.ts > item 3: writes > DELETE retries a 5xx and a network error by default 1ms
+ ✓ test/core/github/request.test.ts > item 3: writes > a PUT that gets a 502 then a 405 fails with 405, tries 2 and the line 1ms
+ ✓ test/core/github/request.test.ts > item 3: writes > a DELETE that gets a network error then a 404 has the line 1ms
+ ✓ test/core/github/request.test.ts > item 3: writes > a PATCH that gets five 5xx answers has the line 1ms
+ ✓ test/core/github/request.test.ts > item 3: writes > a PUT that gets a 429 with retry-after: 1 then a 405 has no such line 2ms
+ ✓ test/core/github/request.test.ts > item 3: writes > a PUT that gets only a 404 has no such line 1ms
+ ✓ test/core/github/request.test.ts > item 3: writes > a GET never has the line: five 5xx answers, or five network errors 5ms
+ ✓ test/core/github/request.test.ts > item 3: writes > a POST that gets a 404 has no such line 1ms
+ ✓ test/core/github/request.test.ts > item 3: writes > a POST whose 201 body is not JSON has no such line 1ms
+ ✓ test/core/github/request.test.ts > item 3: writes > a PUT that gets a 502 then a 200 that is not JSON: status 200, not-JSON message and the line 1ms
+ Test Files  1 passed (1)
+      Tests  18 passed | 173 skipped (191)

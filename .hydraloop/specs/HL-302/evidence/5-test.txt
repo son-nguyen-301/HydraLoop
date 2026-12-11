@@ -1,0 +1,34 @@
+$ npx vitest run test/core/github/request.test.ts -t 'item 5:' --reporter=verbose
+ ✓ test/core/github/request.test.ts > item 5: errors > a 404 gives a GitHubApiError with every field, no cause and no retry 23ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a body with no message gives the line with no message 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > an empty object gives the line with no message 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a message that is a number gives the line with no message 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a message that is null gives the line with no message 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a message that is an object gives the line with no message 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a message that is an array gives the line with no message 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a JSON array gives the line with no message 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a JSON string gives the line with no message 2ms
+ ✓ test/core/github/request.test.ts > item 5: errors > JSON null gives the line with no message 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a body that is not JSON gives the line with no message 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > an empty body gives the line with no message 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > an empty message gives the line with no message 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a blank message gives the line with no message 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a body {} while Object.prototype.message is set gives the line with no message 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a message with line breaks is folded to one line 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a long message is cut to 200 code points 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > the cut leaves no trailing space before the period 4ms
+ ✓ test/core/github/request.test.ts > item 5: errors > the text is trimmed again after the cut: a tab at the cut goes too 0ms
+ ✓ test/core/github/request.test.ts > item 5: errors > the cut counts code points and does not split a surrogate pair 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a 401 with Bad credentials. gives one period 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > trailing periods and spaces are dropped 0ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a message of only periods ("...") gives the line with no message 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a message of only periods (".") gives the line with no message 0ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a message of only periods (". . .") gives the line with no message 0ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a 301 fails at once: no redirect is followed 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a 422 fails at once 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > tries counts the tries sent: 1, 5 and 5 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a 200 with a body that is not JSON fails with status 200 and tries 1 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a full URL that gets a 404 gives the path, not the URL 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a full URL that gets a 502 first logs the path, not the URL 1ms
+ Test Files  1 passed (1)
+      Tests  31 passed | 160 skipped (191)
