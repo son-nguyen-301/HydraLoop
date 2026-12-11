@@ -1,6 +1,20 @@
 $ git diff --name-only origin/main...HEAD
+.hydraloop/memory/github/mark-ready-rest.md
 .hydraloop/specs/HL-309/decisions.md
 .hydraloop/specs/HL-309/design.md
+.hydraloop/specs/HL-309/evidence/1-test.txt
+.hydraloop/specs/HL-309/evidence/10-command.txt
+.hydraloop/specs/HL-309/evidence/11-command.txt
+.hydraloop/specs/HL-309/evidence/12-command.txt
+.hydraloop/specs/HL-309/evidence/13-command.txt
+.hydraloop/specs/HL-309/evidence/2-test.txt
+.hydraloop/specs/HL-309/evidence/3-test.txt
+.hydraloop/specs/HL-309/evidence/4-test.txt
+.hydraloop/specs/HL-309/evidence/5-test.txt
+.hydraloop/specs/HL-309/evidence/6-test.txt
+.hydraloop/specs/HL-309/evidence/7-test.txt
+.hydraloop/specs/HL-309/evidence/8-test.txt
+.hydraloop/specs/HL-309/evidence/9-command.txt
 .hydraloop/specs/HL-309/investigation.md
 .hydraloop/specs/HL-309/plan.md
 .hydraloop/specs/HL-309/rules-pack.md
@@ -11,3 +25,4 @@ src/core/github/client.ts
 src/core/github/rest-client.ts
 src/core/github/types.ts
 test/core/github/pulls.test.ts
+.hydraloop/DECISIONS.md (the Land commit adds D-062 and D-063)
