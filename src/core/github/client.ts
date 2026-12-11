@@ -1,7 +1,7 @@
 // The GitHubClient interface, the one way commands make their GitHub calls for one repo, and
 // createClient, the checked way to build the real client. It has the issue and label calls of
-// story 3.2 and the PR and comment calls of story 3.3. The CI call of story 3.3 and the calls of
-// story 3.4 come later.
+// story 3.2, the PR and comment calls of story 3.3 and the blocked-by calls of story 3.4. The CI
+// call of story 3.3 and the milestone calls of story 3.4 come later.
 //
 // createClient reads no token and sends nothing. The first call that needs GitHub reads the token,
 // through request.
@@ -107,8 +107,9 @@ export interface ClientOptions extends Pick<
 
 /**
  * The GitHub calls the core makes, for one repo. The real client (RestGitHubClient) and the fake
- * (HL-316) both implement it. It has the issue and label calls of story 3.2 and the PR and
- * comment calls of story 3.3; the CI call of story 3.3 and the calls of story 3.4 come later. A
+ * (HL-316) both implement it. It has the issue and label calls of story 3.2, the PR and comment
+ * calls of story 3.3 and the blocked-by calls of story 3.4; the CI call of story 3.3 and the
+ * milestone calls of story 3.4 come later. A
  * create, an update, a close or a merge that failed with "may have gone through" may still have
  * run: read the state back before you try again.
  */
@@ -169,6 +170,21 @@ export interface GitHubClient {
    * unless force: it reads the comment first and compares its author with the login.
    */
   updateComment(id: number, body: string, options?: UpdateCommentOptions): Promise<Comment>
+  /**
+   * The issues that block issue number, each with its state, every page, in GitHub's order. A
+   * blocker in another repo has that repo's number.
+   */
+  listBlockedBy(number: number): Promise<Issue[]>
+  /**
+   * Makes issue blocker (a number in this repo) block issue number. It reads the blocker for its
+   * internal id first. Safe to repeat: a 422 is ok when the link is there when read back.
+   */
+  addBlockedBy(number: number, blocker: number): Promise<void>
+  /**
+   * Takes the link from issue blocker to issue number away. It reads the blocker for its internal
+   * id first. Safe to repeat: a 404 is ok when the link is gone when read back.
+   */
+  removeBlockedBy(number: number, blocker: number): Promise<void>
 }
 
 /** The option keys createClient keeps. Frozen. */

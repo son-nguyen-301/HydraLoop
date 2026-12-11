@@ -1,7 +1,8 @@
 // The real GitHub client. The issue, label, PR and comment calls go through request and paginate
 // and read this.repo and this.options. Each issue answer becomes an Issue through toIssue, each
 // label answer a Label through toLabel, each PR answer a PullRequest through toPullRequest, and
-// each comment answer a Comment through toComment.
+// each comment answer a Comment through toComment. The blocked-by calls live in dependencies.ts;
+// the client passes its repo, its request options and toIssue in.
 //
 // The constructor checks nothing. createClient (client.ts) is the checked way in, so the core
 // barrel does not export this class.
@@ -20,6 +21,8 @@ import type {
   UpdateCommentOptions,
   UpdateIssueOptions,
 } from './client.js'
+import { addBlockedBy, listBlockedBy, removeBlockedBy } from './dependencies.js'
+import type { DependencyContext } from './dependencies.js'
 import { GitHubApiError, paginate, request } from './request.js'
 import type { GitHubResponse, HttpMethod, RequestOptions } from './request.js'
 import type { CloseReason, Comment, Issue, Label, MergeResult, PullRequest } from './types.js'
@@ -951,5 +954,22 @@ export class RestGitHubClient implements GitHubClient {
     const path = commentPath(this.repo, id)
     const answer = await request<unknown>('PATCH', path, { body }, requestOptions(this.options))
     return toComment(answer.data, { status: answer.status, method: 'PATCH', path })
+  }
+
+  /** What the blocked-by calls need: this repo, the request options and toIssue. */
+  private dependencyContext(): DependencyContext {
+    return { repo: this.repo, options: requestOptions(this.options), toIssue }
+  }
+
+  async listBlockedBy(number: number): Promise<Issue[]> {
+    return listBlockedBy(this.dependencyContext(), number)
+  }
+
+  async addBlockedBy(number: number, blocker: number): Promise<void> {
+    return addBlockedBy(this.dependencyContext(), number, blocker)
+  }
+
+  async removeBlockedBy(number: number, blocker: number): Promise<void> {
+    return removeBlockedBy(this.dependencyContext(), number, blocker)
   }
 }
