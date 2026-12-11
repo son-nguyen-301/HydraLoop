@@ -1,6 +1,6 @@
 // The GitHubClient interface, the one way commands make their GitHub calls for one repo, and
 // createClient, the checked way to build the real client. It has the issue and label calls of
-// story 3.2 and the PR calls of story 3.3. The comment and CI calls of story 3.3 and the calls of
+// story 3.2 and the PR and comment calls of story 3.3. The CI call of story 3.3 and the calls of
 // story 3.4 come later.
 //
 // createClient reads no token and sends nothing. The first call that needs GitHub reads the token,
@@ -10,7 +10,15 @@ import { repoName } from '../config/kinds.js'
 import type { RepoConfig } from '../config/schema.js'
 import type { RequestOptions } from './request.js'
 import { RestGitHubClient } from './rest-client.js'
-import type { CloseReason, Issue, IssueState, Label, MergeResult, PullRequest } from './types.js'
+import type {
+  CloseReason,
+  Comment,
+  Issue,
+  IssueState,
+  Label,
+  MergeResult,
+  PullRequest,
+} from './types.js'
 
 export interface RepoRef {
   readonly owner: string
@@ -80,20 +88,25 @@ export interface MergeOptions {
   readonly method?: MergeMethod
 }
 
+export interface UpdateCommentOptions {
+  /** Change a comment another user wrote, or with no login known. Default: false. */
+  readonly force?: boolean
+}
+
 /** The request options the client passes on to request and paginate. */
 export interface ClientOptions extends Pick<
   RequestOptions,
   'fetch' | 'sleep' | 'now' | 'token' | 'log'
 > {
-  /** The bot's own login, for the updateIssue guard. Default: none, and the guard refuses every title or body change. */
+  /** The bot's own login, for the updateIssue and updateComment guards. Default: none, and the guard refuses every title or body change. */
   readonly login?: string
 }
 
 /**
  * The GitHub calls the core makes, for one repo. The real client (RestGitHubClient) and the fake
- * (HL-316) both implement it. It has the issue and label calls of story 3.2 and the PR calls of
- * story 3.3; the comment and CI calls of story 3.3 and the calls of story 3.4 come later. A create,
- * an update, a close or a merge that failed with "may have gone through" may still have run: read
+ * (HL-316) both implement it. It has the issue and label calls of story 3.2 and the PR and
+ * comment calls of story 3.3; the CI call of story 3.3 and the calls of story 3.4 come later. A
+ * create, an update, a close or a merge that failed with "may have gone through" may still have run: read
  * the state back before you try again.
  */
 export interface GitHubClient {
@@ -138,6 +151,21 @@ export interface GitHubClient {
    * that starts "GitHub did not merge #<n>".
    */
   mergePullRequest(number: number, options: MergeOptions): Promise<MergeResult>
+  /**
+   * The comments of an issue or PR (not the review comments on the diff), every page, sorted by
+   * created_at, oldest first; equal times keep GitHub's order.
+   */
+  listComments(number: number): Promise<Comment[]>
+  /**
+   * Adds a comment to an issue or PR. Not retried on a 5xx: after a "may have gone through" error,
+   * read the comments with listComments before you try again.
+   */
+  createComment(number: number, body: string): Promise<Comment>
+  /**
+   * Changes the body of a comment, found by its id alone. Refuses a comment another user wrote,
+   * unless force: it reads the comment first and compares its author with the login.
+   */
+  updateComment(id: number, body: string, options?: UpdateCommentOptions): Promise<Comment>
 }
 
 /** The option keys createClient keeps. Frozen. */
