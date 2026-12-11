@@ -8,7 +8,11 @@ All in `src/core/github/`. No new module.
 | --- | --- |
 | `client.ts` | 5 new calls on `GitHubClient` and 3 input types: `NewPullRequest`, `PullRequestQuery`, `MergeOptions`. |
 | `types.ts` | One new output type, `MergeResult`. `PullRequest` (D-057) stays as it is; comments that name HL-309 lose the task number. |
-| `rest-client.ts` | The 5 calls, one mapping `toPullRequest`, the argument checks. |
+| `rest-client.ts` | The 5 calls, one mapping `toPullRequest`, the argument checks. Header comment. |
+| `client.ts` comments | The header and the interface comment no longer say story 3.3 adds its calls later. `openPullRequest` says to recover with `listPullRequests({ head })` after a "may have gone through" error. |
+| `test/core/github/pulls.test.ts` | New: the acceptance tests. |
+| `docs/architecture.md` | The client line: the PR calls work. |
+| `.hydraloop/specs/HL-309/decisions.md` | Draft rows. |
 
 The core barrel already exports `client.js` and `types.js`, so the new types are exported with no barrel change.
 
@@ -79,8 +83,8 @@ GitHub's PATCH route has no `draft` key, so today it leaves a draft a draft. `ma
 ### mergePullRequest
 
 - A 405 (GitHub will not merge: checks, reviews, conflicts, a base that moved) or a 409 (the head is not `sha`) from `request` is caught and thrown again as a new `GitHubApiError` with the same `status`, `method`, `path` and `tries`, and the message `GitHub did not merge #<n>: <why>. <the first error's message>`, where `<why>` is `it is not mergeable` for 405 and `the head changed since the check` for 409. So the line says what went wrong first and keeps GitHub's reason, which `request` already folded to one line and cut to 200 characters. No cause rides along (D-054).
-- A 2xx answer whose `merged` is not `true`: `GitHubApiError` `GitHub did not merge #<n>: it answered merged false.` with the answer's status and `tries: 0`.
-- A 2xx answer with no `sha` text: the misfit error below.
+- A 2xx answer is read in this order: not an object, `merged` not a boolean, or `sha` not a string gives the merge misfit error below. Then `merged: false` gives `GitHubApiError` `GitHub did not merge #<n>: it answered merged false.` Both with the answer's status and `tries: 0`.
+- A non-2xx answer to the markReady PATCH (a 404, a 422) passes through as it is.
 - Any other error passes through as it is.
 - A 5xx is not retried: GitHub may have merged, and a retry would get a 405 (memory `github/writes-may-have-run.md`). The error from `request` already says the change may have gone through. The caller reads the PR back (`getPullRequest(n).merged`) before it tries again.
 
@@ -111,7 +115,7 @@ Not fitting: `GitHubApiError` `GitHub sent a pull request HydraLoop cannot read 
 - A **title** is text that is not blank (`isTitle`). A **body** is text, `''` allowed.
 - `draft` is `true` or `false` when given.
 - `state` is `open`, `closed` or `all` when given.
-- `sha` is 40 hex digits (either case).
+- `sha` is 40 lower-case hex digits, as GitHub sends `head_sha`. An upper-case sha is refused, so it never reaches GitHub and comes back as a misleading 409.
 - `method` is `merge`, `squash` or `rebase` when given.
 - Every step on an argument (the object check, the own-key check, the read) sits in one `try`, so a getter, a Proxy trap or a revoked Proxy that throws gives the fixed message (memory `github/fixed-errors-cover-proxy-traps.md`). The object check is a new `readObject` helper; the issue calls keep theirs (backlog #451).
 
