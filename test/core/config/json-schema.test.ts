@@ -103,10 +103,13 @@ describe('item 4: bad values fail, and ajv agrees with zod', () => {
     ['id: hr', { id: 'hr' }],
     ['limits.daily: 0', { limits: { daily: 0 } }],
     ['a checks item with a space at the end', { checks: ['npm test '] }],
+    ['a checks item with a space at the start', { checks: [' npm test'] }],
+    ['a checks item on two lines', { checks: ['npm\ntest'] }],
     ['notify: smoke', { notify: 'smoke' }],
     ['runner empty', { runner: '' }],
     ['runner only spaces', { runner: '   ' }],
     ['runner on two lines', { runner: 'HydraLoop\ntask runner' }],
+    ['runner with a CR in it', { runner: 'a\rb' }],
   ])('%s fails', (_name, extra) => {
     expectVerdict(withBase(extra), false)
   })
