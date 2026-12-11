@@ -1,0 +1,51 @@
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-214-command-checker
+
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "cat <<< x\ngit push origin main" 5ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > force-push: "git commit -F - <<< \"msg\"\ngit push --force origin hl/1" 1ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "echo $(cat <<< x\ngit push origin main)" 1ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > issue-text: "gh api -X PATCH repos/$R/issues/5 -F body=@body.md" 1ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > issue-text: "gh api -X PATCH repos/$R/issues/5 -F title=@t.txt" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > issue-text: "gh api --method=PATCH repos/son-nguyen-301/HydraLoop/issues/5 --field body=@b.md" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > issue-text: "gh api -X PATCH repos/son-nguyen-301/HydraLoop/issues/5 -f=body=x" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "gh api -X POST repos/$R/merges -F base=@b.txt" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > force-push: "gh api -X PATCH repos/$R/git/refs/heads/hl/1 -F force=@f" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > tags-releases: "gh api -X POST repos/$R/git/refs -F ref=@r -f sha=abc" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > ok: "gh api -X PATCH repos/$R/pulls/5 -F body=@body.md" 1ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > ok: "gh api -X POST repos/$R/issues/37/comments -F body=@comment.md" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > ok: "git push https://github.com/$R hl/1" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > ok: "git push https://github.com/$R.git hl/1" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "bash --login -c 'git push origin main'" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "bash --norc -c 'git push origin main'" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "bash -euo pipefail -c 'git push origin main'" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > force-push: "bash -eo pipefail -c 'git push --force origin hl/1'" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "bash -O extglob -c 'git push origin main'" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > tags-releases: "bash --posix -c 'git push --tags'" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "env - git push origin main" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "doas git push origin main" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "stdbuf -oL git push origin main" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "echo $((echo x) ); git push origin main" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "(( y = 1 << 2 ))\ngit push origin main" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > ok: "echo $((1+2)) && git push origin hl/1" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > issue-text: "gh issue edit 5 -bx" 1ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > issue-text: "gh issue edit 5 -tx" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > issue-text: "gh issue edit 5 -b\"$(cat body.md)\"" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > other-repo: "gh api --hostname evil.example repos/son-nguyen-301/HydraLoop/pulls" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > ok: "git tag -v v1" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > ok: "git tag --verify v1" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > tags-releases: "git push --tag" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > tags-releases: "git push origin hl/1 --tag" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "git push --mirro" 1ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "git push --al origin" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > force-push: "git push --force-with origin hl/1" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > force-push: "git push --force-w origin hl/1" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > tags-releases: "git push --follow-tag origin hl/1" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > ok: "git push -u origin hl/214-command-checker" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > a milestone value is not an issue number 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > a long run of unmatched (( stays fast 363ms
+
+ Test Files  1 passed (1)
+      Tests  42 passed (42)
+   Start at  08:03:04
+   Duration  643ms (transform 86ms, setup 0ms, import 147ms, tests 381ms, environment 0ms)
+
