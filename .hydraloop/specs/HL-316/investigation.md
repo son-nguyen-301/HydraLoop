@@ -43,7 +43,7 @@ The story (#64) adds: the fake keeps the same rules the real API does that matte
 ## Open questions, with the picks
 
 - **The count.** The issue says "totalBlockedBy"; the story says "counts only open blockers"; GitHub's `total_blocked_by` counts closed ones too (checked above). Pick: the fake keeps GitHub's summary as GitHub does, and gives both numbers through a fake-only read, `blockedBySummary(n)` → `{ blocked_by, total_blocked_by }`. Closing a blocker lowers `blocked_by`. HL-313 picks which field it maps; a note goes on #61 with the fact.
-- **Set up, not writes.** Pick: `seed...` methods (issue, PR, comment, label, blocked-by link, branch) set state and log nothing. Only the 13 client write calls log.
+- **Set up, not writes.** Pick: `seed...` methods (issue, PR, comment, label, blocked-by link) set state and log nothing. Only the 13 client write calls log.
 - **What a write log entry is.** Pick: `{ call, args }`, one per call, logged when the call starts, so a refused or failed write still shows the step tried. Args are a frozen deep copy.
 - **Argument checks.** The real client checks every argument with fixed `TypeError` messages (tested in `test/core/github/`). Pick: the fake checks only the numbers, with the real messages, and the closed sets it needs to work (close reason, merge method). Deep shape checks stay with the real client.
 - **Errors.** Pick: the fake throws the real `GitHubApiError` and `HydraError` classes, with the same message forms as the real client, so a step handles them the same way.

@@ -12,7 +12,7 @@ One file, `test/support/fake-github.ts`, that exports:
 - `interface FakeGitHubOptions`, `type WriteCall`, `interface WriteEntry`, `interface BlockedBySummary`
 - `interface SeedIssue`, `interface SeedPullRequest`, `interface SeedComment`
 
-Its test, `test/support/fake-github.test.ts`. One line in `CONTRIBUTING.md`. A draft decision.
+Its test, `test/support/fake-github.test.ts`. One line in `CONTRIBUTING.md`. Two draft decisions in `decisions.md`: the fake's rules, write log and clock; and `blockedBySummary` with both counts.
 
 ### Make one
 
@@ -26,7 +26,7 @@ A `repo` with no `/`, or a `start` that `Date.parse` cannot read, throws a `Type
 
 ### The clock
 
-- `fake.now()`: the clock in ms since the epoch. It moves only through `advance`, so it can be passed as a `now` option.
+- `fake.now()`: the clock in ms since the epoch. It moves only through `advance`. It is an arrow field, so it works unbound and can be passed as a `now` option: `{ now: fake.now }`.
 - `fake.advance(ms)`: moves the clock forward. `ms` must be a finite number of 0 or more, else `TypeError`.
 - Every time the fake writes into its data (`created_at`, `updated_at`, `merged_at`) is the clock as ISO UTC with no milliseconds: `2026-12-11T10:00:00Z` (memory `github/comment-time-rule.md`). Milliseconds of the clock are dropped, not rounded.
 
@@ -64,13 +64,13 @@ The 13 write calls of `GitHubClient` are `createIssue`, `updateIssue`, `closeIss
 ### What every call gives
 
 - Every value a call gives is a new frozen object (and frozen arrays inside it), of the type in `src/core/github/types.ts`, with exactly that type's keys. A later change to the fake does not change a value given before.
-- Every call is `async`. Its errors are rejections, never sync throws, the `TypeError`s included.
+- Every call gives a promise and never throws synchronously. Its errors are rejections, the `TypeError`s and a failed copy for the write log included.
 
 ### Errors
 
 The fake uses the real classes, so a step handles them the same way.
 
-- **GitHub error**: `GitHubApiError` from `src/core/github/request.ts`: code `GITHUB_ERROR`, `status` the status, `method` and `path` of the request the real client would send, `tries` 1, message `GitHub answered <status> to <METHOD> <path>: <text>.`. The texts: 404 `Not Found`, 422 `Validation Failed`.
+- **GitHub error**: `GitHubApiError` from `src/core/github/request.ts`: code `GITHUB_ERROR`, `status` the status, `method` and `path` of the request the real client would send (a list read through `paginate` sends `?per_page=100` on its first page, so its path ends with it), `tries` 1, message `GitHub answered <status> to <METHOD> <path>: <text>.`. The texts: 404 `Not Found`, 422 `Validation Failed`.
 - **Paths** start with `/repos/<owner>/<name>`: issues `/issues/<n>`, comments of n `/issues/<n>/comments`, one comment `/issues/comments/<id>`, labels of n `/issues/<n>/labels`, one label of n `/issues/<n>/labels/<name>`, PRs `/pulls`, one PR `/pulls/<n>`, merge `/pulls/<n>/merge`, blocked-by `/issues/<n>/dependencies/blocked_by`.
 - **Number check**: a number that is not a safe integer of 1 or more rejects with the real `TypeError` message: `<call>: number must be a whole number of 1 or more`; for `updateComment` `updateComment: id must be a whole number of 1 or more`; for the blocker of `addBlockedBy` and `removeBlockedBy` `<call>: blocker must be a whole number of 1 or more`.
 - **Closed sets**: the real messages for a wrong `listIssues` `query.state` (`listIssues: query.state must be open, closed or all`), `listPullRequests` `query.state` (`listPullRequests: query.state must be open, closed or all`), `closeIssue` reason (`closeIssue: reason must be completed or not_planned`) and `mergePullRequest` method (`mergePullRequest: options.method must be merge, squash or rebase`), and an `updateIssue` with no field to change (`updateIssue: fields must change the title, body, labels or milestone`). Other argument shapes are not checked: the real client's own tests cover them.
@@ -113,15 +113,15 @@ PRs (D-062, D-063, memory `github/mark-ready-rest.md`):
 
 Comments (D-064, D-065):
 
-- `listComments(n)`: oldest first by `created_at`; equal times keep the order made. Missing: 404 `GET /issues/<n>/comments`.
+- `listComments(n)`: oldest first by `created_at`; equal times keep the order made. Missing: 404 `GET /issues/<n>/comments?per_page=100`.
 - `createComment(n, body)`: a new comment, author as in `createIssue`, `created_at` and `updated_at` the clock. Missing: 404 `POST /issues/<n>/comments`.
 - `updateComment(id, body, options?)`: without `force: true`, the guard: no login rejects at once; a missing id is a 404 `GET /issues/comments/<id>`; an author of `''` or not the login (folded) rejects. Then a missing id is a 404 `PATCH /issues/comments/<id>`. Sets `body`, and `updated_at` to the clock; `created_at` stays.
 
 Blocked-by (D-066, D-067, memory `github/blocked-by-rest-facts.md`):
 
-- `listBlockedBy(n)`: the blockers as `Issue`s, each with its state now, in the order linked. Missing n: 404 `GET /issues/<n>/dependencies/blocked_by`.
+- `listBlockedBy(n)`: the blockers as `Issue`s, each with its state now, in the order linked. Missing n: 404 `GET /issues/<n>/dependencies/blocked_by?per_page=100`.
 - `addBlockedBy(n, blocker)`: missing blocker: 404 `GET /issues/<blocker>` (the real client reads the blocker first). Missing n: 404 `POST /issues/<n>/dependencies/blocked_by`. `n` equal to `blocker`: 422, same method and path. A link already there: ok, nothing changes.
-- `removeBlockedBy(n, blocker)`: missing blocker: 404 `GET /issues/<blocker>`. Missing n: 404 `GET /issues/<n>/dependencies/blocked_by` (the real client's read back fails there). A link that is not there: ok.
+- `removeBlockedBy(n, blocker)`: missing blocker: 404 `GET /issues/<blocker>`. Missing n: 404 `GET /issues/<n>/dependencies/blocked_by?per_page=100` (the real client's read back fails there). A link that is not there: ok.
 
 ## Out of scope
 
@@ -143,11 +143,14 @@ Blocked-by (D-066, D-067, memory `github/blocked-by-rest-facts.md`):
 | 3 | Blocker counts: `blockedBySummary` gives `blocked_by` (open) and `total_blocked_by` (all); closing a blocker lowers `blocked_by` only; `listBlockedBy` shows each blocker's state now; a repeat add and a remove of a missing link are ok; a self link is a 422. | test |
 | 4 | Merge state: a merge closes the PR, sets `merged` true and `merged_at` the clock, and gives a made-up sha; the 405 cases (closed, merged, draft, `mergeable` false) and the 409 case reject with the spec's errors; `markReady` on a draft rejects with the spec's error. | test |
 | 5 | The write log: each of the 13 write calls adds one `{ call, args }` entry when it starts, also when it then rejects; reads, seeds and fake-only reads add nothing; entries and args are frozen copies. | test |
-| 6 | The clock: `now()` starts at `start`; `advance` moves it and refuses a negative or not finite value; created and updated times are ISO UTC with no milliseconds. | test |
+| 6 | The clock: `now()` starts at `start` and works unbound; `advance` moves it and refuses a negative or not finite value; created and updated times are ISO UTC with no milliseconds. | test |
 | 7 | The guards of `updateIssue` and `updateComment` reject with the spec's `HydraError` `USAGE` messages; `force` and a matching login (folded) pass. | test |
 | 8 | Labels: a missing label is added to the repo with `ededed`; names match folded; `removeLabel` of a missing label or issue is ok; `ensureLabels` adds only missing ones and gives their names. | test |
 | 9 | Errors: each 404, 422, 405 and 409 is a `GitHubApiError` with the spec's status, method, path, `tries` and message; a bad number and a value outside a closed set reject with the real `TypeError` message. | test |
 | 10 | Given values are frozen and do not change when the fake changes later. | test |
+| 14 | Lists: `listIssues` filters by `state` (default open, `all`), `labels` (every one, folded) and `milestone`, newest first; `listPullRequests` filters by `state` and `head`, newest first, with `mergeable` null and `mergeable_state` `''`; `listComments` is oldest first by `created_at`, equal times in the order made; `listRepoLabels` is in the order added. | test |
+| 15 | Changes: `updateIssue` `labels` replaces every label and `milestone: null` clears it; `closeIssue` on a PR closes it with `merged` false; `updateComment` keeps `created_at` and sets `updated_at`; `openPullRequest` refuses a second open PR with the same head and base (422); the seed defaults hold, and a seeded PR with `merged` and `state: 'open'` throws. | test |
+| 16 | `decisions.md` holds the two draft decisions. | command: `grep -c "FakeGitHub" .hydraloop/specs/HL-316/decisions.md` and `grep -c "blockedBySummary" .hydraloop/specs/HL-316/decisions.md` each print 1 or more |
 | 11 | `CONTRIBUTING.md` points to the fake: the line no longer says it comes later, and names `test/support/fake-github.ts`. | command: `grep -n "fake-github" CONTRIBUTING.md` prints the line; `grep -c "comes later (HL-316)" CONTRIBUTING.md` prints 0 |
 | 12 | Every check passes: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `cd planning && npm run check`. | command: each exits 0 |
 | 13 | The diff touches only `test/support/`, `CONTRIBUTING.md`, `.hydraloop/specs/HL-316/` and `.hydraloop/memory/` (not `archive/`). | command: `git diff --name-only origin/main...HEAD` |
