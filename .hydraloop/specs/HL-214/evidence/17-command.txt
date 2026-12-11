@@ -1,0 +1,25 @@
+$ npm ls shell-quote
+hydraloop@0.0.0 /home/user/HydraLoop.worktrees/hl-214-command-checker
+`-- shell-quote@1.12.0
+
+
+$ node -e "console.log(require('./package.json').dependencies['shell-quote'])"
+~1.12.0
+
+$ npm ci
+1 low severity vulnerability
+
+To address all issues, run:
+  npm audit fix
+
+Run `npm audit` for details.
+exit 0
+
+$ grep -rn "from 'shell-quote'" src
+exit 1 (1 means no match)
+
+$ grep -rn "shell-quote" src
+src/core/never/shell.ts:4:// shell-quote does the word split: quotes, escapes and operators. A pre-pass fills its gaps:
+src/core/never/shell.ts:14:import parse from 'shell-quote/parse.js'
+src/core/never/shell.ts:224: * The text made ready for shell-quote, in one scan: each unquoted newline made `;`, each
+src/core/never/shell.ts:387:/** The tokens of pre-passed text, through shell-quote, or a plain split when it throws. */

@@ -1,0 +1,31 @@
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-214-command-checker
+
+ ✓ test/core/never/shell.test.ts > item 14: splitCommands never throws on odd input > an unterminated single quote 5ms
+ ✓ test/core/never/shell.test.ts > item 14: splitCommands never throws on odd input > an unterminated double quote 1ms
+ ✓ test/core/never/shell.test.ts > item 14: splitCommands never throws on odd input > a lone backslash 0ms
+ ✓ test/core/never/shell.test.ts > item 14: splitCommands never throws on odd input > a backslash at the end 0ms
+ ✓ test/core/never/shell.test.ts > item 14: splitCommands never throws on odd input > an empty string 0ms
+ ✓ test/core/never/shell.test.ts > item 14: splitCommands never throws on odd input > only operators 0ms
+ ✓ test/core/never/shell.test.ts > item 14: splitCommands never throws on odd input > only a semicolon 0ms
+ ✓ test/core/never/shell.test.ts > item 14: splitCommands never throws on odd input > ${ with no } 0ms
+ ✓ test/core/never/shell.test.ts > item 14: splitCommands never throws on odd input > an unclosed $( 1ms
+ ✓ test/core/never/shell.test.ts > item 14: splitCommands never throws on odd input > an unclosed backtick 0ms
+ ✓ test/core/never/shell.test.ts > item 14: splitCommands never throws on odd input > a heredoc with no end line 0ms
+ ✓ test/core/never/shell.test.ts > item 14: the fallback split after a stray ${ > gives a command whose first four words are git push origin main 0ms
+ ✓ test/core/never/shell.test.ts > item 14: the fallback split after a stray ${ > checkCommand gives default-branch for it 0ms
+ ✓ test/core/never/shell.test.ts > item 14: a leading NAME=value is in assigns > FOO=1 git push origin main gives assigns FOO=1 and the words without it 1ms
+ ✓ test/core/never/shell.test.ts > item 14: a leading NAME=value is in assigns > two leading pairs are both in assigns, in order 0ms
+ ✓ test/core/never/shell.test.ts > item 14: a leading NAME=value is in assigns > a command with no pair has empty assigns 0ms
+ ✓ test/core/never/shell.test.ts > item 14: each 200,000-character input is split in under 2 seconds > a repeated short command 166ms
+ ✓ test/core/never/shell.test.ts > item 14: each 200,000-character input is split in under 2 seconds > one long quoted word 21ms
+ ✓ test/core/never/shell.test.ts > item 14: each 200,000-character input is split in under 2 seconds > $( repeated 18ms
+ ✓ test/core/never/shell.test.ts > item 14: each 200,000-character input is split in under 2 seconds > a backtick repeated 220ms
+ ✓ test/core/never/shell.test.ts > item 14: each 200,000-character input is split in under 2 seconds > a newline repeated 167ms
+ ✓ test/core/never/shell.test.ts > item 14: each 200,000-character input is split in under 2 seconds > a backslash and n repeated 20ms
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  07:49:51
+   Duration  925ms (transform 116ms, setup 0ms, import 181ms, tests 625ms, environment 0ms)
+

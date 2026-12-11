@@ -1,0 +1,18 @@
+$ git diff --name-only origin/main...HEAD
+.hydraloop/specs/HL-214/decisions.md
+.hydraloop/specs/HL-214/design.md
+.hydraloop/specs/HL-214/investigation.md
+.hydraloop/specs/HL-214/plan.md
+.hydraloop/specs/HL-214/rules-pack.md
+.hydraloop/specs/HL-214/spec.md
+.hydraloop/specs/HL-214/tests.md
+docs/architecture.md
+package-lock.json
+package.json
+src/core/index.ts
+src/core/never/check.ts
+src/core/never/shell.ts
+src/core/never/targets.ts
+test/core/never/check.test.ts
+test/core/never/exports.test.ts
+test/core/never/shell.test.ts
