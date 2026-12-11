@@ -2,7 +2,7 @@ $ npx vitest run test/core/github/token.test.ts -t 'item 5'
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-301-find-github-token
 
- ✓ test/core/github/token.test.ts > item 5: the cache > a second getToken gives the first token and reads no env, even with new options 2ms
+ ✓ test/core/github/token.test.ts > item 5: the cache > a second getToken gives the first token and reads no env, even with new options 3ms
  ✓ test/core/github/token.test.ts > item 5: the cache > a token from gh is cached: gh runs once 1ms
  ✓ test/core/github/token.test.ts > item 5: the cache > getToken with no options gives the cached token 0ms
  ✓ test/core/github/token.test.ts > item 5: the cache > two calls at once share one lookup: gh runs once 0ms
@@ -18,6 +18,6 @@ $ npx vitest run test/core/github/token.test.ts -t 'item 5'
 
  Test Files  1 passed (1)
       Tests  13 passed | 137 skipped (150)
-   Start at  11:02:10
-   Duration  365ms (transform 181ms, setup 0ms, import 265ms, tests 8ms, environment 0ms)
+   Start at  11:06:58
+   Duration  386ms (transform 195ms, setup 0ms, import 284ms, tests 9ms, environment 0ms)
 

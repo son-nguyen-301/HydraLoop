@@ -11,10 +11,10 @@ exit 0
 $ npm test
 
 
- Test Files  59 passed (59)
-      Tests  3963 passed (3963)
-   Start at  11:02:43
-   Duration  5.25s (transform 1.15s, setup 0ms, import 5.12s, tests 5.05s, environment 4ms)
+ Test Files  60 passed (60)
+      Tests  3964 passed (3964)
+   Start at  11:07:11
+   Duration  5.61s (transform 1.23s, setup 0ms, import 5.44s, tests 5.23s, environment 4ms)
 exit 0
 $ npm run build
 

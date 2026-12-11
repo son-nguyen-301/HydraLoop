@@ -2,7 +2,7 @@ $ npx vitest run test/core/github/token.test.ts -t 'item 3'
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-301-find-github-token
 
- ✓ test/core/github/token.test.ts > item 3: the value rule > findToken > GITHUB_TOKEN "  test-token-env-1  " gives "test-token-env-1" 2ms
+ ✓ test/core/github/token.test.ts > item 3: the value rule > findToken > GITHUB_TOKEN "  test-token-env-1  " gives "test-token-env-1" 3ms
  ✓ test/core/github/token.test.ts > item 3: the value rule > findToken > GITHUB_TOKEN "\ttest-token-env-1\n" gives "test-token-env-1" 0ms
  ✓ test/core/github/token.test.ts > item 3: the value rule > findToken > GITHUB_TOKEN "test-token-env-1\r\n" gives "test-token-env-1" 0ms
  ✓ test/core/github/token.test.ts > item 3: the value rule > findToken > GITHUB_TOKEN " test-token env-1 " gives "test-token env-1" 0ms
@@ -10,11 +10,11 @@ $ npx vitest run test/core/github/token.test.ts -t 'item 3'
  ✓ test/core/github/token.test.ts > item 3: the value rule > findToken > gh output "test-token-gh-1\n" gives "test-token-gh-1" 0ms
  ✓ test/core/github/token.test.ts > item 3: the value rule > findToken > gh output "  test-token-gh-1\r\n" gives "test-token-gh-1" 0ms
  ✓ test/core/github/token.test.ts > item 3: the value rule > findToken > a blank GITHUB_TOKEN "" is skipped for GH_TOKEN 0ms
- ✓ test/core/github/token.test.ts > item 3: the value rule > findToken > a blank GITHUB_TOKEN " " is skipped for GH_TOKEN 0ms
+ ✓ test/core/github/token.test.ts > item 3: the value rule > findToken > a blank GITHUB_TOKEN " " is skipped for GH_TOKEN 1ms
  ✓ test/core/github/token.test.ts > item 3: the value rule > findToken > a blank GITHUB_TOKEN "   " is skipped for GH_TOKEN 0ms
  ✓ test/core/github/token.test.ts > item 3: the value rule > findToken > a blank GITHUB_TOKEN "\t" is skipped for GH_TOKEN 0ms
  ✓ test/core/github/token.test.ts > item 3: the value rule > findToken > a blank GITHUB_TOKEN "\n" is skipped for GH_TOKEN 0ms
- ✓ test/core/github/token.test.ts > item 3: the value rule > findToken > a blank GITHUB_TOKEN "\r" is skipped for GH_TOKEN 0ms
+ ✓ test/core/github/token.test.ts > item 3: the value rule > findToken > a blank GITHUB_TOKEN "\r" is skipped for GH_TOKEN 1ms
  ✓ test/core/github/token.test.ts > item 3: the value rule > findToken > a blank GITHUB_TOKEN "\r\n" is skipped for GH_TOKEN 0ms
  ✓ test/core/github/token.test.ts > item 3: the value rule > findToken > a blank GITHUB_TOKEN " \t\r\n " is skipped for GH_TOKEN 0ms
  ✓ test/core/github/token.test.ts > item 3: the value rule > findToken > a blank GH_TOKEN "" is skipped for gh 0ms
@@ -55,6 +55,6 @@ $ npx vitest run test/core/github/token.test.ts -t 'item 3'
 
  Test Files  1 passed (1)
       Tests  50 passed | 100 skipped (150)
-   Start at  11:02:08
-   Duration  398ms (transform 199ms, setup 0ms, import 298ms, tests 11ms, environment 0ms)
+   Start at  11:06:57
+   Duration  413ms (transform 193ms, setup 0ms, import 294ms, tests 13ms, environment 0ms)
 
