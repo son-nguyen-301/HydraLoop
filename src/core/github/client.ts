@@ -1,6 +1,6 @@
 // The GitHubClient interface, the one way commands make their GitHub calls for one repo, and
 // createClient, the checked way to build the real client. Story 3.2 starts the interface with the
-// issue and label calls; stories 3.3 and 3.4 add theirs.
+// issue calls (built in HL-306) and the label calls (HL-307); stories 3.3 and 3.4 add theirs.
 //
 // createClient reads no token and sends nothing. The first call that needs GitHub reads the token,
 // through request.
@@ -44,7 +44,7 @@ export interface IssueFields {
 }
 
 export interface UpdateIssueOptions {
-  /** Change the title or body of an issue another user wrote. Default: false (HL-306). */
+  /** Change the title or body of an issue another user wrote, or with no login known. Default: false. */
   readonly force?: boolean
 }
 
@@ -53,7 +53,7 @@ export interface ClientOptions extends Pick<
   RequestOptions,
   'fetch' | 'sleep' | 'now' | 'token' | 'log'
 > {
-  /** The bot's own login, for the updateIssue guard (HL-306). Default: none. */
+  /** The bot's own login, for the updateIssue guard. Default: none, and the guard refuses every title or body change. */
   readonly login?: string
 }
 
@@ -65,11 +65,11 @@ export interface ClientOptions extends Pick<
  */
 export interface GitHubClient {
   readonly repo: RepoRef
-  /** Issues only: pull requests are dropped (HL-306). */
+  /** Issues only: pull requests are dropped. */
   listIssues(query?: IssueQuery): Promise<Issue[]>
   getIssue(number: number): Promise<Issue>
   createIssue(input: NewIssue): Promise<Issue>
-  /** Refuses a title or body change on an issue another user wrote, unless force (HL-306). */
+  /** Refuses a title or body change on an issue another user wrote, unless force. */
   updateIssue(number: number, fields: IssueFields, options?: UpdateIssueOptions): Promise<Issue>
   /** Default reason: completed. */
   closeIssue(number: number, reason?: CloseReason): Promise<Issue>
@@ -95,6 +95,28 @@ const CLIENT_OPTION_KEYS = Object.freeze([
 const CONFIG_MESSAGE = 'createClient: config.repo must be owner/name'
 const OPTIONS_MESSAGE = 'createClient: options must be an object'
 const LOGIN_MESSAGE = 'createClient: options.login must be a GitHub login'
+const LOG_MESSAGE = 'createClient: options.log must have a debug function'
+
+/** The fixed message for a wrong value of one option. */
+function optionMessage(key: (typeof CLIENT_OPTION_KEYS)[number]): string {
+  if (key === 'login') return LOGIN_MESSAGE
+  if (key === 'log') return LOG_MESSAGE
+  return `createClient: options.${key} must be a function`
+}
+
+/** True when the value fits the option. A read of log.debug that throws does not fit. */
+function fitsOption(key: (typeof CLIENT_OPTION_KEYS)[number], value: unknown): boolean {
+  if (key === 'login') return typeof value === 'string' && LOGIN.test(value)
+  if (key === 'log') {
+    if ((typeof value !== 'object' && typeof value !== 'function') || value === null) return false
+    try {
+      return typeof (value as { debug?: unknown }).debug === 'function'
+    } catch {
+      return false
+    }
+  }
+  return typeof value === 'function'
+}
 
 /** 1 to 100 visible ASCII characters. */
 const LOGIN = /^[\x21-\x7E]{1,100}$/
@@ -105,9 +127,11 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 /**
  * Builds the real client for config.repo. Throws a TypeError with a fixed message, which never
- * holds the value, when config.repo is not owner/name, options is not an object, or options.login
- * is not 1 to 100 visible ASCII characters. Keeps a frozen copy of only the own options in
- * CLIENT_OPTION_KEYS that are not undefined. Reads no token and calls nothing.
+ * holds the value, when config.repo is not owner/name, options is not an object, fetch, sleep,
+ * now or token is not a function, log has no debug function, or options.login is not 1 to 100
+ * visible ASCII characters. A read that throws counts as a wrong value. Keeps a frozen copy of
+ * only the own options in CLIENT_OPTION_KEYS that are not undefined. Reads no token and calls
+ * nothing.
  */
 export function createClient(
   config: Pick<RepoConfig, 'repo'>,
@@ -115,7 +139,12 @@ export function createClient(
 ): GitHubClient {
   const input: unknown = config
   if (!isPlainObject(input) || !Object.hasOwn(input, 'repo')) throw new TypeError(CONFIG_MESSAGE)
-  const repo = input.repo
+  let repo: unknown
+  try {
+    repo = input.repo
+  } catch {
+    throw new TypeError(CONFIG_MESSAGE)
+  }
   if (typeof repo !== 'string' || !repoName.safeParse(repo).success) {
     throw new TypeError(CONFIG_MESSAGE)
   }
@@ -126,11 +155,14 @@ export function createClient(
   if (given !== undefined) {
     for (const key of CLIENT_OPTION_KEYS) {
       if (!Object.hasOwn(given, key)) continue
-      const value = given[key]
-      if (value === undefined) continue
-      if (key === 'login' && (typeof value !== 'string' || !LOGIN.test(value))) {
-        throw new TypeError(LOGIN_MESSAGE)
+      let value: unknown
+      try {
+        value = given[key]
+      } catch {
+        throw new TypeError(optionMessage(key))
       }
+      if (value === undefined) continue
+      if (!fitsOption(key, value)) throw new TypeError(optionMessage(key))
       copy[key] = value
     }
   }

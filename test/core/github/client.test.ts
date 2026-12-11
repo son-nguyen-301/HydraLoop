@@ -1,5 +1,6 @@
 // Acceptance tests for HL-305 items 3 to 8: createClient and the empty real client. The cases
-// come from .hydraloop/specs/HL-305/spec.md.
+// come from .hydraloop/specs/HL-305/spec.md. HL-306 builds the 5 issue calls, so items 6 and 7
+// now cover only the 4 label calls, which still reject until HL-307 (HL-306 spec item 10).
 //
 // No test calls GitHub or reads a real token. Every option is a spy, the global fetch is a spy,
 // and getToken is wrapped in a spy, so a call to any of them shows. Every value is made up.
@@ -26,13 +27,21 @@ const CONFIG_MESSAGE = 'createClient: config.repo must be owner/name'
 const OPTIONS_MESSAGE = 'createClient: options must be an object'
 const LOGIN_MESSAGE = 'createClient: options.login must be a GitHub login'
 
-/** The 9 calls and the task that builds each one. */
+/** The 9 calls of the client. */
+const ALL_CALLS = [
+  'listIssues',
+  'getIssue',
+  'createIssue',
+  'updateIssue',
+  'closeIssue',
+  'addLabels',
+  'removeLabel',
+  'listRepoLabels',
+  'ensureLabels',
+] as const
+
+/** The 4 label calls, which are not built yet, and the task that builds them. */
 const CALLS = [
-  ['listIssues', 'HL-306'],
-  ['getIssue', 'HL-306'],
-  ['createIssue', 'HL-306'],
-  ['updateIssue', 'HL-306'],
-  ['closeIssue', 'HL-306'],
   ['addLabels', 'HL-307'],
   ['removeLabel', 'HL-307'],
   ['listRepoLabels', 'HL-307'],
@@ -43,11 +52,6 @@ type CallName = (typeof CALLS)[number][0]
 
 /** Typed arguments for each call, as a command would pass them. */
 const TYPED_ARGS: Record<CallName, unknown[]> = {
-  listIssues: [{ state: 'open', labels: ['task'], milestone: 2 }],
-  getIssue: [7],
-  createIssue: [{ title: 'HL-999: a task', body: 'text', labels: ['task'], milestone: 1 }],
-  updateIssue: [7, { title: 'x', body: 'y', labels: [], milestone: null }, { force: true }],
-  closeIssue: [7, 'not_planned'],
   addLabels: [7, ['task', 'P0']],
   removeLabel: [7, 'task'],
   listRepoLabels: [],
@@ -476,7 +480,7 @@ describe('item 6: no token, no fetch, no option', () => {
     expectNothingCalled()
   })
 
-  it('reads no token and calls no fetch and no option on each of the 9 calls', async () => {
+  it('reads no token and calls no fetch and no option on each of the 4 label calls', async () => {
     const client = createClient({ repo: 'o/r' }, spyOptions({ login: 'test-bot' }))
     for (const [call] of CALLS) {
       await rejectionOf(client, call, TYPED_ARGS[call])
@@ -496,7 +500,7 @@ describe('item 6: no token, no fetch, no option', () => {
 describe('item 7: the empty real client', () => {
   it('has the 9 calls', () => {
     const client = createClient({ repo: 'o/r' })
-    for (const [call] of CALLS) {
+    for (const call of ALL_CALLS) {
       expect(typeof client[call]).toBe('function')
     }
   })
@@ -532,27 +536,27 @@ describe('item 7: the empty real client', () => {
     expectNothingCalled()
   })
 
-  it('rejects the same way on const f = client.getIssue; f(1)', async () => {
+  it("rejects the same way on const f = client.addLabels; f(1, ['task'])", async () => {
     const client = createClient({ repo: 'o/r' }, spyOptions())
     // eslint-disable-next-line @typescript-eslint/unbound-method -- the spec calls it detached on purpose
-    const f = client.getIssue
+    const f = client.addLabels
     let result: Promise<unknown> | undefined
     expect(() => {
-      result = f(1)
+      result = f(1, ['task'])
     }).not.toThrow()
     expect(result).toBeInstanceOf(Promise)
     await expect(result).rejects.toThrow(
-      new HydraError('INTERNAL', 'GitHubClient.getIssue is not built yet (HL-306).'),
+      new HydraError('INTERNAL', 'GitHubClient.addLabels is not built yet (HL-307).'),
     )
     expectNothingCalled()
   })
 
   it('works through the typed calls with await', async () => {
     const client = createClient({ repo: 'o/r' })
-    await expect(client.listIssues()).rejects.toThrow(
-      new HydraError('INTERNAL', 'GitHubClient.listIssues is not built yet (HL-306).'),
+    await expect(client.listRepoLabels()).rejects.toThrow(
+      new HydraError('INTERNAL', 'GitHubClient.listRepoLabels is not built yet (HL-307).'),
     )
-    await expect(client.getIssue(1)).rejects.toBeInstanceOf(HydraError)
+    await expect(client.removeLabel(1, 'task')).rejects.toBeInstanceOf(HydraError)
     await expect(client.ensureLabels([])).rejects.toMatchObject({
       code: 'INTERNAL',
       message: 'GitHubClient.ensureLabels is not built yet (HL-307).',

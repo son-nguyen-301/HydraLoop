@@ -1,0 +1,10 @@
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-306-issue-calls
+
+
+ Test Files  1 passed (1)
+      Tests  15 passed | 317 skipped (332)
+   Start at  16:10:53
+   Duration  471ms (transform 203ms, setup 0ms, import 282ms, tests 37ms, environment 0ms)
+
+exit 0
