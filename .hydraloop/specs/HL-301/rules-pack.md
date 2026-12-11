@@ -61,3 +61,15 @@ Read, not applied (scope `src/core/` matches, but the task has no such code):
 - `tooling/widening-breaks-test-casts.md` (scope `src/`, `test/`): no type an approved test casts was widened.
 - `docs/rule-needs-a-decision.md`, `docs/draft-decisions-from-plan.md` (scope `docs/`): the new line in `docs/architecture.md` is backed by the draft decision and the code, and the draft row states only what the code does.
 - `docs/word-checks-need-a-name-match.md` (scope `docs/`): no doc proof checks a name.
+
+Read, not applied (scope `.hydraloop/specs/` matches, but the task has no such step):
+
+- `ci/probe-pins-the-file.md`: no CI fail probe ran.
+- `config/live-check-own-command.md`: no live check and no fixture.
+- `config/name-kind-messages.md`: no config value kind is added.
+- `docs/fix-reader-findings-by-cutting.md`, `docs/reader-run-last.md`: no README change and no reader agent.
+- `markers/read-rule-and-every-epic.md`: no marker is designed.
+- `never/deny-list-not-seen.md`: no deny-list checker.
+- `npm/npx-no-swallows-name.md`: no proof runs `npx --no`.
+- `review/approve-after-last-review-round.md`: applies only if blockers are still open after round 3. Then ask Son with option (a) approve as fixed.
+- `review/memory-scope-wording.md`: applied in review round 2: each matching entry is listed here.

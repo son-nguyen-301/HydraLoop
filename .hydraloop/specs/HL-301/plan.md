@@ -25,4 +25,4 @@ Depth: small. Self-checked.
 
 - A test that runs the real `gh` would read a real login. Every test passes a fake or mocks `execFile`.
 - The cache is process-wide, so a test that forgets `clearTokenCache` leaks a token into the next. `beforeEach` clears it.
-- `execFile` with `timeout` sends SIGTERM; the callback then gets an error, which gives null.
+- `execFile` with `timeout` sends SIGKILL (since review round 1; it was SIGTERM); the callback then gets an error, which gives null.

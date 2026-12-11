@@ -22,7 +22,10 @@ export const NO_TOKEN_MESSAGE =
 export type GhToken = () => Promise<string | null>
 
 export interface TokenOptions {
-  /** Where the env keys are read. Default: process.env. */
+  /**
+   * Where the env keys are read. Default: process.env. The default gh call still runs with
+   * process.env, so it can find a token this env does not hold.
+   */
   readonly env?: Env
   /** The gh call. Default: readGhToken. */
   readonly ghToken?: GhToken
