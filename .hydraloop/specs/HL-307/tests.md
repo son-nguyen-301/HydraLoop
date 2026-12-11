@@ -58,3 +58,12 @@ The tester also ran the tests against a throwaway build of the spec, in a copy o
 - The failed-list test pins `GitHub answered 404 to GET /repos/o/r/labels?per_page=100: Not Found.` with path `/repos/o/r/labels?per_page=100`. This is what `paginate` and `request` give today (the page URL holds the query); the spec says only "its own `GitHubApiError`".
 - Not pinned by the spec, so not tested: a function as a set item (the spec says "an object (not `null`, not an array)"); a 404 on `removeLabel` for an issue that is not there (it is the same 404 to the fake); a name like `%2E%2E` in `removeLabel` (it is encoded to `%252E%252E`, so it is not a dot segment); a network error on a create POST; a detached label call.
 - Extra cases beyond the named ones, each from the behaviour section: no argument and `undefined` as `set`; a POST answer that is not read; a set item's own key order and extra keys; a replaced `listRepoLabels` (behaviour step 4); a misfit in `ensureLabels`'s list; a 503 on `removeLabel` retried (DELETE may be retried); `removeLabel` with `new String(...)`.
+
+## Approved test files
+
+Small depth: the code reviewer checks the test spec in the review (LOOP.md section 8).
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/github/labels.test.ts` | `31aced20a471b181c557629765473115f9966639` |
+| `test/core/github/client.test.ts` | `b61182339ce620b6586456da775bfea8b6f2e722` |
