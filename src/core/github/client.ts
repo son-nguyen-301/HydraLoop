@@ -73,7 +73,10 @@ export interface GitHubClient {
   updateIssue(number: number, fields: IssueFields, options?: UpdateIssueOptions): Promise<Issue>
   /** Default reason: completed. */
   closeIssue(number: number, reason?: CloseReason): Promise<Issue>
-  /** Works on issues and pull requests. An empty list sends nothing. */
+  /**
+   * Works on issues and pull requests. An empty list sends nothing. GitHub creates a label the repo
+   * does not have with a default color, so run ensureLabels first.
+   */
   addLabels(number: number, names: readonly string[]): Promise<void>
   /** Works on issues and pull requests. A label that is not there (a 404) is not an error. */
   removeLabel(number: number, name: string): Promise<void>
