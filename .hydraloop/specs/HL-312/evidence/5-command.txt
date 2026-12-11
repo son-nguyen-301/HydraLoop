@@ -12,8 +12,8 @@ $ npm run typecheck
 exit 0
 $ npm test
       Tests  5911 passed (5911)
-   Start at  18:08:24
-   Duration  8.40s (transform 1.92s, setup 0ms, import 8.82s, tests 7.97s, environment 6ms)
+   Start at  18:12:37
+   Duration  8.63s (transform 1.99s, setup 0ms, import 8.87s, tests 8.24s, environment 7ms)
 
 exit 0
 $ npm run build
