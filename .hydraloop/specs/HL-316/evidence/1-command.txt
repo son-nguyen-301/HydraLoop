@@ -1,0 +1,9 @@
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+exit 0
+
+$ grep -n "const client: GitHubClient" test/support/fake-github.test.ts
+210:    const client: GitHubClient = new FakeGitHub()

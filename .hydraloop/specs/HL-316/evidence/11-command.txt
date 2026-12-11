@@ -1,0 +1,4 @@
+$ grep -n "fake-github" CONTRIBUTING.md
+177:- Tests never call a real outside service: GitHub, npm or a model. Pass in a fake instead, as the fake stdout above. For GitHub, use `FakeGitHub` from `test/support/fake-github.ts`, and never a real token.
+$ grep -c "comes later (HL-316)" CONTRIBUTING.md
+0

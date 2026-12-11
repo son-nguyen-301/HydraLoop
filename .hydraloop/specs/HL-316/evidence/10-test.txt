@@ -1,0 +1,16 @@
+$ npx vitest run test/support/fake-github.test.ts -t 'item 10:' --reporter verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-316-fake-github
+
+ ✓ test/support/fake-github.test.ts > item 10: given values are frozen, exact and fixed > every Issue a call gives is frozen with exactly the Issue keys 4ms
+ ✓ test/support/fake-github.test.ts > item 10: given values are frozen, exact and fixed > every PullRequest a call gives is frozen with exactly the PullRequest keys 1ms
+ ✓ test/support/fake-github.test.ts > item 10: given values are frozen, exact and fixed > every Comment, Label and MergeResult a call gives is frozen with exactly its keys 1ms
+ ✓ test/support/fake-github.test.ts > item 10: given values are frozen, exact and fixed > a value given before does not change when the fake changes 1ms
+ ✓ test/support/fake-github.test.ts > item 10: given values are frozen, exact and fixed > each call gives a new object 1ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed | 159 skipped (164)
+   Start at  18:42:10
+   Duration  296ms (transform 139ms, setup 0ms, import 169ms, tests 10ms, environment 0ms)
+
+exit 0

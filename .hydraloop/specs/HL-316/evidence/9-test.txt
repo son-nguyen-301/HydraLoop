@@ -1,0 +1,56 @@
+$ npx vitest run test/support/fake-github.test.ts -t 'item 9:' --reporter verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-316-fake-github
+
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: getIssue 3ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: updateIssue labels 1ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: updateIssue milestone 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: updateIssue title, the guard read 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: updateIssue title with force 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: closeIssue 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: addLabels 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: getPullRequest, missing 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: getPullRequest, an issue 1ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: markReady, missing 1ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: markReady, an issue 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: mergePullRequest, missing 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: mergePullRequest, an issue 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: listComments 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: createComment 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: updateComment, the guard read 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: updateComment with force 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: listBlockedBy 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: addBlockedBy, missing blocker 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: addBlockedBy, both missing 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: addBlockedBy, missing number 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: removeBlockedBy, missing blocker 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 404: removeBlockedBy, missing number 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 422: a second open PR with the same head and base 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 422: a self link 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > 405 and 409: a merge GitHub refuses 2ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > takes its paths from the repo option, and fake.repo is frozen 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > a repo with no / throws a TypeError 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > getIssue: a bad number rejects with the real TypeError 1ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > updateIssue: a bad number rejects with the real TypeError 1ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > closeIssue: a bad number rejects with the real TypeError 1ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > addLabels: a bad number rejects with the real TypeError 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > removeLabel: a bad number rejects with the real TypeError 1ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > getPullRequest: a bad number rejects with the real TypeError 1ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > markReady: a bad number rejects with the real TypeError 1ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > mergePullRequest: a bad number rejects with the real TypeError 1ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > listComments: a bad number rejects with the real TypeError 1ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > createComment: a bad number rejects with the real TypeError 1ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > listBlockedBy: a bad number rejects with the real TypeError 1ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > addBlockedBy: a bad number rejects with the real TypeError 1ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > removeBlockedBy: a bad number rejects with the real TypeError 1ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > updateComment: a bad id rejects with the real TypeError 2ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > addBlockedBy: a bad blocker rejects with the real TypeError 1ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > removeBlockedBy: a bad blocker rejects with the real TypeError 0ms
+ ✓ test/support/fake-github.test.ts > item 9: errors > a value outside a closed set rejects with the real TypeError 1ms
+
+ Test Files  1 passed (1)
+      Tests  45 passed | 119 skipped (164)
+   Start at  18:42:09
+   Duration  320ms (transform 150ms, setup 0ms, import 182ms, tests 28ms, environment 0ms)
+
+exit 0

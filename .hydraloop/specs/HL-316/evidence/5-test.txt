@@ -1,0 +1,45 @@
+$ npx vitest run test/support/fake-github.test.ts -t 'item 5:' --reporter verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-316-fake-github
+
+ ✓ test/support/fake-github.test.ts > item 5: the write log > covers the 13 write calls 1ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > createIssue adds one entry with its arguments 3ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > updateIssue adds one entry with its arguments 1ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > closeIssue adds one entry with its arguments 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > addLabels adds one entry with its arguments 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > removeLabel adds one entry with its arguments 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > ensureLabels adds one entry with its arguments 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > openPullRequest adds one entry with its arguments 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > markReady adds one entry with its arguments 1ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > mergePullRequest adds one entry with its arguments 1ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > createComment adds one entry with its arguments 1ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > updateComment adds one entry with its arguments 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > addBlockedBy adds one entry with its arguments 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > removeBlockedBy adds one entry with its arguments 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > logs the entry when the call then rejects: updateIssue, a 404 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > logs the entry when the call then rejects: updateIssue, no field 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > logs the entry when the call then rejects: closeIssue, a 404 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > logs the entry when the call then rejects: closeIssue, a bad reason 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > logs the entry when the call then rejects: addLabels, a 404 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > logs the entry when the call then rejects: removeLabel, a bad number 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > logs the entry when the call then rejects: openPullRequest, a 422 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > logs the entry when the call then rejects: markReady, a 404 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > logs the entry when the call then rejects: mergePullRequest, a 409 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > logs the entry when the call then rejects: createComment, a 404 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > logs the entry when the call then rejects: updateComment, a 404 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > logs the entry when the call then rejects: addBlockedBy, a 422 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > logs the entry when the call then rejects: removeBlockedBy, a 404 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > logs a call the guard refuses 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > keeps the entries oldest first 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > leaves out trailing arguments that are undefined 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > adds nothing for reads, seeds and fake-only reads 1ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > gives frozen entries with frozen deep copies of the arguments 0ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > a list read earlier does not grow 1ms
+ ✓ test/support/fake-github.test.ts > item 5: the write log > a call whose arguments cannot be copied rejects with the clone error and logs nothing 0ms
+
+ Test Files  1 passed (1)
+      Tests  34 passed | 130 skipped (164)
+   Start at  18:42:06
+   Duration  278ms (transform 132ms, setup 0ms, import 165ms, tests 19ms, environment 0ms)
+
+exit 0

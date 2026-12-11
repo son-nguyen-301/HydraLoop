@@ -1,0 +1,17 @@
+$ npx vitest run test/support/fake-github.test.ts -t 'item 2:' --reporter verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-316-fake-github
+
+ ✓ test/support/fake-github.test.ts > item 2: one number sequence, ids, PRs on the issue calls > gives issues and PRs one sequence from 1, seeded or created 2ms
+ ✓ test/support/fake-github.test.ts > item 2: one number sequence, ids, PRs on the issue calls > gives an issue or PR the id 1000000 + number 1ms
+ ✓ test/support/fake-github.test.ts > item 2: one number sequence, ids, PRs on the issue calls > gives comment ids from their own sequence, 2000001 up 1ms
+ ✓ test/support/fake-github.test.ts > item 2: one number sequence, ids, PRs on the issue calls > getIssue gives a PR as an issue 1ms
+ ✓ test/support/fake-github.test.ts > item 2: one number sequence, ids, PRs on the issue calls > listIssues drops PRs, open, closed and all 0ms
+ ✓ test/support/fake-github.test.ts > item 2: one number sequence, ids, PRs on the issue calls > getPullRequest on an issue number is a 404 1ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed | 158 skipped (164)
+   Start at  18:42:04
+   Duration  282ms (transform 140ms, setup 0ms, import 171ms, tests 6ms, environment 0ms)
+
+exit 0

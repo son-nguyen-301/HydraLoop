@@ -1,0 +1,18 @@
+$ npx vitest run test/support/fake-github.test.ts -t 'item 6:' --reporter verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-316-fake-github
+
+ ✓ test/support/fake-github.test.ts > item 6: the clock > starts at 2026-12-11T10:00:00Z by default, or at start 1ms
+ ✓ test/support/fake-github.test.ts > item 6: the clock > works unbound and as a now option 0ms
+ ✓ test/support/fake-github.test.ts > item 6: the clock > moves only through advance 2ms
+ ✓ test/support/fake-github.test.ts > item 6: the clock > advance refuses a negative or not finite value with a TypeError 0ms
+ ✓ test/support/fake-github.test.ts > item 6: the clock > a start that Date.parse cannot read throws a TypeError 0ms
+ ✓ test/support/fake-github.test.ts > item 6: the clock > writes times as ISO UTC with no milliseconds, dropped and not rounded 1ms
+ ✓ test/support/fake-github.test.ts > item 6: the clock > a start with milliseconds or an offset still writes ISO UTC with no milliseconds 0ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed | 157 skipped (164)
+   Start at  18:42:07
+   Duration  291ms (transform 140ms, setup 0ms, import 171ms, tests 7ms, environment 0ms)
+
+exit 0
