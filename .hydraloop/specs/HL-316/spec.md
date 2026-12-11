@@ -154,3 +154,16 @@ Blocked-by (D-066, D-067, memory `github/blocked-by-rest-facts.md`):
 | 14 | Lists: `listIssues` filters by `state` (default open, `all`), `labels` (every one, folded) and `milestone`, newest first; `listPullRequests` filters by `state` and `head`, newest first, with `mergeable` null and `mergeable_state` `''`; `listComments` is oldest first by `created_at`, equal times in the order made; `listRepoLabels` is in the order added. | test |
 | 15 | Changes: `updateIssue` `labels` replaces every label and `milestone: null` clears it; `closeIssue` on a PR closes it with `merged` false; `updateComment` keeps `created_at` and sets `updated_at`; `openPullRequest` refuses a second open PR with the same head and base (422); the seed defaults hold, and a seeded PR with `merged` and `state: 'open'` throws. | test |
 | 16 | `decisions.md` holds the two draft decisions. | command: `grep -c "FakeGitHub" .hydraloop/specs/HL-316/decisions.md` and `grep -c "blockedBySummary" .hydraloop/specs/HL-316/decisions.md` each print 1 or more |
+
+## Settled after the test spec
+
+The tester listed eight gaps. Each is settled here; none changes a test.
+
+1. The made-up sha counter is written in hex, padded to 40 digits (the 10th is `...000a`). A seed with its own `head_sha` does not use a counter value.
+2. The array a list call or `ensureLabels` gives is a plain array, as the real client gives. Its items, and the arrays inside them, are frozen.
+3. A seed call gives a frozen snapshot, like a client call.
+4. The constructor's and `advance`'s `TypeError` messages are not pinned.
+5. A PR number in `seedBlockedBy`, `blockedBySummary` or the blocked-by calls is not checked: it is treated as an issue.
+6. Check order: the checks run in the order the spec lists them for each call; a bad argument comes before a 404.
+7. A seed may set `author: ''`, so a test can reach the guard's empty-author case.
+8. `createIssue` and `ensureLabels` cannot reject in the fake except through a failed copy.
