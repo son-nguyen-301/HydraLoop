@@ -1,6 +1,7 @@
-// The real GitHub client. The issue, label and PR calls go through request and paginate and read
-// this.repo and this.options. Each issue answer becomes an Issue through toIssue, each label
-// answer a Label through toLabel, and each PR answer a PullRequest through toPullRequest.
+// The real GitHub client. The issue, label, PR and comment calls go through request and paginate
+// and read this.repo and this.options. Each issue answer becomes an Issue through toIssue, each
+// label answer a Label through toLabel, each PR answer a PullRequest through toPullRequest, and
+// each comment answer a Comment through toComment.
 //
 // The constructor checks nothing. createClient (client.ts) is the checked way in, so the core
 // barrel does not export this class.
@@ -16,11 +17,12 @@ import type {
   NewPullRequest,
   PullRequestQuery,
   RepoRef,
+  UpdateCommentOptions,
   UpdateIssueOptions,
 } from './client.js'
 import { GitHubApiError, paginate, request } from './request.js'
 import type { GitHubResponse, HttpMethod, RequestOptions } from './request.js'
-import type { CloseReason, Issue, Label, MergeResult, PullRequest } from './types.js'
+import type { CloseReason, Comment, Issue, Label, MergeResult, PullRequest } from './types.js'
 
 /** An object, not null, not an array. */
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -480,6 +482,80 @@ function answerError(message: string, where: Place): GitHubApiError {
   })
 }
 
+/** A string that Date.parse reads to a finite number. */
+function isTime(value: unknown): value is string {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value))
+}
+
+function commentMisfit(where: Place): GitHubApiError {
+  return answerError(
+    `GitHub sent a comment HydraLoop cannot read for ${where.method} ${where.path}.`,
+    where,
+  )
+}
+
+/** Maps one REST comment answer to a frozen Comment. Throws commentMisfit when it does not fit. */
+function toComment(data: unknown, where: Place): Comment {
+  if (!isObject(data)) throw commentMisfit(where)
+  const id = field(data, 'id')
+  const user = field(data, 'user')
+  const rawBody = field(data, 'body')
+  const createdAt = field(data, 'created_at')
+  const updatedAt = field(data, 'updated_at')
+
+  if (!isNumber(id)) throw commentMisfit(where)
+  let author = ''
+  if (user !== undefined && user !== null) {
+    if (!isObject(user)) throw commentMisfit(where)
+    const login = field(user, 'login')
+    if (typeof login !== 'string') throw commentMisfit(where)
+    author = login
+  }
+  if (rawBody !== undefined && rawBody !== null && typeof rawBody !== 'string') {
+    throw commentMisfit(where)
+  }
+  if (!isTime(createdAt) || !isTime(updatedAt)) throw commentMisfit(where)
+
+  const comment: Comment = {
+    id,
+    author,
+    body: typeof rawBody === 'string' ? rawBody : '',
+    created_at: createdAt,
+    updated_at: updatedAt,
+  }
+  return Object.freeze(comment)
+}
+
+/** The comments of issue or PR n. */
+function commentsPath(repo: RepoRef, n: number): string {
+  return `${issuesPath(repo)}/${n}/comments`
+}
+
+/** One comment, by its id alone. */
+function commentPath(repo: RepoRef, id: number): string {
+  return `${issuesPath(repo)}/comments/${id}`
+}
+
+/**
+ * One GET of a comment, mapped. The updateComment guard uses it as a module function, so a caller
+ * who replaces a method on the client cannot skip the guard's read.
+ */
+async function readComment(repo: RepoRef, options: ClientOptions, id: number): Promise<Comment> {
+  const path = commentPath(repo, id)
+  const answer = await request<unknown>('GET', path, undefined, requestOptions(options))
+  return toComment(answer.data, { status: answer.status, method: 'GET', path })
+}
+
+const COMMENT = {
+  listNumber: 'listComments: number must be a whole number of 1 or more',
+  createNumber: 'createComment: number must be a whole number of 1 or more',
+  createBody: 'createComment: body must be text that is not blank',
+  id: 'updateComment: id must be a whole number of 1 or more',
+  updateBody: 'updateComment: body must be text that is not blank',
+  options: 'updateComment: options must be an object',
+  force: 'updateComment: options.force must be true or false',
+} as const
+
 export class RestGitHubClient implements GitHubClient {
   readonly repo: RepoRef
   readonly options: ClientOptions
@@ -820,5 +896,60 @@ export class RestGitHubClient implements GitHubClient {
     if (!merged) throw answerError(`GitHub did not merge #${n}: it answered merged false.`, where)
     const result: MergeResult = { sha }
     return Object.freeze(result)
+  }
+
+  async listComments(number: number): Promise<Comment[]> {
+    const n = checkNumber('listComments', number)
+    const path = commentsPath(this.repo, n)
+    const items = await paginate<unknown>(path, {}, requestOptions(this.options))
+    const where: Place = { status: 200, method: 'GET', path }
+    const keyed = items.map((item, index) => {
+      const comment = toComment(item, where)
+      return { time: Date.parse(comment.created_at), index, comment }
+    })
+    keyed.sort((a, b) => a.time - b.time || a.index - b.index)
+    return keyed.map((k) => k.comment)
+  }
+
+  async createComment(number: number, body: string): Promise<Comment> {
+    const n = checkNumber('createComment', number)
+    if (!isTitle(body)) throw new TypeError(COMMENT.createBody)
+    const path = commentsPath(this.repo, n)
+    const answer = await request<unknown>('POST', path, { body }, requestOptions(this.options))
+    return toComment(answer.data, { status: answer.status, method: 'POST', path })
+  }
+
+  async updateComment(id: number, body: string, options?: UpdateCommentOptions): Promise<Comment> {
+    if (!isNumber(id)) throw new TypeError(COMMENT.id)
+    if (!isTitle(body)) throw new TypeError(COMMENT.updateBody)
+    const opts: unknown = options
+    let force = false
+    if (opts !== undefined) {
+      if (!readObject(opts)) throw new TypeError(COMMENT.options)
+      const f = readOwn(opts, 'force')
+      if (f.threw || (f.given && typeof f.value !== 'boolean')) throw new TypeError(COMMENT.force)
+      if (f.given) force = f.value as boolean
+    }
+
+    if (!force) {
+      const login = this.options.login
+      if (login === undefined) {
+        throw new HydraError(
+          'USAGE',
+          `updateComment: HydraLoop does not know its own login, so it does not change comment ${id}.`,
+        )
+      }
+      const comment = await readComment(this.repo, this.options, id)
+      if (comment.author === '' || foldAscii(comment.author) !== foldAscii(login)) {
+        throw new HydraError(
+          'USAGE',
+          `updateComment: comment ${id} was written by another user, and HydraLoop never edits text it did not write.`,
+        )
+      }
+    }
+
+    const path = commentPath(this.repo, id)
+    const answer = await request<unknown>('PATCH', path, { body }, requestOptions(this.options))
+    return toComment(answer.data, { status: answer.status, method: 'PATCH', path })
   }
 }

@@ -71,14 +71,14 @@ export interface MergeResult {
 }
 
 export interface Comment {
-  /** updateComment takes it (HL-310). */
+  /** updateComment takes it. */
   readonly id: number
   /** The marker queries trust a comment by its author (D-039). */
   readonly author: string
   readonly body: string
   /** The marker queries and the lock read it (D-039, LOOP.md section 3). */
   readonly created_at: string
-  /** HL-310 returns it. */
+  /** When the body last changed. */
   readonly updated_at: string
 }
 
