@@ -67,8 +67,6 @@ export interface PullRequest {
   readonly head_sha: string
   /** The PR must target the base branch (story 3.3). */
   readonly base_ref: string
-  /** The login of the user who opened it. */
-  readonly author: string
   /** Label names: loop-go on a PR (LOOP.md sections 3 and 17). */
   readonly labels: readonly string[]
   /** null while GitHub is still working it out, and always null from a list answer, which has no such field. HL-309. */
@@ -111,7 +109,7 @@ export interface CheckState {
 }
 ```
 
-A field with no user named above is left out until a task needs it: no `html_url`, no issue or PR `created_at` or `updated_at`, no PR `body`. The task that needs one adds it.
+A field with no user named above is left out until a task needs it: no `html_url`, no issue or PR `created_at` or `updated_at`, no PR `body` or `author`. The task that needs one adds it.
 
 Times are GitHub's ISO 8601 text, kept as text. The marker queries compare them with `Date.parse` (D-039).
 
