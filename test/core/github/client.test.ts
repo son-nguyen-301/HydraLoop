@@ -1,6 +1,7 @@
 // Acceptance tests for HL-305 items 3 to 8: createClient and the empty real client. The cases
-// come from .hydraloop/specs/HL-305/spec.md. HL-306 builds the 5 issue calls, so items 6 and 7
-// now cover only the 4 label calls, which still reject until HL-307 (HL-306 spec item 10).
+// come from .hydraloop/specs/HL-305/spec.md. HL-306 built the 5 issue calls and HL-307 builds the
+// 4 label calls, so the HL-305 "not built yet" cases of items 6 and 7 are gone (HL-307 spec item
+// 8). Item 6 still checks that building a client reads nothing; item 7 that it has the 9 calls.
 //
 // No test calls GitHub or reads a real token. Every option is a spy, the global fetch is a spy,
 // and getToken is wrapped in a spy, so a call to any of them shows. Every value is made up.
@@ -39,43 +40,6 @@ const ALL_CALLS = [
   'listRepoLabels',
   'ensureLabels',
 ] as const
-
-/** The 4 label calls, which are not built yet, and the task that builds them. */
-const CALLS = [
-  ['addLabels', 'HL-307'],
-  ['removeLabel', 'HL-307'],
-  ['listRepoLabels', 'HL-307'],
-  ['ensureLabels', 'HL-307'],
-] as const
-
-type CallName = (typeof CALLS)[number][0]
-
-/** Typed arguments for each call, as a command would pass them. */
-const TYPED_ARGS: Record<CallName, unknown[]> = {
-  addLabels: [7, ['task', 'P0']],
-  removeLabel: [7, 'task'],
-  listRepoLabels: [],
-  ensureLabels: [[{ name: 'task', color: 'ededed', description: '' }]],
-}
-
-/** Odd arguments: none of them fits a call. */
-const ODD_ARGS: readonly (readonly unknown[])[] = [
-  [],
-  [undefined],
-  [null],
-  [null, null, null],
-  ['probe7', {}, []],
-  [-1.5, Symbol('probe7'), 1n],
-  [NaN, () => 1, new Date(0)],
-  [
-    {
-      get state(): never {
-        throw new Error('probe7')
-      },
-    },
-  ],
-  [Object.create(null) as object, 'x'.repeat(10_000)],
-]
 
 interface Spies {
   readonly fetch: Mock<Fetch>
@@ -136,51 +100,6 @@ function expectTypeError(err: unknown, message: string, value?: unknown): void {
   if (typeof value === 'string' && value !== '' && !message.includes(value)) {
     expect(text).not.toContain(value)
   }
-}
-
-/**
- * The client's call as a function that takes anything. By default it runs with the client as
- * this; with a thisArg (undefined for a detached call) it runs with that.
- */
-function callOf(
-  client: GitHubClient,
-  call: CallName,
-  thisArg: { readonly value: unknown } = { value: client },
-): (...args: unknown[]) => unknown {
-  const fn = (client as unknown as Record<CallName, (...args: unknown[]) => unknown>)[call]
-  return (...args: unknown[]) => fn.apply(thisArg.value, args)
-}
-
-/**
- * Calls it, checks it did not throw and gave a promise, and gives what the promise rejects with.
- * thisArg as in callOf.
- */
-async function rejectionOf(
-  client: GitHubClient,
-  call: CallName,
-  args: readonly unknown[],
-  thisArg?: { readonly value: unknown },
-) {
-  let result: unknown
-  expect(() => {
-    result = callOf(client, call, thisArg)(...args)
-  }).not.toThrow()
-  expect(result).toBeInstanceOf(Promise)
-  const outcome = await (result as Promise<unknown>).then(
-    (value) => ({ resolved: true as const, value }),
-    (err: unknown) => ({ resolved: false as const, err }),
-  )
-  expect(outcome.resolved).toBe(false)
-  return outcome.resolved ? undefined : outcome.err
-}
-
-/** A HydraError, code INTERNAL, exit 22, with exactly this message. */
-function expectNotBuilt(err: unknown, call: CallName, task: string): void {
-  expect(err).toBeInstanceOf(HydraError)
-  const error = err as HydraError
-  expect(error.code).toBe('INTERNAL')
-  expect(error.exitCode).toBe(22)
-  expect(error.message).toBe(`GitHubClient.${call} is not built yet (${task}).`)
 }
 
 /** The client as a RestGitHubClient, so its options can be read. */
@@ -479,22 +398,6 @@ describe('item 6: no token, no fetch, no option', () => {
     createClient({ repo: 'o/r' })
     expectNothingCalled()
   })
-
-  it('reads no token and calls no fetch and no option on each of the 4 label calls', async () => {
-    const client = createClient({ repo: 'o/r' }, spyOptions({ login: 'test-bot' }))
-    for (const [call] of CALLS) {
-      await rejectionOf(client, call, TYPED_ARGS[call])
-    }
-    expectNothingCalled()
-  })
-
-  it('reads no token through getToken and calls no global fetch with no options', async () => {
-    const client = createClient({ repo: 'o/r' })
-    for (const [call] of CALLS) {
-      await rejectionOf(client, call, TYPED_ARGS[call])
-    }
-    expectNothingCalled()
-  })
 })
 
 describe('item 7: the empty real client', () => {
@@ -503,64 +406,6 @@ describe('item 7: the empty real client', () => {
     for (const call of ALL_CALLS) {
       expect(typeof client[call]).toBe('function')
     }
-  })
-
-  it.each(CALLS)('%s rejects with INTERNAL naming %s', async (call, task) => {
-    const client = createClient({ repo: 'o/r' }, spyOptions())
-    expectNotBuilt(await rejectionOf(client, call, TYPED_ARGS[call]), call, task)
-  })
-
-  it.each(CALLS)('%s rejects the same way with no arguments or odd ones', async (call, task) => {
-    const client = createClient({ repo: 'o/r' }, spyOptions())
-    for (const args of ODD_ARGS) {
-      expectNotBuilt(await rejectionOf(client, call, args), call, task)
-    }
-    expectNothingCalled()
-  })
-
-  it.each(CALLS)(
-    '%s on a RestGitHubClient built by hand rejects the same way',
-    async (call, task) => {
-      const client = new RestGitHubClient({ owner: 'o', name: 'r' }, {})
-      expectNotBuilt(await rejectionOf(client, call, TYPED_ARGS[call]), call, task)
-      expectNotBuilt(await rejectionOf(client, call, []), call, task)
-    },
-  )
-
-  it.each(CALLS)('%s called detached from its client rejects the same way', async (call, task) => {
-    const client = createClient({ repo: 'o/r' }, spyOptions())
-    for (const value of [undefined, null, {}, 'probe7']) {
-      expectNotBuilt(await rejectionOf(client, call, TYPED_ARGS[call], { value }), call, task)
-      expectNotBuilt(await rejectionOf(client, call, [], { value }), call, task)
-    }
-    expectNothingCalled()
-  })
-
-  it("rejects the same way on const f = client.addLabels; f(1, ['task'])", async () => {
-    const client = createClient({ repo: 'o/r' }, spyOptions())
-    // eslint-disable-next-line @typescript-eslint/unbound-method -- the spec calls it detached on purpose
-    const f = client.addLabels
-    let result: Promise<unknown> | undefined
-    expect(() => {
-      result = f(1, ['task'])
-    }).not.toThrow()
-    expect(result).toBeInstanceOf(Promise)
-    await expect(result).rejects.toThrow(
-      new HydraError('INTERNAL', 'GitHubClient.addLabels is not built yet (HL-307).'),
-    )
-    expectNothingCalled()
-  })
-
-  it('works through the typed calls with await', async () => {
-    const client = createClient({ repo: 'o/r' })
-    await expect(client.listRepoLabels()).rejects.toThrow(
-      new HydraError('INTERNAL', 'GitHubClient.listRepoLabels is not built yet (HL-307).'),
-    )
-    await expect(client.removeLabel(1, 'task')).rejects.toBeInstanceOf(HydraError)
-    await expect(client.ensureLabels([])).rejects.toMatchObject({
-      code: 'INTERNAL',
-      message: 'GitHubClient.ensureLabels is not built yet (HL-307).',
-    })
   })
 })
 
