@@ -1,6 +1,6 @@
 // The GitHubClient interface, the one way commands make their GitHub calls for one repo, and
 // createClient, the checked way to build the real client. Story 3.2 starts the interface with the
-// issue calls (built in HL-306) and the label calls (HL-307); stories 3.3 and 3.4 add theirs.
+// issue calls and the label calls; stories 3.3 and 3.4 add theirs.
 //
 // createClient reads no token and sends nothing. The first call that needs GitHub reads the token,
 // through request.
@@ -73,12 +73,15 @@ export interface GitHubClient {
   updateIssue(number: number, fields: IssueFields, options?: UpdateIssueOptions): Promise<Issue>
   /** Default reason: completed. */
   closeIssue(number: number, reason?: CloseReason): Promise<Issue>
-  /** Works on issues and pull requests. */
+  /** Works on issues and pull requests. An empty list sends nothing. */
   addLabels(number: number, names: readonly string[]): Promise<void>
-  /** Works on issues and pull requests. A label that is not there is not an error (HL-307). */
+  /** Works on issues and pull requests. A label that is not there (a 404) is not an error. */
   removeLabel(number: number, name: string): Promise<void>
   listRepoLabels(): Promise<Label[]>
-  /** Creates only the labels that are missing and never changes one; gives the created names (HL-307). */
+  /**
+   * Lists the repo labels once, creates only the labels that are missing (names compared with
+   * only A-Z folded) and never changes one; gives the created names. HYDRALOOP_LABELS is the set.
+   */
   ensureLabels(set: readonly Label[]): Promise<string[]>
 }
 

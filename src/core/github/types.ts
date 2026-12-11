@@ -10,9 +10,9 @@ export type CloseReason = 'completed' | 'not_planned'
 
 export interface Label {
   readonly name: string
-  /** Six hex digits, no '#'. ensureLabels creates a label with it, and keeps an edited one (HL-307). */
+  /** Six hex digits, no '#'. ensureLabels creates a label with it, and keeps an edited one. */
   readonly color: string
-  /** '' when GitHub gives none. ensureLabels creates a label with it (HL-307). */
+  /** '' when GitHub gives none. ensureLabels creates a label with it. */
   readonly description: string
 }
 

@@ -1,6 +1,6 @@
-// The real GitHub client. The issue calls (HL-306) go through request and paginate and read
-// this.repo and this.options. Each answer becomes an Issue through toIssue. The label calls still
-// reject with INTERNAL and name HL-307; they leave out their parameters until that task adds them.
+// The real GitHub client. The issue calls (HL-306) and the label calls (HL-307) go through
+// request and paginate and read this.repo and this.options. Each issue answer becomes an Issue
+// through toIssue, and each label answer a Label through toLabel.
 //
 // The constructor checks nothing. createClient (client.ts) is the checked way in, so the core
 // barrel does not export this class.
@@ -18,12 +18,6 @@ import type {
 import { GitHubApiError, paginate, request } from './request.js'
 import type { HttpMethod, RequestOptions } from './request.js'
 import type { CloseReason, Issue, Label } from './types.js'
-
-function notBuilt<T>(call: string, task: string): Promise<T> {
-  return Promise.reject(
-    new HydraError('INTERNAL', `GitHubClient.${call} is not built yet (${task}).`),
-  )
-}
 
 /** An object, not null, not an array. */
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -225,6 +219,118 @@ async function readIssue(repo: RepoRef, options: ClientOptions, n: number): Prom
   return toIssue(answer.data, { status: answer.status, method: 'GET', path })
 }
 
+function labelsPath(repo: RepoRef): string {
+  return `/repos/${repo.owner}/${repo.name}/labels`
+}
+
+/** Maps one REST label answer to a frozen Label. Throws the label misfit error when it does not fit. */
+function toLabel(data: unknown, path: string): Label {
+  const misfit = (): GitHubApiError =>
+    new GitHubApiError(`GitHub sent a label HydraLoop cannot read for GET ${path}.`, {
+      status: 200,
+      method: 'GET',
+      path,
+      tries: 0,
+    })
+  if (!isObject(data)) throw misfit()
+  const name = field(data, 'name')
+  const color = field(data, 'color')
+  const rawDescription = field(data, 'description')
+  if (typeof name !== 'string' || typeof color !== 'string') throw misfit()
+  if (rawDescription !== undefined && rawDescription !== null) {
+    if (typeof rawDescription !== 'string') throw misfit()
+  }
+  const label: Label = {
+    name,
+    color,
+    description: typeof rawDescription === 'string' ? rawDescription : '',
+  }
+  return Object.freeze(label)
+}
+
+/**
+ * Every label of the repo, mapped. listRepoLabels and ensureLabels both use it, as a module
+ * function, so a caller who replaces a method on the client cannot change what counts as there.
+ */
+async function listLabels(repo: RepoRef, options: ClientOptions): Promise<Label[]> {
+  const path = labelsPath(repo)
+  const items = await paginate<unknown>(path, {}, requestOptions(options))
+  return items.map((item) => toLabel(item, path))
+}
+
+/** Six hex digits, no '#'. */
+const COLOR = /^[0-9a-fA-F]{6}$/
+
+/** One own key of a label item, or the key's fixed message when it does not fit. */
+function readLabelKey(item: object, key: 'name' | 'color' | 'description'): string {
+  const r = readOwn(item, key)
+  const value = r.value
+  if (key === 'name') {
+    if (r.threw || typeof value !== 'string' || value.length === 0) {
+      throw new TypeError(ENSURE.name)
+    }
+  } else if (key === 'color') {
+    if (r.threw || typeof value !== 'string' || !COLOR.test(value)) {
+      throw new TypeError(ENSURE.color)
+    }
+  } else if (r.threw || typeof value !== 'string') {
+    throw new TypeError(ENSURE.description)
+  }
+  return value
+}
+
+/**
+ * The checked labels of an ensureLabels set, read once, item by item. The array check, the
+ * length, each index read and each object check sit in one try, so a Proxy whose trap throws gives
+ * the fixed message too. Throws the TypeError of the first failure.
+ */
+function readLabelSet(value: unknown): Label[] {
+  let items: unknown[]
+  let length: number
+  try {
+    if (!Array.isArray(value)) throw new TypeError(ENSURE.set)
+    items = value as unknown[]
+    length = items.length
+  } catch {
+    throw new TypeError(ENSURE.set)
+  }
+  const labels: Label[] = []
+  for (let i = 0; i < length; i++) {
+    let item: unknown
+    try {
+      item = items[i]
+      if (!isObject(item)) throw new TypeError(ENSURE.set)
+    } catch {
+      throw new TypeError(ENSURE.set)
+    }
+    const name = readLabelKey(item, 'name')
+    const color = readLabelKey(item, 'color')
+    const description = readLabelKey(item, 'description')
+    labels.push({ name, color, description })
+  }
+  return labels
+}
+
+/** The name as one path segment, or null when it is not a label name, is . or .., or cannot be encoded. */
+function labelSegment(name: unknown): string | null {
+  if (typeof name !== 'string' || name.length === 0 || name === '.' || name === '..') return null
+  try {
+    return encodeURIComponent(name)
+  } catch {
+    return null
+  }
+}
+
+const ADD_NAMES = 'addLabels: names must be a list of label names'
+const REMOVE_NAME = 'removeLabel: name must be a label name, not . or ..'
+
+const ENSURE = {
+  set: 'ensureLabels: set must be a list of labels',
+  name: 'ensureLabels: each label name must be text that is not empty',
+  color: 'ensureLabels: each label color must be six hex digits with no #',
+  description: 'ensureLabels: each label description must be text',
+} as const
+
 export class RestGitHubClient implements GitHubClient {
   readonly repo: RepoRef
   readonly options: ClientOptions
@@ -378,19 +484,56 @@ export class RestGitHubClient implements GitHubClient {
     return toIssue(answer.data, { status: answer.status, method: 'PATCH', path })
   }
 
-  addLabels(): Promise<void> {
-    return notBuilt('addLabels', 'HL-307')
+  async addLabels(number: number, names: readonly string[]): Promise<void> {
+    const n = checkNumber('addLabels', number)
+    const list = readNames(names, false)
+    if (list === null) throw new TypeError(ADD_NAMES)
+    if (list.length === 0) return
+    const path = `${issuesPath(this.repo)}/${n}/labels`
+    await request<unknown>(
+      'POST',
+      path,
+      { labels: list },
+      { ...requestOptions(this.options), idempotent: true },
+    )
   }
 
-  removeLabel(): Promise<void> {
-    return notBuilt('removeLabel', 'HL-307')
+  async removeLabel(number: number, name: string): Promise<void> {
+    const n = checkNumber('removeLabel', number)
+    const segment = labelSegment(name)
+    if (segment === null) throw new TypeError(REMOVE_NAME)
+    const path = `${issuesPath(this.repo)}/${n}/labels/${segment}`
+    try {
+      await request<unknown>('DELETE', path, undefined, requestOptions(this.options))
+    } catch (err) {
+      if (err instanceof GitHubApiError && err.status === 404) return
+      throw err
+    }
   }
 
-  listRepoLabels(): Promise<Label[]> {
-    return notBuilt('listRepoLabels', 'HL-307')
+  async listRepoLabels(): Promise<Label[]> {
+    return listLabels(this.repo, this.options)
   }
 
-  ensureLabels(): Promise<string[]> {
-    return notBuilt('ensureLabels', 'HL-307')
+  async ensureLabels(set: readonly Label[]): Promise<string[]> {
+    const wanted = readLabelSet(set)
+    if (wanted.length === 0) return []
+    const there = new Set<string>()
+    for (const label of await listLabels(this.repo, this.options)) there.add(foldAscii(label.name))
+    const path = labelsPath(this.repo)
+    const created: string[] = []
+    for (const label of wanted) {
+      const key = foldAscii(label.name)
+      if (there.has(key)) continue
+      there.add(key)
+      await request<unknown>(
+        'POST',
+        path,
+        { name: label.name, color: label.color, description: label.description },
+        requestOptions(this.options),
+      )
+      created.push(label.name)
+    }
+    return created
   }
 }
