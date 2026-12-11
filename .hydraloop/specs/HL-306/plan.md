@@ -34,11 +34,12 @@ No change to `types.ts`, `request.ts`, `src/core/index.ts` or the markers module
    - `createIssue`: build the body, `request('POST', path, body, opts)`, map.
    - `updateIssue`: checks, the guard (no login: `USAGE` at once; else the internal get, fold and compare), then `request('PATCH', ...)`, map. The guard's get calls the same internal get as `getIssue`, not `this.getIssue`, so a caller who replaces the method on the object cannot skip it.
    - `closeIssue`: `request('PATCH', path/n, { state: 'closed', state_reason }, opts)`, map.
-   The calls read `this.repo` and `this.options`, as before.
-4. **`client.ts`**: per key in `CLIENT_OPTION_KEYS`, read inside `try`; check by key; for `log`, read `log.debug` inside `try` and check it is a function. Wrap the `config.repo` read the same way. Keep the copy and freeze as now. Update the interface comments.
+   The issue calls read `this.repo` (and build the path from it) before `requestOptions(this.options)`. Rewrite the header comment of `rest-client.ts`: drop "It is empty for now", "no call reads `this`" and the note on left-out parameters; say the issue calls read `this.repo` and `this.options`; keep the note that the label calls reject until HL-307 and leave out their parameters.
+4. **`client.ts`**: per key in `CLIENT_OPTION_KEYS`, read inside `try`; check by key; for `log`, first check it is an object or a function and not `null`, then read `log.debug` inside `try` and check it is a function. Wrap the `config.repo` read the same way. Keep the copy and freeze as now. Update the interface comments.
 5. `npm run format`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `cd planning && npm run check`. Scan the changed files for real control characters (memory `tooling/escape-line-separators.md`).
 6. `docs/architecture.md` line, `decisions.md` rows.
-7. Commit and push after each step.
+7. Prove: run spec items 1 to 15 (the tests, item 11's checks, and the command proofs of items 12 to 15 after step 6) and save each output in `evidence/<item>-<proof>.txt`.
+8. Commit and push after each step.
 
 ## Tests to add
 
