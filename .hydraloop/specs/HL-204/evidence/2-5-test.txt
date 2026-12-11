@@ -1,0 +1,47 @@
+# Items 2 to 5 at 4e081f7
+$ npx vitest run test/core/config/json-schema.test.ts --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-204-json-schema
+
+ ✓ test/core/config/json-schema.test.ts > item 2: the Homereel example passes the JSON Schema > ajv in strict mode compiles the committed file 80ms
+ ✓ test/core/config/json-schema.test.ts > item 2: the Homereel example passes the JSON Schema > test/fixtures/config/homereel.yaml passes, and zod agrees 33ms
+ ✓ test/core/config/json-schema.test.ts > item 3: required keys and unknown keys > this repo's hydraloop.yaml passes, and zod agrees 4ms
+ ✓ test/core/config/json-schema.test.ts > item 3: required keys and unknown keys > a file with only repo, owner and id passes 0ms
+ ✓ test/core/config/json-schema.test.ts > item 3: required keys and unknown keys > a file with no repo fails 0ms
+ ✓ test/core/config/json-schema.test.ts > item 3: required keys and unknown keys > a file with no owner fails 0ms
+ ✓ test/core/config/json-schema.test.ts > item 3: required keys and unknown keys > a file with no id fails 0ms
+ ✓ test/core/config/json-schema.test.ts > item 3: required keys and unknown keys > an unknown top-level key passes 0ms
+ ✓ test/core/config/json-schema.test.ts > item 3: required keys and unknown keys > an unknown key inside limits passes 2ms
+ ✓ test/core/config/json-schema.test.ts > item 3: required keys and unknown keys > an unknown key inside merge passes 1ms
+ ✓ test/core/config/json-schema.test.ts > item 3: required keys and unknown keys > an unknown key inside shape passes 0ms
+ ✓ test/core/config/json-schema.test.ts > item 3: required keys and unknown keys > an unknown key inside run passes 0ms
+ ✓ test/core/config/json-schema.test.ts > item 3: required keys and unknown keys > an unknown key inside notify passes 0ms
+ ✓ test/core/config/json-schema.test.ts > item 3: required keys and unknown keys > an unknown key inside models.escalate passes 0ms
+ ✓ test/core/config/json-schema.test.ts > item 4: bad values fail, and ajv agrees with zod > repo: ../x fails 0ms
+ ✓ test/core/config/json-schema.test.ts > item 4: bad values fail, and ajv agrees with zod > id: hr fails 0ms
+ ✓ test/core/config/json-schema.test.ts > item 4: bad values fail, and ajv agrees with zod > limits.daily: 0 fails 0ms
+ ✓ test/core/config/json-schema.test.ts > item 4: bad values fail, and ajv agrees with zod > a checks item with a space at the end fails 0ms
+ ✓ test/core/config/json-schema.test.ts > item 4: bad values fail, and ajv agrees with zod > a checks item with a space at the start fails 0ms
+ ✓ test/core/config/json-schema.test.ts > item 4: bad values fail, and ajv agrees with zod > a checks item on two lines fails 0ms
+ ✓ test/core/config/json-schema.test.ts > item 4: bad values fail, and ajv agrees with zod > notify: smoke fails 1ms
+ ✓ test/core/config/json-schema.test.ts > item 4: bad values fail, and ajv agrees with zod > runner empty fails 0ms
+ ✓ test/core/config/json-schema.test.ts > item 4: bad values fail, and ajv agrees with zod > runner only spaces fails 0ms
+ ✓ test/core/config/json-schema.test.ts > item 4: bad values fail, and ajv agrees with zod > runner on two lines fails 0ms
+ ✓ test/core/config/json-schema.test.ts > item 4: bad values fail, and ajv agrees with zod > runner with a CR in it fails 0ms
+ ✓ test/core/config/json-schema.test.ts > item 4: bad values fail, and ajv agrees with zod > repo: son-nguyen-301/homereel passes 0ms
+ ✓ test/core/config/json-schema.test.ts > item 4: bad values fail, and ajv agrees with zod > id: HR passes 0ms
+ ✓ test/core/config/json-schema.test.ts > item 4: bad values fail, and ajv agrees with zod > limits.daily: 1 passes 0ms
+ ✓ test/core/config/json-schema.test.ts > item 4: bad values fail, and ajv agrees with zod > a checks item with no edge space passes 0ms
+ ✓ test/core/config/json-schema.test.ts > item 4: bad values fail, and ajv agrees with zod > notify: ntfy passes 0ms
+ ✓ test/core/config/json-schema.test.ts > item 4: bad values fail, and ajv agrees with zod > runner one line passes 0ms
+ ✓ test/core/config/json-schema.test.ts > item 4: bad values fail, and ajv agrees with zod > runner with spaces at the ends passes 0ms
+ ✓ test/core/config/json-schema.test.ts > item 5: the committed file is the generated schema > the file text equals repoConfigJsonSchemaText() 4ms
+ ✓ test/core/config/json-schema.test.ts > item 5: the committed file is the generated schema > the text is the schema as JSON with two-space indent and one LF at the end 2ms
+ ✓ test/core/config/json-schema.test.ts > item 5: the committed file is the generated schema > the file parses to repoConfigJsonSchema() 2ms
+ ✓ test/core/config/json-schema.test.ts > item 5: the committed file is the generated schema > the schema is draft-07, titled hydraloop.yaml, and requires repo, owner and id 0ms
+ ✓ test/core/config/json-schema.test.ts > item 5: the committed file is the generated schema > the $comment names npm run build and src/core/config/schema.ts 0ms
+ ✓ test/core/config/json-schema.test.ts > item 5: the committed file is the generated schema > the core exports both functions 1ms
+
+ Test Files  1 passed (1)
+      Tests  38 passed (38)
+
