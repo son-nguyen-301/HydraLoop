@@ -587,9 +587,10 @@ function pagePath(url: string): string {
 /**
  * Reads a whole GitHub list: every page, in order, or the first limit items. Asks for
  * per_page=100 and follows the next link of the Link header. Each page is one GET through
- * request, with its retries and rate-limit waits. A page that is not a list, a next link request
- * would refuse, or a next link to a page already read throws GitHubApiError. A wrong argument
- * throws a TypeError before the token is read.
+ * request, with its retries and rate-limit waits. A page that is not a list, a next link off
+ * https://api.github.com or one whose path starts with // (also after URL drops dot segments), a
+ * next link to a URL already asked for, or a next link past MAX_PAGES throws GitHubApiError. A
+ * wrong argument throws a TypeError before the token is read.
  */
 export async function paginate<T = unknown>(
   path: string,
