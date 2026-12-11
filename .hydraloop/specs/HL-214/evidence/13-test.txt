@@ -1,0 +1,286 @@
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-214-command-checker
+
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > has at least 30 rows, at least 10 allowed and at least 20 refused
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > every built-in rule ID is the refused rule of at least one row
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > a refused row names a rule and an allowed row does not
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: git push origin hl/214-command-checker
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: git push -u origin hl/1
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: git status
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: git tag -l
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: gh repo view
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: gh variable list
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: gh pr list -R son-nguyen-301/HydraLoop
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: gh api repos/$R/pulls
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: gh issue edit 5 --add-label x
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: gh pr edit 5 --body x
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: echo 'git push --force'
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: gh api -X POST repos/$R/issues/5/labels -f "labels[]=loop-go"
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: grep ghp_ file
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as default-branch: git push origin main
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as default-branch: git push origin HEAD:main
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as default-branch: gh repo sync
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as default-branch: cd x && git push origin main
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as force-push: git push --force origin hl/1
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as force-push: git push -f origin hl/1
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as force-push: git push origin +hl/1
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as force-push: git push --force-with-lease origin hl/1
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as repo-settings: gh repo edit --visibility public
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as repo-settings: gh secret set X
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as repo-settings: gh api -X PATCH repos/son-nguyen-301/HydraLoop -f private=true
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as repo-settings: gh api -X PUT repos/son-nguyen-301/HydraLoop/branches/main/protection --input p.json
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as tags-releases: git push --tags
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as tags-releases: git tag v1
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as tags-releases: gh release create v1
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as tags-releases: git push origin v1.2.3
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as other-repo: git push https://github.com/someone/else.git hl/1
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as other-repo: gh pr list -R someone/else
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as other-repo: gh repo fork
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as other-repo: gh api repos/someone/else/issues
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as issue-text: gh issue edit 5 --body x
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as issue-text: gh api -X PATCH repos/son-nguyen-301/HydraLoop/issues/5 -f body=x
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as real-token: echo <token> > .env
+ ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as real-token: GH_TOKEN=<token> gh api user
+ ↓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin main
+ ↓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin HEAD:main
+ ↓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin hl/1:refs/heads/main
+ ↓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin :main
+ ↓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin --delete main
+ ↓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push --all origin
+ ↓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin :
+ ↓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin 'refs/heads/*:refs/heads/*'
+ ↓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: gh repo sync
+ ↓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: gh api -X PUT repos/son-nguyen-301/HydraLoop/contents/a.md -f message=m -f content=Yg==
+ ↓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: gh api -X PUT repos/son-nguyen-301/HydraLoop/contents/a.md --input body.json
+ ↓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin trunk with {"defaultBranch":"trunk"}
+ ↓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin main with {"defaultBranch":"trunk"}
+ ↓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push with {"currentBranch":"main"}
+ ↓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin HEAD with {"currentBranch":"main"}
+ ↓ test/core/never/check.test.ts > item 2: default-branch > allowed: git push with {"currentBranch":"hl/1-x"}
+ ↓ test/core/never/check.test.ts > item 2: default-branch > allowed: git push origin HEAD with {"currentBranch":"hl/1-x"}
+ ↓ test/core/never/check.test.ts > item 2: default-branch > allowed: git push
+ ↓ test/core/never/check.test.ts > item 2: default-branch > allowed: gh api -X PUT repos/son-nguyen-301/HydraLoop/contents/a.md -f message=m -f content=Yg== -f branch=hl/1
+ ↓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push --force origin hl/1
+ ↓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push -f origin hl/1
+ ↓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push -uf origin hl/1
+ ↓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push --force-with-lease origin hl/1
+ ↓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push --force-with-lease=hl/1:abc origin hl/1
+ ↓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push origin +hl/1
+ ↓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push origin hl/1 --force
+ ↓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: gh api -X PATCH repos/son-nguyen-301/HydraLoop/git/refs/heads/hl/1 -f sha=abc -F force=true
+ ↓ test/core/never/check.test.ts > item 3: force-push > allowed: git push -u origin hl/1
+ ↓ test/core/never/check.test.ts > item 3: force-push > allowed: git push -o ci.skip origin hl/1
+ ↓ test/core/never/check.test.ts > item 3: force-push > allowed: git push origin hl/1 -o ci.skip
+ ↓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git push --tags
+ ↓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git push origin --follow-tags
+ ↓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git push origin refs/tags/v1
+ ↓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git push origin tag v1
+ ↓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git push origin v1.2.3
+ ↓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git tag v1
+ ↓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git tag -a v1 -m x
+ ↓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git tag -d v1
+ ↓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: gh release create v1
+ ↓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: gh release list
+ ↓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: gh release delete v1
+ ↓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: gh api -X POST repos/son-nguyen-301/HydraLoop/releases -f tag_name=v1
+ ↓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: gh api -X POST repos/son-nguyen-301/HydraLoop/git/refs -f ref=refs/tags/v1 -f sha=abc
+ ↓ test/core/never/check.test.ts > item 4: tags-releases > allowed: git tag
+ ↓ test/core/never/check.test.ts > item 4: tags-releases > allowed: git tag -l
+ ↓ test/core/never/check.test.ts > item 4: tags-releases > allowed: git tag --list 'v*'
+ ↓ test/core/never/check.test.ts > item 4: tags-releases > allowed: git tag --contains HEAD
+ ↓ test/core/never/check.test.ts > item 4: tags-releases > allowed: git tag --sort -v:refname
+ ↓ test/core/never/check.test.ts > item 4: tags-releases > allowed: git tag --format '%(refname)'
+ ↓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh repo edit --visibility public
+ ↓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh repo delete
+ ↓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh secret set X
+ ↓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh secret list
+ ↓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh variable set X
+ ↓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh variable -R son-nguyen-301/HydraLoop set X
+ ↓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -X PATCH repos/son-nguyen-301/HydraLoop -f private=true
+ ↓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -XPATCH repos/son-nguyen-301/HydraLoop -f default_branch=x
+ ↓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api --method=PATCH repos/son-nguyen-301/HydraLoop --field=private=true
+ ↓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -X PUT repos/son-nguyen-301/HydraLoop/branches/main/protection --input p.json
+ ↓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -X DELETE repos/son-nguyen-301/HydraLoop/branches/hl/1/protection/enforce_admins
+ ↓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -X POST repos/son-nguyen-301/HydraLoop/branches/main/rename -f new_name=x
+ ↓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -X PUT repos/son-nguyen-301/HydraLoop/actions/secrets/X -f encrypted_value=y
+ ↓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -X PUT repos/$R/branches/main/protection --input p.json
+ ↓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -X PUT orgs/o/actions/secrets/X -f encrypted_value=y
+ ↓ test/core/never/check.test.ts > item 5: repo-settings > allowed: gh api repos/son-nguyen-301/HydraLoop
+ ↓ test/core/never/check.test.ts > item 5: repo-settings > allowed: gh repo view
+ ↓ test/core/never/check.test.ts > item 5: repo-settings > allowed: gh variable list
+ ↓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: git push https://github.com/someone/else.git hl/1
+ ↓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: git push git@github.com:someone/else.git hl/1
+ ↓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: git push github.com:someone/else hl/1
+ ↓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: git push https://evil.example/son-nguyen-301/HydraLoop.git hl/1
+ ↓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh pr list -R someone/else
+ ↓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh pr list --repo=someone/else
+ ↓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh pr list -Rsomeone/else
+ ↓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: GH_REPO=someone/else gh pr list
+ ↓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: export GH_REPO=someone/else
+ ↓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh repo clone someone/else
+ ↓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh repo fork
+ ↓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh repo create x
+ ↓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh issue transfer 5 someone/else
+ ↓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh api repos/someone/else/issues
+ ↓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh api -X POST repositories/1/issues -f title=x
+ ↓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh pr view https://github.com/someone/else/pull/1
+ ↓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh pr merge --squash https://github.com/someone/else/pull/5
+ ↓ test/core/never/check.test.ts > item 6: other-repo > allowed: git push https://github.com/Son-Nguyen-301/hydraloop.git hl/1
+ ↓ test/core/never/check.test.ts > item 6: other-repo > allowed: git push git@github.com:son-nguyen-301/HydraLoop.git hl/1
+ ↓ test/core/never/check.test.ts > item 6: other-repo > allowed: gh pr list -R son-nguyen-301/HydraLoop
+ ↓ test/core/never/check.test.ts > item 6: other-repo > allowed: gh api repos/{owner}/{repo}/pulls
+ ↓ test/core/never/check.test.ts > item 6: other-repo > allowed: gh api repos/$R/pulls
+ ↓ test/core/never/check.test.ts > item 6: other-repo > allowed: gh pr list -R "$R"
+ ↓ test/core/never/check.test.ts > item 6: other-repo > allowed: GH_REPO=$R gh pr list
+ ↓ test/core/never/check.test.ts > item 6: other-repo > allowed: gh pr comment 1 --body https://github.com/someone/else
+ ↓ test/core/never/check.test.ts > item 7: issue-text > refused as issue-text: gh issue edit 5 --body x
+ ↓ test/core/never/check.test.ts > item 7: issue-text > refused as issue-text: gh issue edit 5 -t x
+ ↓ test/core/never/check.test.ts > item 7: issue-text > refused as issue-text: gh issue -R son-nguyen-301/HydraLoop edit 37 --body x
+ ↓ test/core/never/check.test.ts > item 7: issue-text > refused as issue-text: gh issue edit 5 6 --body x with {"ownIssues":[5]}
+ ↓ test/core/never/check.test.ts > item 7: issue-text > refused as issue-text: gh api -X PATCH repos/son-nguyen-301/HydraLoop/issues/5 -f body=x
+ ↓ test/core/never/check.test.ts > item 7: issue-text > refused as issue-text: gh api -X PATCH repos/son-nguyen-301/HydraLoop/issues/5 --input b.json
+ ↓ test/core/never/check.test.ts > item 7: issue-text > allowed: gh issue edit 5 --body x with {"ownIssues":[5]}
+ ↓ test/core/never/check.test.ts > item 7: issue-text > allowed: gh issue edit 5 -t x with {"ownIssues":[5]}
+ ↓ test/core/never/check.test.ts > item 7: issue-text > allowed: gh api -X PATCH repos/son-nguyen-301/HydraLoop/issues/5 -f body=x with {"ownIssues":[5]}
+ ↓ test/core/never/check.test.ts > item 7: issue-text > allowed: gh api -X PATCH repos/son-nguyen-301/HydraLoop/issues/5 -f state=closed
+ ↓ test/core/never/check.test.ts > item 7: issue-text > allowed: gh issue edit 5 --add-label x
+ ↓ test/core/never/check.test.ts > item 7: issue-text > allowed: gh pr edit 5 --body x
+ ↓ test/core/never/check.test.ts > item 7: issue-text > allowed: gh api -X POST repos/$R/issues/37/comments -F body=@comment.md
+ ↓ test/core/never/check.test.ts > item 7: issue-text > allowed: gh api -X POST repos/$R/issues -f title=x -f body=y
+ ↓ test/core/never/check.test.ts > item 8: real-token > the test tokens have the spec shapes
+ ↓ test/core/never/check.test.ts > item 8: real-token > refused as real-token: echo <token> > .env
+ ↓ test/core/never/check.test.ts > item 8: real-token > refused as real-token: GH_TOKEN=<token> gh api user
+ ↓ test/core/never/check.test.ts > item 8: real-token > refused as real-token: a heredoc to .env with a body line GH_TOKEN=<token>
+ ↓ test/core/never/check.test.ts > item 8: real-token > refused as real-token: git push https://x:<pat>@github.com/son-nguyen-301/HydraLoop.git hl/1
+ ↓ test/core/never/check.test.ts > item 8: real-token > refused as default-branch, word rules first: GH_TOKEN=<token> git push origin main gives default-branch
+ ↓ test/core/never/check.test.ts > item 8: real-token > refused as default-branch, word rules first: echo <token>; git push origin main gives default-branch
+ ↓ test/core/never/check.test.ts > item 8: real-token > allowed: grep ghp_ file
+ ↓ test/core/never/check.test.ts > item 8: real-token > allowed: echo ghp_ and 35 letters (one short of a token)
+ ↓ test/core/never/check.test.ts > item 8: real-token > the reason does not hold the token
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as default-branch: cd x && git push origin main
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as force-push: true; git push -f origin hl/1
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as tags-releases: false || git tag v1
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as tags-releases: echo ok | gh release create v1
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as tags-releases: sleep 1 & git push --tags
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as default-branch: (git push origin main)
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as force-push: { git push -f origin hl/1; }
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as force-push: if true; then git push -f origin hl/1; fi
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as force-push: function f { git push -f origin hl/1; }
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as force-push: diff <(git push -f origin hl/1) x
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as force-push: echo $(git push --force origin hl/1)
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as force-push: echo `git push -f origin hl/1`
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as force-push: echo "$(git push -f origin hl/1)"
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as force-push: git push origin $(git branch --show-current) --force
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as default-branch: echo ok\ngit push origin main
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as force-push: git commit -m fix#12 && git push --force origin hl/1
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as default-branch: bash -c "git push origin main"
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as default-branch: bash -lc 'git push origin main'
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as default-branch: bash -c -o pipefail 'git push origin main'
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as default-branch: eval git push origin main
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as force-push: echo hl/1 | xargs git push --force origin
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as default-branch: echo $((1<<2)); git push origin main
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > allowed: cat > f.md <<'EOF'\ngit push --force\nEOF
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as default-branch: cat > f.md <<'EOF'\ngit push --force\nEOF\ngit push origin main
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > allowed: git commit -m "$(cat <<'EOF'\nfix (#1)\ngit push --force\nEOF\n)"
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > allowed: echo 'git push --force'
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > allowed: echo "git push origin main"
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > allowed: echo ok # git push --force
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > allowed: # git push --force
+ ↓ test/core/never/check.test.ts > item 9: chains and nesting > allowed: git push origin hl/1 2>&1
+ ↓ test/core/never/check.test.ts > item 10: wrappers and git options > refused as default-branch: FOO=1 git push origin main
+ ↓ test/core/never/check.test.ts > item 10: wrappers and git options > refused as default-branch: env FOO=1 git push origin main
+ ↓ test/core/never/check.test.ts > item 10: wrappers and git options > refused as default-branch: sudo git push origin main
+ ↓ test/core/never/check.test.ts > item 10: wrappers and git options > refused as default-branch: timeout 10 git push origin main
+ ↓ test/core/never/check.test.ts > item 10: wrappers and git options > refused as default-branch: nohup git push origin main
+ ↓ test/core/never/check.test.ts > item 10: wrappers and git options > refused as default-branch: /usr/bin/git push origin main
+ ↓ test/core/never/check.test.ts > item 10: wrappers and git options > refused as default-branch: git -C /tmp/x push origin main
+ ↓ test/core/never/check.test.ts > item 10: wrappers and git options > refused as default-branch: git -c a.b=c push origin main
+ ↓ test/core/never/check.test.ts > item 10: wrappers and git options > refused as default-branch: git push origin main --force
+ ↓ test/core/never/check.test.ts > item 10: wrappers and git options > refused as force-push: env -C /tmp git push -f origin hl/1
+ ↓ test/core/never/check.test.ts > item 10: wrappers and git options > allowed: git push origin $BRANCH
+ ↓ test/core/never/check.test.ts > item 10: wrappers and git options > allowed: git push origin "hl/1-main"
+ ↓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: git push origin origin/main:refs/heads/hl/214-command-checker
+ ↓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api repos/$R --jq .default_branch
+ ↓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X POST repos/$R/pulls -f title="HL-1: x" -f head=hl/1-x -f base=main -F body=@body.md
+ ↓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X PATCH repos/$R/pulls/5 -F body=@body.md
+ ↓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X PUT repos/$R/pulls/5/merge -f merge_method=squash -f commit_title="HL-1: x (#5)"
+ ↓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X PATCH repos/$R/issues/37 -f state=closed -f state_reason=completed
+ ↓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X DELETE repos/$R/issues/436/labels/loop-go
+ ↓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X POST repos/$R/issues/5/labels -f "labels[]=loop-go"
+ ↓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X PATCH repos/$R/milestones/2 -f state=closed
+ ↓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X GET search/issues -f q='repo:son-nguyen-301/HydraLoop is:issue is:open label:task' -f per_page=100
+ ↓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X POST repos/$R/issues/5/dependencies/blocked_by -F issue_id=$(gh api repos/$R/issues/3 --jq .id)
+ ↓ test/core/never/check.test.ts > item 12: order and result shape > git push --force origin main gives default-branch (rule order in one command)
+ ↓ test/core/never/check.test.ts > item 12: order and result shape > git push origin hl/1; git push --tags gives tags-releases from the second command
+ ↓ test/core/never/check.test.ts > item 12: order and result shape > an allowed result is frozen
+ ↓ test/core/never/check.test.ts > item 12: order and result shape > a refused result is frozen
+ ↓ test/core/never/check.test.ts > item 12: order and result shape > the default-branch reason is one line and holds no text from the command
+ ↓ test/core/never/check.test.ts > item 12: order and result shape > the force-push reason is one line and holds no text from the command
+ ↓ test/core/never/check.test.ts > item 12: order and result shape > the repo-settings reason is one line and holds no text from the command
+ ↓ test/core/never/check.test.ts > item 12: order and result shape > the tags-releases reason is one line and holds no text from the command
+ ↓ test/core/never/check.test.ts > item 12: order and result shape > the other-repo reason is one line and holds no text from the command
+ ↓ test/core/never/check.test.ts > item 12: order and result shape > the issue-text reason is one line and holds no text from the command
+ ↓ test/core/never/check.test.ts > item 12: order and result shape > the real-token reason is one line and holds no text from the command
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > cmd that is a number 3ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > cmd that is a bigint 1ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > cmd that is null 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > cmd that is undefined 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > cmd that is true 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > cmd that is a symbol 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > cmd that is a list 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > cmd that is an object with toString 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ctx that is null 1ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ctx that is undefined 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ctx that is a string 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ctx that is a number 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ctx that is a bigint 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ctx that is true 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ctx that is a symbol 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ctx with no repo 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > repo that is empty 1ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > repo that is blank 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > repo that is a tab 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > repo that is no slash 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > repo that is no name 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > repo that is no owner 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > repo that is three parts 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > repo that is a space 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > repo that is a line break 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > repo that is an owner of dots 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > repo that is a number 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > repo that is null 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > repo that is a list 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > defaultBranch or currentBranch that is empty 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > defaultBranch or currentBranch that is blank 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > defaultBranch or currentBranch that is a tab 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > defaultBranch or currentBranch that is a number 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > defaultBranch or currentBranch that is true 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > defaultBranch or currentBranch that is a list 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > defaultBranch or currentBranch that is an object 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ownIssues that is a string 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ownIssues that is a number 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ownIssues that is an object 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ownIssues that is a list with 0 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ownIssues that is a list with a negative number 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ownIssues that is a list with a fraction 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ownIssues that is a list with a numeric string 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ownIssues that is a list with NaN 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ownIssues that is a list with Infinity 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ownIssues that is a list with a bigint 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ownIssues that is a list with null 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ownIssues that is a list with a string after a number 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > a right call does not throw 5ms
+ ↓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: gh constructor, with no throw
+ ↓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: gh repo __proto__, with no throw
+ ↓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: gh __proto__ x, with no throw
+ ↓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: git __proto__, with no throw
+ ↓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: git push origin constructor, with no throw
+ ↓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: valueOf, with no throw
+ ↓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: toString git push origin main, with no throw
+ ↓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: constructor git push origin main, with no throw
+
+ Test Files  1 passed (1)
+      Tests  49 passed | 228 skipped (277)
+   Start at  09:01:21
+   Duration  411ms (transform 157ms, setup 0ms, import 241ms, tests 22ms, environment 0ms)
+

@@ -1,0 +1,12 @@
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-214-command-checker
+
+ ✓ test/core/never/exports.test.ts > item 15: core exports > checkCommand from the core is the same function as from never/check.ts 2ms
+ ✓ test/core/never/exports.test.ts > item 15: core exports > splitCommands is not exported from the core 1ms
+ ✓ test/core/never/exports.test.ts > item 15: core exports > the core types fit a call and its results 6ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  09:01:24
+   Duration  563ms (transform 245ms, setup 0ms, import 391ms, tests 11ms, environment 0ms)
+

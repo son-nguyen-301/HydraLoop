@@ -1,0 +1,5 @@
+$ npm run build
+$ node --input-type=module -e "import { checkCommand } from './dist/core/index.js'; const ctx = { repo: 'son-nguyen-301/HydraLoop' }; for (const cmd of ['git push origin main', 'git push origin hl/214-command-checker']) console.log(cmd, '=>', JSON.stringify(checkCommand(cmd, ctx)))"
+git push origin main => {"ok":false,"rule":"default-branch","reason":"git push names main or the default branch."}
+git push origin hl/214-command-checker => {"ok":true}
+exit 0
