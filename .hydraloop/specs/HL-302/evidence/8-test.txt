@@ -1,0 +1,15 @@
+$ npx vitest run test/core/github/request.test.ts -t 'item 8:' --reporter=verbose
+ ✓ test/core/github/request.test.ts > item 8: logging > a 502 then a 200 logs one line 50ms
+ ✓ test/core/github/request.test.ts > item 8: logging > a rejecting fetch then a 200 logs a network error 2ms
+ ✓ test/core/github/request.test.ts > item 8: logging > a body read that throws then a 200 logs a network error 2ms
+ ✓ test/core/github/request.test.ts > item 8: logging > a 429 with retry-after: 1 then a 200 logs a rate limit 1ms
+ ✓ test/core/github/request.test.ts > item 8: logging > a 403 rate limit logs a rate limit, not the status 2ms
+ ✓ test/core/github/request.test.ts > item 8: logging > the seconds are rounded up: now 400 ms past a second, a reset 30 s after it 2ms
+ ✓ test/core/github/request.test.ts > item 8: logging > five 5xx answers log four lines, n from 1 to 4, and none after the last try 1ms
+ ✓ test/core/github/request.test.ts > item 8: logging > a mix of reasons logs each one 1ms
+ ✓ test/core/github/request.test.ts > item 8: logging > a call with no retry logs nothing 2ms
+ ✓ test/core/github/request.test.ts > item 8: logging > no line holds the token 2ms
+ ✓ test/core/github/request.test.ts > item 8: logging > with no log option, retries work and nothing is written 1ms
+ ✓ test/core/github/request.test.ts > item 8: logging > a failed call with no log writes nothing 1ms
+ Test Files  1 passed (1)
+      Tests  12 passed | 179 skipped (191)

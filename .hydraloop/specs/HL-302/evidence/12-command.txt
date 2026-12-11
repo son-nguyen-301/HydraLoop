@@ -1,0 +1,12 @@
+$ grep -n 'src/core/github/request.ts' docs/architecture.md
+53:- `src/core/github/request.ts`: `request`, the one REST call to `https://api.github.com`. It retries a 5xx or a network error with waits of 2, 4, 8 and 16 seconds (a POST only when the caller says it is safe), waits out a rate limit under 5 minutes, and turns any other failure into `GitHubApiError` (`GITHUB_ERROR`) with the status and GitHub's message.
+
+$ grep -n "^## " docs/architecture.md
+9:## The parts at a glance
+27:## The split: fixed steps and thinking steps
+36:## Core
+57:## CLI and MCP server: two front doors
+64:## Adapters
+73:## Triggers
+85:## State model
+108:## Config

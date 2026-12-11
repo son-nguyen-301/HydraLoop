@@ -1,0 +1,9 @@
+$ npx vitest run test/core/github/request.test.ts -t 'item 9:' --reporter=verbose
+ ✓ test/core/github/request.test.ts > item 9: the constants and the core exports > the constants have their values 4ms
+ ✓ test/core/github/request.test.ts > item 9: the constants and the core exports > RETRY_DELAYS_MS and HTTP_METHODS are frozen 1ms
+ ✓ test/core/github/request.test.ts > item 9: the constants and the core exports > src/core/index.ts re-exports request, GitHubApiError and the constants 1ms
+ ✓ test/core/github/request.test.ts > item 9: the constants and the core exports > the core types are exported and the core request works 19ms
+ ✓ test/core/github/request.test.ts > item 9: the constants and the core exports > a GitHubApiError built by hand has its fields 1ms
+ ✓ test/core/github/request.test.ts > item 9: the constants and the core exports > the older core exports are still there 0ms
+ Test Files  1 passed (1)
+      Tests  6 passed | 185 skipped (191)
