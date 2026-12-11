@@ -67,4 +67,8 @@ Two breaks passed, and both are the same code by another road: taking a full URL
 
 ## Approved test files
 
-To fill after review.
+Approved by the test spec reviewer in round 1.
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/github/request.test.ts` | `001669a2bca8e9e7791895267ee5f3abfaf3ec0b` |
