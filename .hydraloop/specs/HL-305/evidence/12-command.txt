@@ -1,0 +1,31 @@
+# HEAD e3ba7b1 (this file lands in the next commit, under the spec folder)
+$ git diff --name-only origin/main...HEAD
+.hydraloop/specs/HL-305/decisions.md
+.hydraloop/specs/HL-305/design.md
+.hydraloop/specs/HL-305/evidence/1-command.txt
+.hydraloop/specs/HL-305/evidence/10-command.txt
+.hydraloop/specs/HL-305/evidence/11-command.txt
+.hydraloop/specs/HL-305/evidence/2-test.txt
+.hydraloop/specs/HL-305/evidence/3-test.txt
+.hydraloop/specs/HL-305/evidence/4-test.txt
+.hydraloop/specs/HL-305/evidence/5-test.txt
+.hydraloop/specs/HL-305/evidence/6-test.txt
+.hydraloop/specs/HL-305/evidence/7-test.txt
+.hydraloop/specs/HL-305/evidence/8-test.txt
+.hydraloop/specs/HL-305/evidence/9-command.txt
+.hydraloop/specs/HL-305/investigation.md
+.hydraloop/specs/HL-305/plan.md
+.hydraloop/specs/HL-305/rules-pack.md
+.hydraloop/specs/HL-305/spec.md
+.hydraloop/specs/HL-305/tests.md
+docs/architecture.md
+src/core/github/client.ts
+src/core/github/rest-client.ts
+src/core/github/types.ts
+src/core/index.ts
+test/core/github/client-types.test.ts
+test/core/github/client.test.ts
+$ git diff --name-only origin/main...HEAD | grep -vE '^(src/core/github/(types|client|rest-client)\.ts|src/core/index\.ts|docs/architecture\.md|test/core/github/.*|\.hydraloop/specs/HL-305/.*|\.hydraloop/memory/.*)$' | wc -l
+0
+$ git diff --name-only origin/main...HEAD | grep -c '^\.hydraloop/memory/archive/'
+0

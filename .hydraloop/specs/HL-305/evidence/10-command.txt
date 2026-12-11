@@ -1,0 +1,7 @@
+# HEAD f5471c7
+$ grep -n "src/core/github/client.ts" docs/architecture.md
+54:- `src/core/github/client.ts`: the `GitHubClient` interface, the one way commands make their GitHub calls for one repo (the issue and label calls so far), and `createClient`, which checks `config.repo` and builds the real client. It reads no token. The plain data the calls give (`Issue`, `PullRequest`, `Comment`, `Label`, `Milestone`, `CheckState`) is in `types.ts`, with REST's snake_case field names. The real client is in `rest-client.ts`; each of its calls rejects with `INTERNAL` until HL-306 and HL-307 build it.
+$ grep -n "the GitHub calls and the fake (E3)" docs/architecture.md
+56:Planned: task IDs (E2), the GitHub calls and the fake (E3), the queue (E4), the loop commands such as run, claim, land and chain (E5), shape (E6), prove and verify (E7), memory (E8), the rules pack (E9), the push rules (E10), setup (E11) and model routing (E14). Model routing picks a model name from config for each step; the agent still makes the call, so the core still never calls a model.
+$ grep -c "the GitHub REST client and its fake" docs/architecture.md
+0
