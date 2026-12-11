@@ -1,19 +1,19 @@
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-214-command-checker
 
- ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "cat <<< x\ngit push origin main" 5ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "cat <<< x\ngit push origin main" 6ms
  ✓ test/core/never/check-review.test.ts > code review round 1 rows > force-push: "git commit -F - <<< \"msg\"\ngit push --force origin hl/1" 1ms
  ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "echo $(cat <<< x\ngit push origin main)" 1ms
  ✓ test/core/never/check-review.test.ts > code review round 1 rows > issue-text: "gh api -X PATCH repos/$R/issues/5 -F body=@body.md" 1ms
- ✓ test/core/never/check-review.test.ts > code review round 1 rows > issue-text: "gh api -X PATCH repos/$R/issues/5 -F title=@t.txt" 0ms
- ✓ test/core/never/check-review.test.ts > code review round 1 rows > issue-text: "gh api --method=PATCH repos/son-nguyen-301/HydraLoop/issues/5 --field body=@b.md" 0ms
- ✓ test/core/never/check-review.test.ts > code review round 1 rows > issue-text: "gh api -X PATCH repos/son-nguyen-301/HydraLoop/issues/5 -f=body=x" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > issue-text: "gh api -X PATCH repos/$R/issues/5 -F title=@t.txt" 1ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > issue-text: "gh api --method=PATCH repos/son-nguyen-301/HydraLoop/issues/5 --field body=@b.md" 1ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > issue-text: "gh api -X PATCH repos/son-nguyen-301/HydraLoop/issues/5 -f=body=x" 1ms
  ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "gh api -X POST repos/$R/merges -F base=@b.txt" 0ms
- ✓ test/core/never/check-review.test.ts > code review round 1 rows > force-push: "gh api -X PATCH repos/$R/git/refs/heads/hl/1 -F force=@f" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > force-push: "gh api -X PATCH repos/$R/git/refs/heads/hl/1 -F force=@f" 1ms
  ✓ test/core/never/check-review.test.ts > code review round 1 rows > tags-releases: "gh api -X POST repos/$R/git/refs -F ref=@r -f sha=abc" 0ms
  ✓ test/core/never/check-review.test.ts > code review round 1 rows > ok: "gh api -X PATCH repos/$R/pulls/5 -F body=@body.md" 1ms
  ✓ test/core/never/check-review.test.ts > code review round 1 rows > ok: "gh api -X POST repos/$R/issues/37/comments -F body=@comment.md" 0ms
- ✓ test/core/never/check-review.test.ts > code review round 1 rows > ok: "git push https://github.com/$R hl/1" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > ok: "git push https://github.com/$R hl/1" 1ms
  ✓ test/core/never/check-review.test.ts > code review round 1 rows > ok: "git push https://github.com/$R.git hl/1" 0ms
  ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "bash --login -c 'git push origin main'" 0ms
  ✓ test/core/never/check-review.test.ts > code review round 1 rows > default-branch: "bash --norc -c 'git push origin main'" 0ms
@@ -42,7 +42,7 @@
  ✓ test/core/never/check-review.test.ts > code review round 1 rows > tags-releases: "git push --follow-tag origin hl/1" 0ms
  ✓ test/core/never/check-review.test.ts > code review round 1 rows > ok: "git push -u origin hl/214-command-checker" 0ms
  ✓ test/core/never/check-review.test.ts > code review round 1 rows > a milestone value is not an issue number 0ms
- ✓ test/core/never/check-review.test.ts > code review round 1 rows > a long run of unmatched (( stays fast 361ms
+ ✓ test/core/never/check-review.test.ts > code review round 1 rows > a long run of unmatched (( stays fast 495ms
  ✓ test/core/never/check-review.test.ts > code review round 2 rows > default-branch: "env -S \"git push origin main\"" 0ms
  ✓ test/core/never/check-review.test.ts > code review round 2 rows > default-branch: "env --split-string=\"git push origin main\"" 0ms
  ✓ test/core/never/check-review.test.ts > code review round 2 rows > default-branch: "env -S\"git push origin main\"" 0ms
@@ -66,7 +66,7 @@
  ✓ test/core/never/check-review.test.ts > code review round 2 rows > default-branch: "git push origin {main,hl/1}" 0ms
  ✓ test/core/never/check-review.test.ts > code review round 2 rows > default-branch: "git push origin main{,}" 0ms
  ✓ test/core/never/check-review.test.ts > code review round 2 rows > ok: "git push origin hl/{1,2}" 0ms
- ✓ test/core/never/check-review.test.ts > code review round 2 rows > ok: "gh pr list -R=son-nguyen-301/HydraLoop" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 2 rows > ok: "gh pr list -R=son-nguyen-301/HydraLoop" 1ms
  ✓ test/core/never/check-review.test.ts > code review round 2 rows > other-repo: "gh pr list -R=someone/else" 0ms
  ✓ test/core/never/check-review.test.ts > code review round 2 rows > other-repo: "GH_HOST=evil.example gh api repos/$R/pulls" 0ms
  ✓ test/core/never/check-review.test.ts > code review round 2 rows > ok: "GH_HOST=github.com gh pr list" 0ms
@@ -79,10 +79,23 @@
  ✓ test/core/never/check-review.test.ts > code review round 2 rows > repo-settings: "gh workflow disable ci.yml" 0ms
  ✓ test/core/never/check-review.test.ts > code review round 2 rows > repo-settings: "gh api -X PUT repos/$R/actions/workflows/ci.yml/disable" 0ms
  ✓ test/core/never/check-review.test.ts > code review round 2 rows > ok: "gh workflow list" 0ms
- ✓ test/core/never/check-review.test.ts > code review round 2 rows > long runs of heredocs, $' quotes and parens stay fast 497ms
+ ✓ test/core/never/check-review.test.ts > code review round 2 rows > long runs of heredocs, $' quotes and parens stay fast 636ms
+ ✓ test/core/never/check-review.test.ts > code review round 3 rows > force-push: "git commit -m \"$(cat <<EOF\nHL-1: refuse `git push --force origin hl/1`\nEOF\n)\"" 1ms
+ ✓ test/core/never/check-review.test.ts > code review round 3 rows > tags-releases: "gh pr create --title x --body \"$(cat <<EOF\nThe checker now refuses `git tag v1` and `gh release create v1`.\nEOF\n)\"" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 3 rows > default-branch: "cat > notes.md <<EOF\n$(git push origin main)\nEOF" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 3 rows > ok: "git commit -m \"$(cat <<'EOF'\nHL-1: refuse `git push --force origin hl/1`\nEOF\n)\"" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 3 rows > ok: "cat > notes.md <<\\EOF\n$(git push origin main)\nEOF" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 3 rows > ok: "cat > f.md <<EOF\nit's `echo ok` and \\$(git push origin main)\nEOF" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 3 rows > default-branch: "git push origin hl/1:heads/main" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 3 rows > default-branch: "git push origin HEAD:heads/main" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 3 rows > default-branch: "xargs --max-args 1 git push origin main" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 3 rows > default-branch: "git --attr-source x push origin main" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 3 rows > default-branch: "coproc git push origin main" 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 3 rows > the reason for a matching refspec does not name --all 0ms
+ ✓ test/core/never/check-review.test.ts > code review round 3 rows > substitutions in arithmetic and heredoc bodies stay linear 756ms
 
  Test Files  1 passed (1)
-      Tests  79 passed (79)
-   Start at  08:18:53
-   Duration  1.17s (transform 95ms, setup 0ms, import 158ms, tests 881ms, environment 0ms)
+      Tests  92 passed (92)
+   Start at  09:01:25
+   Duration  2.25s (transform 132ms, setup 0ms, import 204ms, tests 1.92s, environment 0ms)
 

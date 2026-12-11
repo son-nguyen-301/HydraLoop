@@ -148,14 +148,14 @@
  ↓ test/core/never/check.test.ts > item 7: issue-text > allowed: gh api -X POST repos/$R/issues/37/comments -F body=@comment.md
  ↓ test/core/never/check.test.ts > item 7: issue-text > allowed: gh api -X POST repos/$R/issues -f title=x -f body=y
  ✓ test/core/never/check.test.ts > item 8: real-token > the test tokens have the spec shapes 2ms
- ✓ test/core/never/check.test.ts > item 8: real-token > refused as real-token: echo <token> > .env 5ms
+ ✓ test/core/never/check.test.ts > item 8: real-token > refused as real-token: echo <token> > .env 4ms
  ✓ test/core/never/check.test.ts > item 8: real-token > refused as real-token: GH_TOKEN=<token> gh api user 1ms
  ✓ test/core/never/check.test.ts > item 8: real-token > refused as real-token: a heredoc to .env with a body line GH_TOKEN=<token> 1ms
  ✓ test/core/never/check.test.ts > item 8: real-token > refused as real-token: git push https://x:<pat>@github.com/son-nguyen-301/HydraLoop.git hl/1 1ms
- ✓ test/core/never/check.test.ts > item 8: real-token > refused as default-branch, word rules first: GH_TOKEN=<token> git push origin main gives default-branch 1ms
- ✓ test/core/never/check.test.ts > item 8: real-token > refused as default-branch, word rules first: echo <token>; git push origin main gives default-branch 1ms
+ ✓ test/core/never/check.test.ts > item 8: real-token > refused as default-branch, word rules first: GH_TOKEN=<token> git push origin main gives default-branch 0ms
+ ✓ test/core/never/check.test.ts > item 8: real-token > refused as default-branch, word rules first: echo <token>; git push origin main gives default-branch 0ms
  ✓ test/core/never/check.test.ts > item 8: real-token > allowed: grep ghp_ file 0ms
- ✓ test/core/never/check.test.ts > item 8: real-token > allowed: echo ghp_ and 35 letters (one short of a token) 1ms
+ ✓ test/core/never/check.test.ts > item 8: real-token > allowed: echo ghp_ and 35 letters (one short of a token) 0ms
  ✓ test/core/never/check.test.ts > item 8: real-token > the reason does not hold the token 1ms
  ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as default-branch: cd x && git push origin main
  ↓ test/core/never/check.test.ts > item 9: chains and nesting > refused as force-push: true; git push -f origin hl/1
@@ -281,6 +281,6 @@
 
  Test Files  1 passed (1)
       Tests  10 passed | 267 skipped (277)
-   Start at  07:49:46
-   Duration  387ms (transform 145ms, setup 0ms, import 223ms, tests 16ms, environment 0ms)
+   Start at  09:01:17
+   Duration  376ms (transform 141ms, setup 0ms, import 231ms, tests 12ms, environment 0ms)
 

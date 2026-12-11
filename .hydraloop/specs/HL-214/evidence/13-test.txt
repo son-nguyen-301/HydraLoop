@@ -221,8 +221,8 @@
  ↓ test/core/never/check.test.ts > item 12: order and result shape > the other-repo reason is one line and holds no text from the command
  ↓ test/core/never/check.test.ts > item 12: order and result shape > the issue-text reason is one line and holds no text from the command
  ↓ test/core/never/check.test.ts > item 12: order and result shape > the real-token reason is one line and holds no text from the command
- ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > cmd that is a number 2ms
- ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > cmd that is a bigint 0ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > cmd that is a number 3ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > cmd that is a bigint 1ms
  ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > cmd that is null 0ms
  ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > cmd that is undefined 0ms
  ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > cmd that is true 0ms
@@ -269,7 +269,7 @@
  ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ownIssues that is a list with a bigint 0ms
  ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ownIssues that is a list with null 0ms
  ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ownIssues that is a list with a string after a number 0ms
- ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > a right call does not throw 4ms
+ ✓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > a right call does not throw 5ms
  ↓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: gh constructor, with no throw
  ↓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: gh repo __proto__, with no throw
  ↓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: gh __proto__ x, with no throw
@@ -281,6 +281,6 @@
 
  Test Files  1 passed (1)
       Tests  49 passed | 228 skipped (277)
-   Start at  07:49:50
-   Duration  372ms (transform 152ms, setup 0ms, import 226ms, tests 16ms, environment 0ms)
+   Start at  09:01:21
+   Duration  411ms (transform 157ms, setup 0ms, import 241ms, tests 22ms, environment 0ms)
 

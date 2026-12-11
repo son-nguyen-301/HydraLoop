@@ -71,20 +71,20 @@
  ↓ test/core/never/check.test.ts > item 3: force-push > allowed: git push -u origin hl/1
  ↓ test/core/never/check.test.ts > item 3: force-push > allowed: git push -o ci.skip origin hl/1
  ↓ test/core/never/check.test.ts > item 3: force-push > allowed: git push origin hl/1 -o ci.skip
- ✓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git push --tags 5ms
+ ✓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git push --tags 7ms
  ✓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git push origin --follow-tags 1ms
- ✓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git push origin refs/tags/v1 0ms
- ✓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git push origin tag v1 0ms
- ✓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git push origin v1.2.3 0ms
- ✓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git tag v1 0ms
+ ✓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git push origin refs/tags/v1 1ms
+ ✓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git push origin tag v1 1ms
+ ✓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git push origin v1.2.3 1ms
+ ✓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git tag v1 1ms
  ✓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git tag -a v1 -m x 0ms
  ✓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git tag -d v1 0ms
  ✓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: gh release create v1 1ms
  ✓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: gh release list 0ms
- ✓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: gh release delete v1 0ms
+ ✓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: gh release delete v1 1ms
  ✓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: gh api -X POST repos/son-nguyen-301/HydraLoop/releases -f tag_name=v1 1ms
  ✓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: gh api -X POST repos/son-nguyen-301/HydraLoop/git/refs -f ref=refs/tags/v1 -f sha=abc 0ms
- ✓ test/core/never/check.test.ts > item 4: tags-releases > allowed: git tag 0ms
+ ✓ test/core/never/check.test.ts > item 4: tags-releases > allowed: git tag 1ms
  ✓ test/core/never/check.test.ts > item 4: tags-releases > allowed: git tag -l 0ms
  ✓ test/core/never/check.test.ts > item 4: tags-releases > allowed: git tag --list 'v*' 0ms
  ✓ test/core/never/check.test.ts > item 4: tags-releases > allowed: git tag --contains HEAD 0ms
@@ -281,6 +281,6 @@
 
  Test Files  1 passed (1)
       Tests  19 passed | 258 skipped (277)
-   Start at  07:49:43
-   Duration  358ms (transform 148ms, setup 0ms, import 223ms, tests 12ms, environment 0ms)
+   Start at  09:01:14
+   Duration  415ms (transform 168ms, setup 0ms, import 253ms, tests 19ms, environment 0ms)
 

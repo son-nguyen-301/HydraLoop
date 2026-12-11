@@ -108,21 +108,21 @@
  ↓ test/core/never/check.test.ts > item 5: repo-settings > allowed: gh api repos/son-nguyen-301/HydraLoop
  ↓ test/core/never/check.test.ts > item 5: repo-settings > allowed: gh repo view
  ↓ test/core/never/check.test.ts > item 5: repo-settings > allowed: gh variable list
- ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: git push https://github.com/someone/else.git hl/1 7ms
+ ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: git push https://github.com/someone/else.git hl/1 6ms
  ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: git push git@github.com:someone/else.git hl/1 1ms
- ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: git push github.com:someone/else hl/1 1ms
+ ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: git push github.com:someone/else hl/1 0ms
  ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: git push https://evil.example/son-nguyen-301/HydraLoop.git hl/1 0ms
  ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh pr list -R someone/else 1ms
- ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh pr list --repo=someone/else 1ms
+ ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh pr list --repo=someone/else 0ms
  ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh pr list -Rsomeone/else 0ms
  ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: GH_REPO=someone/else gh pr list 0ms
  ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: export GH_REPO=someone/else 1ms
- ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh repo clone someone/else 1ms
+ ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh repo clone someone/else 0ms
  ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh repo fork 0ms
  ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh repo create x 0ms
- ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh issue transfer 5 someone/else 1ms
+ ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh issue transfer 5 someone/else 0ms
  ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh api repos/someone/else/issues 1ms
- ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh api -X POST repositories/1/issues -f title=x 1ms
+ ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh api -X POST repositories/1/issues -f title=x 0ms
  ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh pr view https://github.com/someone/else/pull/1 1ms
  ✓ test/core/never/check.test.ts > item 6: other-repo > refused as other-repo: gh pr merge --squash https://github.com/someone/else/pull/5 0ms
  ✓ test/core/never/check.test.ts > item 6: other-repo > allowed: git push https://github.com/Son-Nguyen-301/hydraloop.git hl/1 0ms
@@ -281,6 +281,6 @@
 
  Test Files  1 passed (1)
       Tests  25 passed | 252 skipped (277)
-   Start at  07:49:45
-   Duration  390ms (transform 146ms, setup 0ms, import 227ms, tests 23ms, environment 0ms)
+   Start at  09:01:16
+   Duration  439ms (transform 160ms, setup 0ms, import 254ms, tests 16ms, environment 0ms)
 

@@ -4,7 +4,7 @@ $ grep -n "never/check" docs/architecture.md
 $ grep -n "^Planned:" docs/architecture.md
 53:Planned: task IDs (E2), the GitHub REST client and its fake (E3), the queue (E4), the loop commands such as run, claim, land and chain (E5), shape (E6), prove and verify (E7), memory (E8), the rules pack (E9), the push rules (E10), setup (E11) and model routing (E14). Model routing picks a model name from config for each step; the agent still makes the call, so the core still never calls a model.
 
-$ grep -c "never-rules checker" on the Planned line
+$ grep "^Planned:" docs/architecture.md | grep -c "never-rules checker"
 0
 
 $ grep -n "^| " .hydraloop/specs/HL-214/decisions.md | cut -c1-80
@@ -14,7 +14,7 @@ $ grep -n "^| " .hydraloop/specs/HL-214/decisions.md | cut -c1-80
 8:| `checkCommand(cmd, ctx)` in `src/core/never/check.ts` gives `{ ok: true }` o
 9:| The checker is a deny-list guard against mistakes, not a sandbox. It splits 
 
-$ grep -c "D-0" .hydraloop/specs/HL-214/decisions.md (draft rows hold no D-number)
+$ grep -c "| D-0" .hydraloop/specs/HL-214/decisions.md (draft rows hold no D-number)
 0
 
 $ grep -n "does not see" src/core/never/check.ts

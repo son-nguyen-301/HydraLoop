@@ -1,6 +1,31 @@
-$ git diff --name-only origin/main...HEAD
+$ git diff --name-only origin/main...HEAD (with the staged memory entries)
+.hydraloop/memory/never/deny-list-not-seen.md
+.hydraloop/memory/never/read-args-like-the-tool.md
+.hydraloop/memory/never/remember-a-failed-scan.md
 .hydraloop/specs/HL-214/decisions.md
 .hydraloop/specs/HL-214/design.md
+.hydraloop/specs/HL-214/evidence/1-test.txt
+.hydraloop/specs/HL-214/evidence/10-test.txt
+.hydraloop/specs/HL-214/evidence/11-test.txt
+.hydraloop/specs/HL-214/evidence/12-test.txt
+.hydraloop/specs/HL-214/evidence/13-test.txt
+.hydraloop/specs/HL-214/evidence/14-test.txt
+.hydraloop/specs/HL-214/evidence/15-test.txt
+.hydraloop/specs/HL-214/evidence/16-test.txt
+.hydraloop/specs/HL-214/evidence/17-command.txt
+.hydraloop/specs/HL-214/evidence/18-command.txt
+.hydraloop/specs/HL-214/evidence/19-command.txt
+.hydraloop/specs/HL-214/evidence/2-test.txt
+.hydraloop/specs/HL-214/evidence/20-command.txt
+.hydraloop/specs/HL-214/evidence/21-run.txt
+.hydraloop/specs/HL-214/evidence/3-test.txt
+.hydraloop/specs/HL-214/evidence/4-test.txt
+.hydraloop/specs/HL-214/evidence/5-test.txt
+.hydraloop/specs/HL-214/evidence/6-test.txt
+.hydraloop/specs/HL-214/evidence/7-test.txt
+.hydraloop/specs/HL-214/evidence/8-test.txt
+.hydraloop/specs/HL-214/evidence/9-test.txt
+.hydraloop/specs/HL-214/evidence/review-test.txt
 .hydraloop/specs/HL-214/investigation.md
 .hydraloop/specs/HL-214/plan.md
 .hydraloop/specs/HL-214/rules-pack.md
@@ -13,6 +38,7 @@ src/core/index.ts
 src/core/never/check.ts
 src/core/never/shell.ts
 src/core/never/targets.ts
+test/core/never/check-review.test.ts
 test/core/never/check.test.ts
 test/core/never/exports.test.ts
 test/core/never/shell.test.ts

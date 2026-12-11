@@ -145,7 +145,7 @@
  ✓ test/core/never/check.test.ts > item 7: issue-text > allowed: gh api -X PATCH repos/son-nguyen-301/HydraLoop/issues/5 -f state=closed 0ms
  ✓ test/core/never/check.test.ts > item 7: issue-text > allowed: gh issue edit 5 --add-label x 0ms
  ✓ test/core/never/check.test.ts > item 7: issue-text > allowed: gh pr edit 5 --body x 0ms
- ✓ test/core/never/check.test.ts > item 7: issue-text > allowed: gh api -X POST repos/$R/issues/37/comments -F body=@comment.md 0ms
+ ✓ test/core/never/check.test.ts > item 7: issue-text > allowed: gh api -X POST repos/$R/issues/37/comments -F body=@comment.md 1ms
  ✓ test/core/never/check.test.ts > item 7: issue-text > allowed: gh api -X POST repos/$R/issues -f title=x -f body=y 0ms
  ↓ test/core/never/check.test.ts > item 8: real-token > the test tokens have the spec shapes
  ↓ test/core/never/check.test.ts > item 8: real-token > refused as real-token: echo <token> > .env
@@ -281,6 +281,6 @@
 
  Test Files  1 passed (1)
       Tests  14 passed | 263 skipped (277)
-   Start at  07:49:45
-   Duration  373ms (transform 148ms, setup 0ms, import 221ms, tests 13ms, environment 0ms)
+   Start at  09:01:16
+   Duration  410ms (transform 164ms, setup 0ms, import 251ms, tests 15ms, environment 0ms)
 

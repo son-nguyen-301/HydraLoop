@@ -41,25 +41,25 @@
  ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as issue-text: gh api -X PATCH repos/son-nguyen-301/HydraLoop/issues/5 -f body=x
  ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as real-token: echo <token> > .env
  ↓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as real-token: GH_TOKEN=<token> gh api user
- ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin main 4ms
+ ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin main 7ms
  ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin HEAD:main 1ms
- ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin hl/1:refs/heads/main 0ms
+ ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin hl/1:refs/heads/main 1ms
  ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin :main 0ms
- ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin --delete main 0ms
- ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push --all origin 0ms
- ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin : 0ms
+ ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin --delete main 1ms
+ ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push --all origin 1ms
+ ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin : 1ms
  ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin 'refs/heads/*:refs/heads/*' 0ms
  ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: gh repo sync 1ms
  ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: gh api -X PUT repos/son-nguyen-301/HydraLoop/contents/a.md -f message=m -f content=Yg== 1ms
- ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: gh api -X PUT repos/son-nguyen-301/HydraLoop/contents/a.md --input body.json 0ms
+ ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: gh api -X PUT repos/son-nguyen-301/HydraLoop/contents/a.md --input body.json 1ms
  ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin trunk with {"defaultBranch":"trunk"} 0ms
  ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin main with {"defaultBranch":"trunk"} 0ms
  ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push with {"currentBranch":"main"} 0ms
  ✓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin HEAD with {"currentBranch":"main"} 0ms
  ✓ test/core/never/check.test.ts > item 2: default-branch > allowed: git push with {"currentBranch":"hl/1-x"} 1ms
- ✓ test/core/never/check.test.ts > item 2: default-branch > allowed: git push origin HEAD with {"currentBranch":"hl/1-x"} 0ms
+ ✓ test/core/never/check.test.ts > item 2: default-branch > allowed: git push origin HEAD with {"currentBranch":"hl/1-x"} 1ms
  ✓ test/core/never/check.test.ts > item 2: default-branch > allowed: git push 0ms
- ✓ test/core/never/check.test.ts > item 2: default-branch > allowed: gh api -X PUT repos/son-nguyen-301/HydraLoop/contents/a.md -f message=m -f content=Yg== -f branch=hl/1 0ms
+ ✓ test/core/never/check.test.ts > item 2: default-branch > allowed: gh api -X PUT repos/son-nguyen-301/HydraLoop/contents/a.md -f message=m -f content=Yg== -f branch=hl/1 1ms
  ↓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push --force origin hl/1
  ↓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push -f origin hl/1
  ↓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push -uf origin hl/1
@@ -281,6 +281,6 @@
 
  Test Files  1 passed (1)
       Tests  19 passed | 258 skipped (277)
-   Start at  07:49:42
-   Duration  330ms (transform 127ms, setup 0ms, import 195ms, tests 13ms, environment 0ms)
+   Start at  09:01:12
+   Duration  487ms (transform 158ms, setup 0ms, import 243ms, tests 21ms, environment 0ms)
 

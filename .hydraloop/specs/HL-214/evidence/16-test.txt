@@ -270,17 +270,17 @@
  ↓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ownIssues that is a list with null
  ↓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > ownIssues that is a list with a string after a number
  ↓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > a right call does not throw
- ✓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: gh constructor, with no throw 7ms
+ ✓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: gh constructor, with no throw 8ms
  ✓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: gh repo __proto__, with no throw 1ms
  ✓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: gh __proto__ x, with no throw 1ms
  ✓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: git __proto__, with no throw 0ms
  ✓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: git push origin constructor, with no throw 1ms
  ✓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: valueOf, with no throw 0ms
  ✓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: toString git push origin main, with no throw 1ms
- ✓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: constructor git push origin main, with no throw 0ms
+ ✓ test/core/never/check.test.ts > item 16: tables have no prototype > allowed: constructor git push origin main, with no throw 1ms
 
  Test Files  1 passed (1)
       Tests  8 passed | 269 skipped (277)
-   Start at  07:49:50
-   Duration  365ms (transform 155ms, setup 0ms, import 236ms, tests 14ms, environment 0ms)
+   Start at  09:01:22
+   Duration  411ms (transform 173ms, setup 0ms, import 250ms, tests 16ms, environment 0ms)
 

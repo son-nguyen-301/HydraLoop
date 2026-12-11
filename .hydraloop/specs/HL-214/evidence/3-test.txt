@@ -60,16 +60,16 @@
  ↓ test/core/never/check.test.ts > item 2: default-branch > allowed: git push origin HEAD with {"currentBranch":"hl/1-x"}
  ↓ test/core/never/check.test.ts > item 2: default-branch > allowed: git push
  ↓ test/core/never/check.test.ts > item 2: default-branch > allowed: gh api -X PUT repos/son-nguyen-301/HydraLoop/contents/a.md -f message=m -f content=Yg== -f branch=hl/1
- ✓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push --force origin hl/1 4ms
+ ✓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push --force origin hl/1 7ms
  ✓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push -f origin hl/1 1ms
- ✓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push -uf origin hl/1 0ms
+ ✓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push -uf origin hl/1 1ms
  ✓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push --force-with-lease origin hl/1 0ms
- ✓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push --force-with-lease=hl/1:abc origin hl/1 0ms
- ✓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push origin +hl/1 0ms
+ ✓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push --force-with-lease=hl/1:abc origin hl/1 1ms
+ ✓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push origin +hl/1 1ms
  ✓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: git push origin hl/1 --force 0ms
  ✓ test/core/never/check.test.ts > item 3: force-push > refused as force-push: gh api -X PATCH repos/son-nguyen-301/HydraLoop/git/refs/heads/hl/1 -f sha=abc -F force=true 1ms
- ✓ test/core/never/check.test.ts > item 3: force-push > allowed: git push -u origin hl/1 1ms
- ✓ test/core/never/check.test.ts > item 3: force-push > allowed: git push -o ci.skip origin hl/1 0ms
+ ✓ test/core/never/check.test.ts > item 3: force-push > allowed: git push -u origin hl/1 2ms
+ ✓ test/core/never/check.test.ts > item 3: force-push > allowed: git push -o ci.skip origin hl/1 1ms
  ✓ test/core/never/check.test.ts > item 3: force-push > allowed: git push origin hl/1 -o ci.skip 0ms
  ↓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git push --tags
  ↓ test/core/never/check.test.ts > item 4: tags-releases > refused as tags-releases: git push origin --follow-tags
@@ -281,6 +281,6 @@
 
  Test Files  1 passed (1)
       Tests  11 passed | 266 skipped (277)
-   Start at  07:49:43
-   Duration  344ms (transform 142ms, setup 0ms, import 216ms, tests 11ms, environment 0ms)
+   Start at  09:01:13
+   Duration  495ms (transform 253ms, setup 0ms, import 351ms, tests 17ms, environment 0ms)
 

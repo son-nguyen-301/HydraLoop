@@ -199,13 +199,13 @@
  ↓ test/core/never/check.test.ts > item 10: wrappers and git options > refused as force-push: env -C /tmp git push -f origin hl/1
  ↓ test/core/never/check.test.ts > item 10: wrappers and git options > allowed: git push origin $BRANCH
  ↓ test/core/never/check.test.ts > item 10: wrappers and git options > allowed: git push origin "hl/1-main"
- ✓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: git push origin origin/main:refs/heads/hl/214-command-checker 7ms
+ ✓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: git push origin origin/main:refs/heads/hl/214-command-checker 6ms
  ✓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api repos/$R --jq .default_branch 1ms
  ✓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X POST repos/$R/pulls -f title="HL-1: x" -f head=hl/1-x -f base=main -F body=@body.md 1ms
  ✓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X PATCH repos/$R/pulls/5 -F body=@body.md 1ms
- ✓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X PUT repos/$R/pulls/5/merge -f merge_method=squash -f commit_title="HL-1: x (#5)" 1ms
- ✓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X PATCH repos/$R/issues/37 -f state=closed -f state_reason=completed 1ms
- ✓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X DELETE repos/$R/issues/436/labels/loop-go 1ms
+ ✓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X PUT repos/$R/pulls/5/merge -f merge_method=squash -f commit_title="HL-1: x (#5)" 0ms
+ ✓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X PATCH repos/$R/issues/37 -f state=closed -f state_reason=completed 0ms
+ ✓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X DELETE repos/$R/issues/436/labels/loop-go 0ms
  ✓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X POST repos/$R/issues/5/labels -f "labels[]=loop-go" 0ms
  ✓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X PATCH repos/$R/milestones/2 -f state=closed 1ms
  ✓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X GET search/issues -f q='repo:son-nguyen-301/HydraLoop is:issue is:open label:task' -f per_page=100 0ms
@@ -281,6 +281,6 @@
 
  Test Files  1 passed (1)
       Tests  11 passed | 266 skipped (277)
-   Start at  07:49:48
-   Duration  343ms (transform 130ms, setup 0ms, import 203ms, tests 17ms, environment 0ms)
+   Start at  09:01:20
+   Duration  462ms (transform 205ms, setup 0ms, import 289ms, tests 15ms, environment 0ms)
 

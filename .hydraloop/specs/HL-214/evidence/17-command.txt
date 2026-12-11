@@ -18,8 +18,5 @@ exit 0
 $ grep -rn "from 'shell-quote'" src
 exit 1 (1 means no match)
 
-$ grep -rn "shell-quote" src
-src/core/never/shell.ts:4:// shell-quote does the word split: quotes, escapes and operators. A pre-pass fills its gaps:
-src/core/never/shell.ts:14:import parse from 'shell-quote/parse.js'
-src/core/never/shell.ts:224: * The text made ready for shell-quote, in one scan: each unquoted newline made `;`, each
-src/core/never/shell.ts:387:/** The tokens of pre-passed text, through shell-quote, or a plain split when it throws. */
+$ grep -rn "shell-quote/parse" src
+src/core/never/shell.ts:15:import parse from 'shell-quote/parse.js'

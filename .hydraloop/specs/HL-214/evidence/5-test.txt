@@ -90,21 +90,21 @@
  ↓ test/core/never/check.test.ts > item 4: tags-releases > allowed: git tag --contains HEAD
  ↓ test/core/never/check.test.ts > item 4: tags-releases > allowed: git tag --sort -v:refname
  ↓ test/core/never/check.test.ts > item 4: tags-releases > allowed: git tag --format '%(refname)'
- ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh repo edit --visibility public 6ms
+ ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh repo edit --visibility public 7ms
  ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh repo delete 1ms
- ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh secret set X 0ms
- ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh secret list 0ms
- ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh variable set X 0ms
- ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh variable -R son-nguyen-301/HydraLoop set X 0ms
+ ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh secret set X 1ms
+ ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh secret list 1ms
+ ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh variable set X 1ms
+ ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh variable -R son-nguyen-301/HydraLoop set X 1ms
  ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -X PATCH repos/son-nguyen-301/HydraLoop -f private=true 1ms
- ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -XPATCH repos/son-nguyen-301/HydraLoop -f default_branch=x 0ms
+ ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -XPATCH repos/son-nguyen-301/HydraLoop -f default_branch=x 1ms
  ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api --method=PATCH repos/son-nguyen-301/HydraLoop --field=private=true 1ms
- ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -X PUT repos/son-nguyen-301/HydraLoop/branches/main/protection --input p.json 0ms
- ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -X DELETE repos/son-nguyen-301/HydraLoop/branches/hl/1/protection/enforce_admins 0ms
+ ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -X PUT repos/son-nguyen-301/HydraLoop/branches/main/protection --input p.json 1ms
+ ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -X DELETE repos/son-nguyen-301/HydraLoop/branches/hl/1/protection/enforce_admins 1ms
  ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -X POST repos/son-nguyen-301/HydraLoop/branches/main/rename -f new_name=x 0ms
  ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -X PUT repos/son-nguyen-301/HydraLoop/actions/secrets/X -f encrypted_value=y 0ms
- ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -X PUT repos/$R/branches/main/protection --input p.json 0ms
- ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -X PUT orgs/o/actions/secrets/X -f encrypted_value=y 0ms
+ ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -X PUT repos/$R/branches/main/protection --input p.json 1ms
+ ✓ test/core/never/check.test.ts > item 5: repo-settings > refused as repo-settings: gh api -X PUT orgs/o/actions/secrets/X -f encrypted_value=y 1ms
  ✓ test/core/never/check.test.ts > item 5: repo-settings > allowed: gh api repos/son-nguyen-301/HydraLoop 1ms
  ✓ test/core/never/check.test.ts > item 5: repo-settings > allowed: gh repo view 0ms
  ✓ test/core/never/check.test.ts > item 5: repo-settings > allowed: gh variable list 0ms
@@ -281,6 +281,6 @@
 
  Test Files  1 passed (1)
       Tests  18 passed | 259 skipped (277)
-   Start at  07:49:44
-   Duration  352ms (transform 142ms, setup 0ms, import 214ms, tests 16ms, environment 0ms)
+   Start at  09:01:15
+   Duration  428ms (transform 172ms, setup 0ms, import 265ms, tests 21ms, environment 0ms)
 

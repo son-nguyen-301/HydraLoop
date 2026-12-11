@@ -1,46 +1,46 @@
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-214-command-checker
 
- ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > has at least 30 rows, at least 10 allowed and at least 20 refused 2ms
- ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > every built-in rule ID is the refused rule of at least one row 0ms
+ ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > has at least 30 rows, at least 10 allowed and at least 20 refused 3ms
+ ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > every built-in rule ID is the refused rule of at least one row 2ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > a refused row names a rule and an allowed row does not 1ms
- ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: git push origin hl/214-command-checker 3ms
- ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: git push -u origin hl/1 0ms
- ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: git status 0ms
- ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: git tag -l 0ms
- ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: gh repo view 0ms
- ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: gh variable list 0ms
+ ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: git push origin hl/214-command-checker 6ms
+ ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: git push -u origin hl/1 1ms
+ ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: git status 1ms
+ ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: git tag -l 1ms
+ ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: gh repo view 1ms
+ ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: gh variable list 1ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: gh pr list -R son-nguyen-301/HydraLoop 1ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: gh api repos/$R/pulls 1ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: gh issue edit 5 --add-label x 1ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: gh pr edit 5 --body x 0ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: echo 'git push --force' 0ms
- ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: gh api -X POST repos/$R/issues/5/labels -f "labels[]=loop-go" 0ms
+ ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: gh api -X POST repos/$R/issues/5/labels -f "labels[]=loop-go" 1ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > allowed: grep ghp_ file 0ms
- ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as default-branch: git push origin main 0ms
+ ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as default-branch: git push origin main 1ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as default-branch: git push origin HEAD:main 0ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as default-branch: gh repo sync 0ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as default-branch: cd x && git push origin main 0ms
- ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as force-push: git push --force origin hl/1 0ms
+ ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as force-push: git push --force origin hl/1 1ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as force-push: git push -f origin hl/1 0ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as force-push: git push origin +hl/1 0ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as force-push: git push --force-with-lease origin hl/1 0ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as repo-settings: gh repo edit --visibility public 0ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as repo-settings: gh secret set X 0ms
- ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as repo-settings: gh api -X PATCH repos/son-nguyen-301/HydraLoop -f private=true 0ms
- ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as repo-settings: gh api -X PUT repos/son-nguyen-301/HydraLoop/branches/main/protection --input p.json 0ms
+ ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as repo-settings: gh api -X PATCH repos/son-nguyen-301/HydraLoop -f private=true 1ms
+ ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as repo-settings: gh api -X PUT repos/son-nguyen-301/HydraLoop/branches/main/protection --input p.json 1ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as tags-releases: git push --tags 0ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as tags-releases: git tag v1 0ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as tags-releases: gh release create v1 0ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as tags-releases: git push origin v1.2.3 0ms
- ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as other-repo: git push https://github.com/someone/else.git hl/1 0ms
+ ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as other-repo: git push https://github.com/someone/else.git hl/1 1ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as other-repo: gh pr list -R someone/else 0ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as other-repo: gh repo fork 0ms
  ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as other-repo: gh api repos/someone/else/issues 0ms
- ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as issue-text: gh issue edit 5 --body x 0ms
- ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as issue-text: gh api -X PATCH repos/son-nguyen-301/HydraLoop/issues/5 -f body=x 0ms
- ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as real-token: echo <token> > .env 0ms
- ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as real-token: GH_TOKEN=<token> gh api user 0ms
+ ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as issue-text: gh issue edit 5 --body x 1ms
+ ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as issue-text: gh api -X PATCH repos/son-nguyen-301/HydraLoop/issues/5 -f body=x 1ms
+ ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as real-token: echo <token> > .env 1ms
+ ✓ test/core/never/check.test.ts > item 1: a table of at least 30 commands, allowed and refused > refused as real-token: GH_TOKEN=<token> gh api user 1ms
  ↓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin main
  ↓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin HEAD:main
  ↓ test/core/never/check.test.ts > item 2: default-branch > refused as default-branch: git push origin hl/1:refs/heads/main
@@ -281,6 +281,6 @@
 
  Test Files  1 passed (1)
       Tests  40 passed | 237 skipped (277)
-   Start at  07:49:42
-   Duration  338ms (transform 129ms, setup 0ms, import 199ms, tests 18ms, environment 0ms)
+   Start at  09:01:12
+   Duration  607ms (transform 207ms, setup 0ms, import 341ms, tests 36ms, environment 0ms)
 

@@ -210,7 +210,7 @@
  ↓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X PATCH repos/$R/milestones/2 -f state=closed
  ↓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X GET search/issues -f q='repo:son-nguyen-301/HydraLoop is:issue is:open label:task' -f per_page=100
  ↓ test/core/never/check.test.ts > item 11: the LOOP.md calls are allowed > allowed: gh api -X POST repos/$R/issues/5/dependencies/blocked_by -F issue_id=$(gh api repos/$R/issues/3 --jq .id)
- ✓ test/core/never/check.test.ts > item 12: order and result shape > git push --force origin main gives default-branch (rule order in one command) 6ms
+ ✓ test/core/never/check.test.ts > item 12: order and result shape > git push --force origin main gives default-branch (rule order in one command) 5ms
  ✓ test/core/never/check.test.ts > item 12: order and result shape > git push origin hl/1; git push --tags gives tags-releases from the second command 2ms
  ✓ test/core/never/check.test.ts > item 12: order and result shape > an allowed result is frozen 1ms
  ✓ test/core/never/check.test.ts > item 12: order and result shape > a refused result is frozen 0ms
@@ -220,7 +220,7 @@
  ✓ test/core/never/check.test.ts > item 12: order and result shape > the tags-releases reason is one line and holds no text from the command 1ms
  ✓ test/core/never/check.test.ts > item 12: order and result shape > the other-repo reason is one line and holds no text from the command 1ms
  ✓ test/core/never/check.test.ts > item 12: order and result shape > the issue-text reason is one line and holds no text from the command 1ms
- ✓ test/core/never/check.test.ts > item 12: order and result shape > the real-token reason is one line and holds no text from the command 1ms
+ ✓ test/core/never/check.test.ts > item 12: order and result shape > the real-token reason is one line and holds no text from the command 0ms
  ↓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > cmd that is a number
  ↓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > cmd that is a bigint
  ↓ test/core/never/check.test.ts > item 13: a wrong call throws a TypeError that does not echo the value > cmd that is null
@@ -281,6 +281,6 @@
 
  Test Files  1 passed (1)
       Tests  11 passed | 266 skipped (277)
-   Start at  07:49:49
-   Duration  366ms (transform 151ms, setup 0ms, import 230ms, tests 17ms, environment 0ms)
+   Start at  09:01:20
+   Duration  429ms (transform 165ms, setup 0ms, import 248ms, tests 15ms, environment 0ms)
 
