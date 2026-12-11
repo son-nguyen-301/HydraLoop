@@ -58,7 +58,7 @@ A label named on a seeded issue or PR that the repo does not have is added to th
 
 The 13 write calls of `GitHubClient` are `createIssue`, `updateIssue`, `closeIssue`, `addLabels`, `removeLabel`, `ensureLabels`, `openPullRequest`, `markReady`, `mergePullRequest`, `createComment`, `updateComment`, `addBlockedBy` and `removeBlockedBy`. `WriteCall` is the union of these names.
 
-- Each call to one of them adds one `WriteEntry` `{ call, args }` when the call starts, before any check, so a call that then throws or rejects is still in the log. `args` is a frozen deep copy (`structuredClone`) of the arguments as given, in order; trailing arguments left out or `undefined` are not in it.
+- Each call to one of them adds one `WriteEntry` `{ call, args }` when the call starts, before any check, so a call that then throws or rejects is still in the log. `args` is a frozen deep copy (`structuredClone`) of the arguments as given, in order; trailing arguments left out or `undefined` are not in it. A call whose arguments `structuredClone` cannot copy rejects with the clone error and logs nothing.
 - Read calls (`listIssues`, `getIssue`, `listRepoLabels`, `getPullRequest`, `listPullRequests`, `listComments`, `listBlockedBy`), seed calls and fake-only reads add nothing.
 
 ### What every call gives
@@ -146,11 +146,11 @@ Blocked-by (D-066, D-067, memory `github/blocked-by-rest-facts.md`):
 | 6 | The clock: `now()` starts at `start` and works unbound; `advance` moves it and refuses a negative or not finite value; created and updated times are ISO UTC with no milliseconds. | test |
 | 7 | The guards of `updateIssue` and `updateComment` reject with the spec's `HydraError` `USAGE` messages; `force` and a matching login (folded) pass. | test |
 | 8 | Labels: a missing label is added to the repo with `ededed`; names match folded; `removeLabel` of a missing label or issue is ok; `ensureLabels` adds only missing ones and gives their names. | test |
-| 9 | Errors: each 404, 422, 405 and 409 is a `GitHubApiError` with the spec's status, method, path, `tries` and message; a bad number and a value outside a closed set reject with the real `TypeError` message. | test |
-| 10 | Given values are frozen and do not change when the fake changes later. | test |
+| 9 | Errors: each 404, 422, 405 and 409 is a `GitHubApiError` with the spec's status, method, path, `tries` and message; a bad number and a value outside a closed set reject with the real `TypeError` message; no call throws synchronously, each rejects. | test |
+| 10 | Given values are frozen, have exactly their type's keys, and do not change when the fake changes later. | test |
+| 11 | `CONTRIBUTING.md` points to the fake: the line no longer says it comes later, and names `test/support/fake-github.ts`. | command: `grep -n "fake-github" CONTRIBUTING.md` prints the line; `grep -c "comes later (HL-316)" CONTRIBUTING.md` prints 0 |
+| 12 | Every check passes: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `cd planning && npm run check`. | command: each exits 0 |
+| 13 | The diff touches only `test/support/`, `CONTRIBUTING.md`, `.hydraloop/specs/HL-316/` and `.hydraloop/memory/` (not `archive/`). | command: `git diff --name-only origin/main...HEAD \| grep -Ev '^(test/support/\|CONTRIBUTING\.md$\|\.hydraloop/specs/HL-316/\|\.hydraloop/memory/)'` prints nothing, and `git diff --name-only origin/main...HEAD \| grep -c '^\.hydraloop/memory/archive/'` prints 0 |
 | 14 | Lists: `listIssues` filters by `state` (default open, `all`), `labels` (every one, folded) and `milestone`, newest first; `listPullRequests` filters by `state` and `head`, newest first, with `mergeable` null and `mergeable_state` `''`; `listComments` is oldest first by `created_at`, equal times in the order made; `listRepoLabels` is in the order added. | test |
 | 15 | Changes: `updateIssue` `labels` replaces every label and `milestone: null` clears it; `closeIssue` on a PR closes it with `merged` false; `updateComment` keeps `created_at` and sets `updated_at`; `openPullRequest` refuses a second open PR with the same head and base (422); the seed defaults hold, and a seeded PR with `merged` and `state: 'open'` throws. | test |
 | 16 | `decisions.md` holds the two draft decisions. | command: `grep -c "FakeGitHub" .hydraloop/specs/HL-316/decisions.md` and `grep -c "blockedBySummary" .hydraloop/specs/HL-316/decisions.md` each print 1 or more |
-| 11 | `CONTRIBUTING.md` points to the fake: the line no longer says it comes later, and names `test/support/fake-github.ts`. | command: `grep -n "fake-github" CONTRIBUTING.md` prints the line; `grep -c "comes later (HL-316)" CONTRIBUTING.md` prints 0 |
-| 12 | Every check passes: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `cd planning && npm run check`. | command: each exits 0 |
-| 13 | The diff touches only `test/support/`, `CONTRIBUTING.md`, `.hydraloop/specs/HL-316/` and `.hydraloop/memory/` (not `archive/`). | command: `git diff --name-only origin/main...HEAD` |
