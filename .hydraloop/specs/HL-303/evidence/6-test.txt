@@ -8,7 +8,7 @@ $ npx vitest run test/core/github/paginate.test.ts -t 'item 6:' --reporter=verbo
  ✓ test/core/github/paginate.test.ts > item 6: page errors > a 204 first page is not a list, with status 204 1ms
  ✓ test/core/github/paginate.test.ts > item 6: page errors > a page 2 of { message: "x" } is not a list, with page 2 path 2ms
  ✓ test/core/github/paginate.test.ts > item 6: page errors > a 404 on page 2 rejects with the request error 2ms
- ✓ test/core/github/paginate.test.ts > item 6: page errors > a 502 then a 200 on page 2 gives all items after a 2000 ms sleep and 3 fetches 2ms
+ ✓ test/core/github/paginate.test.ts > item 6: page errors > a 502 then a 200 on page 2 gives all items after a 2000 ms sleep and 3 fetches 3ms
  ✓ test/core/github/paginate.test.ts > item 6: page errors > a 429 with retry-after: 1 then a 200 on page 1 sleeps 1000 ms 1ms
  Test Files  1 passed (1)
       Tests  10 passed | 125 skipped (135)

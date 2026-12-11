@@ -1,7 +1,7 @@
 $ npx vitest run test/core/github/paginate.test.ts -t 'item 9:' --reporter=verbose
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-303-pagination
- ✓ test/core/github/paginate.test.ts > item 9: exports > PAGE_SIZE is 100 3ms
+ ✓ test/core/github/paginate.test.ts > item 9: exports > PAGE_SIZE is 100 5ms
  ✓ test/core/github/paginate.test.ts > item 9: exports > the core gives the same paginate, parseLinkHeader and PAGE_SIZE as request.ts 1ms
- ✓ test/core/github/paginate.test.ts > item 9: exports > PaginateOptions, QueryParams and QueryValue are core types, and core.paginate works 20ms
+ ✓ test/core/github/paginate.test.ts > item 9: exports > PaginateOptions, QueryParams and QueryValue are core types, and core.paginate works 25ms
  Test Files  1 passed (1)
       Tests  3 passed | 132 skipped (135)
