@@ -85,6 +85,8 @@ const WRAPPERS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     new Set(['-u', '-g', '-h', '-p', '-C', '-D', '--user', '--group', '--host', '--prompt']),
   ],
   ['xargs', new Set(['-I', '-n', '-P', '-L', '-d', '-E', '-s', '-a'])],
+  ['doas', new Set(['-u', '-C'])],
+  ['stdbuf', new Set(['-i', '-o', '-e'])],
 ])
 
 /** Shells whose -c text is a command. */
@@ -186,7 +188,13 @@ function findClose(text: string, from: number, backtick: boolean): number {
       }
       continue
     }
-    if (c === '<' && next === '<' && text[i + 2] !== '<') {
+    if (c === '<' && next === '<' && text[i + 2] === '<') {
+      // A here-string, not a heredoc.
+      i += 3
+      prev = ' '
+      continue
+    }
+    if (c === '<' && next === '<') {
       const read = readHeredocWord(text, i + 2)
       if (read !== null) {
         heredocs.push({ word: read.word, tabs: read.tabs })
@@ -206,7 +214,7 @@ function findClose(text: string, from: number, backtick: boolean): number {
   return n
 }
 
-/** Where `$((` arithmetic that starts at `from` ends: the index after its `))`. */
+/** Where `$((` arithmetic that starts at `from` ends: the index after its `))`, or -1 when it has none. */
 function arithEnd(text: string, from: number): number {
   let depth = 0
   for (let i = from; i < text.length; i += 1) {
@@ -217,7 +225,7 @@ function arithEnd(text: string, from: number): number {
       depth -= 1
     }
   }
-  return text.length
+  return -1
 }
 
 /**
@@ -234,6 +242,14 @@ export function prePass(text: string): PrePassed {
   let prev = ''
   let i = 0
   const n = text.length
+  // After one `((` with no `))`, later ones are not searched again, so the scan stays linear.
+  let arithFailed = false
+  const arith = (from: number): number => {
+    if (arithFailed) return -1
+    const end = arithEnd(text, from)
+    if (end < 0) arithFailed = true
+    return end
+  }
   const cut = (inner: number, backtick: boolean): void => {
     const close = findClose(text, inner, backtick)
     subs.push(text.slice(inner, close))
@@ -255,10 +271,14 @@ export function prePass(text: string): PrePassed {
       continue
     }
     if (c === '$' && next === '(' && text[i + 2] === '(') {
-      out += '$ARITH'
-      i = arithEnd(text, i + 3)
-      prev = 'x'
-      continue
+      const end = arith(i + 3)
+      if (end >= 0) {
+        out += '$ARITH'
+        i = end
+        prev = 'x'
+        continue
+      }
+      // No `))`: the shell reads it as a substitution that holds a subshell.
     }
     if (c === '$' && next === '(') {
       cut(i + 2, false)
@@ -313,7 +333,24 @@ export function prePass(text: string): PrePassed {
       }
       continue
     }
-    if (c === '<' && next === '<' && text[i + 2] !== '<') {
+    if (c === '<' && next === '<' && text[i + 2] === '<') {
+      // A here-string, not a heredoc: its word is read as a word.
+      out += '<<<'
+      i += 3
+      prev = ' '
+      continue
+    }
+    if (c === '(' && next === '(' && endsWord(prev)) {
+      // An arithmetic command: its `<<` is a shift, not a heredoc.
+      const end = arith(i + 2)
+      if (end >= 0) {
+        out += ' $ARITH '
+        i = end
+        prev = ' '
+        continue
+      }
+    }
+    if (c === '<' && next === '<') {
       const read = readHeredocWord(text, i + 2)
       if (read !== null) {
         heredocs.push({ word: read.word, tabs: read.tabs })
@@ -530,7 +567,7 @@ function unwrap(raw: readonly string[]): Unwrapped {
     const valued = WRAPPERS.get(name)
     if (valued === undefined) break
     i += 1
-    while (i < raw.length && raw[i].startsWith('-') && raw[i] !== '-') {
+    while (i < raw.length && raw[i].startsWith('-')) {
       const option = raw[i]
       if (option === '--') {
         i += 1
@@ -568,28 +605,42 @@ function unwrap(raw: readonly string[]): Unwrapped {
   return { command: { assigns, words }, nested }
 }
 
-/** The command text of a shell -c or eval command, or null. */
+/** Shell long options that take a next word. Every other long option takes none. */
+const SHELL_VALUED_LONG: ReadonlySet<string> = new Set(['--rcfile', '--init-file'])
+
+/**
+ * The command text of a shell -c or eval command, or null. For a shell, options are read up
+ * to the first other word: long options are skipped, `-o`, `+o`, `-O` and `+O` take a next
+ * word (also at the end of a cluster such as `-euo pipefail`), and a cluster with `c` marks
+ * the first word after the options as the command text.
+ */
 function nestedText(words: readonly string[]): string | null {
   if (words.length === 0) return null
   if (words[0] === 'eval') return words.length > 1 ? words.slice(1).join(' ') : null
   if (!SHELLS.has(words[0])) return null
   let hasC = false
-  for (let i = 1; i < words.length; i += 1) {
+  let i = 1
+  while (i < words.length) {
     const word = words[i]
-    if (word === '--') {
-      return hasC && i + 1 < words.length ? words[i + 1] : null
-    }
-    if (word === '-o' || word === '+o') {
+    if (word === '--' || word === '-') {
       i += 1
+      break
+    }
+    if (word.startsWith('--')) {
+      i += SHELL_VALUED_LONG.has(word) ? 2 : 1
       continue
     }
     if (/^[-+][A-Za-z]+$/.test(word)) {
-      if (word.startsWith('-') && word.includes('c')) hasC = true
+      const letters = word.slice(1)
+      if (word.startsWith('-') && letters.includes('c')) hasC = true
+      let takes = 0
+      for (const letter of letters) if (letter === 'o' || letter === 'O') takes += 1
+      i += 1 + takes
       continue
     }
-    return hasC ? word : null
+    break
   }
-  return null
+  return hasC && i < words.length ? words[i] : null
 }
 
 function split(cmd: string, depth: number, out: SimpleCommand[]): void {

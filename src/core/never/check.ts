@@ -11,8 +11,9 @@
 //   remote name such as origin is trusted);
 // - git push origin <tag> when the tag does not look like a version;
 // - git push with no refspec, or with HEAD or @, when ctx.currentBranch is not given;
-// - text deeper than 3 levels of substitutions, sh -c, eval or env -S, and a heredoc fed to a
-//   shell;
+// - text deeper than 3 levels of substitutions, sh -c, eval or env -S; a heredoc, a
+//   here-string or a pipe fed to a shell (bash <<EOF, bash <<< "...", ... | bash); find -exec;
+//   a case pattern's `)` inside a substitution, which ends the substitution early;
 // - gh api graphql, and an --input body beyond the checks that count it;
 // - git subtree push, git send-pack and git push --prune;
 // - whether a repo part that holds a variable or a substitution names another repo (the path
@@ -121,6 +122,54 @@ const PUSH_VALUED_LONG: ReadonlySet<string> = new Set([
   '--exec',
 ])
 
+/** The long options of git push. git also takes a unique prefix of one (`--tag` for `--tags`). */
+const PUSH_LONG: readonly string[] = [
+  '--all',
+  '--branches',
+  '--mirror',
+  '--delete',
+  '--tags',
+  '--follow-tags',
+  '--no-follow-tags',
+  '--dry-run',
+  '--porcelain',
+  '--force',
+  '--force-with-lease',
+  '--no-force-with-lease',
+  '--force-if-includes',
+  '--no-force-if-includes',
+  '--repo',
+  '--set-upstream',
+  '--thin',
+  '--no-thin',
+  '--quiet',
+  '--verbose',
+  '--progress',
+  '--no-progress',
+  '--prune',
+  '--no-prune',
+  '--verify',
+  '--no-verify',
+  '--signed',
+  '--no-signed',
+  '--atomic',
+  '--no-atomic',
+  '--push-option',
+  '--receive-pack',
+  '--exec',
+  '--recurse-submodules',
+  '--no-recurse-submodules',
+  '--ipv4',
+  '--ipv6',
+]
+
+/** The full name of a git push long option: itself, or the one option it is a unique prefix of. */
+function pushOption(name: string): string {
+  if (PUSH_LONG.includes(name)) return name
+  const matches = PUSH_LONG.filter((option) => option.startsWith(name))
+  return matches.length === 1 ? matches[0] : name
+}
+
 interface Push {
   readonly flags: ReadonlySet<string>
   readonly force: boolean
@@ -144,7 +193,7 @@ function readPush(args: readonly string[]): Push {
     }
     if (options && word.startsWith('--')) {
       const eq = word.indexOf('=')
-      const name = eq < 0 ? word : word.slice(0, eq)
+      const name = pushOption(eq < 0 ? word : word.slice(0, eq))
       flags.add(name)
       if (name === '--force' || name === '--force-with-lease') force = true
       if (PUSH_VALUED_LONG.has(name)) {
@@ -226,6 +275,7 @@ const TAG_WRITE_LONG: ReadonlySet<string> = new Set([
 ])
 const TAG_WRITE_SHORT = 'asufdmFe'
 const TAG_LIST_LONG: ReadonlySet<string> = new Set([
+  '--verify',
   '--list',
   '--contains',
   '--no-contains',
@@ -256,7 +306,7 @@ function tagWrites(args: readonly string[]): boolean {
     if (word.startsWith('-') && word.length > 1) {
       for (let k = 1; k < word.length; k += 1) {
         const letter = word[k]
-        if (letter === 'l') list = true
+        if (letter === 'l' || letter === 'v') list = true
         if (letter === 'n') {
           list = true
           break
@@ -344,8 +394,11 @@ function ghCall(command: SimpleCommand): GhCall | null {
 interface ApiCall {
   readonly method: string
   readonly endpoint: readonly string[]
-  readonly fields: ReadonlyMap<string, string>
+  /** Field values; null when the value comes from a file (`key=@file`) and is not seen. */
+  readonly fields: ReadonlyMap<string, string | null>
   readonly input: boolean
+  /** The --hostname value, if any. */
+  readonly hostname: string | null
 }
 
 /** Reads gh api args: the method, the endpoint parts, the fields and --input. */
@@ -354,13 +407,15 @@ function readApi(args: readonly string[]): ApiCall | null {
   let endpoint: string | null = null
   let input = false
   let hasField = false
-  const fields = new Map<string, string>()
+  let hostname: string | null = null
+  const fields = new Map<string, string | null>()
   const field = (value: string): void => {
     hasField = true
     const eq = value.indexOf('=')
     if (eq <= 0) return
     const v = value.slice(eq + 1)
-    if (!v.startsWith('@')) fields.set(value.slice(0, eq), v)
+    // A value from a file keeps its key; the value itself is not seen.
+    fields.set(value.slice(0, eq), v.startsWith('@') ? null : v)
   }
   for (let i = 0; i < args.length; i += 1) {
     const word = args[i]
@@ -374,7 +429,8 @@ function readApi(args: readonly string[]): ApiCall | null {
       }
     } else if (word.startsWith('-') && word.length > 2 && API_SHORT_VALUED.includes(word[1])) {
       name = word.slice(0, 2)
-      value = word.slice(2)
+      // pflag also takes `-f=key=value`.
+      value = word[2] === '=' ? word.slice(3) : word.slice(2)
     }
     if (API_VALUED.has(name)) {
       if (value === undefined) {
@@ -385,6 +441,7 @@ function readApi(args: readonly string[]): ApiCall | null {
       if (name === '-f' || name === '-F' || name === '--field' || name === '--raw-field')
         field(value)
       if (name === '--input') input = true
+      if (name === '--hostname') hostname = value
       continue
     }
     if (word.startsWith('-')) continue
@@ -398,7 +455,7 @@ function readApi(args: readonly string[]): ApiCall | null {
   const q = path.indexOf('?')
   if (q >= 0) path = path.slice(0, q)
   const parts = path.split('/').filter((part) => part !== '')
-  return { method, endpoint: parts, fields, input }
+  return { method, endpoint: parts, fields, input, hostname }
 }
 
 /**
@@ -529,9 +586,10 @@ function headsRef(rest: readonly string[]): string | null {
     : null
 }
 
+/** True when the field is set and its value passes the test. A value from a file is not seen, so it counts as passing. */
 function fieldIs(api: ApiCall, key: string, test: (value: string) => boolean): boolean {
   const value = api.fields.get(key)
-  return value !== undefined && test(value)
+  return value !== undefined && (value === null || test(value))
 }
 
 function isWrite(api: ApiCall): boolean {
@@ -551,8 +609,10 @@ function editedIssues(args: readonly string[]): number[] {
   for (let i = 0; i < args.length; i += 1) {
     const word = args[i]
     if (word.startsWith('-')) {
-      // Every gh issue edit option takes a value, except --remove-milestone.
-      if (!word.includes('=') && word !== '--remove-milestone') i += 1
+      // Every gh issue edit option takes a value, except --remove-milestone. A joined value
+      // (`--body=x`, `-bx`) is in the same word.
+      const joined = word.includes('=') || (!word.startsWith('--') && word.length > 2)
+      if (!joined && word !== '--remove-milestone') i += 1
       continue
     }
     const url = /\/issues\/(\d+)(?:[/?#]|$)/.exec(word)
@@ -571,10 +631,12 @@ const ISSUE_TEXT_OPTIONS: ReadonlySet<string> = new Set([
   '-F',
 ])
 
+/** True when an issue edit sets the title or body, also with the value joined (`-bx`, `--body=x`). */
 function hasIssueTextOption(args: readonly string[]): boolean {
   return args.some((word) => {
     const eq = word.indexOf('=')
-    return ISSUE_TEXT_OPTIONS.has(eq < 0 ? word : word.slice(0, eq))
+    if (ISSUE_TEXT_OPTIONS.has(eq < 0 ? word : word.slice(0, eq))) return true
+    return !word.startsWith('--') && word.length > 2 && ISSUE_TEXT_OPTIONS.has(word.slice(0, 2))
   })
 }
 
@@ -716,7 +778,7 @@ const tagsReleases: WordRule = (command, ctx) => {
   if (api === null || !isWrite(api)) return null
   const rests = repoRests(api, ctx)
   if (rests.length === 0) return null
-  if ([...api.fields.values()].some((value) => value.startsWith('refs/tags/')))
+  if ([...api.fields.values()].some((value) => value !== null && value.startsWith('refs/tags/')))
     return REASONS.ghApiTags
   for (const rest of rests) {
     if (
@@ -727,7 +789,7 @@ const tagsReleases: WordRule = (command, ctx) => {
       return REASONS.ghApiTags
     }
     if (
-      api.input &&
+      (api.input || api.fields.get('ref') === null) &&
       api.method === 'POST' &&
       rest.length === 2 &&
       rest[0] === 'git' &&
@@ -785,6 +847,9 @@ const otherRepo: WordRule = (command, ctx) => {
   if (group === 'api') {
     const api = readApi(gh.args)
     if (api === null) return null
+    // A host other than github.com is another repo, as on the git side.
+    const host = api.hostname === null ? 'github.com' : api.hostname.toLowerCase()
+    if (host !== 'github.com' && !host.includes('$')) return REASONS.ghOtherRepo
     if (isOtherRepo(splitRepoPath(api.endpoint, ctx)?.repo ?? null, ctx)) return REASONS.ghOtherRepo
     if (!isWrite(api)) return null
     const parts = api.endpoint

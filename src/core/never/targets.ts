@@ -77,6 +77,10 @@ export function repoFromGitUrl(word: string): UrlRepo | null {
   if (cut >= 0) path = path.slice(0, cut)
   if (path.endsWith('/')) path = path.slice(0, -1)
   const parts = path.split('/')
+  if (parts.length === 1 && parts[0].includes('$')) {
+    // `https://github.com/$R`: one unknown part that stands for owner/name.
+    return { host: foldAscii(host), owner: parts[0], name: parts[0] }
+  }
   if (parts.length !== 2 || parts[0] === '' || parts[1] === '') return null
   return { host: foldAscii(host), owner: parts[0], name: stripGit(parts[1]) }
 }
