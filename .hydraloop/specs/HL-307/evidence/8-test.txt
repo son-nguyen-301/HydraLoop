@@ -1,0 +1,10 @@
+$ npx vitest run test/core/github/client.test.ts
+ Test Files  1 passed (1)
+      Tests  88 passed (88)
+$ grep -c "not built yet" test/core/github/client.test.ts
+1
+$ git diff origin/main -- test/core/github/client.test.ts --stat
+ test/core/github/client.test.ts | 161 +---------------------------------------
+ 1 file changed, 3 insertions(+), 158 deletions(-)
+$ grep -n "not built yet" test/core/github/client.test.ts   # the one match is the header comment, not a test
+3:// 4 label calls, so the HL-305 "not built yet" cases of items 6 and 7 are gone (HL-307 spec item

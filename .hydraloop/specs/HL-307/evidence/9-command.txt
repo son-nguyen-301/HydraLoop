@@ -1,0 +1,15 @@
+$ npm run lint
+exit 0
+$ npm run typecheck
+exit 0
+$ npm run test
+      Tests  4952 passed (4952)
+   Start at  16:43:26
+   Duration  7.05s (transform 1.50s, setup 0ms, import 7.51s, tests 5.93s, environment 5ms)
+
+exit 0
+$ npm run build
+exit 0
+$ cd planning && npm run check
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+exit 0

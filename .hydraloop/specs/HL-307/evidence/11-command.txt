@@ -1,0 +1,4 @@
+$ grep -rniE "graphql" src/core/github/rest-client.ts src/core/github/labels.ts
+exit 1
+$ grep -rn "not built yet" src/
+exit 1
