@@ -23,9 +23,9 @@ The core holds the built-in never-rules once, as a frozen list. Each rule has an
     | `real-token` | `Never put a real token in any file, .env included.` |
 
   - `neverRulesText(config?)`: the rules as text. One rule per line, each line `- <text>`, lines joined with LF, no LF at the end. The 7 built-in lines come first, in list order. Then each extra rule from `config.never`, in its order, made one line: split on runs of line breaks (CR, LF, VT, FF, U+0085, U+2028, U+2029), make each other control character but a tab a space, trim each part, drop empty parts, join with one space. Linear time. An extra is left out when it is empty after that, when it equals a built-in rule's text, or when it equals an earlier extra (exact match after the fold). An item that is not a string is left out. A `config` that is missing, null or not an object, or whose `never` is missing, null or not a list, gives the 7 built-in lines only. It never throws for those inputs and never changes its input.
-  - Parameter type: `{ readonly never?: readonly unknown[] | null } | null | undefined`, so a `RepoConfig` and `MergedConfig.config` both fit.
+  - Parameter type: `NeverRulesConfig`, exported, `{ readonly never?: readonly unknown[] | null } | null | undefined`, so a `RepoConfig` and `MergedConfig.config` both fit.
 - The fold lives in one helper, `src/core/one-line.ts` (`oneLine(text)`, not exported from the core), which `src/core/log.ts` also uses, so the two folds cannot drift (D-041). The log line does not change.
-- `src/core/index.ts` exports `BUILTIN_NEVER_RULE_IDS`, `BUILTIN_NEVER_RULES`, `neverRulesText` and the two types.
+- `src/core/index.ts` exports `BUILTIN_NEVER_RULE_IDS`, `BUILTIN_NEVER_RULES`, `neverRulesText` and the three types (`NeverRule`, `NeverRuleId`, `NeverRulesConfig`).
 - `docs/architecture.md`: the list of what the core has today names `src/core/never/builtin.ts`, and the planned line keeps the checker as planned.
 - A draft decision for the IDs, the text and the text format.
 
