@@ -75,3 +75,13 @@ The one passing file is the HL-213 `builtin.test.ts`. The three new files fail a
 5. Item 14, "`\n` repeated": tested both as a real newline and as a backslash and `n`.
 6. Item 13, `repo` "not `owner/name`": the bad values follow the `hydraloop.yaml` rule in `src/core/config/kinds.ts` (`repoName`): an owner of only dots (`../x`), a space and a trailing LF are refused. `a.b/c-d_e` is a right value.
 7. Item 12 and item 8: a reason must not hold the token or the unique word in any case. The refused result must have exactly the keys `ok`, `reason`, `rule`, and an allowed result must equal `{ ok: true }`.
+
+## Approved test files
+
+Approved in test spec review round 1 (with its three small findings applied). `git hash-object` of each:
+
+| File | Hash |
+| --- | --- |
+| `test/core/never/check.test.ts` | `0ff8a89421b3f90c67fef4e31b91a863f807340e` |
+| `test/core/never/shell.test.ts` | `c435fa3966a970ea964e5a8453b99e473f927532` |
+| `test/core/never/exports.test.ts` | `78c33ce66805ba40bb5bd0df6c853061138e2b34` |

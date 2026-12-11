@@ -48,7 +48,7 @@ export function checkCommand(cmd: string, ctx: CheckContext): CheckResult
 
 ## The splitter
 
-`splitCommands(cmd)` gives a list of simple commands. Each is `{ words, assigns }`: `assigns` are the leading `NAME=value` pairs (also those given to `env`), `words` the command and its arguments after the unwrap below.
+`splitCommands(cmd)` gives a list of simple commands. Each is `{ words, assigns }`: `assigns` is a `ReadonlyMap<string, string>` of the leading `NAME=value` pairs (also those given to `env`, `export` and the like; a map, so a key from the command has no prototype), `words` the command and its arguments after the unwrap below.
 
 shell-quote 1.12.0 does the word split: quotes, escapes and operators. A pre-pass and a post-pass fill its gaps (see the investigation).
 

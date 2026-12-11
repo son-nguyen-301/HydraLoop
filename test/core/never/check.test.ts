@@ -297,36 +297,41 @@ const ITEM_7: readonly Row[] = [
 ]
 
 const ITEM_8: readonly Row[] = [
-  refused('real-token', `echo ${TOKEN} > .env`, undefined, 'refused: echo <token> > .env'),
+  refused(
+    'real-token',
+    `echo ${TOKEN} > .env`,
+    undefined,
+    'refused as real-token: echo <token> > .env',
+  ),
   refused(
     'real-token',
     `GH_TOKEN=${TOKEN} gh api user`,
     undefined,
-    'refused: GH_TOKEN=<token> gh api user',
+    'refused as real-token: GH_TOKEN=<token> gh api user',
   ),
   refused(
     'real-token',
     lines('cat > .env <<EOF', `GH_TOKEN=${TOKEN}`, 'EOF'),
     undefined,
-    'refused: a heredoc to .env with a body line GH_TOKEN=<token>',
+    'refused as real-token: a heredoc to .env with a body line GH_TOKEN=<token>',
   ),
   refused(
     'real-token',
     `git push https://x:${PAT}@github.com/son-nguyen-301/HydraLoop.git hl/1`,
     undefined,
-    'refused: git push https://x:<pat>@github.com/son-nguyen-301/HydraLoop.git hl/1',
+    'refused as real-token: git push https://x:<pat>@github.com/son-nguyen-301/HydraLoop.git hl/1',
   ),
   refused(
     'default-branch',
     `GH_TOKEN=${TOKEN} git push origin main`,
     undefined,
-    'word rules first: GH_TOKEN=<token> git push origin main gives default-branch',
+    'refused as default-branch, word rules first: GH_TOKEN=<token> git push origin main gives default-branch',
   ),
   refused(
     'default-branch',
     `echo ${TOKEN}; git push origin main`,
     undefined,
-    'word rules first: echo <token>; git push origin main gives default-branch',
+    'refused as default-branch, word rules first: echo <token>; git push origin main gives default-branch',
   ),
   allowed('grep ghp_ file'),
   allowed(
@@ -483,6 +488,7 @@ describe('item 8: real-token', () => {
         expect(result.reason).not.toContain('ghp_')
         expect(result.reason).not.toContain('github_pat_')
         expect(result.reason).not.toContain('aBaB')
+        expect(result.reason).not.toContain('a1_a1')
       }
     }
   })
