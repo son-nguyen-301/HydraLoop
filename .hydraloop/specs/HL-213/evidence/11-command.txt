@@ -1,0 +1,3 @@
+$ grep -nF src/core/never/builtin.ts docs/architecture.md
+50:- `src/core/never/builtin.ts`: the 7 built-in never-rules, each with an ID and one line of text, and `neverRulesText`, which adds the extra rules from config after them. No config value can remove a built-in rule.
+exit 0
