@@ -109,9 +109,8 @@ export interface ClientOptions extends Pick<
  * The GitHub calls the core makes, for one repo. The real client (RestGitHubClient) and the fake
  * (HL-316) both implement it. It has the issue and label calls of story 3.2, the PR and comment
  * calls of story 3.3 and the blocked-by calls of story 3.4; the CI call of story 3.3 and the
- * milestone calls of story 3.4 come later. A
- * create, an update, a close or a merge that failed with "may have gone through" may still have
- * run: read the state back before you try again.
+ * milestone calls of story 3.4 come later. A create, an update, a close or a merge that failed
+ * with "may have gone through" may still have run: read the state back before you try again.
  */
 export interface GitHubClient {
   readonly repo: RepoRef
