@@ -52,3 +52,11 @@ The tester ran the tests in a copy of the worktree outside the repo, with a scra
 - `io: 'output'`: the defaulted blocks become required, so the base-only file and every sample built on it fail.
 - `target: 'draft-2020-12'`: ajv's draft-07 class does not compile the file.
 - A stale committed file (title changed by hand): the item 5 text, parse and title tests fail.
+
+## Approved test files
+
+Approved by the test spec reviewer (round 1), with its three optional fail samples added in 7178cd5.
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/config/json-schema.test.ts` | `b9c6c31e903c630af33d921e82732cc289ebb1ed` |
