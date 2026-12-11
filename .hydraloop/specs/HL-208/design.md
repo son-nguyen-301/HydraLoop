@@ -43,6 +43,7 @@ All four keys are required. Each bad value gives one line (memory `config/name-k
 - A root that is not a list: `<file>: must be a list of repos, not <kind>` (`kindOf`, for example `a map of keys`).
 - A bad item: the `issueLines` lines with the index in brackets, for example `<file>: [1].trigger must be one of: ...` and `<file>: [0] is empty; give it keys`.
 - The same repo twice: `<file>: [2].repo is the same repo as [0].repo`. One line per later copy. This check runs only when every item passes the schema, so it never adds lines to schema lines.
+- A value `toJS` cannot build after a clean parse (for example too many aliases): `<file>: <first line of the message>`, through `messageOf`, as `parseConfigText` does.
 - A read error other than "not found": `<file>: cannot read it (<code>)`, as the global loader. A write error, a failed `mkdir` of the home folder included: `<file>: cannot write it (<code>)`.
 
 **Same repo.** GitHub names ignore case, so two repos are the same when they match with A-Z folded to a-z. Nothing else is folded (memory `markers/ascii-login-fold.md`): the Kelvin sign U+212A never matches `k`. The rule already keeps `repo` ASCII, so this only matters for input that fails the rule.
@@ -107,7 +108,7 @@ The home rule is the same as `loadGlobalConfig`: `options.home` when not blank (
 1. Check the entry with the item schema. `added` left out (`undefined`) becomes today's UTC date from `now()`. A bad entry throws `ConfigError` with lines `<file> (new entry): <path> <phrase>`, for example `~/.hydraloop/repos.yaml (new entry): repo must be owner/name`. Only the four keys are written; other keys on the object are ignored.
 2. Read and check the file as `listRepos` does. A bad file throws, and nothing is written.
 3. If the repo is listed (same repo rule), throw `ConfigError`: `<file>: <repo> is already listed at [<i>] as <listed repo>; remove it first`. Nothing is written.
-4. Append a block map with the keys in the order `repo`, `path`, `trigger`, `added`. An empty root (no list yet) becomes a block list; the file's comments stay. A flow list (`[]`) is turned into a block list.
+4. Append a block map with the keys in the order `repo`, `path`, `trigger`, `added`. An empty root (no list yet) becomes a block list; the file's comments stay. An empty flow list (`[]`) becomes a block list. A flow list with items stays flow, and the new item is added to it.
 5. Make the home folder if it is missing (`mkdir` recursive) and write the file in place with `writeFile`. In place keeps a symlinked file a symlink and keeps the file's mode. A new file gets the default mode.
 
 ### removeRepo
@@ -115,7 +116,7 @@ The home rule is the same as `loadGlobalConfig`: `options.home` when not blank (
 1. Check `repo` with the `repoName` kind. A bad value throws `ConfigError`: `<file> (remove): repo must be owner/name`.
 2. Read and check the file as `listRepos` does. No file: return false, write nothing, create nothing.
 3. Not listed: return false, write nothing.
-4. Remove the item. Comments inside it (on its keys and values) go with it. The comment block right above it (its `commentBefore`) stays: it moves to the top of the next item; when the item was the last of several, to the end of the file; when the list is left empty, to the top of the file (`doc.commentBefore`, after any comment already there), so it stays above the `[]`. A probe showed why: a file's first comment, written right above the first item with no blank line, belongs to that item, so a plain remove drops the file's header.
+4. Remove the item. Comments on a key or value inside it (`repo: a/b # note`) go with it. Every comment line at the item level stays: the block right above it (its `commentBefore`), then the lines after it (its own `comment`), in that order. They move to the top of the next item, before that item's own `commentBefore`; when the item was the last of several, to the end of the file, before the file's end comment; when the list is left empty, to the top of the file (`doc.commentBefore`, after any comment already there), so they stay above the `[]`. Two probes showed why. A file's first comment, written right above the first item with no blank line, belongs to that item, so a plain remove drops the file's header. And when an item ends with an indented comment, yaml folds every comment line after it, up to the next item, into that item's `comment`, even a column-0 line after a blank line; so a plain remove drops the next item's comment or the file's end comment. The cost: an indented note that was only about the removed item stays in the file, and the owner may delete it by hand.
 5. Write in place, as in `addRepo`. A list left empty is written as `[]`.
 
 ### Writing
