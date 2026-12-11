@@ -25,9 +25,9 @@ export type CloseReason = 'completed' | 'not_planned'
 
 export interface Label {
   readonly name: string
-  /** Six hex digits, no '#'. */
+  /** Six hex digits, no '#'. ensureLabels creates a label with it, and keeps an edited one (HL-307). */
   readonly color: string
-  /** '' when GitHub gives none. */
+  /** '' when GitHub gives none. ensureLabels creates a label with it (HL-307). */
   readonly description: string
 }
 
@@ -61,7 +61,7 @@ export interface PullRequest {
   readonly merged: boolean
   /** The daily limit counts merges by this time (LOOP.md section 17). */
   readonly merged_at: string | null
-  /** The task branch: pick finds the open task PR by it (LOOP.md section 4). */
+  /** The task branch: pick finds the open task PR by it (LOOP.md section 4). A branch name alone can match a PR from a fork, so HL-309 lists with head=<owner>:<ref>. */
   readonly head_ref: string
   /** Merge passes it, so a PR that changed since the check is not merged (HL-309). */
   readonly head_sha: string
@@ -89,7 +89,9 @@ export interface Comment {
 
 export interface Milestone {
   readonly number: number
+  /** The current sprint is the open milestone `Sprint <N>` with the lowest N (LOOP.md section 4). */
   readonly title: string
+  /** currentMilestone takes only open ones (HL-314). */
   readonly state: IssueState
   /** null when the milestone has no due date. currentMilestone picks by it (HL-314). */
   readonly due_on: string | null
@@ -155,7 +157,11 @@ export interface UpdateIssueOptions {
 }
 
 /** The request options the client passes on to request and paginate. */
-export type ClientOptions = Pick<RequestOptions, 'fetch' | 'sleep' | 'now' | 'token' | 'log'>
+export interface ClientOptions
+  extends Pick<RequestOptions, 'fetch' | 'sleep' | 'now' | 'token' | 'log'> {
+  /** The bot's own login, for the updateIssue guard (HL-306). Default: none. */
+  readonly login?: string
+}
 
 /**
  * The GitHub calls the core makes, for one repo. The real client (RestGitHubClient) and the fake
@@ -185,16 +191,16 @@ export interface GitHubClient {
 export function createClient(config: Pick<RepoConfig, 'repo'>, options?: ClientOptions): GitHubClient
 ```
 
-The body guard covers the title too. Story 3.2 names only the body, but hard rule 5 says "never edit issue text you did not write", and a title is issue text. Labels and milestone are not text, so the guard leaves them open: the run adds and removes labels on any task issue (LOOP.md section 21). HL-306 needs the bot's login for the guard; HL-308's `whoAmI` gives it, and HL-306 picks how it gets the login until then (an option, or the call once HL-308 lands).
+The body guard covers the title too. Story 3.2 names only the body, but hard rule 5 says "never edit issue text you did not write", and a title is issue text. Labels and milestone are not text, so the guard leaves them open: the run adds and removes labels on any task issue (LOOP.md section 21). The guard needs the bot's login. It comes from the `login` client option, added now so HL-306 needs no change to the factory: HL-308 (`whoAmI`) is P1 and lands after HL-306 and HL-307. The guard fails closed: with no login known, `updateIssue` refuses every title or body change unless `force` (hard rule 5). HL-308 may fill a missing login from `whoAmI`; that task says how, with its own decision row.
 
 Every call is async and gives a promise. The interface fixes the names, the arguments and the result types; the tasks that build each call (HL-306, HL-307) own its behaviour, as their issues say. The doc comments above point to them.
 
 ### createClient
 
 1. `config` must be an object (not `null`, not an array) with an own `repo` that passes `repoName` from `src/core/config/kinds.ts` (`owner/name`, no part made only of dots). Else a `TypeError` with the fixed message `createClient: config.repo must be owner/name`, which never echoes the value.
-2. `options` must be `undefined` or an object (not `null`, not an array). Else a `TypeError` `createClient: options must be an object`.
+2. `options` must be `undefined` or an object (not `null`, not an array). Else a `TypeError` `createClient: options must be an object`. Its own `login`, when present and not `undefined`, must be a string of 1 to 100 visible ASCII characters (U+0021 to U+007E). Else a `TypeError` `createClient: options.login must be a GitHub login`. Neither message echoes the value.
 3. It splits `repo` at the `/` into `{ owner, name }`, frozen, case kept.
-4. It keeps a copy of only the own `fetch`, `sleep`, `now`, `token` and `log` of `options` (frozen; a missing or inherited one is left out), for the calls to pass to `request` and `paginate`.
+4. It keeps a copy of only the own `fetch`, `sleep`, `now`, `token`, `log` and `login` of `options` (frozen; a missing, `undefined` or inherited one is left out). The calls pass the first five to `request` and `paginate`; `login` is for the guard.
 5. It gives a new `RestGitHubClient`. It reads no token, calls no `fetch` and logs nothing: the first call that needs GitHub reads the token, through `request`.
 
 A full `RepoConfig` from `loadConfig` works, since it has `repo`.
