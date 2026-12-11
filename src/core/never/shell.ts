@@ -1,0 +1,619 @@
+// The small shell word splitter for the never-rules checker (HL-214). It turns one command
+// line into simple commands, each a list of words, so each rule reads plain words.
+//
+// shell-quote does the word split: quotes, escapes and operators. A pre-pass fills its gaps:
+// it splits on an unquoted newline, drops comments and heredoc bodies, keeps a # inside a word,
+// and reads $( ) and backticks as their own command, also inside double quotes. A post-pass
+// splits on the control operators, drops redirections, and unwraps shell words, NAME=value
+// words and wrapper commands. Text after sh -c, bash -c and eval is split again, at most 3
+// levels deep.
+//
+// It reads text only and never throws on a string. It guards against mistakes: it does not
+// expand variables, run substitutions, or follow aliases and scripts.
+
+import parse from 'shell-quote/parse.js'
+
+/** One simple command: its leading NAME=value pairs, and its words after the unwrap. */
+export interface SimpleCommand {
+  readonly assigns: ReadonlyMap<string, string>
+  readonly words: readonly string[]
+}
+
+/** How deep text after sh -c or eval is split again. */
+export const MAX_NESTING = 3
+
+/** Operators that end a simple command. */
+const SPLIT_OPS: ReadonlySet<string> = new Set([
+  '&&',
+  '||',
+  ';',
+  '|',
+  '|&',
+  '&',
+  ';;',
+  ';&',
+  ';;&',
+  '(',
+  ')',
+  '<(',
+  '>(',
+])
+
+/** Redirections: dropped with the word after them. */
+const REDIRECT_OPS: ReadonlySet<string> = new Set([
+  '<',
+  '>',
+  '>>',
+  '>|',
+  '<>',
+  '<&',
+  '>&',
+  '&>',
+  '&>>',
+  '<<',
+  '<<-',
+  '<<<',
+])
+
+/** Shell words dropped at the start of a command. */
+const SHELL_WORDS: ReadonlySet<string> = new Set([
+  '!',
+  '{',
+  '}',
+  'if',
+  'then',
+  'elif',
+  'else',
+  'fi',
+  'do',
+  'done',
+  'while',
+  'until',
+])
+
+/** Wrapper commands, each with the options that take a next word. */
+const WRAPPERS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+  ['env', new Set(['-u', '--unset', '-C', '--chdir', '-S', '--split-string'])],
+  ['command', new Set<string>()],
+  ['exec', new Set(['-a'])],
+  ['nohup', new Set<string>()],
+  ['time', new Set(['-f', '-o', '--format', '--output'])],
+  ['nice', new Set(['-n', '--adjustment'])],
+  ['timeout', new Set(['-s', '-k', '--signal', '--kill-after'])],
+  [
+    'sudo',
+    new Set(['-u', '-g', '-h', '-p', '-C', '-D', '--user', '--group', '--host', '--prompt']),
+  ],
+  ['xargs', new Set(['-I', '-n', '-P', '-L', '-d', '-E', '-s', '-a'])],
+])
+
+/** Shells whose -c text is a command. */
+const SHELLS: ReadonlySet<string> = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh'])
+
+const NAME_VALUE = /^[A-Za-z_][A-Za-z0-9_]*=/
+
+interface Heredoc {
+  readonly word: string
+  readonly tabs: boolean
+}
+
+/** Pre-passed text, and the inside of each substitution, cut out. */
+export interface PrePassed {
+  readonly text: string
+  readonly subs: readonly string[]
+}
+
+/** The word left where a substitution was cut out. It holds `$`, so it is unknown. */
+export const SUBST_WORD = '$SUBST'
+
+function isBlank(c: string): boolean {
+  return c === ' ' || c === '\t'
+}
+
+/** True for a char after which a # starts a comment. */
+function endsWord(c: string): boolean {
+  return c === '' || isBlank(c) || c === ';' || c === '&' || c === '|' || c === '(' || c === ')'
+}
+
+/**
+ * Where a substitution that starts at `from` ends: the index of its closing `)` (or backtick),
+ * or the text length when it has none. Quotes, escapes, comments, heredoc bodies and nested
+ * substitutions inside it are skipped, so a `)` in them does not end it. One scan with its own
+ * stack, so deep nesting cannot overflow the call stack.
+ */
+function findClose(text: string, from: number, backtick: boolean): number {
+  const n = text.length
+  const stack: ('paren' | 'tick' | 'double')[] = [backtick ? 'tick' : 'paren']
+  const heredocs: Heredoc[] = []
+  let prev = ' '
+  let i = from
+  while (i < n) {
+    const top = stack[stack.length - 1]
+    const c = text[i]
+    const next = i + 1 < n ? text[i + 1] : ''
+    if (c === '\\') {
+      i += 2
+      prev = 'x'
+      continue
+    }
+    if (top === 'tick') {
+      if (c === '`') {
+        stack.pop()
+        if (stack.length === 0) return i
+      }
+      i += 1
+      continue
+    }
+    if (top === 'double') {
+      if (c === '"') stack.pop()
+      else if (c === '$' && next === '(') {
+        stack.push('paren')
+        i += 2
+        prev = ' '
+        continue
+      } else if (c === '`') stack.push('tick')
+      i += 1
+      prev = c
+      continue
+    }
+    if (c === "'") {
+      const close = text.indexOf("'", i + 1)
+      i = close < 0 ? n : close + 1
+      prev = "'"
+      continue
+    }
+    if (c === '"') {
+      stack.push('double')
+      i += 1
+      prev = c
+      continue
+    }
+    if (c === '`') {
+      stack.push('tick')
+      i += 1
+      continue
+    }
+    if (c === '#' && endsWord(prev)) {
+      while (i < n && text[i] !== '\n') i += 1
+      continue
+    }
+    if (c === '\n') {
+      i += 1
+      prev = ' '
+      if (heredocs.length > 0) {
+        i = skipHeredocs(text, i, heredocs)
+        heredocs.length = 0
+      }
+      continue
+    }
+    if (c === '<' && next === '<' && text[i + 2] !== '<') {
+      const read = readHeredocWord(text, i + 2)
+      if (read !== null) {
+        heredocs.push({ word: read.word, tabs: read.tabs })
+        i = read.end
+        prev = ' '
+        continue
+      }
+    }
+    if (c === '(') stack.push('paren')
+    if (c === ')') {
+      stack.pop()
+      if (stack.length === 0) return i
+    }
+    prev = c
+    i += 1
+  }
+  return n
+}
+
+/** Where `$((` arithmetic that starts at `from` ends: the index after its `))`. */
+function arithEnd(text: string, from: number): number {
+  let depth = 0
+  for (let i = from; i < text.length; i += 1) {
+    const c = text[i]
+    if (c === '(') depth += 1
+    if (c === ')') {
+      if (depth === 0 && text[i + 1] === ')') return i + 2
+      depth -= 1
+    }
+  }
+  return text.length
+}
+
+/**
+ * The text made ready for shell-quote, in one scan: each unquoted newline made `;`, each
+ * backslash-newline removed, each comment and heredoc body dropped, each # inside a word
+ * escaped, each `$((` arithmetic made one unknown word, and each substitution (`$( )`, a
+ * backtick pair, `<( )`, `>( )`) cut out into `subs` with SUBST_WORD left in its place.
+ */
+export function prePass(text: string): PrePassed {
+  let out = ''
+  const subs: string[] = []
+  const heredocs: Heredoc[] = []
+  let inDouble = false
+  let prev = ''
+  let i = 0
+  const n = text.length
+  const cut = (inner: number, backtick: boolean): void => {
+    const close = findClose(text, inner, backtick)
+    subs.push(text.slice(inner, close))
+    out += SUBST_WORD
+    i = close + 1
+    prev = 'x'
+  }
+  while (i < n) {
+    const c = text[i]
+    const next = i + 1 < n ? text[i + 1] : ''
+    if (c === '\\') {
+      if (next === '\n') {
+        i += 2
+        continue
+      }
+      out += c + next
+      i += 2
+      prev = 'x'
+      continue
+    }
+    if (c === '$' && next === '(' && text[i + 2] === '(') {
+      out += '$ARITH'
+      i = arithEnd(text, i + 3)
+      prev = 'x'
+      continue
+    }
+    if (c === '$' && next === '(') {
+      cut(i + 2, false)
+      continue
+    }
+    if (c === '`') {
+      cut(i + 1, true)
+      continue
+    }
+    if (inDouble) {
+      if (c === '"') inDouble = false
+      out += c
+      i += 1
+      prev = c
+      continue
+    }
+    if ((c === '<' || c === '>') && next === '(') {
+      cut(i + 2, false)
+      continue
+    }
+    if (c === "'") {
+      const close = text.indexOf("'", i + 1)
+      const end = close < 0 ? n : close + 1
+      out += text.slice(i, end)
+      i = end
+      prev = "'"
+      continue
+    }
+    if (c === '"') {
+      inDouble = true
+      out += c
+      i += 1
+      prev = c
+      continue
+    }
+    if (c === '#') {
+      if (endsWord(prev)) {
+        while (i < n && text[i] !== '\n') i += 1
+        continue
+      }
+      out += '\\#'
+      i += 1
+      continue
+    }
+    if (c === '\n') {
+      out += ' ; '
+      i += 1
+      prev = ' '
+      if (heredocs.length > 0) {
+        i = skipHeredocs(text, i, heredocs)
+        heredocs.length = 0
+      }
+      continue
+    }
+    if (c === '<' && next === '<' && text[i + 2] !== '<') {
+      const read = readHeredocWord(text, i + 2)
+      if (read !== null) {
+        heredocs.push({ word: read.word, tabs: read.tabs })
+        out += ' << HEREDOC '
+        i = read.end
+        prev = ' '
+        continue
+      }
+    }
+    out += c
+    prev = c
+    i += 1
+  }
+  return { text: out, subs }
+}
+
+/** The heredoc word after <<, and where it ends, or null when there is none. */
+function readHeredocWord(
+  text: string,
+  start: number,
+): { word: string; tabs: boolean; end: number } | null {
+  let i = start
+  let tabs = false
+  if (text[i] === '-') {
+    tabs = true
+    i += 1
+  }
+  while (i < text.length && isBlank(text[i])) i += 1
+  let word = ''
+  while (i < text.length) {
+    const c = text[i]
+    if (c === "'" || c === '"') {
+      const close = text.indexOf(c, i + 1)
+      if (close < 0) return null
+      word += text.slice(i + 1, close)
+      i = close + 1
+      continue
+    }
+    if (c === '\\') {
+      word += text[i + 1] ?? ''
+      i += 2
+      continue
+    }
+    if (isBlank(c) || '\n;&|<>()'.includes(c)) break
+    word += c
+    i += 1
+  }
+  return word === '' ? null : { word, tabs, end: i }
+}
+
+/** Skips the heredoc bodies that start at `start`, one per word in order; returns where text goes on. */
+function skipHeredocs(text: string, start: number, heredocs: readonly Heredoc[]): number {
+  let i = start
+  for (const doc of heredocs) {
+    while (i < text.length) {
+      let end = text.indexOf('\n', i)
+      if (end < 0) end = text.length
+      let tab = i
+      if (doc.tabs) while (tab < end && text[tab] === '\t') tab += 1
+      const line = text.slice(tab, end)
+      i = end + 1
+      if (line === doc.word) break
+    }
+  }
+  return Math.min(i, text.length)
+}
+
+/** A token: a word, or an operator. */
+type Token = { readonly word: string } | { readonly op: string }
+
+/** The tokens of pre-passed text, through shell-quote, or a plain split when it throws. */
+function tokenize(text: string): Token[] {
+  let entries: unknown[]
+  try {
+    entries = parse(text, (name: string) => '$' + name)
+  } catch {
+    return fallbackTokens(text)
+  }
+  const tokens: Token[] = []
+  for (const entry of entries) {
+    if (typeof entry === 'string') {
+      tokens.push({ word: entry })
+    } else if (typeof entry === 'object' && entry !== null) {
+      const record = entry as { op?: unknown; pattern?: unknown }
+      if (record.op === 'glob' && typeof record.pattern === 'string') {
+        tokens.push({ word: record.pattern })
+      } else if (typeof record.op === 'string') {
+        tokens.push({ op: record.op })
+      }
+      // A comment: dropped.
+    }
+  }
+  return tokens
+}
+
+const OP_CHARS = ';&|()<>'
+
+/** A plain split on blanks and operator chars, quote chars dropped. Used when parse throws. */
+function fallbackTokens(text: string): Token[] {
+  const tokens: Token[] = []
+  let word = ''
+  const flush = (): void => {
+    if (word !== '') tokens.push({ word })
+    word = ''
+  }
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text[i]
+    if (isBlank(c) || c === '\n') {
+      flush()
+    } else if (OP_CHARS.includes(c)) {
+      flush()
+      const pair = text.slice(i, i + 2)
+      if (SPLIT_OPS.has(pair) || REDIRECT_OPS.has(pair)) {
+        tokens.push({ op: pair })
+        i += 1
+      } else {
+        tokens.push({ op: c })
+      }
+    } else if (c !== "'" && c !== '"') {
+      word += c
+    }
+  }
+  flush()
+  return tokens
+}
+
+/** The raw simple commands: words split on the split operators, redirections dropped. */
+function rawCommands(tokens: readonly Token[]): string[][] {
+  const commands: string[][] = []
+  let words: string[] = []
+  const end = (): void => {
+    if (words.length > 0) commands.push(words)
+    words = []
+  }
+  for (let i = 0; i < tokens.length; i += 1) {
+    const token = tokens[i]
+    if ('word' in token) {
+      const after = tokens[i + 1]
+      if (token.word === '$' && after !== undefined && 'op' in after && after.op === '(') {
+        continue
+      }
+      if (
+        /^\d+$/.test(token.word) &&
+        after !== undefined &&
+        'op' in after &&
+        REDIRECT_OPS.has(after.op)
+      ) {
+        continue
+      }
+      words.push(token.word)
+      continue
+    }
+    if (REDIRECT_OPS.has(token.op)) {
+      const after = tokens[i + 1]
+      if (after !== undefined && 'word' in after) i += 1
+      continue
+    }
+    end()
+  }
+  end()
+  return commands
+}
+
+function baseName(word: string): string {
+  const slash = word.lastIndexOf('/')
+  return slash < 0 ? word : word.slice(slash + 1)
+}
+
+/** Commands that set variables from their NAME=value words. */
+const DECLARERS: ReadonlySet<string> = new Set([
+  'export',
+  'declare',
+  'typeset',
+  'readonly',
+  'local',
+])
+
+/** One unwrapped command, and the nested command text it carries (env -S, sh -c, eval). */
+interface Unwrapped {
+  readonly command: SimpleCommand
+  readonly nested: readonly string[]
+}
+
+function addAssign(assigns: Map<string, string>, word: string): void {
+  const eq = word.indexOf('=')
+  assigns.set(word.slice(0, eq), word.slice(eq + 1))
+}
+
+/**
+ * Unwraps one raw command: drops shell words, `function NAME`, NAME=value words (into
+ * `assigns`) and wrappers with their options, then takes the base name of the first word.
+ * NAME=value words of export, declare and the like also go to `assigns`.
+ */
+function unwrap(raw: readonly string[]): Unwrapped {
+  const assigns = new Map<string, string>()
+  const nested: string[] = []
+  let i = 0
+  while (i < raw.length) {
+    const first = raw[i]
+    if (SHELL_WORDS.has(first)) {
+      i += 1
+      continue
+    }
+    if (first === 'function') {
+      i += 2
+      continue
+    }
+    if (NAME_VALUE.test(first)) {
+      addAssign(assigns, first)
+      i += 1
+      continue
+    }
+    const name = baseName(first)
+    const valued = WRAPPERS.get(name)
+    if (valued === undefined) break
+    i += 1
+    while (i < raw.length && raw[i].startsWith('-') && raw[i] !== '-') {
+      const option = raw[i]
+      if (option === '--') {
+        i += 1
+        break
+      }
+      if (name === 'env' && (option === '-S' || option === '--split-string')) {
+        if (i + 1 < raw.length) nested.push(raw[i + 1])
+        i += 2
+        continue
+      }
+      if (name === 'env' && option.startsWith('--split-string=')) {
+        nested.push(option.slice('--split-string='.length))
+        i += 1
+        continue
+      }
+      i += valued.has(option) ? 2 : 1
+    }
+    if (name === 'env') {
+      while (i < raw.length && NAME_VALUE.test(raw[i])) {
+        addAssign(assigns, raw[i])
+        i += 1
+      }
+    }
+    if (name === 'timeout' && i < raw.length) i += 1
+  }
+  const words = raw.slice(i)
+  if (words.length > 0) words[0] = baseName(words[0])
+  if (words.length > 0 && DECLARERS.has(words[0])) {
+    for (const word of words.slice(1)) {
+      if (NAME_VALUE.test(word)) addAssign(assigns, word)
+    }
+  }
+  const text = nestedText(words)
+  if (text !== null) nested.push(text)
+  return { command: { assigns, words }, nested }
+}
+
+/** The command text of a shell -c or eval command, or null. */
+function nestedText(words: readonly string[]): string | null {
+  if (words.length === 0) return null
+  if (words[0] === 'eval') return words.length > 1 ? words.slice(1).join(' ') : null
+  if (!SHELLS.has(words[0])) return null
+  let hasC = false
+  for (let i = 1; i < words.length; i += 1) {
+    const word = words[i]
+    if (word === '--') {
+      return hasC && i + 1 < words.length ? words[i + 1] : null
+    }
+    if (word === '-o' || word === '+o') {
+      i += 1
+      continue
+    }
+    if (/^[-+][A-Za-z]+$/.test(word)) {
+      if (word.startsWith('-') && word.includes('c')) hasC = true
+      continue
+    }
+    return hasC ? word : null
+  }
+  return null
+}
+
+function split(cmd: string, depth: number, out: SimpleCommand[]): void {
+  const passed = prePass(cmd)
+  if (depth < MAX_NESTING) {
+    for (const sub of passed.subs) split(sub, depth + 1, out)
+  }
+  for (const raw of rawCommands(tokenize(passed.text))) {
+    const { command, nested } = unwrap(raw)
+    if (command.words.length === 0 && command.assigns.size === 0) continue
+    out.push(command)
+    if (depth < MAX_NESTING) {
+      for (const text of nested) split(text, depth + 1, out)
+    }
+  }
+}
+
+/**
+ * The simple commands of a shell command line. Never throws on a string. The commands of a
+ * substitution come before the command that holds it; the text after sh -c, eval or env -S
+ * follows its command. Both are split again, at most MAX_NESTING levels deep.
+ */
+export function splitCommands(cmd: string): SimpleCommand[] {
+  const out: SimpleCommand[] = []
+  split(cmd, 0, out)
+  return out
+}
