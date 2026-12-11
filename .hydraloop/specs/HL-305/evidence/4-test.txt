@@ -1,0 +1,156 @@
+# HEAD d731c27
+# Item 4: the tests that tests.md maps to item 4, in the full run of both files below.
+$ npx vitest run test/core/github/client.test.ts test/core/github/client-types.test.ts --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-305-github-client-interface
+
+ ✓ test/core/github/client-types.test.ts > item 2: the data types > builds a value of each type, and each is plain JSON 2ms
+ ✓ test/core/github/client-types.test.ts > item 2: the data types > has the unions of design.md 0ms
+ ✓ test/core/github/client-types.test.ts > item 2: the data types > Label has the fields of design.md 0ms
+ ✓ test/core/github/client-types.test.ts > item 2: the data types > Issue has the fields of design.md 0ms
+ ✓ test/core/github/client-types.test.ts > item 2: the data types > PullRequest has the fields of design.md 0ms
+ ✓ test/core/github/client-types.test.ts > item 2: the data types > Comment has the fields of design.md and fits MarkerComment 0ms
+ ✓ test/core/github/client-types.test.ts > item 2: the data types > Milestone has the fields of design.md 0ms
+ ✓ test/core/github/client-types.test.ts > item 2: the data types > CheckState has the fields of design.md 0ms
+ ✓ test/core/github/client-types.test.ts > item 2: the data types > the core barrel exports the data types 0ms
+ ✓ test/core/github/client-types.test.ts > item 2: the data types > the core barrel exports every client.ts type and createClient 0ms
+ ✓ test/core/github/client-types.test.ts > item 2: the client types > createClient gives a GitHubClient 0ms
+ ✓ test/core/github/client-types.test.ts > item 2: the client types > RestGitHubClient is a GitHubClient 0ms
+ ✓ test/core/github/client-types.test.ts > item 2: the client types > has the input types of design.md 0ms
+ ✓ test/core/github/client-types.test.ts > item 2: the client types > ClientOptions is the five request options and login 0ms
+ ✓ test/core/github/client-types.test.ts > item 2: the client types > GitHubClient has the repo and the 9 calls of design.md 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses null 3ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses undefined 1ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses an array 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses an array with a repo key 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses a string 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses a number 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses an object with no repo 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses an object with another key 1ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses an inherited repo 1ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses a function with an own repo 1ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses an arrow function with an own repo 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "" 1ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "a" 1ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "a/b/c" 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo " a/b" 3ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "a/b " 1ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "a/b\nc" 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "./b" 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "../b" 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "a/." 1ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "a/.." 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo 42 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo null 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo undefined 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "o/r" 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo {"owner":"o","name":"r"} 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "probe7" 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "probe7/x/y" 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo " probe7/x" 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "probe7/x " 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "probe7/x\ny" 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "../probe7" 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "probe7/.." 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "probe7 /x" 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > refuses the repo "probe7/é" 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > checks config before options 0ms
+ ✓ test/core/github/client.test.ts > item 3: config > takes a config with more keys, such as a full RepoConfig 1ms
+ ✓ test/core/github/client.test.ts > item 3: config > takes a config with no prototype 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses null 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses an array 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses an array with a login key 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a string 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a number 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses true 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a function 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a function with an own login 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a function with the five options 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a login empty 1ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a login 101 characters 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a login 101 characters with a marker 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a login with a space 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a login only a space 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a login with a tab 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a login with a line break 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a login with a carriage return 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a login with a non-ASCII character 3ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a login with U+007F 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a login with U+0000 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a login with U+2028 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a login a number 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a login null 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a login an object 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > refuses a login a String object 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > checks options before login 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > takes a login of 1 character 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > takes a login of 100 visible ASCII characters 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > takes a login of every visible ASCII character 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > takes a login with brackets 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > takes no options, undefined and {} 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > takes an own login: undefined 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > does not check an inherited login 0ms
+ ✓ test/core/github/client.test.ts > item 4: options > takes options with no prototype 0ms
+ ✓ test/core/github/client.test.ts > item 5: the client it gives > gives a RestGitHubClient with a frozen repo split at the / 0ms
+ ✓ test/core/github/client.test.ts > item 5: the client it gives > splits my.org/re-po_1 with its case kept 0ms
+ ✓ test/core/github/client.test.ts > item 5: the client it gives > splits My.Org/Re-Po_1 with its case kept 0ms
+ ✓ test/core/github/client.test.ts > item 5: the client it gives > splits A/b with its case kept 0ms
+ ✓ test/core/github/client.test.ts > item 5: the client it gives > splits .a/..b with its case kept 0ms
+ ✓ test/core/github/client.test.ts > item 5: the client it gives > splits _/- with its case kept 0ms
+ ✓ test/core/github/client.test.ts > item 5: the client it gives > keeps only the six own options, as given, in a frozen copy 1ms
+ ✓ test/core/github/client.test.ts > item 5: the client it gives > leaves out an option that is undefined 0ms
+ ✓ test/core/github/client.test.ts > item 5: the client it gives > leaves out an inherited option 0ms
+ ✓ test/core/github/client.test.ts > item 5: the client it gives > gives a copy that later changes to the given object do not reach 0ms
+ ✓ test/core/github/client.test.ts > item 5: the client it gives > gives a frozen empty copy with no options 0ms
+ ✓ test/core/github/client.test.ts > item 5: the client it gives > gives a new client on each call 0ms
+ ✓ test/core/github/client.test.ts > item 6: no token, no fetch, no option > reads no token and calls no fetch and no option when it builds the client 0ms
+ ✓ test/core/github/client.test.ts > item 6: no token, no fetch, no option > reads no token and calls no fetch and no option on each of the 9 calls 2ms
+ ✓ test/core/github/client.test.ts > item 6: no token, no fetch, no option > reads no token through getToken and calls no global fetch with no options 1ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > has the 9 calls 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > listIssues rejects with INTERNAL naming HL-306 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > getIssue rejects with INTERNAL naming HL-306 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > createIssue rejects with INTERNAL naming HL-306 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > updateIssue rejects with INTERNAL naming HL-306 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > closeIssue rejects with INTERNAL naming HL-306 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > addLabels rejects with INTERNAL naming HL-307 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > removeLabel rejects with INTERNAL naming HL-307 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > listRepoLabels rejects with INTERNAL naming HL-307 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > ensureLabels rejects with INTERNAL naming HL-307 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > listIssues rejects the same way with no arguments or odd ones 2ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > getIssue rejects the same way with no arguments or odd ones 2ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > createIssue rejects the same way with no arguments or odd ones 1ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > updateIssue rejects the same way with no arguments or odd ones 1ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > closeIssue rejects the same way with no arguments or odd ones 1ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > addLabels rejects the same way with no arguments or odd ones 4ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > removeLabel rejects the same way with no arguments or odd ones 1ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > listRepoLabels rejects the same way with no arguments or odd ones 1ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > ensureLabels rejects the same way with no arguments or odd ones 1ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > listIssues on a RestGitHubClient built by hand rejects the same way 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > getIssue on a RestGitHubClient built by hand rejects the same way 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > createIssue on a RestGitHubClient built by hand rejects the same way 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > updateIssue on a RestGitHubClient built by hand rejects the same way 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > closeIssue on a RestGitHubClient built by hand rejects the same way 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > addLabels on a RestGitHubClient built by hand rejects the same way 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > removeLabel on a RestGitHubClient built by hand rejects the same way 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > listRepoLabels on a RestGitHubClient built by hand rejects the same way 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > ensureLabels on a RestGitHubClient built by hand rejects the same way 0ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > listIssues called detached from its client rejects the same way 1ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > getIssue called detached from its client rejects the same way 1ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > createIssue called detached from its client rejects the same way 1ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > updateIssue called detached from its client rejects the same way 1ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > closeIssue called detached from its client rejects the same way 1ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > addLabels called detached from its client rejects the same way 1ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > removeLabel called detached from its client rejects the same way 1ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > listRepoLabels called detached from its client rejects the same way 1ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > ensureLabels called detached from its client rejects the same way 1ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > rejects the same way on const f = client.getIssue; f(1) 1ms
+ ✓ test/core/github/client.test.ts > item 7: the empty real client > works through the typed calls with await 1ms
+ ✓ test/core/github/client.test.ts > item 8: the core barrel > exports createClient, the same function as client.ts 0ms
+ ✓ test/core/github/client.test.ts > item 8: the core barrel > does not export RestGitHubClient 1ms
+
+ Test Files  2 passed (2)
+      Tests  143 passed (143)
+   Start at  15:37:02
+   Duration  671ms (transform 540ms, setup 0ms, import 896ms, tests 84ms, environment 0ms)
+
+exit 0

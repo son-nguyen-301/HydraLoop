@@ -1,0 +1,28 @@
+# HEAD d731c27
+$ npm run lint
+
+> hydraloop@0.0.0 lint
+> eslint .
+
+exit 0
+$ npm test
+
+ Test Files  65 passed (65)
+      Tests  4442 passed (4442)
+   Start at  15:37:12
+   Duration  6.61s (transform 1.30s, setup 0ms, import 6.58s, tests 5.96s, environment 5ms)
+
+exit 0
+$ npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p . && node scripts/build-schema.mjs
+
+exit 0
+$ cd planning && npm run check
+
+> check
+> node scripts/sync.mjs --check
+
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+exit 0

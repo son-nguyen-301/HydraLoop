@@ -1,0 +1,7 @@
+# HEAD d731c27
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+exit 0
