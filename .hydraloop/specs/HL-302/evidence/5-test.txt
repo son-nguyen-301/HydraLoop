@@ -7,13 +7,13 @@ $ npx vitest run test/core/github/request.test.ts -t 'item 5:' --reporter=verbos
  ✓ test/core/github/request.test.ts > item 5: errors > a message that is an object gives the line with no message 1ms
  ✓ test/core/github/request.test.ts > item 5: errors > a message that is an array gives the line with no message 1ms
  ✓ test/core/github/request.test.ts > item 5: errors > a JSON array gives the line with no message 1ms
- ✓ test/core/github/request.test.ts > item 5: errors > a JSON string gives the line with no message 1ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a JSON string gives the line with no message 2ms
  ✓ test/core/github/request.test.ts > item 5: errors > JSON null gives the line with no message 1ms
  ✓ test/core/github/request.test.ts > item 5: errors > a body that is not JSON gives the line with no message 1ms
  ✓ test/core/github/request.test.ts > item 5: errors > an empty body gives the line with no message 1ms
  ✓ test/core/github/request.test.ts > item 5: errors > an empty message gives the line with no message 1ms
  ✓ test/core/github/request.test.ts > item 5: errors > a blank message gives the line with no message 1ms
- ✓ test/core/github/request.test.ts > item 5: errors > a body {} while Object.prototype.message is set gives the line with no message 2ms
+ ✓ test/core/github/request.test.ts > item 5: errors > a body {} while Object.prototype.message is set gives the line with no message 1ms
  ✓ test/core/github/request.test.ts > item 5: errors > a message with line breaks is folded to one line 1ms
  ✓ test/core/github/request.test.ts > item 5: errors > a long message is cut to 200 code points 1ms
  ✓ test/core/github/request.test.ts > item 5: errors > the cut leaves no trailing space before the period 4ms

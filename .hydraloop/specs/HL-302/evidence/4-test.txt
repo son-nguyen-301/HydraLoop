@@ -1,22 +1,22 @@
 $ npx vitest run test/core/github/request.test.ts -t 'item 4:' --reporter=verbose
- ✓ test/core/github/request.test.ts > item 4: rate limits > a 403 with x-ratelimit-remaining: 0 and a reset 30 s after now waits 31000 ms once 29ms
+ ✓ test/core/github/request.test.ts > item 4: rate limits > a 403 with x-ratelimit-remaining: 0 and a reset 30 s after now waits 31000 ms once 31ms
  ✓ test/core/github/request.test.ts > item 4: rate limits > a reset in the past waits only the extra second 2ms
  ✓ test/core/github/request.test.ts > item 4: rate limits > a 403 with retry-after: 30 waits 30000 ms 3ms
  ✓ test/core/github/request.test.ts > item 4: rate limits > a 429 with retry-after: 30 waits 30000 ms 1ms
- ✓ test/core/github/request.test.ts > item 4: rate limits > a 429 with no rate-limit header waits 60000 ms 3ms
+ ✓ test/core/github/request.test.ts > item 4: rate limits > a 429 with no rate-limit header waits 60000 ms 2ms
  ✓ test/core/github/request.test.ts > item 4: rate limits > a 403 with x-ratelimit-remaining: 0 and no reset waits 60000 ms 1ms
  ✓ test/core/github/request.test.ts > item 4: rate limits > retry-after: 299 waits 299000 ms 1ms
  ✓ test/core/github/request.test.ts > item 4: rate limits > a reset 299 s after now waits 300000 ms: the extra second comes after the cap check 1ms
  ✓ test/core/github/request.test.ts > item 4: rate limits > a 429 with retry-after: 300 fails at once with no sleep 2ms
- ✓ test/core/github/request.test.ts > item 4: rate limits > a 403 with retry-after: 300 fails at once with no sleep 2ms
+ ✓ test/core/github/request.test.ts > item 4: rate limits > a 403 with retry-after: 300 fails at once with no sleep 1ms
  ✓ test/core/github/request.test.ts > item 4: rate limits > a reset 300 s after now fails at once with no sleep 1ms
  ✓ test/core/github/request.test.ts > item 4: rate limits > a 429 with a reset 3600 s after now fails at once with no sleep 1ms
  ✓ test/core/github/request.test.ts > item 4: rate limits > retry-after: 99999999999999999999999 fails at once with no sleep 1ms
  ✓ test/core/github/request.test.ts > item 4: rate limits > the cap message names the method: a POST with retry-after: 300 1ms
- ✓ test/core/github/request.test.ts > item 4: rate limits > five 429s with retry-after: 1: 5 fetches, four waits of 1000, then the plain message 2ms
+ ✓ test/core/github/request.test.ts > item 4: rate limits > five 429s with retry-after: 1: 5 fetches, four waits of 1000, then the plain message 6ms
  ✓ test/core/github/request.test.ts > item 4: rate limits > retry-after wins over x-ratelimit-reset 1ms
  ✓ test/core/github/request.test.ts > item 4: rate limits > a 403 with none of the headers fails at once: not a limit 1ms
- ✓ test/core/github/request.test.ts > item 4: rate limits > a 403 with x-ratelimit-remaining above 0 and a reset fails at once 4ms
+ ✓ test/core/github/request.test.ts > item 4: rate limits > a 403 with x-ratelimit-remaining above 0 and a reset fails at once 1ms
  ✓ test/core/github/request.test.ts > item 4: rate limits > a 5xx with retry-after is a 5xx: it waits the backoff, not retry-after 1ms
  ✓ test/core/github/request.test.ts > item 4: rate limits > a rate-limited POST is retried: a 429 with retry-after: 1 1ms
  ✓ test/core/github/request.test.ts > item 4: rate limits > a rate-limited POST is retried: a 403 with x-ratelimit-remaining: 0 1ms

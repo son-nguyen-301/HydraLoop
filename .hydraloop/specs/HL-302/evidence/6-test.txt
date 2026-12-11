@@ -1,5 +1,5 @@
 $ npx vitest run test/core/github/request.test.ts -t 'item 6:' --reporter=verbose
- ✓ test/core/github/request.test.ts > item 6: input checks > a method that is not in HTTP_METHODS: get 6ms
+ ✓ test/core/github/request.test.ts > item 6: input checks > a method that is not in HTTP_METHODS: get 9ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a method that is not in HTTP_METHODS: HEAD 1ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a method that is not in HTTP_METHODS: an empty string 1ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a method that is not in HTTP_METHODS: a number 1ms
@@ -11,27 +11,27 @@ $ npx vitest run test/core/github/request.test.ts -t 'item 6:' --reporter=verbos
  ✓ test/core/github/request.test.ts > item 6: input checks > a method that is not in HTTP_METHODS: constructor 1ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a method that is not in HTTP_METHODS: __proto__ 1ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a method that is not in HTTP_METHODS: toString 1ms
- ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: undefined 0ms
- ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: null 0ms
- ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a number 0ms
+ ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: undefined 1ms
+ ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: null 1ms
+ ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a number 1ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a URL object 1ms
- ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: an empty string 0ms
+ ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: an empty string 1ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: no leading slash 1ms
- ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a leading // 0ms
+ ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a leading // 1ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a space 1ms
- ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a tab 0ms
- ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a line feed 0ms
- ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a carriage return 0ms
+ ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a tab 1ms
+ ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a line feed 1ms
+ ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a carriage return 1ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a NUL 1ms
- ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a DEL 0ms
+ ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a DEL 1ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a non-ASCII letter 1ms
- ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a no-break space 0ms
- ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a line separator 0ms
- ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: an emoji 3ms
+ ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a no-break space 1ms
+ ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a line separator 3ms
+ ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: an emoji 0ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: another host 0ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a lookalike host 0ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: a user-info lookalike 0ms
- ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: http 0ms
+ ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: http 1ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: the host with no path 0ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: the host then // 0ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a bad path: the host in upper case 0ms
@@ -43,15 +43,15 @@ $ npx vitest run test/core/github/request.test.ts -t 'item 6:' --reporter=verbos
  ✓ test/core/github/request.test.ts > item 6: input checks > a GET with a body: zero 0ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a GET with a body: false 0ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a bad path is refused for each method 1ms
- ✓ test/core/github/request.test.ts > item 6: input checks > a body JSON.stringify cannot take: a BigInt 0ms
+ ✓ test/core/github/request.test.ts > item 6: input checks > a body JSON.stringify cannot take: a BigInt 1ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a body JSON.stringify cannot take: an object with a BigInt 0ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a body JSON.stringify cannot take: a cycle 0ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a body JSON.stringify cannot take: a function 0ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a body JSON.stringify cannot take: a symbol 0ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a body JSON.stringify cannot take: a toJSON that gives undefined 0ms
- ✓ test/core/github/request.test.ts > item 6: input checks > a DELETE with no body sends no body and no Content-Type 16ms
- ✓ test/core/github/request.test.ts > item 6: input checks > a PUT with no body sends no body and no Content-Type 0ms
- ✓ test/core/github/request.test.ts > item 6: input checks > a PATCH with null sends the text null with Content-Type 2ms
+ ✓ test/core/github/request.test.ts > item 6: input checks > a DELETE with no body sends no body and no Content-Type 25ms
+ ✓ test/core/github/request.test.ts > item 6: input checks > a PUT with no body sends no body and no Content-Type 1ms
+ ✓ test/core/github/request.test.ts > item 6: input checks > a PATCH with null sends the text null with Content-Type 3ms
  ✓ test/core/github/request.test.ts > item 6: input checks > a path with every visible ASCII character but space is taken 1ms
  Test Files  1 passed (1)
       Tests  54 passed | 137 skipped (191)

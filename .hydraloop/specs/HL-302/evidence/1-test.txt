@@ -1,13 +1,13 @@
 $ npx vitest run test/core/github/request.test.ts -t 'item 1:' --reporter=verbose
- ✓ test/core/github/request.test.ts > item 1: the call > a GET sends the URL, the method, the four headers and redirect manual, with no body 32ms
- ✓ test/core/github/request.test.ts > item 1: the call > GET is sent as the method 1ms
+ ✓ test/core/github/request.test.ts > item 1: the call > a GET sends the URL, the method, the four headers and redirect manual, with no body 34ms
+ ✓ test/core/github/request.test.ts > item 1: the call > GET is sent as the method 2ms
  ✓ test/core/github/request.test.ts > item 1: the call > POST is sent as the method 1ms
  ✓ test/core/github/request.test.ts > item 1: the call > PUT is sent as the method 1ms
  ✓ test/core/github/request.test.ts > item 1: the call > PATCH is sent as the method 1ms
  ✓ test/core/github/request.test.ts > item 1: the call > DELETE is sent as the method 1ms
- ✓ test/core/github/request.test.ts > item 1: the call > a body is sent as JSON text with Content-Type: application/json 1ms
+ ✓ test/core/github/request.test.ts > item 1: the call > a body is sent as JSON text with Content-Type: application/json 2ms
  ✓ test/core/github/request.test.ts > item 1: the call > with no body there is no Content-Type 2ms
- ✓ test/core/github/request.test.ts > item 1: the call > a 200 with JSON gives { status, data, headers }, headers the answer headers 2ms
+ ✓ test/core/github/request.test.ts > item 1: the call > a 200 with JSON gives { status, data, headers }, headers the answer headers 3ms
  ✓ test/core/github/request.test.ts > item 1: the call > a 201 with JSON gives status 201 and the parsed data 1ms
  ✓ test/core/github/request.test.ts > item 1: the call > a 204 gives status 204 and data null 1ms
  ✓ test/core/github/request.test.ts > item 1: the call > a 200 with an empty body gives data null 1ms

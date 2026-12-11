@@ -1,6 +1,6 @@
 $ npx vitest run test/core/github/request.test.ts -t 'item 13:' --reporter=verbose
- ✓ test/core/github/request.test.ts > item 13: the defaults, with no network > with no fetch option, the global fetch is read at the call 24ms
- ✓ test/core/github/request.test.ts > item 13: the defaults, with no network > with no sleep option, a 502 then a 200 resolves only after 2000 ms are advanced 5ms
+ ✓ test/core/github/request.test.ts > item 13: the defaults, with no network > with no fetch option, the global fetch is read at the call 25ms
+ ✓ test/core/github/request.test.ts > item 13: the defaults, with no network > with no sleep option, a 502 then a 200 resolves only after 2000 ms are advanced 4ms
  ✓ test/core/github/request.test.ts > item 13: the defaults, with no network > with no now option, Date.now gives the time: a reset 30 s later sleeps 31000 ms 2ms
  Test Files  1 passed (1)
       Tests  3 passed | 188 skipped (191)

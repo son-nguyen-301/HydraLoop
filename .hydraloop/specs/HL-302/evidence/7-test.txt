@@ -1,19 +1,19 @@
 $ npx vitest run test/core/github/request.test.ts -t 'item 7:' --reporter=verbose
- ✓ test/core/github/request.test.ts > item 7: the token > with no token option, getToken gives the token from GITHUB_TOKEN 23ms
+ ✓ test/core/github/request.test.ts > item 7: the token > with no token option, getToken gives the token from GITHUB_TOKEN 33ms
  ✓ test/core/github/request.test.ts > item 7: the token > a token option that rejects with the no-token error: the same error, no fetch 2ms
  ✓ test/core/github/request.test.ts > item 7: the token > findToken with no source gives its no-token error through request 1ms
- ✓ test/core/github/request.test.ts > item 7: the token > a token with a line feed throws the bad-token error, with no fetch 8ms
- ✓ test/core/github/request.test.ts > item 7: the token > a token with a carriage return throws the bad-token error, with no fetch 1ms
- ✓ test/core/github/request.test.ts > item 7: the token > a token with a tab throws the bad-token error, with no fetch 1ms
- ✓ test/core/github/request.test.ts > item 7: the token > a token with a space throws the bad-token error, with no fetch 1ms
+ ✓ test/core/github/request.test.ts > item 7: the token > a token with a line feed throws the bad-token error, with no fetch 11ms
+ ✓ test/core/github/request.test.ts > item 7: the token > a token with a carriage return throws the bad-token error, with no fetch 2ms
+ ✓ test/core/github/request.test.ts > item 7: the token > a token with a tab throws the bad-token error, with no fetch 2ms
+ ✓ test/core/github/request.test.ts > item 7: the token > a token with a space throws the bad-token error, with no fetch 2ms
  ✓ test/core/github/request.test.ts > item 7: the token > a token with a NUL throws the bad-token error, with no fetch 5ms
- ✓ test/core/github/request.test.ts > item 7: the token > a token with an escape throws the bad-token error, with no fetch 1ms
- ✓ test/core/github/request.test.ts > item 7: the token > a token with a DEL throws the bad-token error, with no fetch 1ms
+ ✓ test/core/github/request.test.ts > item 7: the token > a token with an escape throws the bad-token error, with no fetch 2ms
+ ✓ test/core/github/request.test.ts > item 7: the token > a token with a DEL throws the bad-token error, with no fetch 2ms
  ✓ test/core/github/request.test.ts > item 7: the token > a token with a non-ASCII letter throws the bad-token error, with no fetch 1ms
  ✓ test/core/github/request.test.ts > item 7: the token > a token with a char above U+00FF throws the bad-token error, with no fetch 1ms
  ✓ test/core/github/request.test.ts > item 7: the token > a token with a line separator throws the bad-token error, with no fetch 1ms
- ✓ test/core/github/request.test.ts > item 7: the token > the bad-token error uses the path after the URL prefix 0ms
- ✓ test/core/github/request.test.ts > item 7: the token > a fetch error that holds the token does not reach the final error or the log 2ms
+ ✓ test/core/github/request.test.ts > item 7: the token > the bad-token error uses the path after the URL prefix 1ms
+ ✓ test/core/github/request.test.ts > item 7: the token > a fetch error that holds the token does not reach the final error or the log 3ms
  ✓ test/core/github/request.test.ts > item 7: the token > a POST whose fetch error holds the token does not leak it either 1ms
  Test Files  1 passed (1)
       Tests  16 passed | 175 skipped (191)

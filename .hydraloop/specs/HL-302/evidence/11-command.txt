@@ -1,6 +1,19 @@
 $ git diff --name-only origin/main...HEAD
 .hydraloop/specs/HL-302/decisions.md
 .hydraloop/specs/HL-302/design.md
+.hydraloop/specs/HL-302/evidence/1-test.txt
+.hydraloop/specs/HL-302/evidence/10-command.txt
+.hydraloop/specs/HL-302/evidence/11-command.txt
+.hydraloop/specs/HL-302/evidence/12-command.txt
+.hydraloop/specs/HL-302/evidence/13-test.txt
+.hydraloop/specs/HL-302/evidence/2-test.txt
+.hydraloop/specs/HL-302/evidence/3-test.txt
+.hydraloop/specs/HL-302/evidence/4-test.txt
+.hydraloop/specs/HL-302/evidence/5-test.txt
+.hydraloop/specs/HL-302/evidence/6-test.txt
+.hydraloop/specs/HL-302/evidence/7-test.txt
+.hydraloop/specs/HL-302/evidence/8-test.txt
+.hydraloop/specs/HL-302/evidence/9-test.txt
 .hydraloop/specs/HL-302/investigation.md
 .hydraloop/specs/HL-302/plan.md
 .hydraloop/specs/HL-302/rules-pack.md
@@ -10,9 +23,6 @@ docs/architecture.md
 src/core/github/request.ts
 src/core/index.ts
 test/core/github/request.test.ts
-
-$ git status --short (files not yet committed)
-?? .hydraloop/specs/HL-302/evidence/
 
 $ grep -rn -i graphql src/core/github/
 exit 1 (1 means no match)
