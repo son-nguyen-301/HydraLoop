@@ -127,6 +127,7 @@ Added in code review round 1:
 
 - The file's line break stays: when its first line break is CRLF, the written file uses CRLF; else LF.
 - Building the text is inside the same guard as the write. A text the library cannot build, such as an alias whose anchor was in the removed entry, throws `<file>: <first line of the message>`, and nothing is written.
+- A UTF-8 BOM at the start of the file is dropped on a write. Nothing else is lost. Added in code review round 2.
 - A known cost of an add: when the last entry ends with an indented comment, yaml folds every comment line after it into that entry, the file's end comment included. The new entry is added after it, so that end comment now sits above the new entry. No line is lost.
 
 ## What changes for other modules
