@@ -379,7 +379,7 @@ function pullMisfit(where: Place): GitHubApiError {
   )
 }
 
-/** The ref and sha of an own head or base object, or null when it does not fit. */
+/** The own head or base object of an answer, or null when it is not an object. */
 function readRef(
   data: Record<string, unknown>,
   key: 'head' | 'base',
