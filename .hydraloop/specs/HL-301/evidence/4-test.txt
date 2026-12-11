@@ -1,0 +1,27 @@
+$ npx vitest run test/core/github/token.test.ts test/core/github/token-kill.test.ts -t 'item 4|kills gh'
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-301-find-github-token
+
+ ✓ test/core/github/token-kill.test.ts > readGhToken kills gh at the timeout > passes the timeout with SIGKILL as the kill signal 2ms
+ ✓ test/core/github/token.test.ts > item 4: readGhToken runs gh auth token > GH_TOKEN_TIMEOUT_MS is 5000 4ms
+ ✓ test/core/github/token.test.ts > item 4: readGhToken runs gh auth token > calls execFile with gh, auth token, a 5000 ms timeout and no shell 4ms
+ ✓ test/core/github/token.test.ts > item 4: readGhToken runs gh auth token > gives the stdout "test-token-gh-1" 1ms
+ ✓ test/core/github/token.test.ts > item 4: readGhToken runs gh auth token > gives the stdout "test-token-gh-1\n" 0ms
+ ✓ test/core/github/token.test.ts > item 4: readGhToken runs gh auth token > gives the stdout when gh also writes to stderr 1ms
+ ✓ test/core/github/token.test.ts > item 4: readGhToken runs gh auth token > gives null when gh exits with an error 1ms
+ ✓ test/core/github/token.test.ts > item 4: readGhToken runs gh auth token > gives null on an error even when there is stdout 0ms
+ ✓ test/core/github/token.test.ts > item 4: readGhToken runs gh auth token > gives null when gh times out 0ms
+ ✓ test/core/github/token.test.ts > item 4: readGhToken runs gh auth token > gives null when there is no gh 0ms
+ ✓ test/core/github/token.test.ts > item 4: readGhToken runs gh auth token > gives null when execFile throws 0ms
+ ✓ test/core/github/token.test.ts > item 4: readGhToken runs gh auth token > runs gh again on each call 0ms
+ ✓ test/core/github/token.test.ts > item 4: readGhToken runs gh auth token > is the default ghToken: its trimmed stdout is the token 0ms
+ ✓ test/core/github/token.test.ts > item 4: readGhToken runs gh auth token > as the default ghToken, an exit error gives the no-token error 0ms
+ ✓ test/core/github/token.test.ts > item 4: readGhToken runs gh auth token > as the default ghToken, a timeout gives the no-token error 0ms
+ ✓ test/core/github/token.test.ts > item 4: readGhToken runs gh auth token > as the default ghToken, no gh gives the no-token error 0ms
+ ✓ test/core/github/token.test.ts > item 4: readGhToken runs gh auth token > as the default ghToken, a blank stdout gives the no-token error 0ms
+
+ Test Files  2 passed (2)
+      Tests  17 passed | 134 skipped (151)
+   Start at  11:07:00
+   Duration  386ms (transform 244ms, setup 0ms, import 383ms, tests 19ms, environment 0ms)
+

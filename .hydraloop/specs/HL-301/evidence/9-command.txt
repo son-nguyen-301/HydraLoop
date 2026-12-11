@@ -1,0 +1,25 @@
+$ git diff --name-only origin/main...HEAD
+.hydraloop/DECISIONS.md
+.hydraloop/memory/review/spec-folder-scope-matches.md
+.hydraloop/specs/HL-301/decisions.md
+.hydraloop/specs/HL-301/evidence/1-test.txt
+.hydraloop/specs/HL-301/evidence/2-test.txt
+.hydraloop/specs/HL-301/evidence/3-test.txt
+.hydraloop/specs/HL-301/evidence/4-test.txt
+.hydraloop/specs/HL-301/evidence/5-test.txt
+.hydraloop/specs/HL-301/evidence/6-test.txt
+.hydraloop/specs/HL-301/evidence/7-test.txt
+.hydraloop/specs/HL-301/evidence/8-command.txt
+.hydraloop/specs/HL-301/evidence/9-command.txt
+.hydraloop/specs/HL-301/investigation.md
+.hydraloop/specs/HL-301/plan.md
+.hydraloop/specs/HL-301/rules-pack.md
+.hydraloop/specs/HL-301/spec.md
+.hydraloop/specs/HL-301/tests.md
+docs/architecture.md
+src/core/github/token.ts
+src/core/index.ts
+test/core/github/token-kill.test.ts
+test/core/github/token.test.ts
+$ grep -rn -i graphql src/core/github/
+exit 1 (1 = no match)
