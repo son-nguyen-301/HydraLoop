@@ -1,0 +1,29 @@
+$ git diff --name-only origin/main...HEAD
+.hydraloop/specs/HL-303/decisions.md
+.hydraloop/specs/HL-303/evidence/1-test.txt
+.hydraloop/specs/HL-303/evidence/10-command.txt
+.hydraloop/specs/HL-303/evidence/11-command.txt
+.hydraloop/specs/HL-303/evidence/12-command.txt
+.hydraloop/specs/HL-303/evidence/2-test.txt
+.hydraloop/specs/HL-303/evidence/3-test.txt
+.hydraloop/specs/HL-303/evidence/4-test.txt
+.hydraloop/specs/HL-303/evidence/5-test.txt
+.hydraloop/specs/HL-303/evidence/6-test.txt
+.hydraloop/specs/HL-303/evidence/7-test.txt
+.hydraloop/specs/HL-303/evidence/8-test.txt
+.hydraloop/specs/HL-303/evidence/9-test.txt
+.hydraloop/specs/HL-303/investigation.md
+.hydraloop/specs/HL-303/plan.md
+.hydraloop/specs/HL-303/rules-pack.md
+.hydraloop/specs/HL-303/spec.md
+.hydraloop/specs/HL-303/tests.md
+docs/architecture.md
+src/core/github/request.ts
+test/core/github/paginate-limits.test.ts
+test/core/github/paginate.test.ts
+$ git diff origin/main...HEAD -- test/core/github/request.test.ts | wc -l
+0
+$ git hash-object test/core/github/paginate.test.ts (approved: 5e16451ecfe021c10f8c9842012ed90337359de5)
+5e16451ecfe021c10f8c9842012ed90337359de5
+$ grep -rn -i graphql src/core/github/
+exit: 1 (1 = no match)

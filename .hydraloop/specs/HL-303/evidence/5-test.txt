@@ -1,0 +1,19 @@
+$ npx vitest run test/core/github/paginate.test.ts -t 'item 5:' --reporter=verbose
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-303-pagination
+ ✓ test/core/github/paginate.test.ts > item 5: next links > no Link header ends after 1 fetch 27ms
+ ✓ test/core/github/paginate.test.ts > item 5: next links > a Link with only prev, first and last ends 2ms
+ ✓ test/core/github/paginate.test.ts > item 5: next links > a next link with rel="Next" is followed 2ms
+ ✓ test/core/github/paginate.test.ts > item 5: next links > an empty page with a next link is followed 1ms
+ ✓ test/core/github/paginate.test.ts > item 5: next links > a next link to "https://example.com/x" is refused, with no second fetch 2ms
+ ✓ test/core/github/paginate.test.ts > item 5: next links > a next link to "http://api.github.com/x" is refused, with no second fetch 1ms
+ ✓ test/core/github/paginate.test.ts > item 5: next links > a next link to "https://api.github.com.example.com/x" is refused, with no second fetch 2ms
+ ✓ test/core/github/paginate.test.ts > item 5: next links > a next link to "https://api.github.com@example.com/x" is refused, with no second fetch 1ms
+ ✓ test/core/github/paginate.test.ts > item 5: next links > a next link to "https://api.github.com//x" is refused, with no second fetch 1ms
+ ✓ test/core/github/paginate.test.ts > item 5: next links > a next link to "/repos/o/r/issues?page=2" is refused, with no second fetch 1ms
+ ✓ test/core/github/paginate.test.ts > item 5: next links > a next link to "https://api.github.com/x y" is refused, with no second fetch 1ms
+ ✓ test/core/github/paginate.test.ts > item 5: next links > a next link to "https://api.github.com/é" is refused, with no second fetch 1ms
+ ✓ test/core/github/paginate.test.ts > item 5: next links > a next link equal to the first URL is refused after 1 fetch 1ms
+ ✓ test/core/github/paginate.test.ts > item 5: next links > a page 2 whose next link is page 2 again is refused after 2 fetches 1ms
+ ✓ test/core/github/paginate.test.ts > item 5: next links > a page 3 whose next link is page 1 is refused after 3 fetches 1ms
+ Test Files  1 passed (1)
+      Tests  15 passed | 120 skipped (135)

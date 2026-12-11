@@ -1,6 +1,7 @@
 // One REST call to api.github.com: the headers, retries with backoff, rate-limit waits, and
 // GITHUB_ERROR on a failed answer. The token never goes to another host, never lands in a log
-// line, and never rides along in an error.
+// line, and never rides along in an error. paginate reads a whole list through request, one page
+// at a time, and follows only next links on the same host.
 //
 // Pure but for the defaults: the global fetch, a setTimeout sleep, Date.now and getToken.
 
@@ -76,7 +77,10 @@ export class GitHubApiError extends HydraError {
   readonly status: number | null
   readonly method: HttpMethod
   readonly path: string
-  /** How many tries were sent, 1 to 5. 0 when the call failed before the first try. */
+  /**
+   * How many tries were sent, 1 to 5. 0 when the call failed before the first try, or when
+   * paginate refused an answer GitHub sent.
+   */
   readonly tries: number
 
   constructor(message: string, where: ErrorWhere) {
@@ -114,6 +118,20 @@ function isVisibleAscii(text: string): boolean {
   return true
 }
 
+/**
+ * The path rule of D-052: the path after the https://api.github.com prefix (cut only when the
+ * text starts with https://api.github.com/), when it starts with one / and holds only visible
+ * ASCII. Else null.
+ */
+function apiPath(path: unknown): string | null {
+  if (typeof path !== 'string') {
+    return null
+  }
+  const prefix = `${GITHUB_API_URL}/`
+  const rest = path.startsWith(prefix) ? path.slice(GITHUB_API_URL.length) : path
+  return rest.startsWith('/') && !rest.startsWith('//') && isVisibleAscii(rest) ? rest : null
+}
+
 interface CheckedInput {
   readonly method: HttpMethod
   readonly path: string
@@ -128,9 +146,8 @@ function checkInput(method: unknown, path: unknown, body: unknown): CheckedInput
   if (typeof path !== 'string') {
     throw new TypeError('request: path must be a string')
   }
-  const prefix = `${GITHUB_API_URL}/`
-  const rest = path.startsWith(prefix) ? path.slice(GITHUB_API_URL.length) : path
-  if (!rest.startsWith('/') || rest.startsWith('//') || !isVisibleAscii(rest)) {
+  const rest = apiPath(path)
+  if (rest === null) {
     throw new TypeError(
       'request: path must start with one / (or https://api.github.com/) and hold only visible ASCII',
     )
@@ -371,5 +388,289 @@ function parseData<T>(text: string, fail: () => GitHubApiError): T {
     return JSON.parse(text) as T
   } catch {
     throw fail()
+  }
+}
+
+/** The page size paginate asks for. */
+export const PAGE_SIZE = 100
+
+/** The most pages one paginate call reads: 100,000 items. A next link past it is an error. */
+export const MAX_PAGES = 1000
+
+/** One query value. */
+export type QueryValue = string | number | boolean
+
+/** Query params for paginate. */
+export type QueryParams = Readonly<Record<string, QueryValue>>
+
+/** The request options paginate passes on to each page, plus a limit. */
+export interface PaginateOptions {
+  readonly fetch?: Fetch
+  readonly sleep?: Sleep
+  readonly now?: () => number
+  readonly token?: () => Promise<string>
+  readonly log?: Pick<Logger, 'debug'>
+  /** Stop once this many items are read. A safe integer of 1 or more. Default: no limit. */
+  readonly limit?: number
+}
+
+const PAGINATE_PATH_MESSAGE =
+  'paginate: path must start with one / (or https://api.github.com/) and hold only visible ASCII'
+const PAGINATE_PARAMS_MESSAGE =
+  'paginate: params must be a map of text, number or true/false values'
+const PAGINATE_LIMIT_MESSAGE = 'paginate: limit must be a whole number of 1 or more'
+
+/** True for a space or a tab. */
+function isBlank(ch: string | undefined): boolean {
+  return ch === ' ' || ch === '\t'
+}
+
+/** The text with A-Z made a-z, and nothing else changed. */
+function foldAscii(text: string): string {
+  return text.replace(/[A-Z]/g, (ch) => ch.toLowerCase())
+}
+
+/**
+ * Reads a Link header into a Map from each rel name to its URL. The first entry for a name wins.
+ * Linear time: the index only moves forward, and no regex can backtrack. Never throws.
+ */
+export function parseLinkHeader(value: string | null): Map<string, string> {
+  const links = new Map<string, string>()
+  if (typeof value !== 'string') {
+    return links
+  }
+  const text = value
+  const n = text.length
+  let i = 0
+
+  /** Moves i past spaces and tabs. */
+  const skipBlanks = (): void => {
+    while (i < n && isBlank(text[i])) {
+      i += 1
+    }
+  }
+  /** The index of the quote that closes the quoted string at start, or n when none does. */
+  const closingQuote = (start: number): number => {
+    let j = start + 1
+    while (j < n && text[j] !== '"') {
+      j += text[j] === '\\' ? 2 : 1
+    }
+    return Math.min(j, n)
+  }
+  /** Moves i to the next comma outside quotes, or the end. */
+  const skipToComma = (): void => {
+    while (i < n && text[i] !== ',') {
+      i = text[i] === '"' ? Math.min(closingQuote(i) + 1, n) : i + 1
+    }
+  }
+
+  while (i < n) {
+    while (i < n && (isBlank(text[i]) || text[i] === ',')) {
+      i += 1
+    }
+    if (i >= n) {
+      break
+    }
+    if (text[i] !== '<') {
+      skipToComma()
+      continue
+    }
+    const close = text.indexOf('>', i + 1)
+    if (close === -1) {
+      break
+    }
+    const url = text.slice(i + 1, close)
+    i = close + 1
+    let rel: string | null = null
+    for (;;) {
+      skipBlanks()
+      if (i >= n || text[i] === ',') {
+        break
+      }
+      if (text[i] !== ';') {
+        skipToComma()
+        break
+      }
+      i += 1
+      skipBlanks()
+      const nameStart = i
+      while (i < n && !isBlank(text[i]) && text[i] !== '=' && text[i] !== ';' && text[i] !== ',') {
+        i += 1
+      }
+      const name = foldAscii(text.slice(nameStart, i))
+      skipBlanks()
+      let paramValue = ''
+      if (text[i] === '=') {
+        i += 1
+        skipBlanks()
+        if (text[i] === '"') {
+          const quoteEnd = closingQuote(i)
+          paramValue = unquote(text.slice(i + 1, quoteEnd))
+          i = Math.min(quoteEnd + 1, n)
+        } else {
+          const valueStart = i
+          while (i < n && !isBlank(text[i]) && text[i] !== ';' && text[i] !== ',') {
+            i += 1
+          }
+          paramValue = text.slice(valueStart, i)
+        }
+      }
+      if (name === 'rel' && rel === null) {
+        rel = paramValue
+      }
+    }
+    if (rel !== null) {
+      for (const relName of rel.split(/[ \t]/)) {
+        const key = foldAscii(relName)
+        if (key !== '' && !links.has(key)) {
+          links.set(key, url)
+        }
+      }
+    }
+  }
+  return links
+}
+
+/** The inside of a quoted string with each \ escape resolved. */
+function unquote(inside: string): string {
+  let out = ''
+  for (let i = 0; i < inside.length; i += 1) {
+    if (inside[i] === '\\' && i + 1 < inside.length) {
+      i += 1
+    }
+    out += inside[i]
+  }
+  return out
+}
+
+/** True when params is undefined or a map of text, finite number or boolean values. */
+function isQueryParams(params: unknown): params is QueryParams | undefined {
+  if (params === undefined) {
+    return true
+  }
+  if (typeof params !== 'object' || params === null || Array.isArray(params)) {
+    return false
+  }
+  for (const key of Object.keys(params)) {
+    const value: unknown = (params as Record<string, unknown>)[key]
+    const ok =
+      typeof value === 'string' ||
+      typeof value === 'boolean' ||
+      (typeof value === 'number' && Number.isFinite(value))
+    if (!ok) {
+      return false
+    }
+  }
+  return true
+}
+
+/**
+ * True when paginate may follow a next link: it starts with https://api.github.com/, meets the
+ * path rule, and still meets it once URL drops dot segments (so /a/..//x is refused).
+ */
+function canFollow(link: string): boolean {
+  if (!link.startsWith(`${GITHUB_API_URL}/`) || apiPath(link) === null) {
+    return false
+  }
+  try {
+    return apiPath(new URL(link).href) !== null
+  } catch {
+    return false
+  }
+}
+
+/** The page path of a page URL: the URL with the https://api.github.com prefix cut. */
+function pagePath(url: string): string {
+  return url.slice(GITHUB_API_URL.length)
+}
+
+/**
+ * Reads a whole GitHub list: every page, in order, or the first limit items. Asks for
+ * per_page=100 and follows the next link of the Link header. Each page is one GET through
+ * request, with its retries and rate-limit waits. A page that is not a list, a next link off
+ * https://api.github.com or one whose path starts with // (also after URL drops dot segments), a
+ * next link to a URL already asked for, or a next link past MAX_PAGES throws GitHubApiError. A
+ * wrong argument throws a TypeError before the token is read.
+ */
+export async function paginate<T = unknown>(
+  path: string,
+  params?: QueryParams,
+  options?: PaginateOptions,
+): Promise<T[]> {
+  const rest = apiPath(path)
+  // URL drops dot segments, so /.//x becomes //x: check the href too, as part of the path check.
+  const first = rest === null ? null : new URL(`${GITHUB_API_URL}${rest}`)
+  if (first === null || apiPath(first.href) === null) {
+    throw new TypeError(PAGINATE_PATH_MESSAGE)
+  }
+  if (!isQueryParams(params)) {
+    throw new TypeError(PAGINATE_PARAMS_MESSAGE)
+  }
+  const limit: unknown = options?.limit
+  if (limit !== undefined && !(Number.isSafeInteger(limit) && (limit as number) >= 1)) {
+    throw new TypeError(PAGINATE_LIMIT_MESSAGE)
+  }
+  const max = limit === undefined ? Infinity : (limit as number)
+
+  first.hash = ''
+  if (params !== undefined) {
+    for (const key of Object.keys(params)) {
+      first.searchParams.set(key, String(params[key]))
+    }
+  }
+  first.searchParams.set('per_page', String(PAGE_SIZE))
+
+  const pageOptions: RequestOptions = {
+    fetch: options?.fetch,
+    sleep: options?.sleep,
+    now: options?.now,
+    token: options?.token,
+    log: options?.log,
+  }
+  const items: T[] = []
+  const asked = new Set<string>()
+  let url = first.href
+  for (;;) {
+    asked.add(url)
+    const page = await request<unknown>('GET', url, undefined, pageOptions)
+    const where = { status: page.status, method: 'GET' as const, path: pagePath(url), tries: 0 }
+    if (!Array.isArray(page.data)) {
+      throw new GitHubApiError(
+        `GitHub sent a page that is not a list for GET ${where.path}.`,
+        where,
+      )
+    }
+    for (const item of page.data as T[]) {
+      if (items.length >= max) {
+        break
+      }
+      items.push(item)
+    }
+    if (items.length >= max) {
+      return items
+    }
+    const next = parseLinkHeader(page.headers.get('link')).get('next')
+    if (next === undefined) {
+      return items
+    }
+    if (!canFollow(next)) {
+      throw new GitHubApiError(
+        `GitHub sent a next link HydraLoop cannot follow for GET ${where.path}.`,
+        where,
+      )
+    }
+    if (asked.has(next)) {
+      throw new GitHubApiError(
+        `GitHub sent a next link to a page already read for GET ${where.path}.`,
+        where,
+      )
+    }
+    if (asked.size >= MAX_PAGES) {
+      throw new GitHubApiError(
+        `GitHub sent more than ${MAX_PAGES} pages for GET ${where.path}.`,
+        where,
+      )
+    }
+    url = next
   }
 }

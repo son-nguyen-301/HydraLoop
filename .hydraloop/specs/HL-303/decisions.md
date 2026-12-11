@@ -1,0 +1,5 @@
+# Draft decisions: HL-303
+
+| Decision | Why |
+| --- | --- |
+| `paginate(path, params?, options?)` in `src/core/github/request.ts` reads a whole GitHub list. It sets `per_page` to 100 (replacing a caller's), sets each param on the path's query, calls `request('GET', ...)` for each page with only `fetch`, `sleep`, `now`, `token` and `log`, and follows the `next` URL of the `Link` header (read by `parseLinkHeader`, a `Map` from rel to URL) until there is none or `limit` items are read. A page body that is not a JSON array, a next link `request` would refuse (also after `URL` drops its dot segments), a next link to a page already read, or a next link past `MAX_PAGES` (1000 pages, 100,000 items) throws `GitHubApiError` with the page's status and path and `tries: 0`. | HL-303 asks for `per_page=100`, the next link and a limit. The next link comes from GitHub, so it gets the same host and path rule as any call. A loop of links, or a chain of new links on empty pages, would otherwise run until the rate limit; review round 1 found the chain. Lists wrapped in an object (search, check runs) wait for a caller that needs them. From HL-303. |

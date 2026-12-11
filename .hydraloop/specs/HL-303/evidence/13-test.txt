@@ -1,0 +1,13 @@
+$ npx vitest run test/core/github/paginate-limits.test.ts --reporter=verbose
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-303-pagination
+ ✓ test/core/github/paginate-limits.test.ts > item 13: the page cap > MAX_PAGES is 1000, the same value in the core 4ms
+ ✓ test/core/github/paginate-limits.test.ts > item 13: the page cap > reads exactly MAX_PAGES pages when the last one has no next link 88ms
+ ✓ test/core/github/paginate-limits.test.ts > item 13: the page cap > refuses a next link past MAX_PAGES, after MAX_PAGES fetches 53ms
+ ✓ test/core/github/paginate-limits.test.ts > item 13: the page cap > a limit still ends the call before the cap 1ms
+ ✓ test/core/github/paginate-limits.test.ts > item 13: next links that URL turns into // > refuses https://api.github.com/.//x with one fetch 1ms
+ ✓ test/core/github/paginate-limits.test.ts > item 13: next links that URL turns into // > refuses https://api.github.com/a/..//x with one fetch 1ms
+ ✓ test/core/github/paginate-limits.test.ts > item 13: next links that URL turns into // > refuses https://api.github.com/%2e//x with one fetch 1ms
+ ✓ test/core/github/paginate-limits.test.ts > item 13: next links that URL turns into // > refuses https://api.github.com/repos/../..//x with one fetch 0ms
+ ✓ test/core/github/paginate-limits.test.ts > item 13: next links that URL turns into // > follows a next link with a dot segment that leaves one /, as it is 1ms
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
