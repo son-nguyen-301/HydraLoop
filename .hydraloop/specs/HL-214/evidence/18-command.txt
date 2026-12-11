@@ -1,4 +1,4 @@
-$ git diff --name-only origin/main...HEAD (with the staged memory entries)
+$ git diff --name-only origin/main...HEAD
 .hydraloop/memory/never/deny-list-not-seen.md
 .hydraloop/memory/never/read-args-like-the-tool.md
 .hydraloop/memory/never/remember-a-failed-scan.md
