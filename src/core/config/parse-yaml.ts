@@ -1,8 +1,9 @@
 // The shared YAML part of the config loaders: parse the text, check it is a
 // map, run the schema and warn on unknown keys. Both the repo loader and the
-// global loader use it, so both give the same lines (D-013). Not exported
-// from the core.
+// global loader use it, so both give the same lines (D-013). repos.ts uses its
+// line helpers. Not exported from the core.
 
+import path from 'node:path'
 import { parseDocument, type YAMLError, type YAMLWarning } from 'yaml'
 import type { z } from 'zod'
 import { ConfigError, formatPath, issueLines, kindOf } from './issue-lines.js'
@@ -150,7 +151,7 @@ function unknownLine(file: string, keyPath: readonly string[]): string {
 }
 
 /** "<file>: line L, column C: <message>", with no code frame. */
-function yamlLine(file: string, err: YAMLError | YAMLWarning): string {
+export function yamlLine(file: string, err: YAMLError | YAMLWarning): string {
   const message =
     err.code === 'MULTIPLE_DOCS'
       ? 'the file holds more than one document; keep one'
@@ -161,10 +162,23 @@ function yamlLine(file: string, err: YAMLError | YAMLWarning): string {
     : `${file}: line ${at.line}, column ${at.col}: ${message}`
 }
 
-function firstLine(text: string): string {
+/** The first line of a text, trimmed. */
+export function firstLine(text: string): string {
   return (text.split(/\r?\n/, 1)[0] ?? '').trim()
 }
 
-function unique(lines: readonly string[]): string[] {
+/** The lines with repeats left out, in first-seen order. */
+export function unique(lines: readonly string[]): string[] {
   return [...new Set(lines)]
+}
+
+/** The path with the user's home shown as "~", when it is inside it. */
+export function shownPath(file: string, userHome: string): string {
+  const full = path.resolve(file)
+  const base = path.resolve(userHome)
+  if (full === base) {
+    return '~'
+  }
+  const prefix = base.endsWith(path.sep) ? base : base + path.sep
+  return full.startsWith(prefix) ? `~${path.sep}${full.slice(prefix.length)}` : full
 }
