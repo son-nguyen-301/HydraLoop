@@ -1,0 +1,15 @@
+$ npx vitest run test/core/config/repos.test.ts -t 'item 6:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-208-repos-yaml
+
+ ✓ test/core/config/repos.test.ts > item 6: unknown keys > each unknown key gives one warning, in file order, and is not in the result 20ms
+ ✓ test/core/config/repos.test.ts > item 6: unknown keys > an odd unknown key is in brackets 6ms
+ ✓ test/core/config/repos.test.ts > item 6: unknown keys > an unknown key is kept in the file after an add 13ms
+ ✓ test/core/config/repos.test.ts > item 6: unknown keys > an unknown key is kept in the file after a remove 9ms
+ ✓ test/core/config/repos.test.ts > item 6: unknown keys > a YAML warning comes before the unknown keys 7ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed | 68 skipped (73)
+   Start at  05:51:40
+   Duration  507ms (transform 217ms, setup 0ms, import 333ms, tests 57ms, environment 0ms)
+

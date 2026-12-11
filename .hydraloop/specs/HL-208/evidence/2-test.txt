@@ -1,0 +1,25 @@
+$ npx vitest run test/core/config/repos.test.ts -t 'item 2:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-208-repos-yaml
+
+ ✓ test/core/config/repos.test.ts > item 2: read > gives each entry with exactly the four keys, in file order, and the path 20ms
+ ✓ test/core/config/repos.test.ts > item 2: read > a flow list reads the same as a block list 6ms
+ ✓ test/core/config/repos.test.ts > item 2: read > reading does not change the file 6ms
+ ✓ test/core/config/repos.test.ts > item 2: read > no file in the home folder: no repos, no warnings, and no file made 3ms
+ ✓ test/core/config/repos.test.ts > item 2: read > no home folder: no repos, no warnings, and no folder made 3ms
+ ✓ test/core/config/repos.test.ts > item 2: read > no HYDRALOOP_HOME folder and no <userHome>/.hydraloop: no repos, nothing made 3ms
+ ✓ test/core/config/repos.test.ts > item 2: read > an empty file: no repos, no warnings, and the file is unchanged 5ms
+ ✓ test/core/config/repos.test.ts > item 2: read > a file of blank lines: no repos, no warnings, and the file is unchanged 7ms
+ ✓ test/core/config/repos.test.ts > item 2: read > a file of only comments: no repos, no warnings, and the file is unchanged 6ms
+ ✓ test/core/config/repos.test.ts > item 2: read > an empty list: no repos, no warnings, and the file is unchanged 6ms
+ ✓ test/core/config/repos.test.ts > item 2: read > an empty list with comments: no repos, no warnings, and the file is unchanged 5ms
+ ✓ test/core/config/repos.test.ts > item 2: read > a ~ root: no repos, no warnings, and the file is unchanged 5ms
+ ✓ test/core/config/repos.test.ts > item 2: read > a null root: no repos, no warnings, and the file is unchanged 4ms
+ ✓ test/core/config/repos.test.ts > item 2: read > a ~ root with a comment: no repos, no warnings, and the file is unchanged 4ms
+ ✓ test/core/config/repos.test.ts > item 2: read > REPOS_FILE is repos.yaml 0ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed | 58 skipped (73)
+   Start at  05:51:36
+   Duration  502ms (transform 189ms, setup 0ms, import 296ms, tests 89ms, environment 0ms)
+

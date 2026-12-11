@@ -1,0 +1,19 @@
+$ npx vitest run test/core/config/repos.test.ts -t 'item 3:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-208-repos-yaml
+
+ ✓ test/core/config/repos.test.ts > item 3: the home folder > options.home wins over HYDRALOOP_HOME 18ms
+ ✓ test/core/config/repos.test.ts > item 3: the home folder > options.home is trimmed 5ms
+ ✓ test/core/config/repos.test.ts > item 3: the home folder > a relative options.home gives an absolute path 5ms
+ ✓ test/core/config/repos.test.ts > item 3: the home folder > a blank options.home falls back to HYDRALOOP_HOME 6ms
+ ✓ test/core/config/repos.test.ts > item 3: the home folder > a blank options.home with no HYDRALOOP_HOME falls back to <userHome>/.hydraloop 13ms
+ ✓ test/core/config/repos.test.ts > item 3: the home folder > HYDRALOOP_HOME is used when set, and trimmed 7ms
+ ✓ test/core/config/repos.test.ts > item 3: the home folder > a blank or missing HYDRALOOP_HOME falls back to <userHome>/.hydraloop 9ms
+ ✓ test/core/config/repos.test.ts > item 3: the home folder > addRepo and removeRepo use the same home rule 10ms
+ ✓ test/core/config/repos.test.ts > item 3: the home folder > reposFilePath reads nothing and makes nothing 3ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed | 64 skipped (73)
+   Start at  05:51:37
+   Duration  495ms (transform 205ms, setup 0ms, import 313ms, tests 79ms, environment 0ms)
+

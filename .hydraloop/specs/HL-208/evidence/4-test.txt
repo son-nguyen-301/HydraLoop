@@ -1,0 +1,24 @@
+$ npx vitest run test/core/config/repos.test.ts -t 'item 4:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-208-repos-yaml
+
+ ✓ test/core/config/repos.test.ts > item 4: a bad file > a YAML syntax error names its line and column 16ms
+ ✓ test/core/config/repos.test.ts > item 4: a bad file > a bad indent names its line and column, and gives no schema lines 7ms
+ ✓ test/core/config/repos.test.ts > item 4: a bad file > more than one document gives the plain line 8ms
+ ✓ test/core/config/repos.test.ts > item 4: a bad file > a root that is a map is not a list 6ms
+ ✓ test/core/config/repos.test.ts > item 4: a bad file > a root that is text, a number or true is not a list 9ms
+ ✓ test/core/config/repos.test.ts > item 4: a bad file > a null item 10ms
+ ✓ test/core/config/repos.test.ts > item 4: a bad file > an item that is text 6ms
+ ✓ test/core/config/repos.test.ts > item 4: a bad file > a missing key 10ms
+ ✓ test/core/config/repos.test.ts > item 4: a bad file > a value toJS cannot build (too many aliases) gives one line 13ms
+ ✓ test/core/config/repos.test.ts > item 4: a bad file > a bad value for each key 12ms
+ ✓ test/core/config/repos.test.ts > item 4: a bad file > a bad value in a later item names its index, one line per problem, in file order 6ms
+ ✓ test/core/config/repos.test.ts > item 4: a bad file > the file is shown in full when it is outside userHome 3ms
+ ✓ test/core/config/repos.test.ts > item 4: a bad file > the file is shown with ~ for a home folder elsewhere inside userHome 5ms
+ ✓ test/core/config/repos.test.ts > item 4: a bad file > the same-repo check runs only when every item passes 5ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed | 59 skipped (73)
+   Start at  05:51:38
+   Duration  590ms (transform 246ms, setup 0ms, import 359ms, tests 118ms, environment 0ms)
+

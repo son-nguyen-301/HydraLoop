@@ -1,0 +1,12 @@
+$ npx vitest run test/core/config/repos.test.ts -t 'item 1:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-208-repos-yaml
+
+ ✓ test/core/config/repos.test.ts > item 1: the issue's proof > add two repos, remove one, and both comments stay 34ms
+ ✓ test/core/config/repos.test.ts > item 1: the issue's proof > add two repos, remove a new one, and the header and the entry comment stay in place 12ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 71 skipped (73)
+   Start at  05:51:35
+   Duration  500ms (transform 206ms, setup 0ms, import 334ms, tests 48ms, environment 0ms)
+
