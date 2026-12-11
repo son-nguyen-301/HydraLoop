@@ -10,8 +10,12 @@
   "bin": {
     "hydraloop": "dist/cli/main.js"
   },
+  "files": [
+    "dist/",
+    "schema/"
+  ],
   "scripts": {
-    "build": "tsc -p .",
+    "build": "tsc -p . && node scripts/build-schema.mjs",
     "typecheck": "tsc -p tsconfig.test.json",
     "lint": "eslint .",
     "format": "prettier --write .",

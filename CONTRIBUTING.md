@@ -24,7 +24,7 @@ To add or change a dependency, use npm 11, for example `npx -y npm@11 install <p
 | `npm run typecheck` | `tsc` with `tsconfig.test.json`: `src/`, `test/` and `vitest.config.ts`, no output. |
 | `npm test` | Vitest, once. Same as `npm run test`. |
 | `npm run test:watch` | Vitest in watch mode. |
-| `npm run build` | `tsc` with `tsconfig.json`: `src/` only, into `dist/`. |
+| `npm run build` | `tsc` with `tsconfig.json`: `src/` only, into `dist/`. Then `scripts/build-schema.mjs` writes `schema/hydraloop.schema.json` from the built config schema. Commit that file when it changes. |
 | `npm run format` | Prettier, writes the files in place. |
 | `npm run clean` | Removes `dist/`. |
 

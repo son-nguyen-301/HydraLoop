@@ -1,0 +1,555 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "hydraloop.yaml",
+  "$comment": "Made by npm run build from src/core/config/schema.ts. Do not edit.",
+  "type": "object",
+  "properties": {
+    "runbook": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+        },
+        {
+          "type": "number"
+        }
+      ]
+    },
+    "repo": {
+      "type": "string",
+      "pattern": "^(?!\\.+\\/)[A-Za-z0-9_.-]+\\/(?!\\.+$)[A-Za-z0-9_.-]+$"
+    },
+    "owner": {
+      "type": "string",
+      "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,5}$"
+    },
+    "runner": {
+      "type": "string",
+      "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+    },
+    "person": {
+      "type": "string",
+      "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+    },
+    "workdir": {
+      "type": "string",
+      "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+    },
+    "base": {
+      "type": "string",
+      "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+    },
+    "approvers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+      }
+    },
+    "notify": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "agent-push",
+            "ntfy",
+            "telegram",
+            "none"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "channel": {
+              "type": "string",
+              "enum": [
+                "agent-push",
+                "ntfy",
+                "telegram",
+                "none"
+              ]
+            },
+            "server": {
+              "type": "string",
+              "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+            },
+            "topic": {
+              "type": "string",
+              "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+            },
+            "chat_id": {
+              "type": "string",
+              "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+            }
+          },
+          "required": [
+            "channel"
+          ],
+          "additionalProperties": {}
+        }
+      ]
+    },
+    "branch": {
+      "type": "string",
+      "pattern": "^[a-z]+$"
+    },
+    "found_id_start": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "trigger": {
+      "type": "string",
+      "enum": [
+        "claude-routine",
+        "github-actions",
+        "local"
+      ]
+    },
+    "setup": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+      }
+    },
+    "rules": {
+      "type": "object",
+      "properties": {
+        "hard": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+          }
+        },
+        "conventions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+          }
+        },
+        "design_system": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "principles": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tool_check_after": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": {}
+    },
+    "guard_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+      }
+    },
+    "live": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+      }
+    },
+    "limits": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "daily": {
+          "default": 30,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "review_rounds": {
+          "default": 3,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "stale_lock_minutes": {
+          "default": 90,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "max_new_issues": {
+          "default": 3,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": {}
+    },
+    "planning": {
+      "type": "string",
+      "enum": [
+        "queue",
+        "sprint"
+      ]
+    },
+    "merge": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": [
+            "squash",
+            "merge",
+            "rebase"
+          ]
+        },
+        "wait_for_ci": {
+          "default": true,
+          "type": "boolean"
+        },
+        "owner_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+          }
+        }
+      },
+      "additionalProperties": {}
+    },
+    "models": {
+      "type": "object",
+      "properties": {
+        "default": {
+          "type": "string",
+          "pattern": "^[^\\s/]+\\/[^\\s/]+$"
+        },
+        "effort": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+          }
+        },
+        "roles": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[^\\s/]+\\/[^\\s/]+$"
+          }
+        },
+        "advisor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[^\\s/]+\\/[^\\s/]+$"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "pattern": "^[^\\s/]+\\/[^\\s/]+$"
+                },
+                "when": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+                  }
+                },
+                "max_per_run": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              },
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "escalate": {
+          "type": "object",
+          "properties": {
+            "to": {
+              "type": "string",
+              "pattern": "^[^\\s/]+\\/[^\\s/]+$"
+            },
+            "when": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+              }
+            }
+          },
+          "additionalProperties": {}
+        },
+        "fallback": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^\\s/]+\\/[^\\s/]+$"
+          }
+        }
+      },
+      "additionalProperties": {}
+    },
+    "memory": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "dir": {
+          "default": ".hydraloop/memory",
+          "type": "string",
+          "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "shape": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "review_rounds": {
+          "default": 2,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "ui_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+          }
+        },
+        "approver_approves": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+          }
+        },
+        "migration_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+          }
+        },
+        "service_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+          }
+        }
+      },
+      "additionalProperties": {}
+    },
+    "run": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string",
+          "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+        },
+        "wait_for": {
+          "type": "string",
+          "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*[smh]$"
+            }
+          ]
+        },
+        "seed": {
+          "type": "string",
+          "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+        },
+        "stop": {
+          "type": "string",
+          "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+        }
+      },
+      "required": [
+        "start"
+      ],
+      "additionalProperties": {}
+    },
+    "smoke": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+      }
+    },
+    "ops": {
+      "type": "object",
+      "properties": {
+        "setup": {
+          "type": "string",
+          "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+        },
+        "ready_line": {
+          "type": "string",
+          "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+        },
+        "allow": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+          }
+        },
+        "never": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+          }
+        }
+      },
+      "additionalProperties": {}
+    },
+    "before_build": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+      }
+    },
+    "after_merge": {
+      "type": "object",
+      "properties": {
+        "wait_for": {
+          "type": "string",
+          "enum": [
+            "release",
+            "deploy"
+          ]
+        },
+        "poll": {
+          "type": "string",
+          "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+        },
+        "every": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*[smh]$"
+            }
+          ]
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*[smh]$"
+            }
+          ]
+        },
+        "done_when": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "on_fail": {
+          "type": "string",
+          "enum": [
+            "stop-and-alert"
+          ]
+        }
+      },
+      "required": [
+        "wait_for"
+      ],
+      "additionalProperties": {}
+    },
+    "never": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"
+      }
+    },
+    "paused": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "repo",
+    "owner",
+    "id"
+  ],
+  "additionalProperties": {}
+}

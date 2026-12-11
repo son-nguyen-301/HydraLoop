@@ -38,7 +38,7 @@ npm test
 npm run build
 ```
 
-`npm run build` writes the CLI to `dist/`.
+`npm run build` writes the CLI to `dist/` and the JSON Schema for `hydraloop.yaml` to `schema/hydraloop.schema.json`.
 
 ## Quick start
 
@@ -84,6 +84,16 @@ node dist/cli/main.js version --json
 ```text
 {"ok":true,"text":"0.0.0","data":{"version":"0.0.0"}}
 ```
+
+## Check hydraloop.yaml in your editor
+
+`schema/hydraloop.schema.json` is a JSON Schema for `hydraloop.yaml`. The build makes it from the zod schema in `src/core/config/schema.ts`, and the package ships it. An editor that uses the YAML language server checks the file while you type when the file starts with this comment:
+
+```yaml
+# yaml-language-server: $schema=./node_modules/hydraloop/schema/hydraloop.schema.json
+```
+
+That path works once the package is installed in the repo. In a clone of this repo, use `./schema/hydraloop.schema.json`.
 
 ## The loop
 
