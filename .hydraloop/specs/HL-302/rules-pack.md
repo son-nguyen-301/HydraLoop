@@ -33,7 +33,7 @@ Every agent on this task gets this pack: the builder, the tester, and each revie
 
 - D-003: GitHub through REST only. This module calls `https://api.github.com` and nothing else.
 - D-008, D-009: errors and exit codes. A failed GitHub call is `GITHUB_ERROR` (exit 21), one line.
-- D-017: `Env` and the pattern of passing a dependency in, with the real one as the default. Here: `fetch`, `sleep`, `now`, the token and the logger.
+- D-051 and `TokenOptions` in `src/core/github/token.ts`: the pattern of passing a dependency in, with the real one as the default. Here: `fetch`, `sleep`, `now`, the token and the logger.
 - D-020 Prettier and ESLint config. D-021 the paths they skip.
 - D-041: the log line and the one-line fold. Retries log at `debug`. Text from GitHub in an error is folded with `oneLine` (`src/core/one-line.ts`).
 - D-051: `getToken()` and its no-token error. This task calls it and does not change it.

@@ -6,7 +6,7 @@
 - Change `src/core/index.ts`: add `export * from './github/request.js'`.
 - Change `docs/architecture.md` "Core": one line for `src/core/github/request.ts`.
 - New `test/core/github/request.test.ts` (the tester writes it).
-- New `.hydraloop/specs/HL-302/decisions.md`: the draft decisions.
+- `.hydraloop/specs/HL-302/decisions.md` (already on the branch): update a draft row if the build changes what it says.
 
 ## Steps
 
@@ -20,17 +20,20 @@
    6. `githubMessage(text)`: GitHub's `message` from a JSON object body, own key, string, `oneLine`, cut to 200; else null.
    7. `request`: check the input; read and check the token; loop up to `1 + RETRY_DELAYS_MS.length` tries; in each, `fetch` then `res.text()` in one try; sort the answer by the table in `design.md`; log and sleep before each retry.
 3. Export from `src/core/index.ts`. Add the line in `docs/architecture.md`.
-4. Write `decisions.md`.
-5. Format, scan the new files for control characters, lint, typecheck, test, build. Commit and push after each step.
+4. Update `decisions.md` if the build changed a draft row.
+5. Format, scan the new files for control characters, then run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `cd planning && npm run check`, `git diff --name-only origin/main...HEAD` (the scope of item 11) and `grep -rn -i graphql src/core/github/`. Commit and push after each step.
 
 ## Tests to add
 
-`test/core/github/request.test.ts`, one `describe` per acceptance item 1 to 9. A helper builds the fake `fetch` from a list of answers (`Response` objects or errors to reject with) and records each call's URL and `RequestInit`. The fake `sleep` records its waits. `now` is a fixed number. The token is `test-token-1` through the `token` option, except in item 7, which stubs `GITHUB_TOKEN` with `vi.stubEnv` and calls `clearTokenCache()`.
+`test/core/github/request.test.ts`, one `describe` per acceptance item 1 to 9. A helper builds the fake `fetch` from a list of answers (`Response` objects or errors to reject with) and records each call's URL and `RequestInit`. The fake `sleep` records its waits. `now` is a fixed number. The token is `test-token-1` through the `token` option. Item 7's default-token case stubs `GITHUB_TOKEN` with `vi.stubEnv` and calls `clearTokenCache()` first and after. Item 7's no-token case never reaches the real `gh`: it passes `token: () => getToken({ env: {}, ghToken: async () => null })`, or a fake that rejects with the `NO_TOKEN_MESSAGE` `HydraError`.
+
+A shared `beforeEach` spies on `process.stdout.write`, `process.stderr.write` and `console.log`, `info`, `warn`, `error` and `debug`; item 8 checks none was called, and an `afterEach` checks it for every test.
 
 ## Risks
 
 - A test that forgets the `fetch` option would call the real network. Each test passes one; item 7's default-token test also passes `fetch`. The default `fetch` is never reached in tests.
 - A test that forgets the `sleep` option would wait 2 to 16 seconds. Each retry test passes one.
+- A no-token test that clears the env and uses the default `getToken` would run the real `gh auth token` (hard rule 4) and could find a real token. Item 7's no-token case passes its own token function.
 - `new Response()` with status 1xx or 0 throws in Node, so the tests do not use them.
 - `Headers.get` joins repeated headers with `, `, so `retry-after: 1, 2` is not digits and is ignored.
 - `JSON.stringify(undefined)` and of a function give `undefined`, not a throw; the check treats it as a bad body.
