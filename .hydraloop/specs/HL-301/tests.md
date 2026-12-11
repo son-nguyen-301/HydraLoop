@@ -53,3 +53,7 @@ Small depth: the code reviewer checks the test spec in review (LOOP.md section 8
 | File | git hash-object |
 | --- | --- |
 | `test/core/github/token.test.ts` | `e311409639af46e7ca98b62a903d20db39c000ad` |
+
+## Added in review round 1
+
+`test/core/github/token-kill.test.ts` checks that `readGhToken` passes `killSignal: 'SIGKILL'` with the 5000 ms timeout (security review round 1). It fails without the fix. The approved file above is unchanged.

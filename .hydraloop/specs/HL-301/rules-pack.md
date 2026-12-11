@@ -57,3 +57,7 @@ Read, not applied (scope `src/core/` matches, but the task has no such code):
 - `markers/ascii-login-fold.md`: no login is compared.
 - `markers/null-prototype-table.md`: no table is keyed by text from GitHub.
 - `never/remember-a-failed-scan.md`: no scan looks ahead.
+- `tooling/escape-line-separators.md` (scope `src/`, `test/`): no file names U+2028 or U+2029. Each new file was scanned for control characters anyway.
+- `tooling/widening-breaks-test-casts.md` (scope `src/`, `test/`): no type an approved test casts was widened.
+- `docs/rule-needs-a-decision.md`, `docs/draft-decisions-from-plan.md` (scope `docs/`): the new line in `docs/architecture.md` is backed by the draft decision and the code, and the draft row states only what the code does.
+- `docs/word-checks-need-a-name-match.md` (scope `docs/`): no doc proof checks a name.

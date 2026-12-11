@@ -29,8 +29,9 @@ export interface TokenOptions {
 }
 
 /**
- * Runs `gh auth token` with no shell and a 5 second timeout. Gives its stdout, or null on any
- * failure: no gh, a non-zero exit, the timeout or a spawn error. Never rejects.
+ * Runs `gh auth token` with no shell and a 5 second timeout. At the timeout gh gets SIGKILL, which
+ * it cannot ignore. Gives its stdout, or null on any failure: no gh, a non-zero exit, the timeout or
+ * a spawn error. Never rejects.
  */
 export function readGhToken(): Promise<string | null> {
   return new Promise((resolve) => {
@@ -38,7 +39,12 @@ export function readGhToken(): Promise<string | null> {
       execFile(
         'gh',
         ['auth', 'token'],
-        { timeout: GH_TOKEN_TIMEOUT_MS, windowsHide: true, encoding: 'utf8' },
+        {
+          timeout: GH_TOKEN_TIMEOUT_MS,
+          killSignal: 'SIGKILL',
+          windowsHide: true,
+          encoding: 'utf8',
+        },
         (error, stdout) => {
           resolve(error === null && typeof stdout === 'string' ? stdout : null)
         },
