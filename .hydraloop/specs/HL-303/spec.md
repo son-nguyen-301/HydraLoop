@@ -22,6 +22,7 @@ Reads a `Link` header and gives a new `Map` from each rel name to its URL.
 - `null`, `''`, or any value that is not a string gives an empty `Map`. It never throws.
 - The header is a list of entries split by commas. A comma inside `<...>` or inside a quoted string does not split.
 - An entry is optional spaces or tabs, `<`, the URL (every character up to the first `>`, kept as it is), `>`, then any number of params: optional spaces or tabs, `;`, optional spaces or tabs, a name, and an optional `=` and value. A value is a token (up to the next space, tab, `;` or `,`) or a quoted string (`"..."`, where `\` keeps the next character). Spaces or tabs may sit around the `=`.
+- Where a `;` or a `,` is due and another character stands, the entry's params end: the rest up to the next comma outside quotes is skipped, and the entry keeps a rel read before it. So `<a>; rel=next junk, <b>; rel=last` gives `next` → `a`, `last` → `b`, and `<a> junk; rel=next` gives nothing for `a`.
 - Param names match with A-Z folded to a-z only. The first `rel` param of an entry counts; a later one in the same entry is skipped.
 - A rel value holds one or more names split by spaces or tabs. Each name is folded A-Z to a-z only and maps to the entry's URL. The first entry for a name wins.
 - An entry with no `rel`, an empty rel, or one that does not start with `<` (after spaces) is skipped up to the next comma outside quotes. When no `>` closes a URL, the rest of the header is skipped.
@@ -44,6 +45,7 @@ Examples:
 | `<a>; rel="next", <b; rel="last"` | `next` → `a` |
 | `<a>`, `<a>; rel=""`, `<a>; title="next"` | empty |
 | `<a>; rel="\"next\""` | `"next"` → `a` |
+| `<a>; rel=next junk, <b>; rel=last` | `next` → `a`, `last` → `b` |
 
 ### paginate<T = unknown>(path: string, params?: QueryParams, options?: PaginateOptions): Promise<T[]>
 
