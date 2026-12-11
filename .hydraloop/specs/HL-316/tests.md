@@ -65,3 +65,13 @@ None of these block the build. They are how the tests read the spec, and where i
 - **Check order.** The spec does not say which check comes first when the number and the blocker are both bad, or when a closed-set value is bad on a missing number. No test mixes them.
 - **Author `''`.** The guards refuse an author of `''`, so the tests seed one with `seedIssue({ author: '' })` and `seedComment(n, { author: '' })`. The spec implies a seed takes it; the builder must not refuse it.
 - **Rejecting writes.** `createIssue` and `ensureLabels` have no way to reject in the fake but a failed copy, which logs nothing. So "logged also when it then rejects" is tested on the other 11 calls.
+
+The notes are settled in spec.md, "Settled after the test spec". None changed a test.
+
+## Approved test files
+
+Approved in round 1 of the test spec review. The only change after the tester's commit is the review's nit: `madeUpSha` writes `n` in hex, as the spec settles (it gives the same text for 1 to 9).
+
+| File | git hash-object |
+| --- | --- |
+| `test/support/fake-github.test.ts` | `1a60f96346e5753dd27014c2a1eba1f41a2083a8` |

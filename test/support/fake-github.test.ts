@@ -49,9 +49,9 @@ const LABEL_KEYS = ['name', 'color', 'description']
 /** ISO UTC with no milliseconds. */
 const ISO_SECONDS = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/
 
-/** The nth made-up sha, for n from 1 to 9: 40 lower-case hex digits. */
+/** The nth made-up sha: n in hex, padded to 40 lower-case hex digits. */
 function madeUpSha(n: number): string {
-  return String(n).padStart(40, '0')
+  return n.toString(16).padStart(40, '0')
 }
 
 /** A sha that is no made-up sha of these tests. */
