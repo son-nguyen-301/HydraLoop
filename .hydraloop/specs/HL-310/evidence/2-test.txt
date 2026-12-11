@@ -1,9 +1,10 @@
+$ npx vitest run test/core/github/comments.test.ts -t "item 2"
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-310-comment-calls
 
 
  Test Files  1 passed (1)
       Tests  43 passed | 391 skipped (434)
-   Start at  17:39:42
-   Duration  406ms (transform 177ms, setup 0ms, import 246ms, tests 48ms, environment 0ms)
+   Start at  17:42:43
+   Duration  386ms (transform 160ms, setup 0ms, import 225ms, tests 48ms, environment 0ms)
 

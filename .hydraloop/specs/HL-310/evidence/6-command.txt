@@ -14,8 +14,8 @@ $ npm test
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-310-comment-calls
  Test Files  70 passed (70)
       Tests  5672 passed (5672)
-   Start at  17:40:10
-   Duration  7.77s (transform 1.75s, setup 0ms, import 7.66s, tests 7.38s, environment 6ms)
+   Start at  17:43:35
+   Duration  8.52s (transform 1.76s, setup 0ms, import 8.38s, tests 8.14s, environment 7ms)
 exit 0
 
 $ npm run build
