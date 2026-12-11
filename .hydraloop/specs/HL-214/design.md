@@ -58,7 +58,7 @@ One scan over the text. It keeps a stack of contexts: plain, single quote, doubl
 
 - An unquoted newline becomes `;`. A backslash before a newline joins the lines.
 - An unquoted `#` at the start of a word starts a comment; the comment is dropped up to the newline. An unquoted `#` inside a word is written as `\#`, so shell-quote keeps it in the word (`fix#12 && git push -f` stays two commands).
-- Substitutions are lifted out. The inside of `$(` ... `)`, of a backtick pair, and of `<(` ... `)` and `>(` ... `)`, in plain text or inside double quotes, is cut out and split as its own text, and its commands come before the outer command. In the outer text it is replaced by one placeholder word, `$SUBST`, so the outer command keeps its later words: `git push origin $(git branch --show-current) --force` is still one `git push` with `--force`. The placeholder holds `$`, so like a variable it never equals `main`, a tag or a repo. Inside the substitution the text is read as plain text, with its own quotes, comments and heredocs. Only a bare `( ... )` subshell splits the outer command.
+- Substitutions are lifted out. The inside of `$(` ... `)`, of a backtick pair, and of `<(` ... `)` and `>(` ... `)`, in plain text or inside double quotes, is cut out and split as its own text, and its commands come before the outer command. In the outer text it is replaced in place by the text `$SUBST`, which joins the word around it (`issue_id=$(...)` becomes `issue_id=$SUBST`, `HEAD:$(...)` becomes `HEAD:$SUBST`), so the outer command keeps its later words: `git push origin $(git branch --show-current) --force` is still one `git push` with `--force`. The placeholder holds `$`, so like a variable it never equals `main`, a tag or a repo. Inside the substitution the text is read as plain text, with its own quotes, comments and heredocs. Only a bare `( ... )` subshell splits the outer command.
 - `$((` ... `))` is arithmetic. It is copied as is; a `<<` in it is a shift, not a heredoc.
 - A heredoc starts only at an unquoted `<<` or `<<-` in plain text or in a substitution, not at `<<<`. Its word may be quoted (`<<'EOF'`, `<<"EOF"`). Its body starts at the next newline and ends at the line that is only the word (leading tabs dropped for `<<-`). The body is dropped: it is data, not a command. A heredoc with no end line drops the rest of the text.
 
@@ -68,7 +68,7 @@ One scan over the text. It keeps a stack of contexts: plain, single quote, doubl
 
 How a `repos/...` path is read when a part holds `$`: if the owner part and the next part both hold `$` (`repos/$OWNER/$NAME/...`), they are the owner and the name; if only the owner part holds `$` (`repos/$R/...`), that one part stands for the whole `owner/name`, and the path under the repo starts at the next part. Otherwise the owner and name are the two parts after `repos/`. So `POST repos/$R/pulls` and `POST repos/$R/issues` are writes under the repo (allowed), and `PUT repos/$R/branches/main/protection` is a settings write (refused).
 
-shell-quote throws on a `${` with no `}` ("Bad substitution"). Then the pre-passed text is split on blanks and on the operator characters instead, quotes kept as text. The checker still reads the words; `splitCommands` never throws on a string.
+shell-quote throws on a `${` with no `}` ("Bad substitution"). Then the pre-passed text is split on blanks and on the operator characters instead, and each `'` and `"` is dropped from the words, so `git push origin "main"` after a stray `${` still reads `main`. The checker still reads the words; `splitCommands` never throws on a string.
 
 ### Post-pass
 
@@ -92,7 +92,9 @@ Nested command text is split too: for `sh`, `bash`, `zsh`, `dash` or `ksh` with 
 
 ## The rules
 
-Each word rule is a function `(command, ctx) => string | null`: the reason, or null. Only `git` and `gh` commands are read.
+Each word rule is a function `(command, ctx) => string | null`: the reason, or null. Only `git` and `gh` commands are read, plus the commands that only set `GH_REPO` (`other-repo`).
+
+A listed API path matches a write when the path under the repo (or under the root, for `orgs/*/...` and `user/...`) equals the item or starts with the item and a `/`: `actions/secrets` matches `actions/secrets/NAME`, `releases` matches `releases/12`. `*` stands for one part, except in `branches/*/protection` and `branches/*/rename`, where the branch may hold `/`: they match any path under `branches/` that has `protection` or `rename` as a later whole part (`branches/hl/1/protection/enforce_admins`).
 
 ### git
 
@@ -146,7 +148,8 @@ Written in the module comment and in the draft decision:
 - text deeper than 3 levels of `sh -c` or `eval`, and a heredoc body fed to a shell (`bash <<EOF`);
 - `gh api graphql`, and the body of `--input` beyond the rule above;
 - `git subtree push`, `git send-pack` and `git push --prune`;
-- a repo part that holds a variable or a substitution (`repos/$R/...`), and `GH_REPO` set in an earlier command line or the environment;
+- whether a repo part that holds a variable or a substitution names another repo (`repos/$R/...`, `-R "$R"`, `GH_REPO=$R`); the path under it is still judged;
+- `GH_REPO` set in an earlier command line or in the environment;
 - REST settings paths that are not on the `repo-settings` list (it is a deny-list);
 - GitHub hosts other than `github.com` in `gh` arguments;
 - `npm publish` (not a built-in rule; #437 asks Son), and the `never` extras from config (text only, D-047).
