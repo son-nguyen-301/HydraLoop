@@ -1,11 +1,15 @@
 $ git diff --name-only origin/main...HEAD
+.hydraloop/memory/github/blocked-by-rest-facts.md
+.hydraloop/memory/github/dependency-summary-counts.md
 .hydraloop/specs/HL-316/decisions.md
 .hydraloop/specs/HL-316/evidence/1-command.txt
 .hydraloop/specs/HL-316/evidence/10-test.txt
 .hydraloop/specs/HL-316/evidence/11-command.txt
 .hydraloop/specs/HL-316/evidence/12-command.txt
+.hydraloop/specs/HL-316/evidence/13-command.txt
 .hydraloop/specs/HL-316/evidence/14-test.txt
 .hydraloop/specs/HL-316/evidence/15-test.txt
+.hydraloop/specs/HL-316/evidence/16-command.txt
 .hydraloop/specs/HL-316/evidence/2-test.txt
 .hydraloop/specs/HL-316/evidence/3-test.txt
 .hydraloop/specs/HL-316/evidence/4-test.txt
