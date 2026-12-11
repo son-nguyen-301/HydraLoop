@@ -18,7 +18,7 @@ Self-checked (small depth). Builds [spec.md](spec.md) from [design.md](design.md
 
 1. The tester writes `tests.md` and the two test files from the spec, and runs them: they fail, since the modules do not exist.
 2. Write `types.ts`.
-3. Write `rest-client.ts`: a class with `readonly repo` and `readonly options`, a constructor that stores them, and 9 methods. Each method is not `async`-with-a-throw; it returns `Promise.reject(notBuilt('<call>', '<task>'))`, where `notBuilt` builds the `HydraError`. Methods take their typed parameters and ignore them (`_`-named, so lint passes).
+3. Write `rest-client.ts`: a class with `readonly repo` and `readonly options`, a constructor that stores them, and 9 methods. Each method is not `async`-with-a-throw; it returns `Promise.reject(notBuilt('<call>', '<task>'))`, where `notBuilt` builds the `HydraError`. Methods leave out the parameters they do not use (the lint config has no `argsIgnorePattern`, so `_`-named ones fail `no-unused-vars`); a method with fewer parameters still implements the interface.
 4. Write `client.ts` and `createClient`: the three checks in spec order with `Object.hasOwn`, `repoName.safeParse`, and a login regex `^[\x21-\x7E]{1,100}$`; then split `repo` at its one `/`, freeze `{ owner, name }`; copy the six own keys that are not `undefined` into a fresh object and freeze it.
 5. Re-export from `src/core/index.ts`. Check no name clash (typecheck).
 6. Edit `docs/architecture.md`.

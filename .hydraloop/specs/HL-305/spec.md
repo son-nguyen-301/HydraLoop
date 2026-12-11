@@ -18,7 +18,7 @@ The core has one interface for its GitHub calls, the plain data types those call
 
 ### createClient(config, options?)
 
-In this order. Each failure is a `TypeError` with the fixed message below, which never holds the value given. A failure reads no token and calls no `fetch`.
+In this order. Each failure is a `TypeError` whose message is exactly the fixed message below, so it never echoes the value given. "An object" means `typeof` is `'object'`: a function is refused like a string. A failure reads no token and calls no `fetch`.
 
 1. `config` is an object, not `null` and not an array, with an own `repo` (`Object.hasOwn`) that passes `repoName` from `src/core/config/kinds.ts`. Else `createClient: config.repo must be owner/name`.
 2. `options` is `undefined`, or an object that is not `null` and not an array. Else `createClient: options must be an object`.
@@ -27,7 +27,7 @@ In this order. Each failure is a `TypeError` with the fixed message below, which
 Then it gives a new `RestGitHubClient` where:
 
 - `repo` is `{ owner, name }`, split at the `/`, case kept, frozen.
-- `options` is a new frozen object with only the own keys of `options` among `fetch`, `sleep`, `now`, `token`, `log` and `login` whose value is not `undefined`. Any other key (such as `idempotent`) is left out. With no `options`, it is a frozen empty object.
+- `options` is a new frozen object (not the one given) with only the own keys of `options` among `fetch`, `sleep`, `now`, `token`, `log` and `login` whose value is not `undefined`. Each kept value is the very value given (same function, same string). Any other key (such as `idempotent`) is left out. With no `options`, it is a frozen empty object.
 - Building it reads no token, calls no `fetch`, calls no option and logs nothing.
 
 ### The empty real client
@@ -46,7 +46,7 @@ Each of the 9 calls returns a promise that rejects with a `HydraError` whose `co
 | `listRepoLabels` | HL-307 |
 | `ensureLabels` | HL-307 |
 
-A call never throws before it returns its promise, whatever its arguments. It reads no token, calls no `fetch` and calls no option.
+A call never throws before it returns its promise, whatever its arguments, and also when called detached from its client (`const f = client.getIssue; f(1)`). It reads no token, calls no `fetch` and calls no option.
 
 ## Out of scope
 
@@ -59,12 +59,12 @@ A call never throws before it returns its promise, whatever its arguments. It re
 | # | Item | Proof |
 | --- | --- | --- |
 | 1 | `npm run typecheck` passes with the interface and the empty real client. (The issue's check.) | command: `npm run typecheck` exits 0 |
-| 2 | The types in `types.ts` have the fields and types of design.md. A test file builds a value of each type and checks, at type level, that a `Comment` is assignable to `MarkerComment` and that `RestGitHubClient` and the result of `createClient` are `GitHubClient`. | test |
-| 3 | `createClient` checks `config` as step 1 says: refuses `null`, `undefined`, an array, a string, an object with no `repo`, an inherited `repo`, and a bad `repo` (`''`, `'a'`, `'a/b/c'`, `' a/b'`, `'a/b '`, `'a/b\nc'`, `'./b'`, `'../b'`, `'a/.'`, `'a/..'`, a number). The message is the fixed one and holds no part of the value. | test |
-| 4 | `createClient` checks `options` as steps 2 and 3 say: refuses `null`, an array, a string; refuses a `login` of `''`, 101 characters, one with a space, a tab, a line break or a non-ASCII character, and a number. Takes `undefined`, `{}`, a `login` of 1 and of 100 visible ASCII characters, and an own `login: undefined`. The messages are the fixed ones and hold no part of the value. | test |
-| 5 | `createClient` gives a `RestGitHubClient` with the frozen `repo` split as given (case kept, `my.org/re-po_1` works), and a frozen `options` copy with only the six own keys, none `undefined`; an inherited key and `idempotent` are left out; the copy is not the object given. | test |
+| 2 | The types in `types.ts` have the fields and types of design.md, and the core barrel re-exports them and the `client.ts` types. A test file builds a value of each type and checks, at type level, that a `Comment` is assignable to `MarkerComment` and that `RestGitHubClient` and the result of `createClient` are `GitHubClient`. | test |
+| 3 | `createClient` checks `config` as step 1 says: refuses `null`, `undefined`, an array, a string, an object with no `repo`, an inherited `repo`, and a bad `repo` (`''`, `'a'`, `'a/b/c'`, `' a/b'`, `'a/b '`, `'a/b\nc'`, `'./b'`, `'../b'`, `'a/.'`, `'a/..'`, a number). A function with an own `repo: 'a/b'` is refused too. The message is exactly the fixed one. | test |
+| 4 | `createClient` checks `options` as steps 2 and 3 say: refuses `null`, an array, a string; refuses a `login` of `''`, 101 characters, one with a space, a tab, a line break or a non-ASCII character, and a number. Takes `undefined`, `{}`, a `login` of 1 and of 100 visible ASCII characters, and an own `login: undefined`. A function as `options` is refused. The messages are exactly the fixed ones. | test |
+| 5 | `createClient` gives a `RestGitHubClient` with the frozen `repo` split as given (case kept, `my.org/re-po_1` works), and a frozen `options` copy with only the six own keys, none `undefined`; an inherited key and `idempotent` are left out; the copy is not the object given; each kept value is the very value given. | test |
 | 6 | Building a client and calling each of the 9 calls reads no token and calls no `fetch` and no other option (spies on `token`, `fetch`, `sleep`, `now` and `log.debug` are never called). | test |
-| 7 | Each of the 9 calls rejects with `HydraError`, code `INTERNAL`, and the message in the table above; it does not throw before returning its promise, also with no arguments or odd ones. | test |
+| 7 | Each of the 9 calls rejects with `HydraError`, code `INTERNAL`, and the message in the table above; it does not throw before returning its promise, also with no arguments or odd ones, and when called detached from its client. | test |
 | 8 | The core barrel (`src/core/index.ts`) exports `createClient` and does not export `RestGitHubClient`. | test |
 | 9 | `npm run lint`, `npm test`, `npm run build` and `cd planning && npm run check` pass. | command |
 | 10 | `docs/architecture.md` has a "Core" line for `src/core/github/client.ts` (with its types and the empty client that rejects with `INTERNAL` until HL-306 and HL-307), and the "Planned" line says "the GitHub calls and the fake (E3)" instead of "the GitHub REST client and its fake (E3)". | command: `grep -n` for both lines |
