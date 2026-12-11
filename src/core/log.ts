@@ -4,6 +4,8 @@
 //
 // Pure but for the default write, which calls process.stderr.write at the call.
 
+import { oneLine } from './one-line.js'
+
 /** The log levels, lowest first. Frozen. */
 export const LOG_LEVELS = Object.freeze(['debug', 'info', 'warn', 'error'] as const)
 
@@ -37,34 +39,13 @@ function messageText(message: unknown): string {
   }
 }
 
-/** A run of line breaks: CR, LF, VT, FF, U+0085, U+2028 and U+2029. */
-const LINE_BREAKS = /[\r\n\v\f\u0085\u2028\u2029]+/
-
-/** True for a control character other than a tab: U+0000 to U+001F and U+007F to U+009F. */
-function isControl(code: number): boolean {
-  return (code < 0x20 && code !== 0x09) || (code >= 0x7f && code <= 0x9f)
-}
-
-/** The text with each control character but a tab made a space, so ESC cannot move the cursor. */
-function blankControls(text: string): string {
-  let out = ''
-  for (let i = 0; i < text.length; i += 1) {
-    out += isControl(text.charCodeAt(i)) ? ' ' : text[i]
-  }
-  return out
-}
-
 /**
  * One log line, with its line end: "hydraloop: <level>: <message>\n". A run of line breaks and
  * the spaces around it become one space, any other control character becomes a space, and the
  * message is trimmed. Linear time: no regex backtracks over a run of spaces.
  */
 export function formatLogLine(level: LogLevel, message: string): string {
-  const text = messageText(message)
-    .split(LINE_BREAKS)
-    .map((part) => blankControls(part).trim())
-    .filter((part) => part !== '')
-    .join(' ')
+  const text = oneLine(messageText(message))
   return text === '' ? `hydraloop: ${level}:\n` : `hydraloop: ${level}: ${text}\n`
 }
 

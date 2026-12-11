@@ -47,6 +47,7 @@ Today the core has:
 - `src/core/run-id.ts`: one run ID per process, such as `20261130-0941-359f`. `HYDRALOOP_RUN_ID` sets it, so the agent and the core share one ID in a run.
 - `src/core/config/`: loads, checks and merges `hydraloop.yaml` and the global file (D-011 to D-016).
 - `src/core/markers/`: the marker kinds and their text (D-018, D-019).
+- `src/core/never/builtin.ts`: the 7 built-in never-rules, each with an ID and one line of text, and `neverRulesText`, which adds the extra rules from config after them. No config value can remove a built-in rule.
 
 Planned: the never-rules checker and task IDs (E2), the GitHub REST client and its fake (E3), the queue (E4), the loop commands such as run, claim, land and chain (E5), shape (E6), prove and verify (E7), memory (E8), the rules pack (E9), the push rules (E10), setup (E11) and model routing (E14). Model routing picks a model name from config for each step; the agent still makes the call, so the core still never calls a model.
 
