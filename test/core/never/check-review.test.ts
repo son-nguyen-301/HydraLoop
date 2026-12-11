@@ -1,5 +1,5 @@
-// Rows from code review round 1 of HL-214 (PR #439). Each was a wrong result in the first
-// build; the approved acceptance tests stay as they were.
+// Rows from code review rounds 1 and 2 of HL-214 (PR #439). Each was a wrong result in an
+// earlier build; the approved acceptance tests stay as they were.
 import { describe, expect, it } from 'vitest'
 import { checkCommand, type CheckContext } from '../../../src/core/never/check.js'
 
@@ -94,6 +94,92 @@ describe('code review round 1 rows', () => {
 
   it('a long run of unmatched (( stays fast', () => {
     for (const cmd of ['(( '.repeat(66_000), '((a)'.repeat(50_000)]) {
+      const start = performance.now()
+      checkCommand(cmd, BASE)
+      expect(performance.now() - start).toBeLessThan(2000)
+    }
+  })
+})
+
+const ROUND_2: readonly (readonly [Want, string])[] = [
+  // env -S text with nothing after it, also joined.
+  ['default-branch', 'env -S "git push origin main"'],
+  ['default-branch', 'env --split-string="git push origin main"'],
+  ['default-branch', 'env -S"git push origin main"'],
+  // A `$((` or `((` whose inner `(` closes alone is a substitution or subshell, not arithmetic.
+  ['default-branch', 'echo $((cd x) ); git push origin main; echo $((1))'],
+  ['default-branch', 'echo $((true); git push origin main) $((1+1))'],
+  ['default-branch', '((cd x); git push origin main); echo $((1))'],
+  ['force-push', 'echo $((cd /tmp; git push -f origin hl/1) ); echo $((1+2))'],
+  ['force-push', '((cd sub && git push --force origin hl/1) || true); echo $((1+1))'],
+  [
+    'default-branch',
+    lines('echo "a (b"; echo $((echo x) ); echo "((("; (( y = 1 << 2 ))', 'git push origin main'),
+  ],
+  ['ok', 'echo "$((1+2))" && git push origin hl/1'],
+  ['ok', 'echo "it\'s $((1+2))" && git push origin hl/1'],
+  // A substitution inside arithmetic is still a command.
+  ['default-branch', 'n=$(( $(git push origin main) + 1 ))'],
+  ['default-branch', '(( $(git push origin main) ))'],
+  // A heredoc inside $( ) ends at a line that is the word and `)`.
+  [
+    'force-push',
+    lines(`git commit -m "$(cat <<'EOF'`, 'msg', `EOF)" && git push --force origin hl/1`),
+  ],
+  [
+    'force-push',
+    lines(`git commit -m "$(cat <<'EOF'`, 'msg', `EOF)"`, 'git push --force origin hl/1'),
+  ],
+  ['ok', lines(`git commit -m "$(cat <<'EOF'`, 'fix (#1)', 'git push --force', 'EOF', `)"`)],
+  // A heredoc with no end line is read as commands, not dropped.
+  ['default-branch', lines('cat <<EOF', 'never ends', 'git push origin main')],
+  // $'...' quotes, where a backslash escapes the next char.
+  ['force-push', lines("git commit -m $'don\\'t'", 'git push --force origin hl/1')],
+  ['force-push', `git commit -m $'a\\'b' -m "$(git push -f origin hl/1)"`],
+  ['ok', "git commit -m $'line1\\nline2' && git push origin hl/1"],
+  // Brace expansion in a refspec.
+  ['default-branch', 'git push origin {main,hl/1}'],
+  ['default-branch', 'git push origin main{,}'],
+  ['ok', 'git push origin hl/{1,2}'],
+  // gh option forms and hosts.
+  ['ok', 'gh pr list -R=son-nguyen-301/HydraLoop'],
+  ['other-repo', 'gh pr list -R=someone/else'],
+  ['other-repo', 'GH_HOST=evil.example gh api repos/$R/pulls'],
+  ['ok', 'GH_HOST=github.com gh pr list'],
+  [
+    'repo-settings',
+    'gh api -iX PUT repos/son-nguyen-301/HydraLoop/branches/main/protection --input p.json',
+  ],
+  [
+    'repo-settings',
+    'gh api -iXPUT repos/son-nguyen-301/HydraLoop/branches/main/protection --input p.json',
+  ],
+  ['ok', 'gh api -i repos/$R/pulls'],
+  // merge-upstream is the REST form of gh repo sync.
+  ['default-branch', 'gh api -X POST repos/$R/merge-upstream -f branch=main'],
+  ['default-branch', 'gh api -X POST repos/$R/merge-upstream'],
+  ['ok', 'gh api -X POST repos/$R/merge-upstream -f branch=hl/1'],
+  // Turning a workflow on or off is a repo setting.
+  ['repo-settings', 'gh workflow disable ci.yml'],
+  ['repo-settings', 'gh api -X PUT repos/$R/actions/workflows/ci.yml/disable'],
+  ['ok', 'gh workflow list'],
+]
+
+describe('code review round 2 rows', () => {
+  it.each(ROUND_2)('%s: %j', (want, cmd) => {
+    check(want, cmd)
+  })
+
+  it("long runs of heredocs, $' quotes and parens stay fast", () => {
+    const inputs = [
+      'cat <<A\nx\n'.repeat(30_000),
+      '$(cat <<A\nx\n'.repeat(20_000),
+      "$'a\\'".repeat(50_000),
+      '('.repeat(100_000) + ')'.repeat(100_000),
+      '$(('.repeat(30_000) + '))'.repeat(30_000),
+      '"$((cd x) ); '.repeat(15_000),
+    ]
+    for (const cmd of inputs) {
       const start = performance.now()
       checkCommand(cmd, BASE)
       expect(performance.now() - start).toBeLessThan(2000)

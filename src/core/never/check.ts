@@ -7,13 +7,16 @@
 // .hydraloop/specs/HL-214/design.md.
 //
 // It does not see:
+// - commands other than git and gh (curl to api.github.com, other tools), and git clone or
+//   git fetch of another repo;
 // - variables, command output used as text, aliases, scripts, and remotes from git config (a
 //   remote name such as origin is trusted);
 // - git push origin <tag> when the tag does not look like a version;
 // - git push with no refspec, or with HEAD or @, when ctx.currentBranch is not given;
 // - text deeper than 3 levels of substitutions, sh -c, eval or env -S; a heredoc, a
 //   here-string or a pipe fed to a shell (bash <<EOF, bash <<< "...", ... | bash); find -exec;
-//   a case pattern's `)` inside a substitution, which ends the substitution early;
+//   a case pattern's `)` inside a substitution, which ends the substitution early; an escaped
+//   backtick nested inside backticks;
 // - gh api graphql, and an --input body beyond the checks that count it;
 // - git subtree push, git send-pack and git push --prune;
 // - whether a repo part that holds a variable or a substitution names another repo (the path
@@ -217,9 +220,23 @@ function readPush(args: readonly string[]): Push {
     }
     positional.push(word)
   }
+  // The shell expands one `{a,b}` group in a refspec into several refspecs.
+  const refspecs = positional.slice(1).flatMap(expandBraces)
   const hasRepository = positional.length > 0
   if (hasRepository) repos.push(positional[0])
-  return { flags, force, repos, refspecs: positional.slice(1), hasRepository }
+  return { flags, force, repos, refspecs, hasRepository }
+}
+
+/** A word with one `{a,b}` group, expanded as the shell does; any other word as is. */
+function expandBraces(word: string): string[] {
+  const open = word.indexOf('{')
+  const close = open < 0 ? -1 : word.indexOf('}', open)
+  if (close < 0) return [word]
+  const inner = word.slice(open + 1, close)
+  if (!inner.includes(',')) return [word]
+  const head = word.slice(0, open)
+  const tail = word.slice(close + 1)
+  return inner.split(',').map((part) => head + part + tail)
 }
 
 /** The target of a refspec, with `+` and `refs/heads/` dropped; src when there is no colon. */
@@ -376,7 +393,8 @@ function ghCall(command: SimpleCommand): GhCall | null {
       continue
     }
     if (word.startsWith('-R') && word.length > 2) {
-      repoArgs.push(word.slice(2))
+      // pflag also takes `-R=owner/name`.
+      repoArgs.push(word[2] === '=' ? word.slice(3) : word.slice(2))
       continue
     }
     const pathDone = path.length === 2 || (path.length === 1 && path[0] === 'api')
@@ -427,10 +445,17 @@ function readApi(args: readonly string[]): ApiCall | null {
         name = word.slice(0, eq)
         value = word.slice(eq + 1)
       }
-    } else if (word.startsWith('-') && word.length > 2 && API_SHORT_VALUED.includes(word[1])) {
-      name = word.slice(0, 2)
-      // pflag also takes `-f=key=value`.
-      value = word[2] === '=' ? word.slice(3) : word.slice(2)
+    } else if (word.startsWith('-') && word.length > 2) {
+      // A short cluster, read as pflag does: letters with no value (`-i`) first, then the
+      // first letter that takes a value takes the rest of the word (`-iXPUT`, `-f=key=value`)
+      // or the next word (`-iX PUT`).
+      let k = 1
+      while (k < word.length && !API_SHORT_VALUED.includes(word[k])) k += 1
+      if (k < word.length) {
+        name = '-' + word[k]
+        const rest = word.slice(k + 1)
+        value = rest === '' ? undefined : rest.startsWith('=') ? rest.slice(1) : rest
+      }
     }
     if (API_VALUED.has(name)) {
       if (value === undefined) {
@@ -685,6 +710,14 @@ const defaultBranch: WordRule = (command, ctx) => {
     ) {
       return REASONS.ghApiDefault
     }
+    // merge-upstream is the REST form of gh repo sync: with no branch it moves the default one.
+    if (
+      rest.length === 1 &&
+      rest[0] === 'merge-upstream' &&
+      (api.input || !api.fields.has('branch') || fieldIs(api, 'branch', isProtected))
+    ) {
+      return REASONS.ghApiDefault
+    }
     const head = headsRef(rest)
     if (head !== null && isProtected(head)) return REASONS.ghApiDefault
   }
@@ -720,6 +753,7 @@ const repoSettings: WordRule = (command, ctx) => {
   if (group === 'repo' && sub !== undefined && REPO_SETTINGS_SUBS.has(sub))
     return REASONS.ghRepoSettings
   if (group === 'variable' && (sub === 'set' || sub === 'delete')) return REASONS.ghRepoSettings
+  if (group === 'workflow' && (sub === 'enable' || sub === 'disable')) return REASONS.ghRepoSettings
   if (group !== 'api') return null
   const api = readApi(gh.args)
   if (api === null || !isWrite(api)) return null
@@ -731,6 +765,13 @@ const repoSettings: WordRule = (command, ctx) => {
     for (const rest of rests) {
       if (SETTINGS_PATHS.some((prefix) => startsWithPath(rest, prefix)))
         return REASONS.ghRepoSettings
+      const last = rest[rest.length - 1]
+      if (
+        startsWithPath(rest, ['actions', 'workflows']) &&
+        (last === 'enable' || last === 'disable')
+      ) {
+        return REASONS.ghRepoSettings
+      }
       // A branch name may hold `/`, so protection and rename match as any later whole part.
       if (
         rest[0] === 'branches' &&
@@ -830,6 +871,11 @@ const otherRepo: WordRule = (command, ctx) => {
   }
   const gh = ghCall(command)
   if (gh === null) return null
+  // GH_HOST sends every gh call to that host, as --hostname does for gh api.
+  const ghHost = command.assigns.get('GH_HOST')
+  if (ghHost !== undefined && !ghHost.includes('$') && ghHost.toLowerCase() !== 'github.com') {
+    return REASONS.ghOtherRepo
+  }
   for (const value of gh.repoArgs) {
     if (isOtherRepo(repoFromGhArg(value), ctx)) return REASONS.ghOtherRepo
   }

@@ -123,7 +123,7 @@ function endsWord(c: string): boolean {
  * substitutions inside it are skipped, so a `)` in them does not end it. One scan with its own
  * stack, so deep nesting cannot overflow the call stack.
  */
-function findClose(text: string, from: number, backtick: boolean): number {
+function findClose(text: string, from: number, backtick: boolean, state: ScanState): number {
   const n = text.length
   const stack: ('paren' | 'tick' | 'double')[] = [backtick ? 'tick' : 'paren']
   const heredocs: Heredoc[] = []
@@ -158,6 +158,11 @@ function findClose(text: string, from: number, backtick: boolean): number {
       prev = c
       continue
     }
+    if (c === '$' && next === "'") {
+      i = ansiEnd(text, i)
+      prev = "'"
+      continue
+    }
     if (c === "'") {
       const close = text.indexOf("'", i + 1)
       i = close < 0 ? n : close + 1
@@ -183,7 +188,7 @@ function findClose(text: string, from: number, backtick: boolean): number {
       i += 1
       prev = ' '
       if (heredocs.length > 0) {
-        i = skipHeredocs(text, i, heredocs)
+        i = skipHeredocs(text, i, heredocs, true, state)
         heredocs.length = 0
       }
       continue
@@ -214,18 +219,47 @@ function findClose(text: string, from: number, backtick: boolean): number {
   return n
 }
 
-/** Where `$((` arithmetic that starts at `from` ends: the index after its `))`, or -1 when it has none. */
-function arithEnd(text: string, from: number): number {
-  let depth = 0
-  for (let i = from; i < text.length; i += 1) {
+/**
+ * The matching `)` of each `(`, or -1, in one pass with a stack. Single-quoted text and
+ * escaped chars are skipped; double-quoted text is not, since `$((` works inside it. Used to tell arithmetic `$(( ))` and `(( ))` from a substitution or subshell
+ * that starts with `(`, as bash does, in linear time.
+ */
+function parenMatches(text: string): Int32Array {
+  const match = new Int32Array(text.length).fill(-1)
+  const open: number[] = []
+  let inDouble = false
+  let i = 0
+  while (i < text.length) {
     const c = text[i]
-    if (c === '(') depth += 1
-    if (c === ')') {
-      if (depth === 0 && text[i + 1] === ')') return i + 2
-      depth -= 1
+    if (c === '\\') {
+      i += 2
+      continue
     }
+    if (c === '"') inDouble = !inDouble
+    if (c === '$' && text[i + 1] === "'" && !inDouble) {
+      i = ansiEnd(text, i)
+      continue
+    }
+    if (c === "'" && !inDouble) {
+      const close = text.indexOf("'", i + 1)
+      i = close < 0 ? text.length : close + 1
+      continue
+    }
+    if (c === '(') open.push(i)
+    if (c === ')' && open.length > 0) match[open.pop() as number] = i
+    i += 1
   }
-  return -1
+  return match
+}
+
+/**
+ * Where arithmetic whose two `(` are at `a` and `a + 1` ends: the index after its `))`, or -1
+ * when the inner `(` does not close right before the outer one, so it is not arithmetic.
+ */
+function arithEnd(match: Int32Array, a: number): number {
+  const inner = match[a + 1]
+  const outer = match[a]
+  return inner >= 0 && outer === inner + 1 ? outer + 1 : -1
 }
 
 /**
@@ -242,16 +276,28 @@ export function prePass(text: string): PrePassed {
   let prev = ''
   let i = 0
   const n = text.length
-  // After one `((` with no `))`, later ones are not searched again, so the scan stays linear.
-  let arithFailed = false
-  const arith = (from: number): number => {
-    if (arithFailed) return -1
-    const end = arithEnd(text, from)
-    if (end < 0) arithFailed = true
-    return end
+  const match = parenMatches(text)
+  const state: ScanState = { heredocMiss: false }
+  // A substitution inside arithmetic is still a command: cut it out, then drop the rest.
+  const liftFrom = (from: number, to: number): void => {
+    let j = from
+    while (j < to) {
+      const c = text[j]
+      if (c === '$' && text[j + 1] === '(' && text[j + 2] !== '(') {
+        const close = findClose(text, j + 2, false, state)
+        subs.push(text.slice(j + 2, close))
+        j = close + 1
+      } else if (c === '`') {
+        const close = findClose(text, j + 1, true, state)
+        subs.push(text.slice(j + 1, close))
+        j = close + 1
+      } else {
+        j += 1
+      }
+    }
   }
   const cut = (inner: number, backtick: boolean): void => {
-    const close = findClose(text, inner, backtick)
+    const close = findClose(text, inner, backtick, state)
     subs.push(text.slice(inner, close))
     out += SUBST_WORD
     i = close + 1
@@ -271,14 +317,15 @@ export function prePass(text: string): PrePassed {
       continue
     }
     if (c === '$' && next === '(' && text[i + 2] === '(') {
-      const end = arith(i + 3)
+      const end = arithEnd(match, i + 1)
       if (end >= 0) {
+        liftFrom(i + 3, end - 2)
         out += '$ARITH'
         i = end
         prev = 'x'
         continue
       }
-      // No `))`: the shell reads it as a substitution that holds a subshell.
+      // Not closed by `))`: the shell reads it as a substitution that holds a subshell.
     }
     if (c === '$' && next === '(') {
       cut(i + 2, false)
@@ -297,6 +344,14 @@ export function prePass(text: string): PrePassed {
     }
     if ((c === '<' || c === '>') && next === '(') {
       cut(i + 2, false)
+      continue
+    }
+    if (c === '$' && next === "'") {
+      // A `$'...'` quote, where `\` escapes the next char: written as a double-quoted word.
+      const end = ansiEnd(text, i)
+      out += ansiAsDouble(text.slice(i, end))
+      i = end
+      prev = "'"
       continue
     }
     if (c === "'") {
@@ -328,7 +383,7 @@ export function prePass(text: string): PrePassed {
       i += 1
       prev = ' '
       if (heredocs.length > 0) {
-        i = skipHeredocs(text, i, heredocs)
+        i = skipHeredocs(text, i, heredocs, false, state)
         heredocs.length = 0
       }
       continue
@@ -342,8 +397,9 @@ export function prePass(text: string): PrePassed {
     }
     if (c === '(' && next === '(' && endsWord(prev)) {
       // An arithmetic command: its `<<` is a shift, not a heredoc.
-      const end = arith(i + 2)
+      const end = arithEnd(match, i)
       if (end >= 0) {
+        liftFrom(i + 2, end - 2)
         out += ' $ARITH '
         i = end
         prev = ' '
@@ -401,21 +457,73 @@ function readHeredocWord(
   return word === '' ? null : { word, tabs, end: i }
 }
 
-/** Skips the heredoc bodies that start at `start`, one per word in order; returns where text goes on. */
-function skipHeredocs(text: string, start: number, heredocs: readonly Heredoc[]): number {
+/** What one pre-pass learns as it goes, shared with its substitution scans. */
+interface ScanState {
+  /** A heredoc had no end line. Later heredocs are not searched, so the scan stays linear. */
+  heredocMiss: boolean
+}
+
+/**
+ * Skips the heredoc bodies that start at `start`, one per word in order, and returns where the
+ * text goes on. Inside a substitution a line that is the word and a `)` also ends the body, at
+ * the `)`, as bash does. A body with no end line is not dropped: the text goes on at its start,
+ * so the lines are read as commands.
+ */
+function skipHeredocs(
+  text: string,
+  start: number,
+  heredocs: readonly Heredoc[],
+  inSub: boolean,
+  state: ScanState,
+): number {
+  if (state.heredocMiss) return start
   let i = start
   for (const doc of heredocs) {
+    const bodyStart = i
+    let found = false
     while (i < text.length) {
       let end = text.indexOf('\n', i)
       if (end < 0) end = text.length
       let tab = i
       if (doc.tabs) while (tab < end && text[tab] === '\t') tab += 1
       const line = text.slice(tab, end)
+      if (inSub && line.startsWith(doc.word) && line[doc.word.length] === ')') {
+        return tab + doc.word.length
+      }
       i = end + 1
-      if (line === doc.word) break
+      if (line === doc.word) {
+        found = true
+        break
+      }
+    }
+    if (!found) {
+      state.heredocMiss = true
+      return bodyStart
     }
   }
   return Math.min(i, text.length)
+}
+
+/** Where a `$'...'` quote that starts at `from` (its `$`) ends: the index after its `'`. */
+function ansiEnd(text: string, from: number): number {
+  let i = from + 2
+  while (i < text.length && text[i] !== "'") i += text[i] === '\\' ? 2 : 1
+  return Math.min(i + 1, text.length)
+}
+
+/** A `$'...'` quote as a double-quoted word with the same text, escapes read as the char after them. */
+function ansiAsDouble(quoted: string): string {
+  let body = ''
+  for (let i = 2; i < quoted.length; i += 1) {
+    let c = quoted[i]
+    if (c === "'" && i === quoted.length - 1) break
+    if (c === '\\' && i + 1 < quoted.length) {
+      i += 1
+      c = quoted[i]
+    }
+    body += c === '"' || c === '\\' || c === '$' || c === '`' ? '\\' + c : c
+  }
+  return '"' + body + '"'
 }
 
 /** A token: a word, or an operator. */
@@ -583,6 +691,11 @@ function unwrap(raw: readonly string[]): Unwrapped {
         i += 1
         continue
       }
+      if (name === 'env' && option.startsWith('-S') && option.length > 2) {
+        nested.push(option.slice(2))
+        i += 1
+        continue
+      }
       i += valued.has(option) ? 2 : 1
     }
     if (name === 'env') {
@@ -650,8 +763,7 @@ function split(cmd: string, depth: number, out: SimpleCommand[]): void {
   }
   for (const raw of rawCommands(tokenize(passed.text))) {
     const { command, nested } = unwrap(raw)
-    if (command.words.length === 0 && command.assigns.size === 0) continue
-    out.push(command)
+    if (command.words.length > 0 || command.assigns.size > 0) out.push(command)
     if (depth < MAX_NESTING) {
       for (const text of nested) split(text, depth + 1, out)
     }
