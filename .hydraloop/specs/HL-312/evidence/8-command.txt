@@ -1,0 +1,3 @@
+$ grep -n "blocked-by" docs/architecture.md (line 54, the blocked-by sentence)
+54 92 
+Its blocked-by calls, in `dependencies.ts`, list the issues that block an issue, each with its state, and add or remove a blocked-by link by the blocker's issue number. Add and remove are safe to repeat: they read the list back to tell a link that is there already, or gone already, from a real failure.

@@ -1,0 +1,12 @@
+
+ Test Files  1 passed (1)
+      Tests  19 passed | 220 skipped (239)
+   Start at  18:08:03
+   Duration  637ms (transform 341ms, setup 0ms, import 471ms, tests 59ms, environment 0ms)
+
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+exit 0

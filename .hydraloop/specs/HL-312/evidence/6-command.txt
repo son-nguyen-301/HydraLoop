@@ -1,0 +1,12 @@
+$ git diff --name-only origin/main...HEAD
+.hydraloop/specs/HL-312/decisions.md
+.hydraloop/specs/HL-312/investigation.md
+.hydraloop/specs/HL-312/plan.md
+.hydraloop/specs/HL-312/rules-pack.md
+.hydraloop/specs/HL-312/spec.md
+.hydraloop/specs/HL-312/tests.md
+docs/architecture.md
+src/core/github/client.ts
+src/core/github/dependencies.ts
+src/core/github/rest-client.ts
+test/core/github/dependencies.test.ts
