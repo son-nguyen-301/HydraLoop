@@ -146,7 +146,16 @@ Check:
 Answer: Verdict: approve | changes needed. Findings: - <file:line or section> <what> <fix>
 ~~~
 
-Up to `shape.review_rounds` (2) rounds per stage. Still not approved after round 2: Ask Son (section 20).
+Up to `shape.review_rounds` (5) rounds per stage. After a round with "changes needed", apply every finding, commit, push, and start a fresh reviewer for the next round.
+
+Still "changes needed" after the last round: sort every finding of every round.
+
+- **Gap**: something is missing, unclear or wrong in detail, and the fix keeps the stage's direction.
+- **Direction**: the stage misreads the issue, goes the wrong way, breaks a hard rule, or would change a decision in `CLAUDE.md` or `.hydraloop/DECISIONS.md`.
+
+Every finding is a gap and every one is applied: the stage is approved. Post its approval marker in a comment that starts `Approved after round <N>: only gaps left, all applied.`, then one line per round with its findings and the commit that applied them, then any field, format or scope the rounds added beyond the issue. Go on to the next stage.
+
+Any direction finding, or a finding not applied: Ask Son (section 20).
 
 ## 9. Spec, plan and test spec
 
@@ -297,7 +306,7 @@ Send a push notification (the PushNotification tool) only on a stop, a park, an 
 
 ## 20. When to ask Son
 
-Only when you cannot go on: a decision in `CLAUDE.md` or `.hydraloop/DECISIONS.md` would change; the task needs Son's account, token, device or money; a stage or a blocker is still open after the last round; the Agent tool is missing; a push, merge or clone is refused; you would delete something, change a repo setting or touch another repo; two hard rules clash.
+Only when you cannot go on: a decision in `CLAUDE.md` or `.hydraloop/DECISIONS.md` would change; the task needs Son's account, token, device or money; a stage is still open after the last round with a direction finding or a finding not applied (section 8); a blocker is still open after the last code review round; the Agent tool is missing; a push, merge or clone is refused; you would delete something, change a repo setting or touch another repo; two hard rules clash.
 
 How: a PR comment (or an issue comment when there is no PR) that starts `Ask Son:`, the question, the options with your pick, and `<!-- hydraloop:needs-ask run=RUN -->`. Send a push notification. No merge and no label follow, so the chain stops. Son answers in the PR and adds `loop-go` (or presses Run now). Then save his answer as a `qa` memory entry (section 14).
 
