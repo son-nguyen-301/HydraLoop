@@ -44,24 +44,30 @@ export interface PullRequest {
   /** The squash commit title is the PR title (story 3.3, LOOP.md section 15). */
   readonly title: string
   readonly state: IssueState
-  /** HL-309 returns it; markReady turns it off. */
+  /** markReady turns it off, when GitHub lets it. */
   readonly draft: boolean
-  /** merged_at !== null, so a list answer (which has no merged field) fills it too. Merge state (HL-309, HL-316). */
+  /** merged_at !== null, so a list answer (which has no merged field) fills it too. Merge state. */
   readonly merged: boolean
   /** The daily limit counts merges by this time (LOOP.md section 17). */
   readonly merged_at: string | null
-  /** The task branch: pick finds the open task PR by it (LOOP.md section 4). A branch name alone can match a PR from a fork, so HL-309 lists with head=<owner>:<ref>. */
+  /** The task branch: pick finds the open task PR by it (LOOP.md section 4). A branch name alone can match a PR from a fork, so listPullRequests sends head=<owner>:<ref>. */
   readonly head_ref: string
-  /** Merge passes it, so a PR that changed since the check is not merged (HL-309). */
+  /** Merge passes it, so a PR that changed since the check is not merged. */
   readonly head_sha: string
   /** The PR must target the base branch (story 3.3). */
   readonly base_ref: string
   /** Label names: loop-go on a PR (LOOP.md sections 3 and 17). */
   readonly labels: readonly string[]
-  /** null while GitHub is still working it out, and always null from a list answer, which has no such field. HL-309. */
+  /** null while GitHub is still working it out, and always null from a list answer, which has no such field. */
   readonly mergeable: boolean | null
-  /** HL-309 returns it, so merge can say why GitHub will not merge. '' from a list answer. */
+  /** So a caller can say why GitHub will not merge. '' from a list answer. */
   readonly mergeable_state: string
+}
+
+/** What a merge gives. */
+export interface MergeResult {
+  /** The merge commit on the base branch: verify checks it out (LOOP.md section 16). */
+  readonly sha: string
 }
 
 export interface Comment {

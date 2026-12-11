@@ -1,0 +1,6 @@
+$ grep -niE "graphql" src/core/github/rest-client.ts src/core/github/client.ts
+exit 1
+$ grep -c "HL-309" src/core/github/types.ts src/core/github/client.ts src/core/github/rest-client.ts
+src/core/github/types.ts:0
+src/core/github/client.ts:0
+src/core/github/rest-client.ts:0

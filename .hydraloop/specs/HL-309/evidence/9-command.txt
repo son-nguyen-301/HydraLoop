@@ -1,0 +1,30 @@
+$ npm run lint && npm run typecheck && npm test && npm run build && (cd planning && npm run check)
+
+> hydraloop@0.0.0 lint
+> eslint .
+
+exit 0
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+exit 0
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-309-pr-calls
+
+
+ Test Files  69 passed (69)
+      Tests  5238 passed (5238)
+   Start at  17:16:02
+   Duration  8.68s (transform 2.06s, setup 0ms, import 8.96s, tests 8.25s, environment 6ms)
+
+exit 0
+
+> hydraloop@0.0.0 build
+> tsc -p . && node scripts/build-schema.mjs
+
+exit 0
+> check
+> node scripts/sync.mjs --check
+
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+exit 0

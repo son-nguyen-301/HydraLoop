@@ -1,6 +1,6 @@
-// The real GitHub client. The issue calls (HL-306) and the label calls (HL-307) go through
-// request and paginate and read this.repo and this.options. Each issue answer becomes an Issue
-// through toIssue, and each label answer a Label through toLabel.
+// The real GitHub client. The issue, label and PR calls go through request and paginate and read
+// this.repo and this.options. Each issue answer becomes an Issue through toIssue, each label
+// answer a Label through toLabel, and each PR answer a PullRequest through toPullRequest.
 //
 // The constructor checks nothing. createClient (client.ts) is the checked way in, so the core
 // barrel does not export this class.
@@ -11,13 +11,16 @@ import type {
   GitHubClient,
   IssueFields,
   IssueQuery,
+  MergeOptions,
   NewIssue,
+  NewPullRequest,
+  PullRequestQuery,
   RepoRef,
   UpdateIssueOptions,
 } from './client.js'
 import { GitHubApiError, paginate, request } from './request.js'
-import type { HttpMethod, RequestOptions } from './request.js'
-import type { CloseReason, Issue, Label } from './types.js'
+import type { GitHubResponse, HttpMethod, RequestOptions } from './request.js'
+import type { CloseReason, Issue, Label, MergeResult, PullRequest } from './types.js'
 
 /** An object, not null, not an array. */
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -98,6 +101,27 @@ function field(object: Record<string, unknown>, key: string): unknown {
   return Object.hasOwn(object, key) ? object[key] : undefined
 }
 
+/**
+ * The label names of an issue or PR answer: [] when the key is missing, else each item as a string
+ * or an object's string name. null when it does not fit.
+ */
+function readLabelNames(rawLabels: unknown): string[] | null {
+  const labels: string[] = []
+  if (rawLabels === undefined) return labels
+  if (!Array.isArray(rawLabels)) return null
+  for (const item of rawLabels as unknown[]) {
+    if (typeof item === 'string') {
+      labels.push(item)
+      continue
+    }
+    if (!isObject(item)) return null
+    const name = field(item, 'name')
+    if (typeof name !== 'string') return null
+    labels.push(name)
+  }
+  return labels
+}
+
 /** Maps one REST issue answer to a frozen Issue. Throws the misfit error when it does not fit. */
 function toIssue(data: unknown, where: Place): Issue {
   if (!isObject(data)) throw misfit(where)
@@ -124,20 +148,8 @@ function toIssue(data: unknown, where: Place): Issue {
     author = login
   }
 
-  const labels: string[] = []
-  if (rawLabels !== undefined) {
-    if (!Array.isArray(rawLabels)) throw misfit(where)
-    for (const item of rawLabels as unknown[]) {
-      if (typeof item === 'string') {
-        labels.push(item)
-        continue
-      }
-      if (!isObject(item)) throw misfit(where)
-      const name = field(item, 'name')
-      if (typeof name !== 'string') throw misfit(where)
-      labels.push(name)
-    }
-  }
+  const labels = readLabelNames(rawLabels)
+  if (labels === null) throw misfit(where)
 
   let milestone: number | null = null
   if (rawMilestone !== undefined && rawMilestone !== null) {
@@ -330,6 +342,143 @@ const ENSURE = {
   color: 'ensureLabels: each label color must be six hex digits with no #',
   description: 'ensureLabels: each label description must be text',
 } as const
+
+/**
+ * An object, not null, not an array. A step that throws (a revoked Proxy in Array.isArray) gives
+ * false, so the caller throws its fixed message.
+ */
+function readObject(value: unknown): value is Record<string, unknown> {
+  try {
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
+  } catch {
+    return false
+  }
+}
+
+/** A branch of this repo: 1 or more characters, no :, no white space, no control character. */
+function isBranch(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length === 0 || /[:\s]/.test(value)) return false
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i)
+    if (code <= 0x1f || code === 0x7f) return false
+  }
+  return true
+}
+
+/** 40 lower-case hex digits, as GitHub sends a head sha. */
+const SHA = /^[0-9a-f]{40}$/
+
+function pullsPath(repo: RepoRef): string {
+  return `/repos/${repo.owner}/${repo.name}/pulls`
+}
+
+function pullMisfit(where: Place): GitHubApiError {
+  return new GitHubApiError(
+    `GitHub sent a pull request HydraLoop cannot read for ${where.method} ${where.path}.`,
+    { status: where.status, method: where.method, path: where.path, tries: 0 },
+  )
+}
+
+/** The own head or base object of an answer, or null when it is not an object. */
+function readRef(
+  data: Record<string, unknown>,
+  key: 'head' | 'base',
+): Record<string, unknown> | null {
+  const ref = field(data, key)
+  return isObject(ref) ? ref : null
+}
+
+/** Maps one REST pull request answer to a frozen PullRequest. Throws pullMisfit when it does not fit. */
+function toPullRequest(data: unknown, where: Place): PullRequest {
+  if (!isObject(data)) throw pullMisfit(where)
+  const number = field(data, 'number')
+  const title = field(data, 'title')
+  const state = field(data, 'state')
+  const rawDraft = field(data, 'draft')
+  const rawMergedAt = field(data, 'merged_at')
+  const head = readRef(data, 'head')
+  const base = readRef(data, 'base')
+  const labels = readLabelNames(field(data, 'labels'))
+  const rawMergeable = field(data, 'mergeable')
+  const rawMergeableState = field(data, 'mergeable_state')
+
+  if (!isNumber(number) || typeof title !== 'string') throw pullMisfit(where)
+  if (state !== 'open' && state !== 'closed') throw pullMisfit(where)
+  if (rawDraft !== undefined && typeof rawDraft !== 'boolean') throw pullMisfit(where)
+  if (rawMergedAt !== undefined && rawMergedAt !== null && typeof rawMergedAt !== 'string') {
+    throw pullMisfit(where)
+  }
+  if (head === null || base === null || labels === null) throw pullMisfit(where)
+  const headRef = field(head, 'ref')
+  const headSha = field(head, 'sha')
+  const baseRef = field(base, 'ref')
+  if (typeof headRef !== 'string' || typeof headSha !== 'string' || typeof baseRef !== 'string') {
+    throw pullMisfit(where)
+  }
+  if (rawMergeable !== undefined && rawMergeable !== null && typeof rawMergeable !== 'boolean') {
+    throw pullMisfit(where)
+  }
+  if (rawMergeableState !== undefined && typeof rawMergeableState !== 'string') {
+    throw pullMisfit(where)
+  }
+
+  const mergedAt = typeof rawMergedAt === 'string' ? rawMergedAt : null
+  const pull: PullRequest = {
+    number,
+    title,
+    state,
+    draft: rawDraft === true,
+    merged: mergedAt !== null,
+    merged_at: mergedAt,
+    head_ref: headRef,
+    head_sha: headSha,
+    base_ref: baseRef,
+    labels: Object.freeze(labels),
+    mergeable: typeof rawMergeable === 'boolean' ? rawMergeable : null,
+    mergeable_state: typeof rawMergeableState === 'string' ? rawMergeableState : '',
+  }
+  return Object.freeze(pull)
+}
+
+const BRANCH_RULE = 'must be a branch name with no :, white space or control character'
+
+const OPEN = {
+  input: 'openPullRequest: input must be an object',
+  head: `openPullRequest: input.head ${BRANCH_RULE}`,
+  base: `openPullRequest: input.base ${BRANCH_RULE}`,
+  title: 'openPullRequest: input.title must be text that is not blank',
+  body: 'openPullRequest: input.body must be text',
+  draft: 'openPullRequest: input.draft must be true or false',
+} as const
+
+const LIST_PULLS = {
+  query: 'listPullRequests: query must be an object',
+  state: 'listPullRequests: query.state must be open, closed or all',
+  head: `listPullRequests: query.head ${BRANCH_RULE}`,
+} as const
+
+const MERGE = {
+  options: 'mergePullRequest: options must be an object',
+  sha: 'mergePullRequest: options.sha must be 40 lower-case hex digits',
+  title: 'mergePullRequest: options.title must be text that is not blank',
+  method: 'mergePullRequest: options.method must be merge, squash or rebase',
+} as const
+
+/** The why of a merge GitHub refused, by status. */
+const MERGE_REFUSED: Readonly<Record<number, string>> = Object.freeze({
+  405: 'it is not mergeable',
+  409: 'the head changed since the check',
+})
+
+/** An error about a 2xx answer GitHub sent: the answer's status and tries 0. */
+function answerError(message: string, where: Place): GitHubApiError {
+  return new GitHubApiError(message, {
+    status: where.status,
+    method: where.method,
+    path: where.path,
+    tries: 0,
+  })
+}
 
 export class RestGitHubClient implements GitHubClient {
   readonly repo: RepoRef
@@ -535,5 +684,141 @@ export class RestGitHubClient implements GitHubClient {
       created.push(label.name)
     }
     return created
+  }
+
+  async openPullRequest(input: NewPullRequest): Promise<PullRequest> {
+    const given: unknown = input
+    if (!readObject(given)) throw new TypeError(OPEN.input)
+    const h = readOwn(given, 'head')
+    if (h.threw || !h.given || !isBranch(h.value)) throw new TypeError(OPEN.head)
+    const b = readOwn(given, 'base')
+    if (b.threw || !b.given || !isBranch(b.value)) throw new TypeError(OPEN.base)
+    const t = readOwn(given, 'title')
+    if (t.threw || !t.given || !isTitle(t.value)) throw new TypeError(OPEN.title)
+    const body = readOwn(given, 'body')
+    if (body.threw || !body.given || typeof body.value !== 'string') {
+      throw new TypeError(OPEN.body)
+    }
+    const d = readOwn(given, 'draft')
+    if (d.threw || (d.given && typeof d.value !== 'boolean')) throw new TypeError(OPEN.draft)
+
+    const path = pullsPath(this.repo)
+    const answer = await request<unknown>(
+      'POST',
+      path,
+      { title: t.value, head: h.value, base: b.value, body: body.value, draft: d.value === true },
+      requestOptions(this.options),
+    )
+    return toPullRequest(answer.data, { status: answer.status, method: 'POST', path })
+  }
+
+  async getPullRequest(number: number): Promise<PullRequest> {
+    const n = checkNumber('getPullRequest', number)
+    const path = `${pullsPath(this.repo)}/${n}`
+    const answer = await request<unknown>('GET', path, undefined, requestOptions(this.options))
+    return toPullRequest(answer.data, { status: answer.status, method: 'GET', path })
+  }
+
+  async listPullRequests(query?: PullRequestQuery): Promise<PullRequest[]> {
+    const given: unknown = query
+    let state = 'open'
+    let head: string | undefined
+    if (given !== undefined) {
+      if (!readObject(given)) throw new TypeError(LIST_PULLS.query)
+      const s = readOwn(given, 'state')
+      if (s.threw) throw new TypeError(LIST_PULLS.state)
+      if (s.given) {
+        if (s.value !== 'open' && s.value !== 'closed' && s.value !== 'all') {
+          throw new TypeError(LIST_PULLS.state)
+        }
+        state = s.value
+      }
+      const h = readOwn(given, 'head')
+      if (h.threw || (h.given && !isBranch(h.value))) throw new TypeError(LIST_PULLS.head)
+      if (h.given) head = h.value as string
+    }
+
+    const path = pullsPath(this.repo)
+    const params: Record<string, string> = { state }
+    if (head !== undefined) params.head = `${this.repo.owner}:${head}`
+    const items = await paginate<unknown>(path, params, requestOptions(this.options))
+    const where: Place = { status: 200, method: 'GET', path }
+    return items.map((item) => toPullRequest(item, where))
+  }
+
+  async markReady(number: number): Promise<PullRequest> {
+    const n = checkNumber('markReady', number)
+    const path = `${pullsPath(this.repo)}/${n}`
+    const answer = await request<unknown>(
+      'PATCH',
+      path,
+      { draft: false },
+      requestOptions(this.options),
+    )
+    const where: Place = { status: answer.status, method: 'PATCH', path }
+    const pull = toPullRequest(answer.data, where)
+    if (pull.draft) {
+      throw answerError(
+        `GitHub left #${n} a draft: the REST API cannot mark a pull request ready. Mark it ready on github.com.`,
+        where,
+      )
+    }
+    return pull
+  }
+
+  async mergePullRequest(number: number, options: MergeOptions): Promise<MergeResult> {
+    const n = checkNumber('mergePullRequest', number)
+    const given: unknown = options
+    if (!readObject(given)) throw new TypeError(MERGE.options)
+    const s = readOwn(given, 'sha')
+    if (s.threw || !s.given || typeof s.value !== 'string' || !SHA.test(s.value)) {
+      throw new TypeError(MERGE.sha)
+    }
+    const t = readOwn(given, 'title')
+    if (t.threw || !t.given || !isTitle(t.value)) throw new TypeError(MERGE.title)
+    const m = readOwn(given, 'method')
+    if (m.threw) throw new TypeError(MERGE.method)
+    let method = 'squash'
+    if (m.given) {
+      if (m.value !== 'merge' && m.value !== 'squash' && m.value !== 'rebase') {
+        throw new TypeError(MERGE.method)
+      }
+      method = m.value
+    }
+
+    const path = `${pullsPath(this.repo)}/${n}/merge`
+    let answer: GitHubResponse<unknown>
+    try {
+      answer = await request<unknown>(
+        'PUT',
+        path,
+        { merge_method: method, commit_title: t.value, sha: s.value },
+        { ...requestOptions(this.options), idempotent: false },
+      )
+    } catch (err) {
+      if (err instanceof GitHubApiError && err.status !== null) {
+        const why = Object.hasOwn(MERGE_REFUSED, err.status) ? MERGE_REFUSED[err.status] : undefined
+        if (why !== undefined) {
+          throw new GitHubApiError(`GitHub did not merge #${n}: ${why}. ${err.message}`, {
+            status: err.status,
+            method: err.method,
+            path: err.path,
+            tries: err.tries,
+          })
+        }
+      }
+      throw err
+    }
+
+    const where: Place = { status: answer.status, method: 'PUT', path }
+    const data = answer.data
+    const merged = isObject(data) ? field(data, 'merged') : undefined
+    const sha = isObject(data) ? field(data, 'sha') : undefined
+    if (typeof merged !== 'boolean' || typeof sha !== 'string') {
+      throw answerError(`GitHub sent a merge answer HydraLoop cannot read for PUT ${path}.`, where)
+    }
+    if (!merged) throw answerError(`GitHub did not merge #${n}: it answered merged false.`, where)
+    const result: MergeResult = { sha }
+    return Object.freeze(result)
   }
 }

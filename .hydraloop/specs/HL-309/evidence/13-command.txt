@@ -1,0 +1,2 @@
+$ grep -c "^| D-0NN" .hydraloop/specs/HL-309/decisions.md
+2

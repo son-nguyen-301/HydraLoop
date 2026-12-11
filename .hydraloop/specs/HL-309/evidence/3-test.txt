@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-309-pr-calls
+
+
+ Test Files  1 passed (1)
+      Tests  77 passed | 209 skipped (286)
+   Start at  17:15:39
+   Duration  599ms (transform 213ms, setup 0ms, import 314ms, tests 131ms, environment 0ms)
+
