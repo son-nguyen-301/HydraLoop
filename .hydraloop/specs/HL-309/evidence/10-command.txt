@@ -1,0 +1,13 @@
+$ git diff --name-only origin/main...HEAD
+.hydraloop/specs/HL-309/decisions.md
+.hydraloop/specs/HL-309/design.md
+.hydraloop/specs/HL-309/investigation.md
+.hydraloop/specs/HL-309/plan.md
+.hydraloop/specs/HL-309/rules-pack.md
+.hydraloop/specs/HL-309/spec.md
+.hydraloop/specs/HL-309/tests.md
+docs/architecture.md
+src/core/github/client.ts
+src/core/github/rest-client.ts
+src/core/github/types.ts
+test/core/github/pulls.test.ts
