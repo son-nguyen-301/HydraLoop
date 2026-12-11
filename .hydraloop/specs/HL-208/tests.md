@@ -153,3 +153,12 @@ To check the tests themselves, the tester wrote a throwaway build of `design.md`
 3. **No test for `cannot write it (<code>)`.** Spec item 11 does not list it, and this session runs as root, so a read-only folder does not stop a write.
 4. **The symlink test runs on win32 too**, as asked; only the mode test is skipped there. Windows needs a symlink right to make one. CI is Linux only.
 5. **Item 8, "keeps quoting and blank lines".** The test sets aside leading spaces and the spaces before `#`, then checks the old text is the start of the new text. Any other change to an untouched entry fails it.
+
+## Approved test files
+
+Approved by a fresh test spec reviewer in run 20261211-0536-a6f2 (round 1). Do not change these files without the code reviewer's OK.
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/config/repos.test.ts` | `5f6467a83b1ff38faa446496d499054bfb66d033` |
+| `test/core/config/repos-write.test.ts` | `072904d9c85dbbf5c61ed2719fb734496e87a7a6` |
