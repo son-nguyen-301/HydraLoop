@@ -1,8 +1,13 @@
 $ git diff --name-only origin/main...HEAD
+.hydraloop/memory/github/fixed-errors-cover-proxy-traps.md
 .hydraloop/specs/HL-306/decisions.md
 .hydraloop/specs/HL-306/evidence/1-test.txt
 .hydraloop/specs/HL-306/evidence/10-test.txt
 .hydraloop/specs/HL-306/evidence/11-command.txt
+.hydraloop/specs/HL-306/evidence/12-command.txt
+.hydraloop/specs/HL-306/evidence/13-command.txt
+.hydraloop/specs/HL-306/evidence/14-command.txt
+.hydraloop/specs/HL-306/evidence/15-command.txt
 .hydraloop/specs/HL-306/evidence/2-test.txt
 .hydraloop/specs/HL-306/evidence/3-test.txt
 .hydraloop/specs/HL-306/evidence/4-test.txt
