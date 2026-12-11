@@ -1,4 +1,6 @@
 $ git diff --name-only origin/main...HEAD
+.hydraloop/DECISIONS.md
+.hydraloop/memory/review/spec-folder-scope-matches.md
 .hydraloop/specs/HL-301/decisions.md
 .hydraloop/specs/HL-301/evidence/1-test.txt
 .hydraloop/specs/HL-301/evidence/2-test.txt
