@@ -1,0 +1,26 @@
+$ npx vitest run test/core/config/repos-write.test.ts -t 'item 11:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-208-repos-yaml
+
+ ✓ test/core/config/repos-write.test.ts > item 11: how a write lands > an add and a remove keep the file mode 32ms
+ ✓ test/core/config/repos-write.test.ts > item 11: how a write lands > a symlinked repos.yaml stays a symlink, and the target changes 12ms
+ ✓ test/core/config/repos-write.test.ts > item 11: how a write lands > a folder named repos.yaml: each call throws cannot read it (EISDIR) 6ms
+ ✓ test/core/config/repos-write.test.ts > item 11: how a write lands > a home folder that is a file: cannot read it (ENOTDIR), not an empty list 4ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 43 skipped (47)
+   Start at  05:51:45
+   Duration  450ms (transform 186ms, setup 0ms, import 287ms, tests 56ms, environment 0ms)
+
+
+$ npx vitest run test/core/config/repos-write-error.test.ts --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-208-repos-yaml
+
+ ✓ test/core/config/repos-write-error.test.ts > addRepo when the write fails > throws "cannot write it (ENOENT)" for a symlink to a folder that does not exist 17ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  05:51:47
+   Duration  439ms (transform 195ms, setup 0ms, import 302ms, tests 18ms, environment 0ms)
+

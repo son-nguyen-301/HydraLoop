@@ -1,0 +1,29 @@
+$ npx vitest run test/core/config/repos-write.test.ts -t 'item 10:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-208-repos-yaml
+
+ ✓ test/core/config/repos-write.test.ts > item 10: remove > removes the entry and returns true 21ms
+ ✓ test/core/config/repos-write.test.ts > item 10: remove > matches any case of A-Z 6ms
+ ✓ test/core/config/repos-write.test.ts > item 10: remove > keeps the comment block above the entry and the comment lines after it, on the next entry 7ms
+ ✓ test/core/config/repos-write.test.ts > item 10: remove > removing the first entry keeps the header right above it 6ms
+ ✓ test/core/config/repos-write.test.ts > item 10: remove > an indented end comment, then a column-0 comment about the next entry: both stay 7ms
+ ✓ test/core/config/repos-write.test.ts > item 10: remove > an indented end comment, then a column-0 end-of-file comment: both stay, at the end 7ms
+ ✓ test/core/config/repos-write.test.ts > item 10: remove > the last of several: its comments go to the end, before the end comment 6ms
+ ✓ test/core/config/repos-write.test.ts > item 10: remove > removing an entry that is not last keeps the end comment at the end 4ms
+ ✓ test/core/config/repos-write.test.ts > item 10: remove > comments inside the removed entry go with it 6ms
+ ✓ test/core/config/repos-write.test.ts > item 10: remove > every comment line stays once, not twice 6ms
+ ✓ test/core/config/repos-write.test.ts > item 10: remove > a repo not listed returns false and leaves the file unchanged 4ms
+ ✓ test/core/config/repos-write.test.ts > item 10: remove > an empty file or an empty list returns false and is unchanged 8ms
+ ✓ test/core/config/repos-write.test.ts > item 10: remove > no file returns false and makes nothing 5ms
+ ✓ test/core/config/repos-write.test.ts > item 10: remove > removing the only entry leaves the header above an empty list 11ms
+ ✓ test/core/config/repos-write.test.ts > item 10: remove > removing the only entry keeps a header with a blank line and the entry comments, above [] 5ms
+ ✓ test/core/config/repos-write.test.ts > item 10: remove > a removed repo can be added again 11ms
+ ✓ test/core/config/repos-write.test.ts > item 10: remove > a bad repo throws the remove line, with or without a file 30ms
+ ✓ test/core/config/repos-write.test.ts > item 10: remove > the Kelvin sign does not remove a k repo 13ms
+ ✓ test/core/config/repos-write.test.ts > item 10: remove > a bad file throws its own lines and is unchanged 6ms
+
+ Test Files  1 passed (1)
+      Tests  19 passed | 28 skipped (47)
+   Start at  05:51:44
+   Duration  588ms (transform 197ms, setup 0ms, import 301ms, tests 172ms, environment 0ms)
+

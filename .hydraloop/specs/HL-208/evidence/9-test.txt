@@ -1,0 +1,18 @@
+$ npx vitest run test/core/config/repos-write.test.ts -t 'item 9:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-208-repos-yaml
+
+ ✓ test/core/config/repos-write.test.ts > item 9: add refused > a repo already listed throws, and the file is unchanged 22ms
+ ✓ test/core/config/repos-write.test.ts > item 9: add refused > a repo listed with other case throws, naming both spellings 7ms
+ ✓ test/core/config/repos-write.test.ts > item 9: add refused > a bad new entry throws one line per bad key and writes nothing 16ms
+ ✓ test/core/config/repos-write.test.ts > item 9: add refused > a new entry with several bad keys gives a line each, in key order 3ms
+ ✓ test/core/config/repos-write.test.ts > item 9: add refused > a new entry with a missing key says it is required 3ms
+ ✓ test/core/config/repos-write.test.ts > item 9: add refused > a bad new entry leaves a file already there unchanged 5ms
+ ✓ test/core/config/repos-write.test.ts > item 9: add refused > a bad file throws its own lines and is unchanged 12ms
+ ✓ test/core/config/repos-write.test.ts > item 9: add refused > a YAML syntax error throws and the file is unchanged 6ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed | 39 skipped (47)
+   Start at  05:51:43
+   Duration  505ms (transform 200ms, setup 0ms, import 311ms, tests 75ms, environment 0ms)
+

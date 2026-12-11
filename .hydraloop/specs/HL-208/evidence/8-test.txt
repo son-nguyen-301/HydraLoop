@@ -1,0 +1,26 @@
+$ npx vitest run test/core/config/repos-write.test.ts -t 'item 8:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-208-repos-yaml
+
+ ✓ test/core/config/repos-write.test.ts > item 8: add > makes the home folder and the file, and returns the entry 22ms
+ ✓ test/core/config/repos-write.test.ts > item 8: add > makes a nested home folder 6ms
+ ✓ test/core/config/repos-write.test.ts > item 8: add > writes a block entry with the keys in the order repo, path, trigger, added 6ms
+ ✓ test/core/config/repos-write.test.ts > item 8: add > appends after the entries already there, in order 13ms
+ ✓ test/core/config/repos-write.test.ts > item 8: add > added left out is the UTC date of now 14ms
+ ✓ test/core/config/repos-write.test.ts > item 8: add > added given is kept as given, and an added of undefined is today 8ms
+ ✓ test/core/config/repos-write.test.ts > item 8: add > writes only the four keys 6ms
+ ✓ test/core/config/repos-write.test.ts > item 8: add > adds to an empty file 8ms
+ ✓ test/core/config/repos-write.test.ts > item 8: add > adds to a file of only comments and keeps them, above the entry 7ms
+ ✓ test/core/config/repos-write.test.ts > item 8: add > adds to [] and writes a block list 32ms
+ ✓ test/core/config/repos-write.test.ts > item 8: add > adds to [] under a comment and keeps the comment 12ms
+ ✓ test/core/config/repos-write.test.ts > item 8: add > adds to a ~ or null root 9ms
+ ✓ test/core/config/repos-write.test.ts > item 8: add > adds to a ~ root with comments and keeps them at the top 7ms
+ ✓ test/core/config/repos-write.test.ts > item 8: add > keeps a flow list with items flow 9ms
+ ✓ test/core/config/repos-write.test.ts > item 8: add > earlier entries keep their comments, key order, quoting and blank lines 11ms
+ ✓ test/core/config/repos-write.test.ts > item 8: add > a long path is not wrapped 9ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed | 31 skipped (47)
+   Start at  05:51:42
+   Duration  579ms (transform 181ms, setup 0ms, import 285ms, tests 183ms, environment 0ms)
+
