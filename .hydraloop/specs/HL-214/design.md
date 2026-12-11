@@ -58,13 +58,13 @@ One scan over the text. It keeps a stack of contexts: plain, single quote, doubl
 
 - An unquoted newline becomes `;`. A backslash before a newline joins the lines.
 - An unquoted `#` at the start of a word starts a comment; the comment is dropped up to the newline. An unquoted `#` inside a word is written as `\#`, so shell-quote keeps it in the word (`fix#12 && git push -f` stays two commands).
-- Command substitution is split as its own command, also inside double quotes: `$(` ... `)` and a backtick pair become ` $( ` ... ` ) `. Inside double quotes the quote is closed before and opened again after, so `"$(git push -f)"` is checked. Inside the substitution the text is read as plain text, with its own quotes, comments and heredocs.
+- Substitutions are lifted out. The inside of `$(` ... `)`, of a backtick pair, and of `<(` ... `)` and `>(` ... `)`, in plain text or inside double quotes, is cut out and split as its own text, and its commands come before the outer command. In the outer text it is replaced by one placeholder word, `$SUBST`, so the outer command keeps its later words: `git push origin $(git branch --show-current) --force` is still one `git push` with `--force`. The placeholder holds `$`, so like a variable it never equals `main`, a tag or a repo. Inside the substitution the text is read as plain text, with its own quotes, comments and heredocs. Only a bare `( ... )` subshell splits the outer command.
 - `$((` ... `))` is arithmetic. It is copied as is; a `<<` in it is a shift, not a heredoc.
 - A heredoc starts only at an unquoted `<<` or `<<-` in plain text or in a substitution, not at `<<<`. Its word may be quoted (`<<'EOF'`, `<<"EOF"`). Its body starts at the next newline and ends at the line that is only the word (leading tabs dropped for `<<-`). The body is dropped: it is data, not a command. A heredoc with no end line drops the rest of the text.
 
 ### Parse
 
-`parse(text, (name) => '$' + name)`: a variable stays as the text `$NAME`, so it can never equal `main` or a repo name. A glob comes back as its pattern text.
+`parse(text, (name) => '$' + name)`: a variable stays as the text `$NAME`. A word that holds `$` is unknown: it never equals `main` or a tag, and a repo part (an owner or name) that holds `$` is not judged as another repo. So `gh api repos/$R/pulls`, `-R "$R"`, `GH_REPO=$R` and `https://github.com/$R` are allowed, as LOOP.md writes them; a write to a settings path under `repos/$R/` is still judged by its path. A glob comes back as its pattern text.
 
 shell-quote throws on a `${` with no `}` ("Bad substitution"). Then the pre-passed text is split on blanks and on the operator characters instead, quotes kept as text. The checker still reads the words; `splitCommands` never throws on a string.
 
@@ -79,12 +79,12 @@ Every operator in the `ControlOperator` union of shell-quote's `parse.d.ts` is o
 
 Each simple command is unwrapped, in a loop, until none of these applies:
 
-- leading shell words are dropped: `!`, `{`, `}`, `if`, `then`, `elif`, `else`, `fi`, `do`, `done`, `while`, `until`;
+- leading shell words are dropped: `!`, `{`, `}`, `if`, `then`, `elif`, `else`, `fi`, `do`, `done`, `while`, `until`, and `function NAME` (with a `{` after it);
 - leading `NAME=value` words go to `assigns`;
-- the wrappers are dropped with their own options: `env` (its `NAME=value` words go to `assigns`; `-u` takes a value), `command`, `exec`, `nohup`, `time`, `nice` (`-n` takes a value), `timeout` (and its duration; `-s` and `-k` take a value), `sudo` (`-u`, `-g`, `-h`, `-p`, `-C`, `-D` take a value), and `xargs` (`-I`, `-n`, `-P`, `-L`, `-d`, `-E`, `-s`, `-a` take a value);
+- the wrappers are dropped with their own options: `env` (its `NAME=value` words go to `assigns`; `-u`/`--unset` and `-C`/`--chdir` take a value; the value of `-S`/`--split-string` is command text, split like `sh -c`), `command`, `exec`, `nohup`, `time`, `nice` (`-n` takes a value), `timeout` (and its duration; `-s` and `-k` take a value), `sudo` (`-u`, `-g`, `-h`, `-p`, `-C`, `-D` take a value), and `xargs` (`-I`, `-n`, `-P`, `-L`, `-d`, `-E`, `-s`, `-a` take a value);
 - the first word is reduced to its base name, so `/usr/bin/git` is `git`.
 
-Nested command text is split too, at most 3 levels deep: the word after a short-option cluster with `c` (`-c`, `-lc`, `-ec`) of `sh`, `bash`, `zsh`, `dash` or `ksh`, and the joined words of `eval`. Deeper text is not split.
+Nested command text is split too: for `sh`, `bash`, `zsh`, `dash` or `ksh` with a short-option cluster that holds `c` (`-c`, `-lc`, `-ec`), the first word after the options (later options skipped, `-o` and `+o` take a value: `bash -c -o pipefail 'cmd'`); the joined words of `eval`; and the `env -S` value. Nested text and substitutions share one depth limit: at most 3 levels below the command line. Deeper text is not split.
 
 `splitCommands` runs in linear time in the length of the text; a test with a long input has a time limit.
 
@@ -102,7 +102,7 @@ A URL is a word with `://`, or git's scp form: a `:` before the first `/` (`git@
 
 | Rule | git refuses |
 | --- | --- |
-| `default-branch` | a refspec whose target is `main` or the default branch, with or without `refs/heads/`, also after `HEAD:`, `:` (delete) or `+`; `--all`, `--branches` and `--mirror`; `git push` or `git push <remote>` with no refspec, and a `HEAD` or `@` refspec, when `currentBranch` is set and is `main` or the default branch. |
+| `default-branch` | a refspec whose target is `main` or the default branch, with or without `refs/heads/`, also after `HEAD:`, `:` (delete) or `+`; `--all`, `--branches` and `--mirror`; the refspec `:` or `+:` (all matching branches) and a refspec whose target holds `*`; `git push` or `git push <remote>` with no refspec, and a `HEAD` or `@` refspec, when `currentBranch` is set and is `main` or the default branch. |
 | `force-push` | `--force`, `-f` (also in a cluster), `--force-with-lease` with or without `=`, `--mirror`, and a refspec that starts with `+`. |
 | `tags-releases` | `git push` with `--tags`, `--follow-tags` or `--mirror`; a refspec under `refs/tags/`; the word `tag` as a refspec (`git push origin tag v1`); a refspec shaped like a version tag (`v1`, `v1.2.3`, `1.2.3`, `v2.0.0-rc.1`). `git tag` that makes, moves or deletes a tag (below). |
 | `other-repo` | `git push` whose repository or `--repo` is a URL that does not name the config's repo. |
@@ -111,20 +111,22 @@ A URL is a word with `://`, or git's scp form: a `:` before the first `/` (`git@
 
 ### gh
 
-The repo a gh command acts on: `-R`/`--repo` in any form (`-R x`, `-Rx`, `--repo x`, `--repo=x`), else `GH_REPO` from `assigns`, else the current repo. A value is `owner/name`, `HOST/owner/name` or a URL. The subcommand path is the first one or two words after `gh` that are not options.
+The repo a gh command acts on: `-R`/`--repo` in any form (`-R x`, `-Rx`, `--repo x`, `--repo=x`), else `GH_REPO` from `assigns`, else the current repo. A value is `owner/name`, `HOST/owner/name` or a URL. The subcommand path is the first one or two words after `gh` that are not options, with `-R`/`--repo` and their values skipped (`gh issue -R o/r edit 37` has the path `issue edit`).
+
+Text options: `-b`/`--body`, `-t`/`--title`, `-F`/`--body-file`, `--subject`, `-n`/`--notes`, `--notes-file`, `-m`/`--message`, `-S`/`--search`, `-q`/`--jq`, `--template`. Their values are text, never a target. Every other word that is a whole `github.com` URL is read as a target.
 
 | Rule | gh refuses |
 | --- | --- |
 | `default-branch` | `gh repo sync` (it moves the default branch). `gh api` writes that land on the default branch: `contents/...` with no `branch` field or with `branch` set to it, `merges` with `base` set to it, and `git/refs/heads/<it>`. |
 | `force-push` | `gh api` write to `git/refs/heads/...` with `force=true`. `gh repo sync --force`. |
-| `repo-settings` | `gh repo edit`, `delete`, `rename`, `archive`, `unarchive`, `deploy-key`, `autolink`; every `gh secret`; `gh variable set` and `delete`. `gh api` writes to `repos/O/R` itself, and under it to `branches/*/protection`, `rulesets`, `actions/secrets`, `actions/variables`, `actions/permissions`, `dependabot/secrets`, `codespaces/secrets`, `environments`, `collaborators`, `hooks`, `keys`, `topics`, `transfer`, `pages`, `vulnerability-alerts`, `automated-security-fixes`, `autolinks`; and writes to `orgs/*/actions/secrets`, `orgs/*/actions/variables`, `orgs/*/dependabot/secrets` and `user/codespaces/secrets`. |
+| `repo-settings` | `gh repo edit`, `delete`, `rename`, `archive`, `unarchive`, `deploy-key`, `autolink`; every `gh secret`; `gh variable set` and `delete`. `gh api` writes to `repos/O/R` itself, and under it to `branches/*/protection`, `branches/*/rename`, `rulesets`, `actions/secrets`, `actions/variables`, `actions/permissions`, `dependabot/secrets`, `codespaces/secrets`, `environments`, `collaborators`, `hooks`, `keys`, `topics`, `transfer`, `pages`, `vulnerability-alerts`, `automated-security-fixes`, `autolinks`; and writes to `orgs/*/actions/secrets`, `orgs/*/actions/variables`, `orgs/*/dependabot/secrets` and `user/codespaces/secrets`. |
 | `tags-releases` | every `gh release`. `gh api` writes to `releases`, `git/tags` or `git/refs/tags/...`, and a write with a field value that starts with `refs/tags/`. |
-| `other-repo` | a `-R`, `--repo` or `GH_REPO` that names another repo; `gh repo create` and `gh repo fork`; `gh repo <sub> <owner/name>` with another repo; `gh issue transfer <n> <owner/name>` with another repo; an argument that is a `github.com` URL of another repo when the word before it is not an option; `gh api` on `repos/O/R/...` of another repo (any method), and writes to `user/repos`, `orgs/*/repos`, `repos/*/*/forks` and `repos/*/*/generate`. `{owner}/{repo}` and `:owner/:repo` mean the current repo. |
+| `other-repo` | a `-R`, `--repo` or `GH_REPO` that names another repo; `gh repo create` and `gh repo fork`; `gh repo <sub> <owner/name>` with another repo; `gh issue transfer <n> <owner/name>` with another repo; an argument that is a `github.com` URL of another repo and not the value of a text option; `gh api` on `repos/O/R/...` of another repo (any method), writes to `repositories/<id>/...` (a repo by number, which the checker cannot match), and writes to `user/repos`, `orgs/*/repos`, `repos/*/*/forks` and `repos/*/*/generate`. Also, outside gh: a command that only sets `GH_REPO` (`GH_REPO=x`, `export GH_REPO=x`, `declare -x GH_REPO=x`) to another repo, since later gh calls act on it. `{owner}/{repo}` and `:owner/:repo` mean the current repo. |
 | `issue-text` | `gh issue edit` with `--title`, `-t`, `--body`, `-b`, `--body-file` or `-F`, when any issue it names (a number or a github.com issue URL, one or several) is not in `ownIssues`; a `gh api` write to `repos/O/R/issues/<n>` with a `title` or `body` field, or with `--input`, unless `<n>` is in `ownIssues`. |
 
 `issue-text` covers the title and body of issues only. PR text (`gh pr edit`, `pulls/<n>`) is not issue text: the runner writes its own PR body. Comment edits (`issues/comments/<id>`), `gh issue delete` and `gh issue transfer` within the repo are not checked.
 
-For `gh api`: options that take a next word are `-X`/`--method`, `-H`/`--header`, `-f`/`--raw-field`, `-F`/`--field`, `--input`, `-q`/`--jq`, `-t`/`--template`, `-p`/`--preview`, `--hostname` and `--cache`; each also takes the joined forms (`-XPUT`, `--method=PUT`, `-fkey=v`, `--field=key=v`). The endpoint is the first word that is not an option or an option value. It may start with `/` or `https://api.github.com/`, and a `?query` is dropped. The method is the `-X` value in upper case; with none, any field or `--input` makes it POST, else GET. A write is any method but GET. Fields are `key=value` from `-f`, `-F`, `--field` and `--raw-field`; a `key=@file` value is not read. A write with `--input` has a body the checker cannot see, so each field check counts it as present and set to the refusing value: such a write to `contents`, `merges`, `git/refs/heads/...` or `issues/<n>` is refused.
+For `gh api`: options that take a next word are `-X`/`--method`, `-H`/`--header`, `-f`/`--raw-field`, `-F`/`--field`, `--input`, `-q`/`--jq`, `-t`/`--template`, `-p`/`--preview`, `--hostname` and `--cache`; each also takes the joined forms (`-XPUT`, `--method=PUT`, `-fkey=v`, `--field=key=v`). The endpoint is the first word that is not an option or an option value. It may start with `/` or `https://api.github.com/`, and a `?query` is dropped. The method is the `-X` value in upper case; with none, any field or `--input` makes it POST, else GET. A write is any method but GET. Fields are `key=value` from `-f`, `-F`, `--field` and `--raw-field`; a `key=@file` value is not read. A write with `--input` has a body the checker cannot see. Only these checks count that body as holding the refusing field: a write to `contents/...` (default-branch), `merges` (default-branch), `git/refs/heads/...` (force-push), `issues/<n>` not in `ownIssues` (issue-text), and a POST to `git/refs` (tags-releases: it may make a tag ref). Every other `--input` write is judged by its path alone; a comment with `--input` is allowed.
 
 ### Every command
 
@@ -141,6 +143,8 @@ Written in the module comment and in the draft decision:
 - text deeper than 3 levels of `sh -c` or `eval`, and a heredoc body fed to a shell (`bash <<EOF`);
 - `gh api graphql`, and the body of `--input` beyond the rule above;
 - `git subtree push`, `git send-pack` and `git push --prune`;
+- a repo part that holds a variable or a substitution (`repos/$R/...`), and `GH_REPO` set in an earlier command line or the environment;
+- REST settings paths that are not on the `repo-settings` list (it is a deny-list);
 - GitHub hosts other than `github.com` in `gh` arguments;
 - `npm publish` (not a built-in rule; #437 asks Son), and the `never` extras from config (text only, D-047).
 
