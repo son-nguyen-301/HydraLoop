@@ -1,0 +1,26 @@
+$ npx vitest run test/support/fake-github.test.ts -t 'item 15:' --reporter verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-316-fake-github
+
+ ✓ test/support/fake-github.test.ts > item 15: changes and seed defaults > updateIssue labels replaces every label; milestone null clears it 3ms
+ ✓ test/support/fake-github.test.ts > item 15: changes and seed defaults > updateIssue changes title and body, and works on a PR number 1ms
+ ✓ test/support/fake-github.test.ts > item 15: changes and seed defaults > closeIssue closes an issue; a second close changes nothing 1ms
+ ✓ test/support/fake-github.test.ts > item 15: changes and seed defaults > closeIssue on a PR closes it with merged false 0ms
+ ✓ test/support/fake-github.test.ts > item 15: changes and seed defaults > updateComment keeps created_at and sets updated_at to the clock 1ms
+ ✓ test/support/fake-github.test.ts > item 15: changes and seed defaults > openPullRequest gives a new open PR with the spec fields 1ms
+ ✓ test/support/fake-github.test.ts > item 15: changes and seed defaults > openPullRequest refuses a second open PR with the same head and base, and allows the rest 1ms
+ ✓ test/support/fake-github.test.ts > item 15: changes and seed defaults > createIssue and createComment write as the login, or test-bot with none 1ms
+ ✓ test/support/fake-github.test.ts > item 15: changes and seed defaults > seedIssue defaults 0ms
+ ✓ test/support/fake-github.test.ts > item 15: changes and seed defaults > seedPullRequest defaults 0ms
+ ✓ test/support/fake-github.test.ts > item 15: changes and seed defaults > a merged seed is closed with merged_at the clock 0ms
+ ✓ test/support/fake-github.test.ts > item 15: changes and seed defaults > a seed keeps the fields it is given 0ms
+ ✓ test/support/fake-github.test.ts > item 15: changes and seed defaults > a seeded PR with merged and state open throws 0ms
+ ✓ test/support/fake-github.test.ts > item 15: changes and seed defaults > seedComment defaults, and a missing number throws 0ms
+ ✓ test/support/fake-github.test.ts > item 15: changes and seed defaults > a seed without a required field throws 0ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed | 149 skipped (164)
+   Start at  18:42:11
+   Duration  291ms (transform 134ms, setup 0ms, import 165ms, tests 12ms, environment 0ms)
+
+exit 0

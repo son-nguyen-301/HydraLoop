@@ -1,0 +1,23 @@
+$ npx vitest run test/support/fake-github.test.ts -t 'item 4:' --reporter verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-316-fake-github
+
+ ✓ test/support/fake-github.test.ts > item 4: merge state > a merge closes the PR, sets merged and merged_at, and gives a made-up sha 4ms
+ ✓ test/support/fake-github.test.ts > item 4: merge state > takes each merge method 1ms
+ ✓ test/support/fake-github.test.ts > item 4: merge state > mergeable null does not refuse 0ms
+ ✓ test/support/fake-github.test.ts > item 4: merge state > a PR that is closed rejects with the 405 and stays as it was 1ms
+ ✓ test/support/fake-github.test.ts > item 4: merge state > a PR that is merged rejects with the 405 and stays as it was 0ms
+ ✓ test/support/fake-github.test.ts > item 4: merge state > a PR that is a draft rejects with the 405 and stays as it was 0ms
+ ✓ test/support/fake-github.test.ts > item 4: merge state > a PR that is mergeable false rejects with the 405 and stays as it was 0ms
+ ✓ test/support/fake-github.test.ts > item 4: merge state > a second merge rejects with the 405 0ms
+ ✓ test/support/fake-github.test.ts > item 4: merge state > a sha that is not the head rejects with the 409 and does not merge 1ms
+ ✓ test/support/fake-github.test.ts > item 4: merge state > the 405 comes before the sha check 0ms
+ ✓ test/support/fake-github.test.ts > item 4: merge state > markReady on a draft rejects and the PR stays a draft 0ms
+ ✓ test/support/fake-github.test.ts > item 4: merge state > markReady on a ready PR gives the PR 0ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed | 152 skipped (164)
+   Start at  18:42:05
+   Duration  266ms (transform 121ms, setup 0ms, import 146ms, tests 11ms, environment 0ms)
+
+exit 0

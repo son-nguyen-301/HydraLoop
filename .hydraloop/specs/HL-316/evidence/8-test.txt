@@ -1,0 +1,22 @@
+$ npx vitest run test/support/fake-github.test.ts -t 'item 8:' --reporter verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-316-fake-github
+
+ ✓ test/support/fake-github.test.ts > item 8: labels > a seed adds a label the repo does not have, with ededed 2ms
+ ✓ test/support/fake-github.test.ts > item 8: labels > addLabels adds a missing label to the repo with ededed, and uses the repo name when one matches folded 1ms
+ ✓ test/support/fake-github.test.ts > item 8: labels > does not add a label twice to an item, folded 0ms
+ ✓ test/support/fake-github.test.ts > item 8: labels > folds only A-Z 0ms
+ ✓ test/support/fake-github.test.ts > item 8: labels > createIssue and updateIssue add missing labels the same way, deduped 1ms
+ ✓ test/support/fake-github.test.ts > item 8: labels > addLabels works on a PR, and an empty list changes nothing 0ms
+ ✓ test/support/fake-github.test.ts > item 8: labels > addLabels on a missing number is a 404 1ms
+ ✓ test/support/fake-github.test.ts > item 8: labels > removeLabel takes the label off, folded, and keeps the repo label 0ms
+ ✓ test/support/fake-github.test.ts > item 8: labels > removeLabel of a label not on it, or on a missing number, is ok 1ms
+ ✓ test/support/fake-github.test.ts > item 8: labels > ensureLabels adds only the missing ones, in order, and gives their names 1ms
+ ✓ test/support/fake-github.test.ts > item 8: labels > seedLabel leaves a label that is there, folded, as it is 0ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed | 153 skipped (164)
+   Start at  18:42:08
+   Duration  274ms (transform 131ms, setup 0ms, import 158ms, tests 10ms, environment 0ms)
+
+exit 0

@@ -1,0 +1,20 @@
+$ npx vitest run test/support/fake-github.test.ts -t 'item 7:' --reporter verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-316-fake-github
+
+ ✓ test/support/fake-github.test.ts > item 7: the updateIssue and updateComment guards > updateIssue with no login refuses a title or body change at once, even on a missing issue 4ms
+ ✓ test/support/fake-github.test.ts > item 7: the updateIssue and updateComment guards > updateIssue refuses an issue another user wrote, or with author empty 1ms
+ ✓ test/support/fake-github.test.ts > item 7: the updateIssue and updateComment guards > updateIssue folds only A-Z when it compares the login 1ms
+ ✓ test/support/fake-github.test.ts > item 7: the updateIssue and updateComment guards > updateIssue with force passes, with no login or another author 0ms
+ ✓ test/support/fake-github.test.ts > item 7: the updateIssue and updateComment guards > updateIssue with labels or milestone alone skips the guard 1ms
+ ✓ test/support/fake-github.test.ts > item 7: the updateIssue and updateComment guards > updateComment with no login refuses at once, even on a missing comment 1ms
+ ✓ test/support/fake-github.test.ts > item 7: the updateIssue and updateComment guards > updateComment refuses a comment another user wrote, or with author empty 1ms
+ ✓ test/support/fake-github.test.ts > item 7: the updateIssue and updateComment guards > updateComment folds only A-Z when it compares the login 1ms
+ ✓ test/support/fake-github.test.ts > item 7: the updateIssue and updateComment guards > updateComment with force passes, with no login or another author 1ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed | 155 skipped (164)
+   Start at  18:42:07
+   Duration  262ms (transform 118ms, setup 0ms, import 148ms, tests 11ms, environment 0ms)
+
+exit 0

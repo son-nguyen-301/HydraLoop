@@ -1,0 +1,20 @@
+$ npx vitest run test/support/fake-github.test.ts -t 'item 14:' --reporter verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-316-fake-github
+
+ ✓ test/support/fake-github.test.ts > item 14: lists > listIssues filters by state, default open, newest first 3ms
+ ✓ test/support/fake-github.test.ts > item 14: lists > listIssues keeps issues with every label asked, folded 1ms
+ ✓ test/support/fake-github.test.ts > item 14: lists > listIssues keeps issues in the milestone asked, with the other filters 0ms
+ ✓ test/support/fake-github.test.ts > item 14: lists > listPullRequests filters by state, default open, newest first 1ms
+ ✓ test/support/fake-github.test.ts > item 14: lists > listPullRequests filters by head, exactly 0ms
+ ✓ test/support/fake-github.test.ts > item 14: lists > listPullRequests gives mergeable null and mergeable_state empty 1ms
+ ✓ test/support/fake-github.test.ts > item 14: lists > listComments is oldest first by created_at; equal times keep the order made 1ms
+ ✓ test/support/fake-github.test.ts > item 14: lists > listComments works on a PR 0ms
+ ✓ test/support/fake-github.test.ts > item 14: lists > listRepoLabels is in the order added 1ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed | 155 skipped (164)
+   Start at  18:42:10
+   Duration  288ms (transform 143ms, setup 0ms, import 172ms, tests 9ms, environment 0ms)
+
+exit 0

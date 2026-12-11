@@ -1,0 +1,20 @@
+$ npx vitest run test/support/fake-github.test.ts -t 'item 3:' --reporter verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-316-fake-github
+
+ ✓ test/support/fake-github.test.ts > item 3: blocker counts > gives blocked_by (open) and total_blocked_by (all) 2ms
+ ✓ test/support/fake-github.test.ts > item 3: blocker counts > counts a closed blocker in the total only 0ms
+ ✓ test/support/fake-github.test.ts > item 3: blocker counts > closing a blocker lowers blocked_by of every issue it blocks; the total stays 1ms
+ ✓ test/support/fake-github.test.ts > item 3: blocker counts > addBlockedBy and removeBlockedBy change both counts 1ms
+ ✓ test/support/fake-github.test.ts > item 3: blocker counts > listBlockedBy gives each blocker with its state now, in the order linked 1ms
+ ✓ test/support/fake-github.test.ts > item 3: blocker counts > a repeat add is ok and changes nothing 1ms
+ ✓ test/support/fake-github.test.ts > item 3: blocker counts > a remove of a link that is not there is ok and changes nothing 0ms
+ ✓ test/support/fake-github.test.ts > item 3: blocker counts > a self link is a 422 and adds nothing 1ms
+ ✓ test/support/fake-github.test.ts > item 3: blocker counts > blockedBySummary and seedBlockedBy throw on a missing issue; seedBlockedBy on a self link 1ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed | 155 skipped (164)
+   Start at  18:42:05
+   Duration  274ms (transform 129ms, setup 0ms, import 157ms, tests 9ms, environment 0ms)
+
+exit 0
