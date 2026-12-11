@@ -1,0 +1,4 @@
+$ grep -c "FakeGitHub" .hydraloop/specs/HL-316/decisions.md
+1
+$ grep -c "blockedBySummary" .hydraloop/specs/HL-316/decisions.md
+1

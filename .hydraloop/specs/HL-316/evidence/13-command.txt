@@ -1,0 +1,29 @@
+$ git diff --name-only origin/main...HEAD
+.hydraloop/specs/HL-316/decisions.md
+.hydraloop/specs/HL-316/evidence/1-command.txt
+.hydraloop/specs/HL-316/evidence/10-test.txt
+.hydraloop/specs/HL-316/evidence/11-command.txt
+.hydraloop/specs/HL-316/evidence/12-command.txt
+.hydraloop/specs/HL-316/evidence/14-test.txt
+.hydraloop/specs/HL-316/evidence/15-test.txt
+.hydraloop/specs/HL-316/evidence/2-test.txt
+.hydraloop/specs/HL-316/evidence/3-test.txt
+.hydraloop/specs/HL-316/evidence/4-test.txt
+.hydraloop/specs/HL-316/evidence/5-test.txt
+.hydraloop/specs/HL-316/evidence/6-test.txt
+.hydraloop/specs/HL-316/evidence/7-test.txt
+.hydraloop/specs/HL-316/evidence/8-test.txt
+.hydraloop/specs/HL-316/evidence/9-test.txt
+.hydraloop/specs/HL-316/investigation.md
+.hydraloop/specs/HL-316/plan.md
+.hydraloop/specs/HL-316/rules-pack.md
+.hydraloop/specs/HL-316/spec.md
+.hydraloop/specs/HL-316/tests.md
+CONTRIBUTING.md
+test/support/fake-github.test.ts
+test/support/fake-github.ts
+
+$ git diff --name-only origin/main...HEAD | grep -Ev '^(test/support/|CONTRIBUTING\.md$|\.hydraloop/specs/HL-316/|\.hydraloop/memory/)'
+(printed nothing above)
+$ git diff --name-only origin/main...HEAD | grep -c '^\.hydraloop/memory/archive/'
+0
