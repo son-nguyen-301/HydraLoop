@@ -89,7 +89,7 @@ export function request<T = unknown>(
 
 | Answer | What happens |
 | --- | --- |
-| 2xx | Return `{ status, data, headers }`. An empty body gives `data: null`. A body that is not JSON is a `GitHubApiError`. GitHub's REST API always answers in JSON, so this case is not given the "may have gone through" line. |
+| 2xx | Return `{ status, data, headers }`. An empty body gives `data: null`. A body that is not JSON is a `GitHubApiError`. Its `status` is the 2xx status and `tries` the tries sent. GitHub's REST API always answers in JSON, so the 2xx itself does not add the "may have gone through" line; an earlier 5xx or network error on a write still does, by the rule in Errors. |
 | `fetch` throws, or reading the body throws | A network error. Retry with backoff when idempotent and a retry is left. Else `GitHubApiError` with `status: null`. A body read that fails drops the status on purpose: the answer is not whole, so it is not trusted. |
 | 403 or 429, rate-limited (below) | Wait, then retry, for every method: GitHub did not run the call. A time to wait of 5 minutes or more fails at once with no sleep (the story: wait if the reset is under 5 minutes). The extra skew second is added after this check. No retry left: the plain error. |
 | 500 to 599 | Retry with backoff when idempotent and a retry is left. Else the plain error. |
@@ -108,7 +108,7 @@ Every failure after the token is read is a `GitHubApiError` (the no-token error 
 | A non-2xx answer | `GitHub answered <status> to <METHOD> <path>: <message>.` GitHub's `message` from a JSON object body (own key, a string), folded with `oneLine`, cut by code points to 200, trimmed again, with any trailing periods and spaces dropped (GitHub writes `Bad credentials.`), so the line ends in one period. With no such message, or one that is empty after this: `GitHub answered <status> to <METHOD> <path>.` |
 | Not reached | `Could not reach GitHub for <METHOD> <path>.` |
 | A 2xx body that is not JSON | `GitHub sent a body that is not JSON for <METHOD> <path>.` |
-| A rate-limit wait of 5 minutes or more | `GitHub rate limit on <METHOD> <path>: the wait is not under 5 minutes.` (no number: a header can hold any digits) |
+| A rate-limit wait of 5 minutes or more | `GitHub rate limit on <METHOD> <path>: the wait is not under 5 minutes.` (no number: a header can hold any digits). `status` is the answer's (403 or 429), `tries` the tries sent. |
 | A bad token | `The GitHub token holds a character a header cannot carry. Check GITHUB_TOKEN, GH_TOKEN or gh auth token.` (`status: null`) |
 
 A write (any method but GET) adds ` The change may have gone through; check before you try again.` when its last try got a 5xx or a network error, or an earlier try did. A rate-limit answer does not count: GitHub did not run that try.
