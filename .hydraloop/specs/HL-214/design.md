@@ -28,7 +28,7 @@ export interface CheckContext {
   readonly repo: string
   /** The default branch. `main` is always refused too. Default: `main`. */
   readonly defaultBranch?: string
-  /** The branch checked out now, if the caller knows it. Used for `git push` with no refspec and for `HEAD`. */
+  /** The branch checked out now. Used for `git push` with no refspec and for `HEAD`. Callers should pass it; without it those pushes are not judged. */
   readonly currentBranch?: string
   /** Issue numbers whose text the caller wrote. Editing their title or body is allowed. Default: none. */
   readonly ownIssues?: readonly number[]
@@ -65,6 +65,8 @@ One scan over the text. It keeps a stack of contexts: plain, single quote, doubl
 ### Parse
 
 `parse(text, (name) => '$' + name)`: a variable stays as the text `$NAME`. A word that holds `$` is unknown: it never equals `main` or a tag, and a repo part (an owner or name) that holds `$` is not judged as another repo. So `gh api repos/$R/pulls`, `-R "$R"`, `GH_REPO=$R` and `https://github.com/$R` are allowed, as LOOP.md writes them; a write to a settings path under `repos/$R/` is still judged by its path. A glob comes back as its pattern text.
+
+How a `repos/...` path is read when a part holds `$`: if the owner part and the next part both hold `$` (`repos/$OWNER/$NAME/...`), they are the owner and the name; if only the owner part holds `$` (`repos/$R/...`), that one part stands for the whole `owner/name`, and the path under the repo starts at the next part. Otherwise the owner and name are the two parts after `repos/`. So `POST repos/$R/pulls` and `POST repos/$R/issues` are writes under the repo (allowed), and `PUT repos/$R/branches/main/protection` is a settings write (refused).
 
 shell-quote throws on a `${` with no `}` ("Bad substitution"). Then the pre-passed text is split on blanks and on the operator characters instead, quotes kept as text. The checker still reads the words; `splitCommands` never throws on a string.
 
@@ -122,7 +124,7 @@ Text options: `-b`/`--body`, `-t`/`--title`, `-F`/`--body-file`, `--subject`, `-
 | `repo-settings` | `gh repo edit`, `delete`, `rename`, `archive`, `unarchive`, `deploy-key`, `autolink`; every `gh secret`; `gh variable set` and `delete`. `gh api` writes to `repos/O/R` itself, and under it to `branches/*/protection`, `branches/*/rename`, `rulesets`, `actions/secrets`, `actions/variables`, `actions/permissions`, `dependabot/secrets`, `codespaces/secrets`, `environments`, `collaborators`, `hooks`, `keys`, `topics`, `transfer`, `pages`, `vulnerability-alerts`, `automated-security-fixes`, `autolinks`; and writes to `orgs/*/actions/secrets`, `orgs/*/actions/variables`, `orgs/*/dependabot/secrets` and `user/codespaces/secrets`. |
 | `tags-releases` | every `gh release`. `gh api` writes to `releases`, `git/tags` or `git/refs/tags/...`, and a write with a field value that starts with `refs/tags/`. |
 | `other-repo` | a `-R`, `--repo` or `GH_REPO` that names another repo; `gh repo create` and `gh repo fork`; `gh repo <sub> <owner/name>` with another repo; `gh issue transfer <n> <owner/name>` with another repo; an argument that is a `github.com` URL of another repo and not the value of a text option; `gh api` on `repos/O/R/...` of another repo (any method), writes to `repositories/<id>/...` (a repo by number, which the checker cannot match), and writes to `user/repos`, `orgs/*/repos`, `repos/*/*/forks` and `repos/*/*/generate`. Also, outside gh: a command that only sets `GH_REPO` (`GH_REPO=x`, `export GH_REPO=x`, `declare -x GH_REPO=x`) to another repo, since later gh calls act on it. `{owner}/{repo}` and `:owner/:repo` mean the current repo. |
-| `issue-text` | `gh issue edit` with `--title`, `-t`, `--body`, `-b`, `--body-file` or `-F`, when any issue it names (a number or a github.com issue URL, one or several) is not in `ownIssues`; a `gh api` write to `repos/O/R/issues/<n>` with a `title` or `body` field, or with `--input`, unless `<n>` is in `ownIssues`. |
+| `issue-text` | `gh issue edit` with `--title`, `-t`, `--body`, `-b`, `--body-file` or `-F`, when any issue it names (a number or a github.com issue URL, one or several) is not in `ownIssues`; a `gh api` write whose path is exactly `repos/O/R/issues/<n>`, nothing after it, with a `title` or `body` field, or with `--input`, unless `<n>` is in `ownIssues`. `POST repos/O/R/issues` (a new issue) and `POST repos/O/R/issues/<n>/comments` (a comment, as LOOP.md posts them with `-F body=@comment.md`) are not edits. |
 
 `issue-text` covers the title and body of issues only. PR text (`gh pr edit`, `pulls/<n>`) is not issue text: the runner writes its own PR body. Comment edits (`issues/comments/<id>`), `gh issue delete` and `gh issue transfer` within the repo are not checked.
 
@@ -140,6 +142,7 @@ Written in the module comment and in the draft decision:
 
 - variables (`$BRANCH`), command output used as text, aliases, scripts, `git config` remotes and `.git/config` (a remote name such as `origin` is trusted);
 - `git push origin <tag>` when the tag name does not look like a version;
+- `git push` with no refspec, or with `HEAD` or `@`, when the caller does not give `currentBranch`;
 - text deeper than 3 levels of `sh -c` or `eval`, and a heredoc body fed to a shell (`bash <<EOF`);
 - `gh api graphql`, and the body of `--input` beyond the rule above;
 - `git subtree push`, `git send-pack` and `git push --prune`;
