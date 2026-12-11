@@ -63,7 +63,7 @@ Two breaks passed, and both are the same code by another road: taking a full URL
 3. With no body, `init.body` may be undefined or null.
 4. The tests check `headers` by value (a `Headers` holding the answer's values), not by object identity.
 5. A few tests go past the words of `spec.md` but follow `design.md`: a reset in the past waits 1000 ms (`max(0, ...)` plus the extra second); a 5xx with `retry-after` waits the backoff (only 403 and 429 can be rate limits); a 403 with `x-ratelimit-remaining` above 0 is not a limit; `retry-after: -5` and `1e3` are not digits; a tab left at the cut is trimmed; a path of any visible ASCII (`?`, `#`, `%`, quotes, brackets) is taken and sent as `GITHUB_API_URL + path`, so do not build the URL with `new URL(...)`; the methods `__proto__`, `constructor` and `toString` are refused (the `Set` lookup).
-6. Not specified and not tested: whether `x-ratelimit-remaining` of `00` counts as 0; the log line for a `retry-after: 0` wait (`in 0 s`); an empty token from the `token` option (it has no bad character, so by `design.md` it would send `Authorization: Bearer `). `getToken` never gives an empty token, so this matters only for a custom `token` option.
+6. Not specified and not tested: whether `x-ratelimit-remaining` of `00` counts as 0; the log line for a `retry-after: 0` wait (`in 0 s`); an empty token from the `token` option (the code refuses it with the bad-token message and sends nothing; noted in code review round 1). `getToken` never gives an empty token, so this matters only for a custom `token` option.
 
 ## Approved test files
 

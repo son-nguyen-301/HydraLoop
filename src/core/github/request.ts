@@ -64,7 +64,7 @@ export interface GitHubResponse<T = unknown> {
 }
 
 /** Where a GitHub call failed. */
-export interface ErrorWhere {
+interface ErrorWhere {
   readonly status: number | null
   readonly method: HttpMethod
   readonly path: string
@@ -89,7 +89,7 @@ export class GitHubApiError extends HydraError {
 }
 
 /** The error line for a token a header cannot carry. Fixed: it never holds the token. */
-export const BAD_TOKEN_MESSAGE =
+const BAD_TOKEN_MESSAGE =
   'The GitHub token holds a character a header cannot carry. Check GITHUB_TOKEN, GH_TOKEN or gh auth token.'
 
 const METHOD_SET: ReadonlySet<string> = new Set(HTTP_METHODS)
