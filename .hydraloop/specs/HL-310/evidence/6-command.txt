@@ -1,0 +1,30 @@
+$ npm run lint
+> hydraloop@0.0.0 lint
+> eslint .
+exit 0
+
+$ npm run typecheck
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+exit 0
+
+$ npm test
+> hydraloop@0.0.0 test
+> vitest run
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-310-comment-calls
+ Test Files  70 passed (70)
+      Tests  5672 passed (5672)
+   Start at  17:40:10
+   Duration  7.77s (transform 1.75s, setup 0ms, import 7.66s, tests 7.38s, environment 6ms)
+exit 0
+
+$ npm run build
+> hydraloop@0.0.0 build
+> tsc -p . && node scripts/build-schema.mjs
+exit 0
+
+$ cd planning && npm run check
+> node scripts/sync.mjs --check
+
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+exit 0

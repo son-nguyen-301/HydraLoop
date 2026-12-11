@@ -1,0 +1,14 @@
+$ npx vitest run test/core/github/comments.test.ts -t "item 5"
+
+ Test Files  1 passed (1)
+      Tests  12 passed | 422 skipped (434)
+   Start at  17:39:52
+   Duration  396ms (transform 175ms, setup 0ms, import 248ms, tests 35ms, environment 0ms)
+
+
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+exit 0

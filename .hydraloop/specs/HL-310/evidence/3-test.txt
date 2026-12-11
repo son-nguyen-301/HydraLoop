@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-310-comment-calls
+
+
+ Test Files  1 passed (1)
+      Tests  141 passed | 293 skipped (434)
+   Start at  17:39:43
+   Duration  421ms (transform 166ms, setup 0ms, import 233ms, tests 81ms, environment 0ms)
+
