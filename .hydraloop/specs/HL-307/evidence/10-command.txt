@@ -1,6 +1,8 @@
 $ git diff --name-only origin/main...HEAD
+.hydraloop/memory/github/add-label-creates-it.md
 .hydraloop/specs/HL-307/decisions.md
 .hydraloop/specs/HL-307/evidence/1-test.txt
+.hydraloop/specs/HL-307/evidence/10-command.txt
 .hydraloop/specs/HL-307/evidence/11-command.txt
 .hydraloop/specs/HL-307/evidence/12-command.txt
 .hydraloop/specs/HL-307/evidence/13-command.txt
