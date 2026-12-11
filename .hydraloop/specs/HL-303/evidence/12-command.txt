@@ -1,0 +1,5 @@
+$ grep -n 'paginate' docs/architecture.md
+53:- `src/core/github/request.ts`: `request`, the one REST call to `https://api.github.com`. It retries a 5xx or a network error with waits of 2, 4, 8 and 16 seconds (a POST only when the caller says it is safe), waits out a rate limit under 5 minutes, and turns any other failure into `GitHubApiError` (`GITHUB_ERROR`) with the status and GitHub's message. `paginate` reads a whole list through it: it asks for 100 items a page, follows the `next` link of the `Link` header (read by `parseLinkHeader`) and can stop at a `limit`. It follows only links on `https://api.github.com` and never reads a page twice.
+$ (the Core list runs from "Today the core has:" to "Planned:")
+42:Today the core has:
+55:Planned: task IDs (E2), the GitHub REST client and its fake (E3), the queue (E4), the loop commands such as run, claim, land and chain (E5), shape (E6), prove and verify (E7), memory (E8), the rules pack (E9), the push rules (E10), setup (E11) and model routing (E14). Model routing picks a model name from config for each step; the agent still makes the call, so the core still never calls a model.
