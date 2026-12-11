@@ -7,7 +7,7 @@
 | `src/core/github/types.ts` | The plain data the client gives: `Issue`, `PullRequest`, `Comment`, `Label`, `Milestone`, `CheckState`, and the small unions they use. Types only, no code. |
 | `src/core/github/client.ts` | `RepoRef`, the input types of the calls, `ClientOptions`, the `GitHubClient` interface (the issue and label calls), and `createClient(config, options?)`. |
 | `src/core/github/rest-client.ts` | `RestGitHubClient`, the real client. Today it is empty: each call rejects with `HydraError` `INTERNAL` that names the task that builds it. HL-306 and HL-307 fill it in. |
-| `src/core/index.ts` | Re-exports the three new modules. |
+| `src/core/index.ts` | Re-exports `types.ts` and `client.ts`. Not `rest-client.ts` (see below). |
 
 `client.ts` imports `RestGitHubClient` to build it. `rest-client.ts` imports only types from `client.ts` (`import type`), so there is no import loop at run time.
 
@@ -34,61 +34,70 @@ export interface Label {
 export interface Issue {
   /** GitHub's internal id: the blocked-by POST takes it, not the number (HL-312). */
   readonly id: number
+  /** The ID in the title, the order, and every call (LOOP.md section 4). */
   readonly number: number
+  /** Starts with the task ID (LOOP.md section 0). */
   readonly title: string
-  /** '' when GitHub gives null. */
+  /** '' when GitHub gives null. The Needs line (LOOP.md section 4). */
   readonly body: string
+  /** Open tasks only, and close upward (LOOP.md sections 4 and 15). */
   readonly state: IssueState
   /** The login of the user who opened it: the body guard (HL-306). */
   readonly author: string
-  /** Label names, in GitHub's order. */
+  /** Label names, in GitHub's order: task, manual, priority, pin (LOOP.md section 4). */
   readonly labels: readonly string[]
   /** The milestone number, or null: sprint mode (HL-314). */
   readonly milestone: number | null
-  readonly created_at: string
-  readonly updated_at: string
-  readonly html_url: string
 }
 
 export interface PullRequest {
   readonly number: number
+  /** The squash commit title is the PR title (story 3.3, LOOP.md section 15). */
   readonly title: string
-  readonly body: string
   readonly state: IssueState
+  /** HL-309 returns it; markReady turns it off. */
   readonly draft: boolean
+  /** merged_at !== null, so a list answer (which has no merged field) fills it too. Merge state (HL-316). */
   readonly merged: boolean
   /** The daily limit counts merges by this time (LOOP.md section 17). */
   readonly merged_at: string | null
+  /** The task branch: pick finds the open task PR by it (LOOP.md section 4). */
   readonly head_ref: string
   /** Merge passes it, so a PR that changed since the check is not merged (HL-309). */
   readonly head_sha: string
+  /** The PR must target the base branch (story 3.3). */
   readonly base_ref: string
+  /** The login of the user who opened it. */
   readonly author: string
+  /** Label names: loop-go on a PR (LOOP.md sections 3 and 17). */
   readonly labels: readonly string[]
-  /** null while GitHub is still working it out. */
+  /** null while GitHub is still working it out, and always null from a list answer, which has no such field. HL-309. */
   readonly mergeable: boolean | null
+  /** HL-309 returns it, so merge can say why GitHub will not merge. '' from a list answer. */
   readonly mergeable_state: string
-  readonly created_at: string
-  readonly updated_at: string
-  readonly html_url: string
 }
 
 export interface Comment {
+  /** updateComment takes it (HL-310). */
   readonly id: number
+  /** The marker queries trust a comment by its author (D-039). */
   readonly author: string
   readonly body: string
+  /** The marker queries and the lock read it (D-039, LOOP.md section 3). */
   readonly created_at: string
+  /** HL-310 returns it. */
   readonly updated_at: string
-  readonly html_url: string
 }
 
 export interface Milestone {
   readonly number: number
   readonly title: string
   readonly state: IssueState
-  /** null when the milestone has no due date. */
+  /** null when the milestone has no due date. currentMilestone picks by it (HL-314). */
   readonly due_on: string | null
+  /** 0 means the sprint is done, so land closes it (LOOP.md section 15). */
   readonly open_issues: number
+  /** With open_issues, the sprint's done / total in the run summary (LOOP.md section 18). */
   readonly closed_issues: number
 }
 
@@ -101,6 +110,8 @@ export interface CheckState {
   readonly failed: readonly string[]
 }
 ```
+
+A field with no user named above is left out until a task needs it: no `html_url`, no issue or PR `created_at` or `updated_at`, no PR `body`. The task that needs one adds it.
 
 Times are GitHub's ISO 8601 text, kept as text. The marker queries compare them with `Date.parse` (D-039).
 
@@ -141,7 +152,7 @@ export interface IssueFields {
 }
 
 export interface UpdateIssueOptions {
-  /** Change the body of an issue another user wrote. Default: false (HL-306). */
+  /** Change the title or body of an issue another user wrote. Default: false (HL-306). */
   readonly force?: boolean
 }
 
@@ -160,7 +171,7 @@ export interface GitHubClient {
   listIssues(query?: IssueQuery): Promise<Issue[]>
   getIssue(number: number): Promise<Issue>
   createIssue(input: NewIssue): Promise<Issue>
-  /** Refuses a body change on an issue another user wrote, unless force (HL-306). */
+  /** Refuses a title or body change on an issue another user wrote, unless force (HL-306). */
   updateIssue(number: number, fields: IssueFields, options?: UpdateIssueOptions): Promise<Issue>
   /** Default reason: completed. */
   closeIssue(number: number, reason?: CloseReason): Promise<Issue>
@@ -176,6 +187,8 @@ export interface GitHubClient {
 export function createClient(config: Pick<RepoConfig, 'repo'>, options?: ClientOptions): GitHubClient
 ```
 
+The body guard covers the title too. Story 3.2 names only the body, but hard rule 5 says "never edit issue text you did not write", and a title is issue text. Labels and milestone are not text, so the guard leaves them open: the run adds and removes labels on any task issue (LOOP.md section 21). HL-306 needs the bot's login for the guard; HL-308's `whoAmI` gives it, and HL-306 picks how it gets the login until then (an option, or the call once HL-308 lands).
+
 Every call is async and gives a promise. The interface fixes the names, the arguments and the result types; the tasks that build each call (HL-306, HL-307) own its behaviour, as their issues say. The doc comments above point to them.
 
 ### createClient
@@ -183,7 +196,7 @@ Every call is async and gives a promise. The interface fixes the names, the argu
 1. `config` must be an object (not `null`, not an array) with an own `repo` that passes `repoName` from `src/core/config/kinds.ts` (`owner/name`, no part made only of dots). Else a `TypeError` with the fixed message `createClient: config.repo must be owner/name`, which never echoes the value.
 2. `options` must be `undefined` or an object (not `null`, not an array). Else a `TypeError` `createClient: options must be an object`.
 3. It splits `repo` at the `/` into `{ owner, name }`, frozen, case kept.
-4. It keeps a copy of only `fetch`, `sleep`, `now`, `token` and `log` from `options` (frozen), for the calls to pass to `request` and `paginate`.
+4. It keeps a copy of only the own `fetch`, `sleep`, `now`, `token` and `log` of `options` (frozen; a missing or inherited one is left out), for the calls to pass to `request` and `paginate`.
 5. It gives a new `RestGitHubClient`. It reads no token, calls no `fetch` and logs nothing: the first call that needs GitHub reads the token, through `request`.
 
 A full `RepoConfig` from `loadConfig` works, since it has `repo`.
@@ -203,17 +216,17 @@ Each call returns a promise that rejects with `new HydraError('INTERNAL', 'GitHu
 
 ## What changes for other modules
 
-- `src/core/index.ts` re-exports `types.js`, `client.js` and `rest-client.js`. No name clashes with the barrel today: `Label`, `Issue`, `Comment`, `Milestone` and the rest are new names there (checked by `npm run typecheck`, which fails on a clash in `export *`).
+- `src/core/index.ts` re-exports `types.js` and `client.js`. It does not re-export `rest-client.js`: the constructor checks nothing, so `createClient` stays the one checked way in from outside `src/core/github/`. No name clashes with the barrel today: `Label`, `Issue`, `Comment`, `Milestone` and the rest are new names there (checked by `npm run typecheck`, which fails on a clash in `export *`).
 - `docs/architecture.md` "Core" gets a line for the client and its types; the "Planned" line keeps "the GitHub calls and the fake (E3)".
 - Nothing else calls the client yet.
 
 ## Options considered
 
-1. **Field names: snake_case like REST (picked)** or camelCase. camelCase is the usual TypeScript style, and HL-313's text says `totalBlockedBy`. But the marker queries already take `created_at` (D-039), and HL-310 asks for comments ready for them; camelCase would need a copy of every comment before each query. snake_case also matches the fixtures. HL-313 will add `total_blocked_by`.
+1. **Field names: snake_case like REST (picked)** or camelCase. camelCase is the usual TypeScript style, and HL-313's text says `totalBlockedBy`. But the marker queries already take `created_at` (D-039), and HL-310 asks for comments ready for them; camelCase would need a copy of every comment before each query. snake_case also matches the fixtures. HL-313 will add `total_blocked_by`; the draft decision says so, so story 3.4's "totalBlockedBy" means that field.
 2. **The empty client: calls that reject with INTERNAL (picked)**, calls that throw at once, or an interface with no calls yet. The issue says to start with the issue and label calls, so the interface has them, and the real client must have every call to compile. A rejected promise keeps one failure path for callers, who already `await` every call.
 3. **Where the real client lives: `rest-client.ts` (picked)** or `client.ts`. HL-306 and HL-307 say "add the calls to `src/core/github/rest-client.ts`", so it starts there.
 4. **`createClient` takes `Pick<RepoConfig, 'repo'>` (picked)** or the whole `RepoConfig`. The client needs only the repo, and a test or the smoke script (HL-315) can then pass `{ repo: 'o/r' }`.
 
 ## Draft decision
 
-One row in `decisions.md`: the client, its types and names, `createClient`, and the empty client's error.
+Two rows in `decisions.md`: the client, `createClient` and the empty client; the data types and their names.
