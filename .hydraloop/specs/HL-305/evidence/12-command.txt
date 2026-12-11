@@ -25,5 +25,5 @@ src/core/github/types.ts
 src/core/index.ts
 test/core/github/client-types.test.ts
 test/core/github/client.test.ts
-$ git diff --name-only origin/main...HEAD | grep -vE "^(src/core/github/(types|client|rest-client)\.ts|src/core/index\.ts|docs/architecture\.md|test/core/github/.*|\.hydraloop/specs/HL-305/.*|\.hydraloop/memory/(?!archive/).*)$" | wc -l
+$ git diff --name-only origin/main...HEAD | grep -vE '^(src/core/github/(types|client|rest-client)\.ts|src/core/index\.ts|docs/architecture\.md|test/core/github/.*|\.hydraloop/specs/HL-305/.*|\.hydraloop/memory/[^a].*)$' | wc -l
 0
