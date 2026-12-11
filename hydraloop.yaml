@@ -70,7 +70,7 @@ memory:
   dir: .hydraloop/memory
 shape:
   ui_paths: []               # HydraLoop has no screens
-  review_rounds: 2
+  review_rounds: 5           # shape rounds per stage; LOOP.md section 8
   approver_approves: [decision-change]
 
 smoke:                       # run on the base branch after every merge (LOOP.md section 16)
