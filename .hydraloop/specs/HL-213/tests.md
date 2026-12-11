@@ -96,7 +96,15 @@ To check the tests themselves, the tester ran them once against a throwaway modu
 
 ## Tester notes
 
+Notes 1 to 3 are folded into spec items 6 and 8 (commit 44a56d8, and item 8 reworded after the test spec review). Note 4 is answered in decisions.md.
+
 1. Item 8 as written does not catch the slow fold. With `a`, 100,000 spaces, LF, 100,000 spaces, `b`, the old regex `/\s*[\r\n]+\s*/g` finishes fast, because the LF ends each match. The slow case in memory `cli/fold-lines-linear.md` is a long run of spaces with no line break. The tests add that case (`a`, 100,000 spaces, `b`, under 1 second). The spec could name it in item 8.
 2. Item 6 names only ESC among the other control characters. The tests also check NUL, DEL and C1 U+009B, taking "control character" as U+0000 to U+001F and U+007F to U+009F, the range in `src/core/log.ts`. The spec puts the fold in one helper shared with the logger, so this follows.
 3. An extra that is only a line break or a control character, such as a lone U+2028 or ESC, is blank after the fold, so it is left out. The spec implies this ("empty after that"); the tests check it.
 4. Not a contradiction for this task, but worth a look: `CLAUDE.md` hard rule 5 lists "never publish to npm" with the built-in never-rules. The spec's 7 rules, from story 2.3, leave it out. Today it is in the `never` list of `hydraloop.yaml`, so it still reaches `neverRulesText` as an extra.
+
+## Approved test files
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/never/builtin.test.ts` | `1bc5afe43ebe86f6594f9eee008ba52a4564aad3` |

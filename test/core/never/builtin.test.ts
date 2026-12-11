@@ -413,7 +413,7 @@ describe('item 8: the fold takes linear time', () => {
   })
 
   it('a, 100,000 spaces, b with no line break keeps the spaces, in under 1 second', () => {
-    // The old fold regex /\s*[\r\n]+\s*/g took about 14 s on this (memory cli/fold-lines-linear.md).
+    // The old fold regex /\s*[\r\n]+\s*/g is slow on this case (memory cli/fold-lines-linear.md).
     const extra = `a${' '.repeat(100_000)}b`
     const start = performance.now()
     const out = never(extra)
