@@ -5,7 +5,7 @@
 // test/, D-006), and a wrong type fails it. vitest runs the runtime part: each value built by hand
 // is plain JSON.
 import { describe, expect, expectTypeOf, it } from 'vitest'
-import type * as core from '../../../src/core/index.js'
+import * as core from '../../../src/core/index.js'
 import { createClient } from '../../../src/core/github/client.js'
 import type {
   ClientOptions,
@@ -180,6 +180,17 @@ describe('item 2: the data types', () => {
     expectTypeOf<core.CloseReason>().toEqualTypeOf<CloseReason>()
     expectTypeOf<core.GitHubClient>().toEqualTypeOf<GitHubClient>()
     expectTypeOf<core.ClientOptions>().toEqualTypeOf<ClientOptions>()
+  })
+
+  it('the core barrel exports every client.ts type and createClient', () => {
+    expectTypeOf<core.RepoRef>().toEqualTypeOf<RepoRef>()
+    expectTypeOf<core.IssueListState>().toEqualTypeOf<IssueListState>()
+    expectTypeOf<core.IssueQuery>().toEqualTypeOf<IssueQuery>()
+    expectTypeOf<core.NewIssue>().toEqualTypeOf<NewIssue>()
+    expectTypeOf<core.IssueFields>().toEqualTypeOf<IssueFields>()
+    expectTypeOf<core.UpdateIssueOptions>().toEqualTypeOf<UpdateIssueOptions>()
+    expectTypeOf(core.createClient).toEqualTypeOf(createClient)
+    expect(core.createClient).toBe(createClient)
   })
 })
 
