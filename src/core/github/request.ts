@@ -77,7 +77,10 @@ export class GitHubApiError extends HydraError {
   readonly status: number | null
   readonly method: HttpMethod
   readonly path: string
-  /** How many tries were sent, 1 to 5. 0 when the call failed before the first try. */
+  /**
+   * How many tries were sent, 1 to 5. 0 when the call failed before the first try, or when
+   * paginate refused an answer GitHub sent.
+   */
   readonly tries: number
 
   constructor(message: string, where: ErrorWhere) {
@@ -391,6 +394,9 @@ function parseData<T>(text: string, fail: () => GitHubApiError): T {
 /** The page size paginate asks for. */
 export const PAGE_SIZE = 100
 
+/** The most pages one paginate call reads: 100,000 items. A next link past it is an error. */
+export const MAX_PAGES = 1000
+
 /** One query value. */
 export type QueryValue = string | number | boolean
 
@@ -558,6 +564,21 @@ function isQueryParams(params: unknown): params is QueryParams | undefined {
   return true
 }
 
+/**
+ * True when paginate may follow a next link: it starts with https://api.github.com/, meets the
+ * path rule, and still meets it once URL drops dot segments (so /a/..//x is refused).
+ */
+function canFollow(link: string): boolean {
+  if (!link.startsWith(`${GITHUB_API_URL}/`) || apiPath(link) === null) {
+    return false
+  }
+  try {
+    return apiPath(new URL(link).href) !== null
+  } catch {
+    return false
+  }
+}
+
 /** The page path of a page URL: the URL with the https://api.github.com prefix cut. */
 function pagePath(url: string): string {
   return url.slice(GITHUB_API_URL.length)
@@ -631,7 +652,7 @@ export async function paginate<T = unknown>(
     if (next === undefined) {
       return items
     }
-    if (!next.startsWith(`${GITHUB_API_URL}/`) || apiPath(next) === null) {
+    if (!canFollow(next)) {
       throw new GitHubApiError(
         `GitHub sent a next link HydraLoop cannot follow for GET ${where.path}.`,
         where,
@@ -640,6 +661,12 @@ export async function paginate<T = unknown>(
     if (asked.has(next)) {
       throw new GitHubApiError(
         `GitHub sent a next link to a page already read for GET ${where.path}.`,
+        where,
+      )
+    }
+    if (asked.size >= MAX_PAGES) {
+      throw new GitHubApiError(
+        `GitHub sent more than ${MAX_PAGES} pages for GET ${where.path}.`,
         where,
       )
     }

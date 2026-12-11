@@ -74,3 +74,7 @@ Approved by the test spec review, round 2. A change to this file needs the code 
 | File | git hash-object |
 | --- | --- |
 | `test/core/github/paginate.test.ts` | `5e16451ecfe021c10f8c9842012ed90337359de5` |
+
+## Added in review round 1
+
+Item 13 (`spec.md`) is in its own file, `test/core/github/paginate-limits.test.ts`, 9 tests, written by the builder from the round 1 findings: the page cap and the dot-segment check on next links. The approved `paginate.test.ts` is unchanged. Without the fix the file fails (no `MAX_PAGES`).

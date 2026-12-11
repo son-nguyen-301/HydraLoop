@@ -55,7 +55,7 @@ Applied:
 - `github/writes-may-have-run.md` (scope `src/core/github/`): `paginate` only reads (GET), so a page call is always safe to retry; it never sends a write.
 - `never/remember-a-failed-scan.md` (scope `src/core/`): the `Link` parser reads GitHub text in one bounded pass, with no look-ahead that can go quadratic. Tested with long input and a time limit.
 - `markers/null-prototype-table.md` (scope `src/core/`): the parsed links are a `Map` keyed by rel, so `__proto__` or `constructor` as a rel is a plain key. Errors for bad input use a fixed message that never echoes the value.
-- `cli/fold-lines-linear.md` (scope `src/core/`): no GitHub text goes into an error message here; the bad next link is never echoed.
+- `cli/fold-lines-linear.md` (scope `src/core/`): a refused next link is never echoed. The path of a followed next link does reach later error messages; it passed the path rule, so it is visible ASCII only, one line, with no control characters.
 - `shape/pin-retry-edges-in-spec.md` (scope `.hydraloop/specs/`): the spec gives exact page sequences, both sides of each limit edge, and the fields of every error.
 - `tooling/format-and-lint-before-commit.md` (scope `src/`, `test/`): format and lint before each commit.
 - `tooling/escape-line-separators.md` (scope `src/`, `test/`): each new file is scanned for real control characters after it is written.
