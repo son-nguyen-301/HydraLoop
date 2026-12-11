@@ -63,3 +63,11 @@ The tester also ran the tests against a throwaway build of the spec, in a copy o
 
 ## Approved test files
 
+Approved by the test spec reviewer in round 1. The build must not change them without the code reviewer's OK.
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/github/issues.test.ts` | `093a7eebfe4c3ee8d2bb832694e6d227b1a87347` |
+| `test/core/github/client-options.test.ts` | `cd3b9052c31f22a3224d6a7a0d48bea1f56c9c04` |
+| `test/core/github/client.test.ts` | `a6b2a25d626debce3f65a027d34f4cb66594e5bc` |
+
