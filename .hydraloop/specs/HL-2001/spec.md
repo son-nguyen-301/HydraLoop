@@ -15,7 +15,8 @@ All in `src/cli/registry.ts`, `src/cli/run.ts` and `src/cli/version.ts`, plus on
 5. `Registry.group` throws on a reserved group name with the same message.
 6. `Registry.register` throws when an option's flags hold a reserved flag. The flags string splits on spaces, commas and `|`; each part that starts with `-` is a flag, and a part like `<n>` or `[n]` is not. A long flag `--no-<x>` is reserved when `--<x>` is. Message: `option is reserved: <flag> (command <name>)`, with the flag as written.
 7. A command that throws in `register` is not added: `get` gives `undefined` and `list` leaves it out.
-8. The guard runs before the duplicate and group checks, so a reserved name gives the reserved message.
+8. The guard runs before the duplicate and group checks, so a reserved name gives the reserved message. The name check runs before the option check: a command with both a reserved name and a reserved option gives the name message.
+9. Flags match exactly, with case: `-V` is reserved, `-v` and `--JSON` are not.
 
 ## Out of scope
 
@@ -29,7 +30,7 @@ All in `src/cli/registry.ts`, `src/cli/run.ts` and `src/cli/version.ts`, plus on
 | --- | --- | --- |
 | 1 | test | `runCli(['version'], { version: '1.2.3-x' })` prints `1.2.3-x\n`, the same as `runCli(['--version'], ...)`; with `--json`, `data.version` is `1.2.3-x`. A version given as a function gives the same. |
 | 2 | test | `register` of a command named `help`, `help me`, or `config help` throws `command name is reserved: help`; `group('help', ...)` throws the same. The command is not in `list()` after. `helper` and `helpme` are fine. |
-| 3 | test | `register` of a command with an option whose flags hold `--json`, `--repo <x>`, `--verbose`, `--version`, `--help`, `-V`, `-h`, `-j, --json`, `--no-json` or `--no-verbose` throws `option is reserved: <flag> (command <name>)`. `--json-out`, `--repository <x>`, `-v` and `--branch <name>` are fine. |
+| 3 | test | `register` of a command with an option whose flags hold `--json`, `--repo <x>`, `--verbose`, `--version`, `--help`, `-V`, `-h`, `-j, --json`, `--no-json` or `--no-verbose` throws `option is reserved: <flag> (command <name>)`. `--json-out`, `--repository <x>`, `-v`, `--JSON` and `--branch <name>` are fine. A command named `help` with the option `--json` throws the name message. |
 | 4 | test | The default registry still builds, and every old test still passes. |
 | 5 | command | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `cd planning && npm run check` pass. |
 | 6 | run | `npm run build`, then `node dist/cli/main.js version` and `node dist/cli/main.js --version` print the same line, the `package.json` version. |
