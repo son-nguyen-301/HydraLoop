@@ -81,3 +81,11 @@ Exit code 1. Item 1 fails for both reasons: the old `defaultRegistry()` takes no
 Item 6 passes now, because the old block is already Prettier output. It is a guard on the new block, not a fail-first proof. The bad case above shows it can fail.
 
 An earlier run on `9b5d6bf`, before item 6 and the `registerConfigCommands` token, gave the same lines for items 1, 2 and 5. Item 3 had no `registerConfigCommands` reason.
+
+## Approved test files
+
+Small depth: the code reviewer checks the test spec in review (LOOP.md section 8).
+
+| File | git hash-object |
+| --- | --- |
+| `.hydraloop/specs/HL-2008/prove.sh` | `02b26e8925f7631d8a22dcafe7e0546092e75188` |
