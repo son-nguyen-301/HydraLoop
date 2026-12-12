@@ -78,3 +78,7 @@ Updated after review round 1 (full refspec and the tag case), with the code revi
 | File | git hash-object |
 | --- | --- |
 | `test/cli/push.test.ts` | `e20b543ac074ef3c000838375b784f022b1af267` |
+
+## Builder tests added in review
+
+- `test/cli/push-runner.test.ts` (review round 2): the default runner with no git on PATH gives exit 22 and `git failed to run: ENOENT`; a stub git killed by SIGKILL gives exit 22, `killed by SIGKILL`, and none of its stderr (no credential). It covers item 8 for the default runner. The approved file `test/cli/push.test.ts` is unchanged.

@@ -10,7 +10,7 @@ An agent with no hooks gets the never-rules as text only. `hydraloop push` gives
 
 - Summary: `push the task branch to origin`. One option: `--branch <name>`, description `the branch to push (default: the current branch)`.
 - `PushDeps` = `ConfigDeps` plus `git?: GitRun` and `sleep?: (ms: number) => Promise<void>`.
-- `GitRun` = `(args: readonly string[], cwd: string) => Promise<GitResult>`, `GitResult` = `{ code: number; stdout: string; stderr: string }`. It resolves for any exit code. It rejects only when git cannot start or does not finish (killed by a signal, too much output), with the message `git failed to run: <reason>`.
+- `GitRun` = `(args: readonly string[], cwd: string) => Promise<GitResult>`, `GitResult` = `{ code: number; stdout: string; stderr: string }`. It resolves for any exit code. It rejects only when git cannot start or does not finish (killed by a signal, too much output), with the message `git failed to run: <reason>`, where `<reason>` is `killed by <signal>`, else the error code (`ENOENT`, `ERR_CHILD_PROCESS_STDIO_MAXBUFFER`), else `unknown error`. It never holds git's output, which may hold a credential.
 - The default runner runs `git` with `execFile` (no shell), in `cwd`, with the process env plus `GIT_TERMINAL_PROMPT=0`. The default sleep is a `setTimeout` promise.
 
 The handler, in order:

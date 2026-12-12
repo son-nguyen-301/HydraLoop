@@ -78,7 +78,15 @@ const realGit: GitRun = (args, cwd) =>
           resolve({ code: error.code, stdout, stderr })
           return
         }
-        reject(new Error(`git failed to run: ${error.message}`, { cause: error }))
+        // error.message holds git's stderr, which may hold a credential, so the reason is only
+        // the signal or the error code.
+        const reason =
+          typeof error.signal === 'string'
+            ? `killed by ${error.signal}`
+            : typeof error.code === 'string'
+              ? error.code
+              : 'unknown error'
+        reject(new Error(`git failed to run: ${reason}`))
       },
     )
   })

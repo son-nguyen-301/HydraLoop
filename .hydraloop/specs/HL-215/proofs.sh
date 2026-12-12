@@ -12,6 +12,8 @@ for n in 1 2 3 4 5 6 7 8 9 10; do
   rm "$E/$n-test.raw"
 done
 
+npx vitest run test/cli/push-runner.test.ts --reporter=verbose 2>&1 | grep -E "✓|✗|×|Tests " | sed 's/ [0-9]*ms$//' >>"$E/8-test.txt"
+
 # Item 11: run the built CLI in a temp repo with a local bare remote.
 T=$(mktemp -d)
 ROOT=$(pwd)

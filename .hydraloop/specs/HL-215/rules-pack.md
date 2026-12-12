@@ -22,7 +22,7 @@ A PR must never break these. A run that breaks one fixes it in the same PR, what
 - use GraphQL in src/ (REST only; planning/scripts/project.mjs is Son's tool)
 - publish to npm
 
-For this task: the command pushes only to `origin`, never with `--force`, `--tags` or a refspec with `:`. Tests use a fake git runner or real git with a local bare remote in a temp folder. No test reaches GitHub or the network.
+For this task: the command pushes only to `origin`, never with `--force` or `--tags`. The refspec is always `refs/heads/<B>:refs/heads/<B>`, built from a name checked to one plain part, so no `:`, `+` or option can come from the input. Tests use a fake git runner or real git with a local bare remote in a temp folder. No test reaches GitHub or the network.
 
 ## 2. Conventions
 
