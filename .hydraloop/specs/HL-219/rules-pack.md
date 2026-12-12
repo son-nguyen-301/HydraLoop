@@ -27,7 +27,7 @@ For this task: `src/core/next-id.ts` talks to GitHub only through the `GitHubCli
 ## 2. Conventions
 
 - `CLAUDE.md` "Build and test": `npm ci`, then `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, plus `cd planning && npm ci && npm run check`.
-- `CONTRIBUTING.md`: Prettier and ESLint; a fixed step with one right answer goes in `src/core/`; the core barrel exports each core module.
+- `CONTRIBUTING.md`: Prettier and ESLint; a fixed step with one right answer goes in `src/core/`. Wrong arguments in the core are a `TypeError` with a fixed message, as in `ids.ts` (D-075, D-076); `HydraError` is for expected stops.
 - `docs/architecture.md`: the core list names each module today; the "Planned" line names what is left. This task updates both.
 - Owner paths (`merge.owner_paths`): this task touches none.
 - Guard paths (`guard_paths`): this task touches none (`src/core/github/` is read, not changed).
