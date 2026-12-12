@@ -1,0 +1,65 @@
+$ npx vitest run test/core/ids.test.ts -t 'HL-218 item 7:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-218-branch-names-pr-titles
+
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with config 'null' throws 2ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with config 'undefined' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with config '\'HR\'' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with config 'a getter on id that throws' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with config 'a getter on branch that throws' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with config 'a Proxy whose get throws' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with config 'a revoked Proxy' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with config id 'hr' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with config id 'H' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with config id 'ABCDEF' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with config id 'a number' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with config id 'undefined (not listed; the words sett…' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with config branch '\'\'' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with config branch 'Hl' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with config branch 'h-l' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with config branch 'h1' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with config branch 'null' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with config branch '1' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with id 'HR-31' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with id 'HR-0031' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with id 'hr-031' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with id '\'\'' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with id 'undefined' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with id '31' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with id HL-031 and config HR throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with title 'undefined' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with title 'null' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with title '31' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with title 'a String object' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > branchFor with a branch prefix of 47 letters throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > specDir of 'HR-31' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > specDir of 'HR-031 with a space' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > specDir of '\'\'' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > specDir of 'undefined' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > specDir of 'null' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > prTitle of 'null' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > prTitle of 'undefined' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > prTitle of '\'HR-031 - x\'' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > prTitle of '{}' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > prTitle of '{ title: 31 }' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > prTitle of 'a getter on title that throws' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > prTitle of 'a Proxy whose get throws' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > prTitle of 'a revoked Proxy' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > prTitle of 'a String object title (not listed; th…' throws 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > prTitle of title "Add links" throws the head message 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > prTitle of title "HR-31 - x" throws the head message 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > prTitle of title "hr-031 - x" throws the head message 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > prTitle of title "ABCDEF-001 - x" throws the head message 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > prTitle of title "HR-031 x" throws the head message 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > prTitle of title "HR-031 -" throws the title message 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > prTitle of title "[HR-031]" throws the title message 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > prTitle of title "HR-031: a\nb" throws the title message 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > the HR-031: a\nb case holds a line feed 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > when two arguments are bad, the first one gives the message > branchFor checks in the listed order 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 7: wrong arguments > when two arguments are bad, the first one gives the message > prTitle checks the head before the rest 0ms
+
+ Test Files  1 passed (1)
+      Tests  55 passed | 236 skipped (291)
+   Start at  04:07:40
+   Duration  477ms (transform 243ms, setup 0ms, import 364ms, tests 10ms, environment 0ms)
+

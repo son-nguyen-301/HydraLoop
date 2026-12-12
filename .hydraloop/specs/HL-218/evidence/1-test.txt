@@ -1,0 +1,23 @@
+$ npx vitest run test/core/ids.test.ts -t 'HL-218 item 1:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-218-branch-names-pr-titles
+
+ ✓ test/core/ids.test.ts > HL-218 item 1: a long title > 'the HL-218 title' gives the listed branch 2ms
+ ✓ test/core/ids.test.ts > HL-218 item 1: a long title > 'Make the queue ...' gives the listed branch 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 1: a long title > '60 a letters' gives the listed branch 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 1: a long title > 'a branch prefix of 44 letters' gives the listed branch 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 1: a long title > 'a branch prefix of 46 letters' gives the listed branch 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 1: a long title > 'the HL-218 title' gives at most 50 characters 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 1: a long title > 'Make the queue ...' gives at most 50 characters 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 1: a long title > '60 a letters' gives at most 50 characters 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 1: a long title > 'a branch prefix of 44 letters' gives at most 50 characters 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 1: a long title > 'a branch prefix of 46 letters' gives at most 50 characters 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 1: a long title > the lengths are the listed ones: 50, 47, 50, 50 and 50 1ms
+ ✓ test/core/ids.test.ts > HL-218 item 1: a long title > a branch prefix of 45 letters gives the prefix and /031 (49 characters) 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 1: a long title > a word that does not fit is left out whole 0ms
+
+ Test Files  1 passed (1)
+      Tests  13 passed | 278 skipped (291)
+   Start at  04:07:35
+   Duration  500ms (transform 254ms, setup 0ms, import 376ms, tests 7ms, environment 0ms)
+

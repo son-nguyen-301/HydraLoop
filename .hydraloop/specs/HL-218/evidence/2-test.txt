@@ -1,0 +1,20 @@
+$ npx vitest run test/core/ids.test.ts -t 'HL-218 item 2:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-218-branch-names-pr-titles
+
+ ✓ test/core/ids.test.ts > HL-218 item 2: accents > 'Vietnamese: Them trinh kiem tra duong…' gives 'hr/031-them-trinh-kiem-tra-duong-dan' 2ms
+ ✓ test/core/ids.test.ts > HL-218 item 2: accents > 'Vietnamese: Dinh dang DAU RA' gives 'hr/031-dinh-dang-dau-ra' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 2: accents > 'Latin: Cafe naive facade' gives 'hr/031-cafe-naive-facade' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 2: accents > 'the table: Strasse Aero Lodz Oeuvre T…' gives 'hr/031-strasse-aero-lodz-oeuvre-thing' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 2: accents > 'a ligature and full-width letters: U+…' gives 'hr/031-file-v2' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 2: accents > 'a dotted capital I: U+0130 stanbul' gives 'hr/031-istanbul' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 2: accents > 'the Kelvin sign U+212A then elvin' gives 'hr/031-kelvin' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 2: accents > the Vietnamese and Kelvin cases hold the characters the spec names 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 2: accents > every letter of the table gives its ASCII text 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 2: accents > the Vietnamese title in NFD gives the same branch 0ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed | 281 skipped (291)
+   Start at  04:07:35
+   Duration  483ms (transform 243ms, setup 0ms, import 369ms, tests 6ms, environment 0ms)
+

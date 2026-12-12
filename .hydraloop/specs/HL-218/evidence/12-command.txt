@@ -1,0 +1,24 @@
+$ git diff --name-status origin/main...HEAD
+A	.hydraloop/specs/HL-218/decisions.md
+A	.hydraloop/specs/HL-218/evidence/1-test.txt
+A	.hydraloop/specs/HL-218/evidence/10-command.txt
+A	.hydraloop/specs/HL-218/evidence/11-command.txt
+A	.hydraloop/specs/HL-218/evidence/2-test.txt
+A	.hydraloop/specs/HL-218/evidence/3-test.txt
+A	.hydraloop/specs/HL-218/evidence/4-test.txt
+A	.hydraloop/specs/HL-218/evidence/5-test.txt
+A	.hydraloop/specs/HL-218/evidence/6-test.txt
+A	.hydraloop/specs/HL-218/evidence/7-test.txt
+A	.hydraloop/specs/HL-218/evidence/8-test.txt
+A	.hydraloop/specs/HL-218/evidence/9-test.txt
+A	.hydraloop/specs/HL-218/investigation.md
+A	.hydraloop/specs/HL-218/plan.md
+A	.hydraloop/specs/HL-218/rules-pack.md
+A	.hydraloop/specs/HL-218/spec.md
+A	.hydraloop/specs/HL-218/tests.md
+M	docs/architecture.md
+M	src/core/ids.ts
+M	test/core/ids.test.ts
+
+$ git diff --numstat origin/main...HEAD -- test/core/ids.test.ts package.json package-lock.json
+545	0	test/core/ids.test.ts
