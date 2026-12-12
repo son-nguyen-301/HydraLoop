@@ -1,0 +1,41 @@
+$ npx vitest run test/core/next-id.test.ts -t 'item 8:' --reporter=verbose
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > gh 'null' gives the gh message 2ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > gh 'undefined' gives the gh message 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > gh '\'gh\'' gives the gh message 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > gh '{}' gives the gh message 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > gh 'a number (not listed)' gives the gh message 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > gh 'a function (not listed)' gives the gh message 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > gh 'only listIssues' gives the gh message and no list call 1ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > gh 'listIssues: \'x\'' gives the gh message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > gh 'listPullRequests not a function (not …' gives the gh message and no list call 1ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > gh 'a getter on listIssues that throws' gives the gh message and no list call 1ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > gh 'a getter on listPullRequests that thr…' gives the gh message and no list call 1ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > gh 'a Proxy whose get throws' gives the gh message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > gh 'a Proxy whose every trap throws (not …' gives the gh message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > gh 'a revoked Proxy' gives the gh message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config 'null' gives the config message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config 'undefined' gives the config message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config '\'HR\'' gives the config message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config 'a getter on id that throws' gives the config message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config 'a Proxy whose get throws' gives the config message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config 'a Proxy whose every trap throws (not …' gives the config message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config 'a revoked Proxy' gives the config message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config 'a number (not listed)' gives the config message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config.id '\'hr\'' gives the id message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config.id '\'H\'' gives the id message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config.id '\'ABCDEF\'' gives the id message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config.id '\'HR \'' gives the id message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config.id '1' gives the id message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config.id 'undefined' gives the id message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config.id '\'\' (not listed)' gives the id message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config.id '\' HR\' (not listed)' gives the id message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config.id '\'H1\' (not listed)' gives the id message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config.id 'a String object \'HR\' (not listed)' gives the id message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config.id '\'H\u00c9\' (not listed)' gives the id message and no list call 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > config {} with no id gives the id message (not listed) 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > a bad gh and a bad config together give the gh message 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > a bad gh and a config getter that throws give the gh message (not listed) 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > a config that is a string fails the config check, not the id check (not listed) 0ms
+ ✓ test/core/next-id.test.ts > item 8: wrong arguments > a good gh with a bad id gives the id message, not the gh one (not listed) 0ms
+ Test Files  1 passed (1)
+      Tests  38 passed | 121 skipped (159)

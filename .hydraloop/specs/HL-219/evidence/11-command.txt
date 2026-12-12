@@ -1,0 +1,8 @@
+$ grep -n '`nextFreeId`' docs/architecture.md
+49:- `src/core/next-id.ts`: `nextFreeId`, the next free task ID. It lists every issue and PR in the repo, open and closed, through the GitHub client, reads the ID at the start of each title with the config `id`, and gives the highest number plus one, or `HR-001` when no title has one. It takes no lock of its own: the run lock keeps two runs from numbering at once.
+
+$ grep -n "^Planned:" docs/architecture.md
+58:Planned: the GitHub calls and the fake (E3), the queue (E4), the loop commands such as run, claim, land and chain (E5), shape (E6), prove and verify (E7), memory (E8), the rules pack (E9), the push rules (E10), setup (E11) and model routing (E14). Model routing picks a model name from config for each step; the agent still makes the call, so the core still never calls a model.
+
+$ grep -c "next free task ID" on the Planned line
+0
