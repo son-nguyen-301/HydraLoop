@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# HL-2008 proofs for spec items 1, 2, 3 and 5. Item 4 (lint, typecheck, test,
+# HL-2008 proofs for spec items 1, 2, 3, 5 and 6. Item 4 (lint, typecheck, test,
 # build, planning check) is the plain npm checks; the builder runs those.
 # Usage: bash prove.sh [worktree]. Prints one line per item and exits 1 if any fails.
 set -u
@@ -155,6 +155,7 @@ item3() {
   local why=''
   grep -qF '`Registry.group`' "$WORK/section.md" || why="$why no \`Registry.group\` in the section;"
   grep -qF '`config check`' "$WORK/section.md" || why="$why no \`config check\` in the section;"
+  grep -qF '`registerConfigCommands`' "$WORK/section.md" || why="$why no \`registerConfigCommands\` in the section;"
   grep -qE '(^|[^A-Za-z0-9-])D-036([^0-9]|$)' "$WORK/section.md" || why="$why no D-036 in the section;"
   if grep -qF 'export function defaultRegistry(): Registry' "$DOC"; then
     why="$why the file still holds 'export function defaultRegistry(): Registry';"
@@ -188,8 +189,29 @@ item5() {
   fi
 }
 
+# ---- Item 6: the register block is what Prettier gives for it. ----
+# Rule: run Prettier from the worktree root, so it reads the repo's config, on
+# the block as cut out (each line ends in a newline), and compare the bytes.
+item6() {
+  if [ -z "$REGISTER_BLOCK" ]; then
+    fail 6 "no code block starts with '// The built-in commands.'"
+    return
+  fi
+  if ! (cd "$ROOT" && npx prettier --stdin-filepath commands.ts) <"$REGISTER_BLOCK" >"$WORK/pretty.ts" 2>"$WORK/pretty.err"; then
+    fail 6 "prettier failed: $(head -1 "$WORK/pretty.err")"
+    return
+  fi
+  if ! cmp -s "$REGISTER_BLOCK" "$WORK/pretty.ts"; then
+    diff -u "$REGISTER_BLOCK" "$WORK/pretty.ts" >"$WORK/pretty.diff"
+    fail 6 "the register block is not Prettier output: $(grep -E '^[-+][^-+]' "$WORK/pretty.diff" | head -3 | tr '\n' '|')"
+    return
+  fi
+  pass 6
+}
+
 item1
 item2
 item3
 item5
+item6
 exit "$FAILED"
