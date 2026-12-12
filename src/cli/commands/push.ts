@@ -19,7 +19,7 @@ export interface GitResult {
   stderr: string
 }
 
-/** Runs git with these args in cwd, with no shell. Resolves for any exit code; rejects only when git cannot start. */
+/** Runs git with these args in cwd, with no shell. Resolves for any exit code; rejects only when git cannot start or does not finish. */
 export type GitRun = (args: readonly string[], cwd: string) => Promise<GitResult>
 
 /** What the push command reads. Each one defaults to the real process. */
@@ -78,7 +78,7 @@ const realGit: GitRun = (args, cwd) =>
           resolve({ code: error.code, stdout, stderr })
           return
         }
-        reject(new Error(`git could not start: ${error.message}`, { cause: error }))
+        reject(new Error(`git failed to run: ${error.message}`, { cause: error }))
       },
     )
   })
@@ -101,7 +101,7 @@ function lastLine(stderr: string): string {
     .map((line) => line.trim())
     .filter((line) => line !== '')
   const last = lines[lines.length - 1]
-  return last === undefined ? 'no output' : last.replace(/:\/\/[^/\s@]+@/g, '://***@')
+  return last === undefined ? 'no output' : last.replace(/:\/\/[^/\s]*@/g, '://***@')
 }
 
 /** True when the name after the prefix is one plain part git takes as a branch name. */
@@ -180,7 +180,9 @@ export function pushCommand(deps: PushDeps = {}): Command {
         )
       }
 
-      const args = ['push', '-u', REMOTE, branch]
+      const ref = `refs/heads/${branch}`
+      // The full refspec pushes only the local branch, never a tag of the same name.
+      const args = ['push', '-u', REMOTE, `${ref}:${ref}`]
       const checkCtx: { -readonly [K in keyof CheckContext]: CheckContext[K] } = {
         repo: config.repo,
       }
