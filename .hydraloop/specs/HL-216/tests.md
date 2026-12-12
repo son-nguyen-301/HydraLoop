@@ -126,3 +126,13 @@ The tester's first notes are now rules in `spec.md`. The tests already follow th
 ## Notes for the builder
 
 The fake git in `push-secrets.test.ts` tells the calls apart by their args (`rev-parse` and the last arg, or a `diff` arg) and checks each exact arg list in its own assertions, so a call with wrong args shows as a failed list, not as a wrong answer.
+
+## Approved test files
+
+Approved after test spec review round 2 (round 1: item 6 near-misses, fixed in 8e69b84; round 2 nit: a test name, fixed before approval).
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/never/secrets.test.ts` | `12817b492f3b00884093f932516b18fa149f4747` |
+| `test/cli/push-secrets.test.ts` | `7ebebbd1c735b9f6115c55c01be9db19d0dab71e` |
+| `test/cli/push.test.ts` | `92ae04b32a62a0889618dbeec7aeeb65e15214a5` |

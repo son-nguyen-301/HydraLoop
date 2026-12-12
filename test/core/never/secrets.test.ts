@@ -331,7 +331,7 @@ describe('item 3: placeholders', () => {
     hit('API_KEY= and 5 different hex digits', 'API_KEY=' + '01234'.repeat(7), 'named-hex'),
     miss('sk- with your', SK + 'your-token-here-0123456789'),
     miss('sk- and 2 different characters', SK + 'a1'.repeat(10)),
-    miss('slack with 4 different characters', slackPrefix('b') + '1a-1a-1a-1a'),
+    miss('slack with 3 different characters', slackPrefix('b') + '1a-1a-1a-1a'),
     miss('xxx alone', 'xxx'),
     miss('TOKEN=your-token-here', 'TOKEN=your-token-here'),
     hit('xxx in a body is not xxxx', GHP + 'xxx' + mixed(36), 'github-token'),
