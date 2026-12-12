@@ -1,11 +1,10 @@
 // The real GitHub client. The issue, label, PR and comment calls go through request and paginate
-// and read this.repo and this.options. Each issue answer becomes an Issue through toIssue (with
-// the blocked-by count of its summary), each
-// label answer a Label through toLabel, each PR answer a PullRequest through toPullRequest, and
-// each comment answer a Comment through toComment. The blocked-by calls live in dependencies.ts;
-// the client passes its repo, its request options and toIssue in. The CI call lives in ci.ts; the
-// client passes its repo and its request options in. whoAmI reads GET /user once
-// through readLogin and keeps the answer on the client.
+// and read this.repo and this.options. Each issue answer becomes an Issue through toIssue, with the
+// blocked-by count of its summary; each label answer a Label through toLabel, each PR answer a
+// PullRequest through toPullRequest, and each comment answer a Comment through toComment. The
+// blocked-by calls live in dependencies.ts; the client passes its repo, its request options and
+// toIssue in. The CI call lives in ci.ts; the client passes its repo and its request options in.
+// whoAmI reads GET /user once through readLogin and keeps the answer on the client.
 //
 // The constructor checks nothing. createClient (client.ts) is the checked way in, so the core
 // barrel does not export this class.
