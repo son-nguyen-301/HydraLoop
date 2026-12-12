@@ -2,5 +2,5 @@
  ✓ test/cli/push.test.ts > item 5: the prefix > with branch: hr, hl/31-x is refused with the hr/ line
  ✓ test/cli/push.test.ts > item 5: the prefix > with branch: hr, the plain part line names hr/
  ✓ test/cli/push.test.ts > item 5: the prefix > with no branch key and id: HR, hr/31-x pushes and hl/31-x is refused
-      Tests  4 passed | 95 skipped (99)
+      Tests  4 passed | 97 skipped (101)
 exit 0

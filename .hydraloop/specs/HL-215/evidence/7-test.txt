@@ -10,6 +10,7 @@
  ✓ test/cli/push.test.ts > item 7: retries > the detail is the last line that is not blank, trimmed
  ✓ test/cli/push.test.ts > item 7: retries > masks credentials in a URL in the detail
  ✓ test/cli/push.test.ts > item 7: retries > masks each credential on the line
+ ✓ test/cli/push.test.ts > item 7: retries > masks up to the last @ before a / or a space
  ✓ test/cli/push.test.ts > item 7: retries > leaves an @ alone when a / or a space comes before it
  ✓ test/cli/push.test.ts > item 7: retries > blank stderr "" gives no output
  ✓ test/cli/push.test.ts > item 7: retries > blank stderr "  \n\n \t \n" gives no output
@@ -43,5 +44,5 @@
  ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "THE REQUESTED URL RETURNED ERROR: 503"
  ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "the requested url returned error: 504"
  ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "THE REQUESTED URL RETURNED ERROR: 504"
-      Tests  45 passed | 54 skipped (99)
+      Tests  46 passed | 55 skipped (101)
 exit 0

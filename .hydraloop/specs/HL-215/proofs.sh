@@ -35,6 +35,10 @@ ROOT=$(pwd)
   echo "upstream: $(git rev-parse --abbrev-ref '@{u}')"
   echo "\$ hydraloop push --branch hl/a:main"
   node "$ROOT/dist/cli/main.js" push --branch hl/a:main; echo "exit $?"
+  git tag hl/1-t
+  echo "\$ hydraloop push --branch hl/1-t   (a tag, no branch)"
+  node "$ROOT/dist/cli/main.js" push --branch hl/1-t; echo "exit $?"
+  echo "remote refs: $(git --git-dir="$T/remote.git" for-each-ref --format='%(refname)' | tr '\n' ' ')"
   echo "\$ hydraloop --json push"
   node "$ROOT/dist/cli/main.js" --json push; echo "exit $?"
 } >"$ROOT/$E/11-run.txt" 2>&1

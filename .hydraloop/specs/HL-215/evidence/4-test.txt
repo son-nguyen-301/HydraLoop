@@ -31,5 +31,5 @@
  ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch hl/A_b-c.d is one plain part and pushes
  ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch hl/x.locked is one plain part and pushes
  ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch hl/a.b.c is one plain part and pushes
-      Tests  33 passed | 66 skipped (99)
+      Tests  33 passed | 68 skipped (101)
 exit 0

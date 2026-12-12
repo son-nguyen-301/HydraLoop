@@ -73,6 +73,8 @@ The suite fails at import. `npx eslint` and `tsc -p tsconfig.test.json` fail onl
 
 ## Approved test files
 
+Updated after review round 1 (full refspec and the tag case), with the code reviewer's request.
+
 | File | git hash-object |
 | --- | --- |
-| `test/cli/push.test.ts` | `a4bf69d4f0a0ccd300abfc2e82857259fcf370d2` |
+| `test/cli/push.test.ts` | `e20b543ac074ef3c000838375b784f022b1af267` |

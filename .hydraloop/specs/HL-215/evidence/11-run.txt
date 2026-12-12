@@ -10,6 +10,10 @@ upstream: origin/hl/1-a
 $ hydraloop push --branch hl/a:main
 hydraloop: USAGE: push refused: the branch name after hl/ must be one part of letters, digits, dots, dashes and underscores.
 exit 23
+$ hydraloop push --branch hl/1-t   (a tag, no branch)
+hydraloop: GITHUB_ERROR: git push failed after 1 try (exit 1): error: failed to push some refs to '/tmp/tmp.bzcr4BoKOS/remote.git'
+exit 21
+remote refs: refs/heads/hl/1-a 
 $ hydraloop --json push
-{"ok":true,"text":"pushed hl/1-a to origin","data":{"branch":"hl/1-a","remote":"origin","args":["push","-u","origin","hl/1-a"],"tries":1}}
+{"ok":true,"text":"pushed hl/1-a to origin","data":{"branch":"hl/1-a","remote":"origin","args":["push","-u","origin","refs/heads/hl/1-a:refs/heads/hl/1-a"],"tries":1}}
 exit 0

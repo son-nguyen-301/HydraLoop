@@ -3,5 +3,5 @@
  ✓ test/cli/push.test.ts > item 10: the push command in the registry > is registered after the config commands
  ✓ test/cli/push.test.ts > item 10: the push command in the registry > --help lists push with its summary
  ✓ test/cli/push.test.ts > item 10: the push command in the registry > push --help shows the summary and the --branch option
-      Tests  5 passed | 94 skipped (99)
+      Tests  5 passed | 96 skipped (101)
 exit 0
