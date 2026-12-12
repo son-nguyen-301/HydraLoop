@@ -598,11 +598,13 @@ describe('item 7: retries', () => {
 
   it('every push try runs in the config folder', async () => {
     const ran = await run(['push', '--branch', 'hl/1-a'], {
+      ...SCAN,
       pushes: [networkFail(), okPush()],
     })
 
     expect(ran.code).toBe(0)
     expect(ran.calls).toEqual([
+      ...scanArgs('hl/1-a').map((args) => ({ args, cwd: ran.dir })),
       { args: pushArgs('hl/1-a'), cwd: ran.dir },
       { args: pushArgs('hl/1-a'), cwd: ran.dir },
     ])

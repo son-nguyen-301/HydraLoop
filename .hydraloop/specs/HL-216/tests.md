@@ -1,6 +1,6 @@
 # Tests: HL-216
 
-Three files. 198 tests in `test/core/never/secrets.test.ts`, 37 in `test/cli/push-secrets.test.ts`, and 3 changed tests in `test/cli/push.test.ts` (101 tests in all).
+Three files. 198 tests in `test/core/never/secrets.test.ts`, 37 in `test/cli/push-secrets.test.ts`, and 4 changed tests in `test/cli/push.test.ts` (101 tests in all).
 
 - `secrets.test.ts` (items 1 to 7 and 10) calls `scanSecrets` and `addedLines` straight. They are pure, so no git and no network.
 - `push-secrets.test.ts` item 8 runs `runCli` on `defaultRegistry(deps)` with a fake `GitRun` that records each call (args and cwd) and answers from a script; any call it has no answer for gets exit 99. Item 9 runs real git and the default runner against a bare remote in a temp folder, with `HOME` a temp folder and `GIT_CONFIG_NOSYSTEM=1`, as HL-215 item 9 does. No test touches the network, GitHub or npm. Temp folders are removed after each test.
@@ -75,7 +75,7 @@ Names used below: `mixed(n)` is n letters and digits with many different charact
 | 9 | item 9: no origin/main, first commit with a token | the first commit is on `hl/1-a` and holds `secret.txt` with an AWS key | `{ code: 23, out: '', err: <refusal for secret.txt line 1, aws-key> }`; the remote has no refs |
 | 9 | item 9: no origin/main, a clean first commit | same with `notes.txt` | exit 0; the remote holds `hl/1-a` |
 | 10 | item 10: core exports (2 tests) | `core.scanSecrets`, `core.addedLines`; the types `SecretKind`, `ScanLine`, `ScanFile`, `SecretFinding` from the core | the same functions as `never/secrets.ts`; the types fit a call and its result (typecheck fails if one is missing) |
-| 11 | `test/cli/push.test.ts` | the three tests named in "Changed HL-215 tests" | see below |
+| 11 | `test/cli/push.test.ts` | the four tests named in "Changed HL-215 tests" | see below |
 
 ### Item 11: the changes to `test/cli/push.test.ts`
 
@@ -84,9 +84,9 @@ Only these changes:
 - `scanArgs(branch)`: the three scan calls for `origin/main`.
 - `Script` gets `branch`, `from` and `diff`, and the fake git answers them: `rev-parse` with `refs/heads/…` as its fourth arg, with `refs/remotes/…`, and a call whose third arg is `diff`.
 - `SCAN`: the branch exists, `origin/main` exists, the diff is empty.
-- "reads the branch, then runs git push -u origin <branch>, both in the config folder", "pushes the named branch and makes no symbolic-ref call" and "takes the --branch=<name> form too" spread `SCAN` into their script and add the three scan calls before the push in their expected call list.
+- "reads the branch, then runs git push -u origin <branch>, both in the config folder", "pushes the named branch and makes no symbolic-ref call", "takes the --branch=<name> form too" and item 7 "every push try runs in the config folder" spread `SCAN` into their script and add the three scan calls before the push calls in their expected call list.
 
-No expected output, exit code or other assertion changed. Every other test runs with no scan answers, so the branch call gets exit 99 and the scan is skipped (see the notes below for one test this does not cover).
+No expected output, exit code or other assertion changed. Every other test runs with no scan answers, so the branch call gets exit 99 and the scan is skipped.
 
 ## Failure before the build
 
@@ -94,29 +94,35 @@ No expected output, exit code or other assertion changed. Every other test runs 
 
 ~~~
  ❯ test/core/never/secrets.test.ts (0 test)
- ❯ test/cli/push.test.ts (101 tests | 3 failed)
+ ❯ test/cli/push.test.ts (101 tests | 4 failed)
      × reads the branch, then runs git push -u origin <branch>, both in the config folder
      × pushes the named branch and makes no symbolic-ref call
      × takes the --branch=<name> form too
+     × every push try runs in the config folder
  ❯ test/cli/push-secrets.test.ts (37 tests | 30 failed)
  FAIL  test/core/never/secrets.test.ts [ test/core/never/secrets.test.ts ]
 Error: Cannot find module '../../../src/core/never/secrets.js' imported from .../test/core/never/secrets.test.ts
 
  Test Files  3 failed (3)
-      Tests  33 failed | 105 passed (138)
+      Tests  34 failed | 104 passed (138)
 ~~~
 
 - `secrets.test.ts` fails at import: the module does not exist.
-- `push.test.ts`: the three changed tests fail only because `push` makes no scan call yet, so the call lists lack the three scan calls. The other 98 pass.
+- `push.test.ts`: the four changed tests fail only because `push` makes no scan call yet, so the call lists lack the three scan calls. The other 97 pass.
 - `push-secrets.test.ts`: 30 fail because `push` makes no scan call and refuses nothing. 7 pass now, because their result is the same with or without the scan: the HL-215 refusals make no scan call, a placeholder, a token on a `-` line and an empty diff push, and three real-git cases push. They guard against a scan that refuses too much.
 
 `npx eslint` and `tsc -p tsconfig.test.json` on the test files fail only on the missing module and the types that flow from it. Against a throwaway stub that only declared the types and the two functions (deleted, never committed), lint and typecheck of the three files were clean. A throwaway reference `secrets.ts` written from the spec (deleted, never committed) passed all 198 tests in `secrets.test.ts`; the push tests were not run against a reference build.
 
+## Settled in the spec
+
+The tester's first notes are now rules in `spec.md`. The tests already follow them.
+
+1. **The fourth HL-215 test.** "Changed HL-215 tests" also names item 7 "every push try runs in the config folder" in `push.test.ts`. It gets `...SCAN` and the scan calls before its two push calls, like the other three.
+2. **A placeholder hit does not stop the line scan.** The scan goes on past it, on the same shape and on later shapes. `ghp_` + 36 `x` then a real `sk-` gives `sk-key`; `ghp_` + 36 `x` then a real `ghp_` gives `github-token` (item 4 rows).
+3. **Shape 6 window.** A name cut by the 64-character window counts from the window start, and only its part in the window must hold `key` or `token`. `KEY` + 60 `q` + `=` + 32 hex is a hit; `KEY` + 61 `q` + `=` is not; 70 `q` + `_TOKEN=` is a hit.
+4. **`monkey=` + 32 hex is a hit.** The name only has to hold `key` or `token`.
+5. **A non-hex letter right after the hex run.** Item 2 now says this; a digit would only extend the run. The tests use `g` and `Z`.
+
 ## Notes for the builder
 
-1. **A fourth HL-215 test changes, and the spec does not list it.** `push.test.ts` item 7 "every push try runs in the config folder" checks `ran.calls` equals exactly two push calls. Its script has no scan answers, so after the build the branch call (exit 99) comes first and the list has three calls. The test will fail. The spec section "Changed HL-215 tests" and item 11 name only three tests, and I was told to change nothing else, so I left it. Son or the spec owner should add it to the list, then either add `...SCAN` and the scan calls, or compare only the push calls (`ran.calls.filter(...)`).
-2. **A placeholder hit on a line does not hide a later real token.** The spec says the line's finding is "the first shape in table order that hits" and that a placeholder hit "is not a finding", but it does not say whether the scan goes on past a placeholder. The tests read it as a guard should: a placeholder is skipped and the scan goes on, on the same shape and on later shapes. `ghp_` + 36 `x` then a real `sk-` gives `sk-key`; `ghp_` + 36 `x` then a real `ghp_` gives `github-token` (item 4 rows).
-3. **Shape 6 window edge.** The tests read "the name starts at the start of that 64-character window" as: a name cut by the window counts from the window start, and only its part inside the window must hold `key` or `token`. So `KEY` + 60 `q` + `=` + 32 hex (64 characters before the run) is a hit, `KEY` + 61 `q` + `=` (65) is not, and 70 `q` + `_TOKEN=` is a hit.
-4. **`monkey=` + 32 hex is a hit.** The name only has to hold `key` or `token`. This follows the spec as written.
-5. **A digit right after a hex run cannot happen.** Item 2 says "a hex run with a letter or digit right after it"; a digit is hex, so it extends the run. The tests use the letters `g` and `Z` right after the run.
-6. **The fake git in `push-secrets.test.ts`** tells the calls apart by their args (`rev-parse` and the last arg, or a `diff` arg) and checks each exact arg list in its own assertions, so a call with wrong args shows as a failed list, not as a wrong answer.
+The fake git in `push-secrets.test.ts` tells the calls apart by their args (`rev-parse` and the last arg, or a `diff` arg) and checks each exact arg list in its own assertions, so a call with wrong args shows as a failed list, not as a wrong answer.
