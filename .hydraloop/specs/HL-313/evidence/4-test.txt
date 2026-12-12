@@ -1,0 +1,15 @@
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-313-blocked-by-count
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 341 skipped (345)
+   Start at  06:55:52
+   Duration  549ms (transform 317ms, setup 0ms, import 435ms, tests 20ms, environment 0ms)
+
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+exit 0
