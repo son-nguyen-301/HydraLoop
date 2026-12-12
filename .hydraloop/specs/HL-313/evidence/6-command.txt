@@ -1,5 +1,11 @@
 $ git diff --name-only origin/main...HEAD
 .hydraloop/specs/HL-313/decisions.md
+.hydraloop/specs/HL-313/evidence/1-test.txt
+.hydraloop/specs/HL-313/evidence/2-test.txt
+.hydraloop/specs/HL-313/evidence/3-test.txt
+.hydraloop/specs/HL-313/evidence/4-test.txt
+.hydraloop/specs/HL-313/evidence/5-command.txt
+.hydraloop/specs/HL-313/evidence/6-command.txt
 .hydraloop/specs/HL-313/investigation.md
 .hydraloop/specs/HL-313/plan.md
 .hydraloop/specs/HL-313/rules-pack.md

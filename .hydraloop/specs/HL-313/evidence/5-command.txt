@@ -14,8 +14,8 @@ $ npm test
 
  Test Files  82 passed (82)
       Tests  7097 passed (7097)
-   Start at  06:56:13
-   Duration  8.15s (transform 1.95s, setup 0ms, import 8.43s, tests 7.63s, environment 6ms)
+   Start at  06:59:16
+   Duration  8.03s (transform 1.95s, setup 0ms, import 8.42s, tests 7.64s, environment 6ms)
 
 exit 0
 $ npm run build
