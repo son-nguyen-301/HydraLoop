@@ -48,3 +48,12 @@ Result: 2 files failed, 44 tests failed, 11 passed (55).
 Failing tests in `registry-reserved.test.ts` (33): every reserved case. That is `register of "help"`, `"help me"` and `"config help"` throws and names help (3); each of the three is not added after the throw (3); `group("help", ...)` throws and names help (1); a reserved name gives the reserved message when a group of that name exists (1); an option throws and names its flag, for each of the eleven flags (11); a command with each of the eleven flags is not added after the throw (11); the message names the full command name of a two-word command (1); a reserved flag after a fine option still throws (1); a command named help with the option --json gives the name message (1).
 
 Passing tests in `registry-reserved.test.ts` (11): the fine side of each edge. `helper`, `helpme`, `config helper`, `helper me` (4); `group("helper", ...)` (1); options `--json-out`, `--repository <x>`, `-v`, `--JSON`, `--branch <name>` (5); argument parts `<json>` and `[help]` (1). They pass today, as expected, and must keep passing.
+
+## Approved test files
+
+Approved by the test spec reviewer, round 1, at commit 418f7a4.
+
+| File | git hash-object |
+| --- | --- |
+| `test/cli/version-source.test.ts` | `a3417aa9dc04556d22c721ddf5bb1c7feeb86c81` |
+| `test/cli/registry-reserved.test.ts` | `69e69867e326741f7b0df72c15d1bd3384916d6d` |
