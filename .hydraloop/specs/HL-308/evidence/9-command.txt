@@ -1,0 +1,12 @@
+$ git diff --name-only origin/main...HEAD
+.hydraloop/specs/HL-308/decisions.md
+.hydraloop/specs/HL-308/investigation.md
+.hydraloop/specs/HL-308/plan.md
+.hydraloop/specs/HL-308/rules-pack.md
+.hydraloop/specs/HL-308/spec.md
+.hydraloop/specs/HL-308/tests.md
+docs/architecture.md
+src/core/github/client.ts
+src/core/github/rest-client.ts
+test/core/github/whoami.test.ts
+test/support/fake-github.ts
