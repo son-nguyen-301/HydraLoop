@@ -1,14 +1,22 @@
 // The push command: hydraloop push pushes one task branch to origin with -u, and refuses before
 // git runs when the push would break a never-rule. Agents with no hooks use it as their one push.
 //
+// Before git push it scans the lines the branch adds over origin/<base> and refuses when one
+// holds what looks like a real token (HL-216).
+//
 // It guards against mistakes; it is not a sandbox. It does not see where origin points, the
-// default branch on GitHub when base is not set, git config that changes a push, or a token in
-// the diff (HL-216). The rules are in .hydraloop/specs/HL-215/spec.md.
+// default branch on GitHub when base is not set, or git config that changes a push. The scan
+// does not see lines already on origin/<base>, binary files, a token added and removed again on
+// the branch, commit messages, or a stale origin/<base>.
+// It compares trees, not the merge base, so a token line that main deleted after the branch was
+// cut is refused until the branch is rebased. The rules are in .hydraloop/specs/HL-215/spec.md and
+// .hydraloop/specs/HL-216/spec.md.
 import { execFile } from 'node:child_process'
 import { loadConfig, type LoadConfigOptions } from '../../core/config/index.js'
 import type { RepoConfig } from '../../core/config/schema.js'
 import { HydraError } from '../../core/errors.js'
 import { checkCommand, type CheckContext } from '../../core/never/check.js'
+import { addedLines, diffHeaderLines, scanSecrets } from '../../core/never/secrets.js'
 import type { Command } from '../registry.js'
 import type { ConfigDeps } from './config.js'
 
@@ -56,7 +64,78 @@ const PLAIN_PART = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
 
 const REMOTE = 'origin'
 
-/** The default runner: git with no shell, and no prompt for a password. */
+/** The empty tree, by object format: what a branch with no origin/<base> is compared with. */
+const EMPTY_TREE_SHA1 = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'
+const EMPTY_TREE_SHA256 = '6ef19b41225c5369f1c104d45d8d85efa9b057b53b14b4b9b939dd74decc5321'
+
+/** A header line with each of git's C escapes (`\303`, `\t`, `\"`) made a space, so a quoted name
+ * scans like the name itself: an escape never sits right before a token. */
+function unescape(text: string): string {
+  return text.replace(/\\(?:[0-7]{1,3}|.)/g, ' ')
+}
+
+/** Refuses when the lines the branch adds over origin/<base> hold what looks like a real token. */
+async function scanBranch(git: GitRun, dir: string, branch: string, base: string): Promise<void> {
+  const ref = `refs/heads/${branch}`
+  const local = await git(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], dir)
+  if (local.code !== 0) {
+    // No local branch: git push fails on the full refspec, so there is nothing to scan.
+    return
+  }
+  const remote = `refs/remotes/${REMOTE}/${base}`
+  let from = remote
+  const found = await git(['rev-parse', '--verify', '--quiet', `${remote}^{commit}`], dir)
+  if (found.code !== 0) {
+    const format = await git(['rev-parse', '--show-object-format'], dir)
+    from =
+      format.code === 0 && format.stdout.trim() === 'sha256' ? EMPTY_TREE_SHA256 : EMPTY_TREE_SHA1
+  }
+  const diff = await git(
+    [
+      '-c',
+      'core.quotePath=true',
+      'diff',
+      '--no-color',
+      '--no-ext-diff',
+      '--no-textconv',
+      '--no-relative',
+      '-M',
+      '-U0',
+      '--src-prefix=a/',
+      '--dst-prefix=b/',
+      from,
+      ref,
+      '--',
+    ],
+    dir,
+  )
+  if (diff.code !== 0) {
+    throw refuse(`cannot read the diff of ${branch} for the token scan.`)
+  }
+  // File names first: a name that looks like a token refuses, and is never printed.
+  const headers = diffHeaderLines(diff.stdout)
+  const named = scanSecrets([
+    { path: '', lines: headers.map((text, index) => ({ line: index + 1, text: unescape(text) })) },
+  ])[0]
+  if (named !== undefined) {
+    throw new HydraError(
+      'USAGE',
+      `push refused (real-token): a file name in the diff holds what looks like a real token (${named.kind}).`,
+    )
+  }
+  const findings = scanSecrets(addedLines(diff.stdout))
+  const first = findings[0]
+  if (first === undefined) {
+    return
+  }
+  const more = findings.length > 1 ? ` ${findings.length - 1} more found.` : ''
+  throw new HydraError(
+    'USAGE',
+    `push refused (real-token): ${first.path} line ${first.line} holds what looks like a real token (${first.kind}).${more}`,
+  )
+}
+
+/** The default runner: git with no shell, no prompt for a password, and no replace refs. */
 const realGit: GitRun = (args, cwd) =>
   new Promise((resolve, reject) => {
     execFile(
@@ -64,7 +143,8 @@ const realGit: GitRun = (args, cwd) =>
       [...args],
       {
         cwd,
-        env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+        // No replace refs: the scan must read the objects git push sends.
+        env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_NO_REPLACE_OBJECTS: '1' },
         encoding: 'utf8',
         maxBuffer: 10 * 1024 * 1024,
         windowsHide: true,
@@ -204,6 +284,8 @@ export function pushCommand(deps: PushDeps = {}): Command {
       if (!checked.ok) {
         throw new HydraError('USAGE', `push refused (${checked.rule}): ${checked.reason}`)
       }
+
+      await scanBranch(git, dir, branch, base ?? 'main')
 
       let tries = 0
       for (;;) {

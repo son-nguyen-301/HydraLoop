@@ -1,0 +1,9 @@
+$ hydraloop push   (on hl/1-bad, adds .env with a token)
+hydraloop: USAGE: push refused (real-token): .env line 1 holds what looks like a real token (github-token).
+exit 23
+$ hydraloop push   (on hl/1-a, adds a placeholder)
+pushed hl/1-a to origin
+exit 0
+$ git ls-remote --heads origin
+refs/heads/hl/1-a
+refs/heads/main

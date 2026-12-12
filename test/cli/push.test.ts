@@ -35,6 +35,27 @@ const pushArgs = (branch: string): string[] => [
   'origin',
   `refs/heads/${branch}:refs/heads/${branch}`,
 ]
+/** The HL-216 token scan calls before the push: the branch, origin/main, the diff. */
+const scanArgs = (branch: string): string[][] => [
+  ['rev-parse', '--verify', '--quiet', `refs/heads/${branch}^{commit}`],
+  ['rev-parse', '--verify', '--quiet', 'refs/remotes/origin/main^{commit}'],
+  [
+    '-c',
+    'core.quotePath=true',
+    'diff',
+    '--no-color',
+    '--no-ext-diff',
+    '--no-textconv',
+    '--no-relative',
+    '-M',
+    '-U0',
+    '--src-prefix=a/',
+    '--dst-prefix=b/',
+    'refs/remotes/origin/main',
+    `refs/heads/${branch}`,
+    '--',
+  ],
+]
 
 const NO_BRANCH = 'hydraloop: USAGE: push refused: no branch is checked out; pass --branch.\n'
 const PROTECTED = 'hydraloop: USAGE: push refused: the branch is main or the default branch.\n'
@@ -118,6 +139,12 @@ interface Script {
   head?: Answer
   /** The answers to push, one per try, in order. */
   pushes?: Answer[]
+  /** The answer to rev-parse of refs/heads/<branch> (HL-216 scan). */
+  branch?: Answer
+  /** The answer to rev-parse of refs/remotes/origin/<base> (HL-216 scan). */
+  from?: Answer
+  /** The answer to the diff (HL-216 scan). */
+  diff?: Answer
 }
 
 interface FakeGit {
@@ -136,6 +163,12 @@ function fakeGit(script: Script): FakeGit {
       answer = script.head
     } else if (args[0] === 'push') {
       answer = pushes.shift()
+    } else if (args[0] === 'rev-parse' && args[3]?.startsWith('refs/heads/') === true) {
+      answer = script.branch
+    } else if (args[0] === 'rev-parse' && args[3]?.startsWith('refs/remotes/') === true) {
+      answer = script.from
+    } else if (args[2] === 'diff') {
+      answer = script.diff
     }
     if (answer === undefined) {
       // Not a network error, so an unscripted call fails the run at once.
@@ -161,6 +194,8 @@ const okPush = (): GitResult => ({ code: 0, stdout: '', stderr: '' })
 const failed = (code: number, stderr: string): GitResult => ({ code, stdout: '', stderr })
 /** A push that failed on the network. */
 const networkFail = (): GitResult => failed(128, `${RESOLVE_LINE}\n`)
+/** The scan answers: the branch exists, origin/main exists, the diff is empty. */
+const SCAN: Script = { branch: okPush(), from: okPush(), diff: okPush() }
 
 interface Ran {
   code: number
@@ -246,13 +281,18 @@ describe('item 1: push on main is refused', () => {
 
 describe('item 2: push on a task branch', () => {
   it('reads the branch, then runs git push -u origin <branch>, both in the config folder', async () => {
-    const ran = await run(['push'], { head: onBranch('hl/215-push-command'), pushes: [okPush()] })
+    const ran = await run(['push'], {
+      ...SCAN,
+      head: onBranch('hl/215-push-command'),
+      pushes: [okPush()],
+    })
 
     expect(ran.code).toBe(0)
     expect(ran.out).toBe('pushed hl/215-push-command to origin\n')
     expect(ran.err).toBe('')
     expect(ran.calls).toEqual([
       { args: HEAD_ARGS, cwd: ran.dir },
+      ...scanArgs('hl/215-push-command').map((args) => ({ args, cwd: ran.dir })),
       { args: pushArgs('hl/215-push-command'), cwd: ran.dir },
     ])
     expect(ran.waits).toEqual([])
@@ -293,6 +333,7 @@ describe('item 2: push on a task branch', () => {
 describe('item 3: --branch', () => {
   it('pushes the named branch and makes no symbolic-ref call', async () => {
     const ran = await run(['push', '--branch', 'hl/7-x'], {
+      ...SCAN,
       head: onBranch('main'),
       pushes: [okPush()],
     })
@@ -300,14 +341,20 @@ describe('item 3: --branch', () => {
     expect(ran.code).toBe(0)
     expect(ran.out).toBe('pushed hl/7-x to origin\n')
     expect(ran.err).toBe('')
-    expect(ran.calls).toEqual([{ args: pushArgs('hl/7-x'), cwd: ran.dir }])
+    expect(ran.calls).toEqual([
+      ...scanArgs('hl/7-x').map((args) => ({ args, cwd: ran.dir })),
+      { args: pushArgs('hl/7-x'), cwd: ran.dir },
+    ])
   })
 
   it('takes the --branch=<name> form too', async () => {
-    const ran = await run(['push', '--branch=hl/7-x'], { pushes: [okPush()] })
+    const ran = await run(['push', '--branch=hl/7-x'], { ...SCAN, pushes: [okPush()] })
 
     expect(ran.code).toBe(0)
-    expect(ran.calls).toEqual([{ args: pushArgs('hl/7-x'), cwd: ran.dir }])
+    expect(ran.calls).toEqual([
+      ...scanArgs('hl/7-x').map((args) => ({ args, cwd: ran.dir })),
+      { args: pushArgs('hl/7-x'), cwd: ran.dir },
+    ])
   })
 })
 
@@ -551,11 +598,13 @@ describe('item 7: retries', () => {
 
   it('every push try runs in the config folder', async () => {
     const ran = await run(['push', '--branch', 'hl/1-a'], {
+      ...SCAN,
       pushes: [networkFail(), okPush()],
     })
 
     expect(ran.code).toBe(0)
     expect(ran.calls).toEqual([
+      ...scanArgs('hl/1-a').map((args) => ({ args, cwd: ran.dir })),
       { args: pushArgs('hl/1-a'), cwd: ran.dir },
       { args: pushArgs('hl/1-a'), cwd: ran.dir },
     ])
