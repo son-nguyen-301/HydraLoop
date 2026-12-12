@@ -1,0 +1,40 @@
+HL-112 item 6 (command): in both files every relative link and backticked repo path exists at HEAD (apart from <...> and runbook/), every npm run <x> is a real script, no emoji
+date: 2026-12-12T08:00:03Z
+commit: 42fb2d2c808fae61078c8e222c39470244b80ae0
+node: v22.23.5  npm: 10.9.9
+
+$ node /home/user/HydraLoop.worktrees/hl-112-changelog-and-release-steps/.hydraloop/specs/HL-112/check-docs.mjs item6 /tmp/hl112-proofs.vnoWc9/tracked.txt /tmp/hl112-proofs.vnoWc9/package.json /tmp/hl112-proofs.vnoWc9/planning-package.json /tmp/hl112-proofs.vnoWc9/CHANGELOG.md /tmp/hl112-proofs.vnoWc9/releasing.md
+CHANGELOG.md line 3: link docs/releasing.md: docs/releasing.md found
+CHANGELOG.md line 13: path docs/architecture.md: found
+CHANGELOG.md line 13: path .hydraloop/DECISIONS.md: found
+CHANGELOG.md line 13: name CLAUDE.md: found
+CHANGELOG.md line 13: name AGENTS.md: found
+CHANGELOG.md line 15: name hydraloop.yaml: found
+CHANGELOG.md: 1 relative links, 5 paths in backticks checked
+CHANGELOG.md line 14: npm run pack:check: in package.json
+CHANGELOG.md: 1 npm run commands checked
+CHANGELOG.md: 0 emoji
+docs/releasing.md line 3: link ../CLAUDE.md: CLAUDE.md found
+docs/releasing.md line 3: link ../hydraloop.yaml: hydraloop.yaml found
+docs/releasing.md line 16: link ../.hydraloop/LOOP.md: .hydraloop/LOOP.md found
+docs/releasing.md line 11: name package.json: found
+docs/releasing.md line 12: name hydraloop.yaml: found
+docs/releasing.md line 12: path runbook/: planned (E5)
+docs/releasing.md line 16: path planning/project.yaml: found
+docs/releasing.md line 29: name package.json: found
+docs/releasing.md line 46: name package.json: found
+docs/releasing.md line 46: name package-lock.json: found
+docs/releasing.md line 50: name CHANGELOG.md: found
+docs/releasing.md line 110: path schema/: found
+docs/releasing.md line 122: name CHANGELOG.md: found
+docs/releasing.md: 3 relative links, 9 paths in backticks checked
+docs/releasing.md line 67: npm run lint: in package.json
+docs/releasing.md line 68: npm run typecheck: in package.json
+docs/releasing.md line 70: npm run build: in package.json
+docs/releasing.md line 71: npm run pack:check: in package.json
+docs/releasing.md line 74: npm run pack:check: in package.json
+docs/releasing.md: 5 npm run commands checked
+docs/releasing.md: 0 emoji
+OK
+[exit 0]
+RESULT: PASS

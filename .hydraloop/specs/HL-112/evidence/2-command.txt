@@ -1,0 +1,15 @@
+HL-112 item 2 (command): CHANGELOG.md: # Changelog, the two links, only ## [Unreleased], only the six headings, ### Added with a list line, ends with the [Unreleased] link
+date: 2026-12-12T08:00:02Z
+commit: 42fb2d2c808fae61078c8e222c39470244b80ae0
+node: v22.23.5  npm: 10.9.9
+
+$ node /home/user/HydraLoop.worktrees/hl-112-changelog-and-release-steps/.hydraloop/specs/HL-112/check-docs.mjs item2 /tmp/hl112-proofs.vnoWc9/CHANGELOG.md
+link https://keepachangelog.com/en/1.1.0/: found
+link https://semver.org/spec/v2.0.0.html: found
+level-2 headings: [Unreleased]
+level-3 headings: Added
+### Added: 13 list lines
+last line: [Unreleased]: https://github.com/son-nguyen-301/HydraLoop/commits/main
+OK
+[exit 0]
+RESULT: PASS

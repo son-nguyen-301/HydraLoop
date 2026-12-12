@@ -1,0 +1,56 @@
+HL-112 item 3 (command): every HL-<n> in CHANGELOG.md has .hydraloop/specs/HL-<n>/ at HEAD; every ### Added list line names a task ID
+date: 2026-12-12T08:00:02Z
+commit: 42fb2d2c808fae61078c8e222c39470244b80ae0
+node: v22.23.5  npm: 10.9.9
+
+$ node /home/user/HydraLoop.worktrees/hl-112-changelog-and-release-steps/.hydraloop/specs/HL-112/check-docs.mjs item3 /tmp/hl112-proofs.vnoWc9/CHANGELOG.md /tmp/hl112-proofs.vnoWc9/tracked.txt
+task IDs: HL-101 HL-102 HL-103 HL-104 HL-105 HL-106 HL-107 HL-108 HL-109 HL-110 HL-111 HL-201 HL-202 HL-205 HL-206 HL-207 HL-208 HL-203 HL-204 HL-209 HL-210 HL-211 HL-212 HL-213 HL-214 HL-215 HL-217 HL-218 HL-219 HL-301 HL-314 HL-316 HL-317
+HL-101: .hydraloop/specs/HL-101/ found
+HL-102: .hydraloop/specs/HL-102/ found
+HL-103: .hydraloop/specs/HL-103/ found
+HL-104: .hydraloop/specs/HL-104/ found
+HL-105: .hydraloop/specs/HL-105/ found
+HL-106: .hydraloop/specs/HL-106/ found
+HL-107: .hydraloop/specs/HL-107/ found
+HL-108: .hydraloop/specs/HL-108/ found
+HL-109: .hydraloop/specs/HL-109/ found
+HL-110: .hydraloop/specs/HL-110/ found
+HL-111: .hydraloop/specs/HL-111/ found
+HL-201: .hydraloop/specs/HL-201/ found
+HL-202: .hydraloop/specs/HL-202/ found
+HL-205: .hydraloop/specs/HL-205/ found
+HL-206: .hydraloop/specs/HL-206/ found
+HL-207: .hydraloop/specs/HL-207/ found
+HL-208: .hydraloop/specs/HL-208/ found
+HL-203: .hydraloop/specs/HL-203/ found
+HL-204: .hydraloop/specs/HL-204/ found
+HL-209: .hydraloop/specs/HL-209/ found
+HL-210: .hydraloop/specs/HL-210/ found
+HL-211: .hydraloop/specs/HL-211/ found
+HL-212: .hydraloop/specs/HL-212/ found
+HL-213: .hydraloop/specs/HL-213/ found
+HL-214: .hydraloop/specs/HL-214/ found
+HL-215: .hydraloop/specs/HL-215/ found
+HL-217: .hydraloop/specs/HL-217/ found
+HL-218: .hydraloop/specs/HL-218/ found
+HL-219: .hydraloop/specs/HL-219/ found
+HL-301: .hydraloop/specs/HL-301/ found
+HL-314: .hydraloop/specs/HL-314/ found
+HL-316: .hydraloop/specs/HL-316/ found
+HL-317: .hydraloop/specs/HL-317/ found
+line 9: names HL-101 HL-102
+line 10: names HL-103 HL-104
+line 11: names HL-105 HL-106
+line 12: names HL-107
+line 13: names HL-108 HL-109 HL-110
+line 14: names HL-111
+line 15: names HL-201 HL-202 HL-205 HL-206 HL-207 HL-208
+line 16: names HL-203 HL-204
+line 17: names HL-209 HL-210 HL-211 HL-212
+line 18: names HL-213 HL-214 HL-215
+line 19: names HL-217 HL-218 HL-219
+line 20: names HL-301 HL-314
+line 21: names HL-316 HL-317
+OK
+[exit 0]
+RESULT: PASS
