@@ -1,0 +1,18 @@
+$ node -e (print body[5].attributes.description of the new task.yml)
+"Each check names its proof type: test, command, run or live."
+$ git diff --numstat origin/main...HEAD -- .github/ISSUE_TEMPLATE/task.yml
+1	1	.github/ISSUE_TEMPLATE/task.yml
+$ git diff origin/main...HEAD -- .github/ISSUE_TEMPLATE/task.yml
+diff --git a/.github/ISSUE_TEMPLATE/task.yml b/.github/ISSUE_TEMPLATE/task.yml
+index 6a96bcf..d8582d1 100644
+--- a/.github/ISSUE_TEMPLATE/task.yml
++++ b/.github/ISSUE_TEMPLATE/task.yml
+@@ -37,7 +37,7 @@ body:
+     id: proof
+     attributes:
+       label: Acceptance checks
+-      description: Each check names its proof type: test, command, run or live.
++      description: 'Each check names its proof type: test, command, run or live.'
+       value: |
+         | # | Proof | Check |
+         | --- | --- | --- |
