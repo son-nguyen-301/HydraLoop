@@ -1,3 +1,5 @@
+A	.hydraloop/memory/never/checker-message-names.md
+A	.hydraloop/memory/never/scan-what-git-prints.md
 A	.hydraloop/specs/HL-216/decisions.md
 A	.hydraloop/specs/HL-216/evidence/01-test.txt
 A	.hydraloop/specs/HL-216/evidence/02-test.txt
