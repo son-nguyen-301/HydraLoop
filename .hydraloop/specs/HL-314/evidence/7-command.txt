@@ -1,0 +1,23 @@
+$ git diff --name-only origin/main...HEAD
+.hydraloop/specs/HL-314/decisions.md
+.hydraloop/specs/HL-314/evidence/1-test.txt
+.hydraloop/specs/HL-314/evidence/2-test.txt
+.hydraloop/specs/HL-314/evidence/3-test.txt
+.hydraloop/specs/HL-314/evidence/4-test.txt
+.hydraloop/specs/HL-314/evidence/5-test.txt
+.hydraloop/specs/HL-314/evidence/6-command.txt
+.hydraloop/specs/HL-314/evidence/7-command.txt
+.hydraloop/specs/HL-314/investigation.md
+.hydraloop/specs/HL-314/plan.md
+.hydraloop/specs/HL-314/rules-pack.md
+.hydraloop/specs/HL-314/spec.md
+.hydraloop/specs/HL-314/tests.md
+docs/architecture.md
+src/core/config/kinds.ts
+src/core/github/client.ts
+src/core/github/milestones.ts
+src/core/github/rest-client.ts
+src/core/github/types.ts
+test/core/github/milestones.test.ts
+test/support/fake-github.test.ts
+test/support/fake-github.ts

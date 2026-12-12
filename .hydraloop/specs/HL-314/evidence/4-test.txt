@@ -1,0 +1,64 @@
+$ npx vitest run test/core/github/milestones.test.ts test/support/fake-github.test.ts --reporter=verbose  (lines for: item 4:)
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > seedMilestone gives a Milestone, numbers from 1 apart from issues, and logs nothing 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > counts open and closed issues in each milestone at the time of the call 1ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > listMilestones gives the milestones of the state in number order, open by default 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > listMilestones refuses query a revoked Proxy with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > listMilestones refuses query null with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > listMilestones refuses query the text open with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > listMilestones refuses query a number with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > listMilestones refuses query true with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > listMilestones refuses query an array with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > listMilestones refuses query the probe with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > listMilestones refuses query.state a Proxy whose own-key check throws with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > listMilestones refuses query.state the probe with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > listMilestones refuses query.state OPEN with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > listMilestones refuses query.state opened with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > listMilestones refuses query.state empty text with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > listMilestones refuses query.state null with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > listMilestones refuses query.state a number with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > listMilestones refuses query.state a String object with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > listMilestones refuses query.state an array with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > listMilestones refuses query.state a getter that throws with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > currentMilestone uses the same rule as the real client, on the fake clock 1ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > currentMilestone skips closed, past and undated milestones and follows advance 1ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > currentMilestone gives null with no milestones 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > currentMilestone refuses options a revoked Proxy with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > currentMilestone refuses options null with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > currentMilestone refuses options the text UTC with the real message 3ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > currentMilestone refuses options a number with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > currentMilestone refuses options true with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > currentMilestone refuses options an array with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > currentMilestone refuses timeZone an offset +14:00 with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > currentMilestone refuses timeZone an offset -11:00 with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > currentMilestone refuses timeZone an offset with U+2212 with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > currentMilestone refuses timeZone an offset +00:00 with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > currentMilestone refuses timeZone an unknown name with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > currentMilestone refuses timeZone the probe with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > currentMilestone refuses timeZone empty text with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > currentMilestone refuses timeZone a number with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > currentMilestone refuses timeZone null with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > currentMilestone refuses timeZone a String object with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone closes it, gives it and logs one write 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone on a closed milestone gives it again 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone on an unknown number rejects with the 404 and logs the write 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone does not take an issue number as a milestone number 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone refuses number 0 with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone refuses number -0 with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone refuses number -1 with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone refuses number 1.5 with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone refuses number NaN with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone refuses number Infinity with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone refuses number 2**53 with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone refuses number '3' with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone refuses number 3n with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone refuses number true with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone refuses number null with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone refuses number undefined with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone refuses number a Number object with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone refuses number an array with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone refuses number an object with the real message 0ms
+ ✓ test/core/github/milestones.test.ts > item 4: the fake has the milestone calls > closeMilestone refuses number the probe with the real message 0ms
+
+passed: 59  failed: 0
+      Tests  393 passed (393)
+   Start at  07:18:57

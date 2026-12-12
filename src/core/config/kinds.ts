@@ -86,7 +86,7 @@ export const timeZone = line.refine((value) => !LINE.test(value) || isTimeZone(v
   params: { phrase: true },
 })
 
-function isTimeZone(value: string): boolean {
+export function isTimeZone(value: string): boolean {
   // An offset, with an ASCII or a Unicode minus sign (U+2212).
   if (/^[+\-\u2212]/.test(value)) {
     return false

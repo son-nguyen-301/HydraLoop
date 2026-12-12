@@ -1,0 +1,57 @@
+$ npx vitest run test/core/github/milestones.test.ts test/support/fake-github.test.ts --reporter=verbose  (lines for: item 3:)
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > sends one PATCH with exactly {"state":"closed"} and gives the mapped milestone 1ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the milestone as GitHub sent it, also when GitHub says it is still open 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > sends the PATCH again after a 502 and gives the milestone of the retry 1ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > sends the PATCH again after a 503 and a network error 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > five 502s: waits 2, 4, 8, 16 s, then rejects with the 502 error 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > passes a 404 through as it is, with no retry 1ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > passes a 422 through as it is, with no retry 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is the probe as text 1ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is null 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is a number 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is an array 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is no number 1ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is number 0 1ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is number 1.5 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is number '3' 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is number 2**53 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is no title 2ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is title a number 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is title null 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is state the probe 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is state OPEN 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is no state 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is due_on the probe 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is due_on a number 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is due_on an object 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is open_issues -1 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is open_issues 1.5 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is open_issues '4' 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is no open_issues 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is closed_issues null 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is closed_issues 2**53 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > gives the misfit for an answer that is no closed_issues 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > names the answer's status in the misfit 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > takes the largest safe number and writes it in plain digits 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > names the repo of client.repo as it is in the path 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > refuses number 0 before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > refuses number -0 before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > refuses number -1 before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > refuses number 1.5 before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > refuses number NaN before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > refuses number Infinity before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > refuses number 2**53 before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > refuses number '3' before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > refuses number 3n before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > refuses number true before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > refuses number null before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > refuses number undefined before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > refuses number a Number object before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > refuses number an array before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > refuses number an object before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > refuses number the probe before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 3: closeMilestone > refuses a call with no arguments 0ms
+
+passed: 52  failed: 0
+      Tests  393 passed (393)
+   Start at  07:18:57

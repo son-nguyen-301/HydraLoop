@@ -91,11 +91,14 @@ export interface Comment {
 
 export interface Milestone {
   readonly number: number
-  /** The current sprint is the open milestone `Sprint <N>` with the lowest N (LOOP.md section 4). */
+  /** Sprint <N>. */
   readonly title: string
   /** currentMilestone takes only open ones (HL-314). */
   readonly state: IssueState
-  /** null when the milestone has no due date. HL-314 reads it; how it orders sprints is for that task. */
+  /**
+   * null when the milestone has no due date. The current sprint is the open milestone whose due
+   * date (the UTC date of this time) is today or later and nearest (HL-314).
+   */
   readonly due_on: string | null
   /** 0 means the sprint is done, so land closes it (LOOP.md section 15). */
   readonly open_issues: number

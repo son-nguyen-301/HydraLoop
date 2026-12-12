@@ -239,6 +239,9 @@ describe('item 1: FakeGitHub is a GitHubClient (npm run typecheck)', () => {
       'listBlockedBy',
       'addBlockedBy',
       'removeBlockedBy',
+      'listMilestones',
+      'currentMilestone',
+      'closeMilestone',
     ] as const
     for (const call of calls) expect(typeof client[call]).toBe('function')
   })
@@ -258,6 +261,7 @@ describe('item 1: FakeGitHub is a GitHubClient (npm run typecheck)', () => {
       | 'updateComment'
       | 'addBlockedBy'
       | 'removeBlockedBy'
+      | 'closeMilestone'
     >()
     expectTypeOf<WriteEntry['call']>().toEqualTypeOf<WriteCall>()
     expectTypeOf<keyof BlockedBySummary>().toEqualTypeOf<'blocked_by' | 'total_blocked_by'>()
@@ -644,10 +648,18 @@ describe('item 5: the write log', () => {
     ['updateComment', (f, pr, c) => f.updateComment(c.id, 'changed'), (pr, c) => [c.id, 'changed']],
     ['addBlockedBy', (f) => f.addBlockedBy(2, 1), () => [2, 1]],
     ['removeBlockedBy', (f) => f.removeBlockedBy(2, 1), () => [2, 1]],
+    [
+      'closeMilestone',
+      (f) => {
+        f.seedMilestone({ title: 'Sprint 1' })
+        return f.closeMilestone(1)
+      },
+      () => [1],
+    ],
   ]
 
-  it('covers the 13 write calls', () => {
-    expect(new Set(resolving.map(([call]) => call)).size).toBe(13)
+  it('covers the 14 write calls', () => {
+    expect(new Set(resolving.map(([call]) => call)).size).toBe(14)
   })
 
   for (const [call, run, args] of resolving) {
@@ -693,6 +705,7 @@ describe('item 5: the write log', () => {
     ['updateComment, a 404', 'updateComment', (f) => f.updateComment(2000099, 'x'), [2000099, 'x']],
     ['addBlockedBy, a 422', 'addBlockedBy', (f) => f.addBlockedBy(1, 1), [1, 1]],
     ['removeBlockedBy, a 404', 'removeBlockedBy', (f) => f.removeBlockedBy(1, 99), [1, 99]],
+    ['closeMilestone, a 404', 'closeMilestone', (f) => f.closeMilestone(99), [99]],
   ]
 
   for (const [what, call, run, args] of rejecting) {

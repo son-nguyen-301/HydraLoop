@@ -1,0 +1,12 @@
+$ npx vitest run test/core/github/milestones.test.ts test/support/fake-github.test.ts --reporter=verbose  (lines for: item 5:)
+ ✓ test/core/github/milestones.test.ts > item 5: the types > GitHubClient has the 3 milestone calls of the spec 0ms
+ ✓ test/core/github/milestones.test.ts > item 5: the types > MilestoneQuery has state and CurrentMilestoneOptions has timeZone, both optional 0ms
+ ✓ test/core/github/milestones.test.ts > item 5: the types > MilestoneContext has the repo and the request options 0ms
+ ✓ test/core/github/milestones.test.ts > item 5: the types > pickCurrentMilestone takes a Milestone list, ms and a zone, and gives Milestone | null 0ms
+ ✓ test/core/github/milestones.test.ts > item 5: the types > FakeGitHub is a GitHubClient with seedMilestone 0ms
+ ✓ test/core/github/milestones.test.ts > item 5: the types > the client from createClient has the 3 calls as functions 0ms
+ ✓ test/core/github/milestones.test.ts > item 5: the types > takes typed calls with await 1ms
+
+passed: 7  failed: 0
+      Tests  393 passed (393)
+   Start at  07:18:57

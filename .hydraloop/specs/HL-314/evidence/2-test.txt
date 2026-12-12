@@ -1,0 +1,85 @@
+$ npx vitest run test/core/github/milestones.test.ts test/support/fake-github.test.ts --reporter=verbose  (lines for: item 2:)
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > sends one GET with state=open by default and gives the mapped milestones 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > sends state=open for an empty query 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > sends state=open and no sort 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > sends state=closed and no sort 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > sends state=all and no sort 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > reads every page through the Link next and keeps both pages 3ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > keeps GitHub's order: not sorted by number, due date or title 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > maps each item to exactly the 6 keys, frozen, in a plain array 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > keeps due_on as GitHub sent it 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > takes the largest safe number and count 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > gives [] for an empty list 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > names the repo of client.repo as it is in the path 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > sends a GET again after a 502 (GET is retried) 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > rejects a 404 with the request error as it is 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (the probe as text) 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (null) 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (a number) 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (an array) 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (no number) 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (number 0) 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (number 1.5) 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (number '3') 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (number 2**53) 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (no title) 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (title a number) 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (title null) 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (state the probe) 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (state OPEN) 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (no state) 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (due_on the probe) 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (due_on a number) 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (due_on an object) 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (open_issues -1) 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (open_issues 1.5) 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (open_issues '4') 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (no open_issues) 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (closed_issues null) 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (closed_issues 2**53) 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item (no closed_issues) 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > fails the whole call on a misfit item of page 2 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > reads own keys only: a number only on the prototype is a misfit 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > refuses query a revoked Proxy before the token is read 4ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > refuses query null before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > refuses query the text open before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > refuses query a number before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > refuses query true before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > refuses query an array before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > refuses query the probe before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > refuses query.state a Proxy whose own-key check throws before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > refuses query.state the probe before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > refuses query.state OPEN before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > refuses query.state opened before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > refuses query.state empty text before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > refuses query.state null before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > refuses query.state a number before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > refuses query.state a String object before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > refuses query.state an array before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: listMilestones > refuses query.state a getter that throws before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > refuses options a revoked Proxy before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > refuses options null before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > refuses options the text UTC before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > refuses options a number before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > refuses options true before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > refuses options an array before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > refuses timeZone an offset +14:00 before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > refuses timeZone an offset -11:00 before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > refuses timeZone an offset with U+2212 before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > refuses timeZone an offset +00:00 before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > refuses timeZone an unknown name before the token is read 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > refuses timeZone the probe before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > refuses timeZone empty text before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > refuses timeZone a number before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > refuses timeZone null before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > refuses timeZone a String object before the token is read 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > refuses options whose own-key check throws with the timeZone message 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > refuses a timeZone getter that throws with the timeZone message 0ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > takes the name UTC 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > takes the name Europe/Berlin 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > takes the name Pacific/Kiritimati 1ms
+ ✓ test/core/github/milestones.test.ts > item 2: currentMilestone checks its options > takes the name Pacific/Pago_Pago 0ms
+
+passed: 80  failed: 0
+      Tests  393 passed (393)
+   Start at  07:18:57
