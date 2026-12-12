@@ -3,7 +3,8 @@
 // sends nothing and reads no token.
 //
 // Seed calls set state and log nothing. Each write call of GitHubClient logs { call, args } in
-// writes when it starts. The clock moves only through advance.
+// writes when it starts. The clock moves only through advance. The CI of a sha is set by seedCi and
+// read through ciStateOf, the real client's rule.
 
 import type {
   GitHubClient,
@@ -18,9 +19,12 @@ import type {
   UpdateIssueOptions,
 } from '../../src/core/github/client.js'
 import { HydraError } from '../../src/core/errors.js'
+import { CI_SHA_MESSAGE, ciStateOf } from '../../src/core/github/ci.js'
+import type { CiCheckRun, CiCommitStatus } from '../../src/core/github/ci.js'
 import { GitHubApiError } from '../../src/core/github/request.js'
 import type { HttpMethod } from '../../src/core/github/request.js'
 import type {
+  CheckState,
   CloseReason,
   Comment,
   Issue,
@@ -29,6 +33,20 @@ import type {
   MergeResult,
   PullRequest,
 } from '../../src/core/github/types.js'
+
+/** The CI of one commit, for seedCi. */
+export interface SeedCi {
+  readonly check_runs?: readonly CiCheckRun[]
+  readonly statuses?: readonly CiCommitStatus[]
+}
+
+/** A sha as the real client takes it: 40 lower-case hex digits. */
+const SHA = /^[0-9a-f]{40}$/
+
+function checkSha(value: unknown): string {
+  if (typeof value !== 'string' || !SHA.test(value)) throw new TypeError(CI_SHA_MESSAGE)
+  return value
+}
 
 export interface FakeGitHubOptions {
   /** owner/name. Default: test-owner/test-repo. */
@@ -210,6 +228,11 @@ export class FakeGitHub implements GitHubClient {
   private readonly repoLabels: Label[] = []
   /** Issue number to its blocker numbers, in link order. */
   private readonly blockers = new Map<number, number[]>()
+  /** A sha to its seeded check runs and statuses. */
+  private readonly ci = new Map<
+    string,
+    { runs: readonly CiCheckRun[]; statuses: readonly CiCommitStatus[] }
+  >()
   private nextNumber = 1
   private nextCommentId = FIRST_COMMENT_ID
   private commentOrder = 0
@@ -318,6 +341,18 @@ export class FakeGitHub implements GitHubClient {
       throw new Error(`seedBlockedBy: cannot link #${blocker} to #${number}`)
     }
     this.link(number, blocker)
+  }
+
+  /** Sets the CI of commit sha, replacing an earlier seed. Keeps frozen copies. Logs nothing. */
+  seedCi(sha: string, ci: SeedCi): void {
+    const key = checkSha(sha)
+    const runs = (ci.check_runs ?? []).map((r) =>
+      Object.freeze({ name: r.name, status: r.status, conclusion: r.conclusion }),
+    )
+    const statuses = (ci.statuses ?? []).map((s) =>
+      Object.freeze({ context: s.context, state: s.state }),
+    )
+    this.ci.set(key, { runs: Object.freeze(runs), statuses: Object.freeze(statuses) })
   }
 
   // Issues.
@@ -658,6 +693,14 @@ export class FakeGitHub implements GitHubClient {
   /** The login the fake writes as: its login option, or test-bot. A read: it logs nothing. */
   whoAmI(): Promise<string> {
     return this.read(() => this.writer())
+  }
+
+  /** ciStateOf of the seeded CI of sha, or none with no seed. A read: it logs nothing. */
+  getCiState(sha: string): Promise<CheckState> {
+    return this.read(() => {
+      const seeded = this.ci.get(checkSha(sha))
+      return ciStateOf(seeded?.runs ?? [], seeded?.statuses ?? [])
+    })
   }
 
   // Helpers.
