@@ -1,0 +1,15 @@
+$ git diff --name-only origin/main...HEAD
+.github/ISSUE_TEMPLATE/task.yml
+.hydraloop/specs/HL-2005/evidence/1-command.txt
+.hydraloop/specs/HL-2005/evidence/2-test.txt
+.hydraloop/specs/HL-2005/evidence/3-command.txt
+.hydraloop/specs/HL-2005/evidence/4-command.txt
+.hydraloop/specs/HL-2005/investigation.md
+.hydraloop/specs/HL-2005/plan.md
+.hydraloop/specs/HL-2005/rules-pack.md
+.hydraloop/specs/HL-2005/spec.md
+.hydraloop/specs/HL-2005/tests.md
+test/docs/issue-templates.test.ts
+$ git diff --name-only origin/main...HEAD | grep -vE "^(\.github/ISSUE_TEMPLATE/task\.yml|test/docs/issue-templates\.test\.ts|\.hydraloop/specs/HL-2005/.*|\.hydraloop/memory/[^a].*)$" | wc -l
+0
+(the list above does not include this file, 5-command.txt, which this commit adds under .hydraloop/specs/HL-2005/)
