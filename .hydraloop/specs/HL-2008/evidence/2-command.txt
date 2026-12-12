@@ -1,0 +1,3 @@
+commit 850c7d9
+$ bash .hydraloop/specs/HL-2008/prove.sh .
+item 2: pass
