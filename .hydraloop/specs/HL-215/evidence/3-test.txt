@@ -1,0 +1,4 @@
+ ✓ test/cli/push.test.ts > item 3: --branch > pushes the named branch and makes no symbolic-ref call
+ ✓ test/cli/push.test.ts > item 3: --branch > takes the --branch=<name> form too
+      Tests  2 passed | 99 skipped (101)
+exit 0

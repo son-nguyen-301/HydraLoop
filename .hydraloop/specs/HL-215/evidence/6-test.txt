@@ -1,0 +1,3 @@
+ ✓ test/cli/push.test.ts > item 6: checkCommand runs on the built command > a branch that holds a token shape is refused as real-token
+      Tests  1 passed | 100 skipped (101)
+exit 0

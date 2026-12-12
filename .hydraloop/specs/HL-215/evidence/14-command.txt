@@ -1,0 +1,31 @@
+$ git diff --name-status origin/main...HEAD
+A	.hydraloop/specs/HL-215/decisions.md
+A	.hydraloop/specs/HL-215/evidence/1-test.txt
+A	.hydraloop/specs/HL-215/evidence/10-test.txt
+A	.hydraloop/specs/HL-215/evidence/11-run.txt
+A	.hydraloop/specs/HL-215/evidence/12-command.txt
+A	.hydraloop/specs/HL-215/evidence/13-command.txt
+A	.hydraloop/specs/HL-215/evidence/14-command.txt
+A	.hydraloop/specs/HL-215/evidence/2-test.txt
+A	.hydraloop/specs/HL-215/evidence/3-test.txt
+A	.hydraloop/specs/HL-215/evidence/4-test.txt
+A	.hydraloop/specs/HL-215/evidence/5-test.txt
+A	.hydraloop/specs/HL-215/evidence/6-test.txt
+A	.hydraloop/specs/HL-215/evidence/7-test.txt
+A	.hydraloop/specs/HL-215/evidence/8-test.txt
+A	.hydraloop/specs/HL-215/evidence/9-test.txt
+A	.hydraloop/specs/HL-215/investigation.md
+A	.hydraloop/specs/HL-215/plan.md
+A	.hydraloop/specs/HL-215/proofs.sh
+A	.hydraloop/specs/HL-215/rules-pack.md
+A	.hydraloop/specs/HL-215/spec.md
+A	.hydraloop/specs/HL-215/tests.md
+M	docs/architecture.md
+M	src/cli/commands.ts
+A	src/cli/commands/push.ts
+A	test/cli/push.test.ts
+$ files outside the allowed list:
+(end)
+$ approved test hash
+tests.md: e20b543ac074ef3c000838375b784f022b1af267
+now:      e20b543ac074ef3c000838375b784f022b1af267

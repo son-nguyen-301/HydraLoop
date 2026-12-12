@@ -1,0 +1,13 @@
+$ npm run lint
+exit 0
+$ npm run typecheck
+exit 0
+$ npm test
+ Test Files  75 passed (75)
+      Tests  6192 passed (6192)
+exit 0
+$ npm run build
+exit 0
+$ cd planning && npm ci && npm run check
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+exit 0

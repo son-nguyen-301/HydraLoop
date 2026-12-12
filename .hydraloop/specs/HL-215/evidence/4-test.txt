@@ -1,0 +1,35 @@
+ ✓ test/cli/push.test.ts > item 4: no branch checked out > symbolic-ref exit 1 refuses with exit 23 and no push call
+ ✓ test/cli/push.test.ts > item 4: no branch checked out > symbolic-ref exit 128 refuses with exit 23 and no push call
+ ✓ test/cli/push.test.ts > item 4: protected branches > main by --branch is refused, with no git call
+ ✓ test/cli/push.test.ts > item 4: protected branches > the base name by --branch is refused (base: hl/release)
+ ✓ test/cli/push.test.ts > item 4: protected branches > the base name as the current branch is refused (base: hl/release)
+ ✓ test/cli/push.test.ts > item 4: protected branches > a protected base wins over the prefix check (base: develop)
+ ✓ test/cli/push.test.ts > item 4: protected branches > with base set, another task branch still pushes
+ ✓ test/cli/push.test.ts > item 4: protected branches > base: default-branch adds no protected name: a task branch pushes, main is refused
+ ✓ test/cli/push.test.ts > item 4: a branch without the prefix is refused > --branch "feature/x" exits 23 with no git call
+ ✓ test/cli/push.test.ts > item 4: a branch without the prefix is refused > --branch "hlx/1" exits 23 with no git call
+ ✓ test/cli/push.test.ts > item 4: a branch without the prefix is refused > --branch "hl" exits 23 with no git call
+ ✓ test/cli/push.test.ts > item 4: a branch without the prefix is refused > --branch "HL/1-a" exits 23 with no git call
+ ✓ test/cli/push.test.ts > item 4: a branch without the prefix is refused > --branch "" exits 23 with no git call
+ ✓ test/cli/push.test.ts > item 4: a branch without the prefix is refused > the current branch feature/x is refused the same way
+ ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch "hl/" exits 23 with no git call
+ ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch "hl/a:main" exits 23 with no git call
+ ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch "hl/a/b" exits 23 with no git call
+ ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch "hl/-f" exits 23 with no git call
+ ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch "hl/+x" exits 23 with no git call
+ ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch "hl/.x" exits 23 with no git call
+ ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch "hl/_x" exits 23 with no git call
+ ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch "hl/a..b" exits 23 with no git call
+ ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch "hl/x.lock" exits 23 with no git call
+ ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch "hl/x." exits 23 with no git call
+ ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch "hl/v1.0 x" exits 23 with no git call
+ ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch "hl/a@{u}" exits 23 with no git call
+ ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch "hl/a~1" exits 23 with no git call
+ ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > the current branch hl/a/b is refused the same way
+ ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch hl/9 is one plain part and pushes
+ ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch hl/v1.0 is one plain part and pushes
+ ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch hl/A_b-c.d is one plain part and pushes
+ ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch hl/x.locked is one plain part and pushes
+ ✓ test/cli/push.test.ts > item 4: the name after the prefix must be one plain part > --branch hl/a.b.c is one plain part and pushes
+      Tests  33 passed | 68 skipped (101)
+exit 0

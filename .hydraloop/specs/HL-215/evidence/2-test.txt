@@ -1,0 +1,5 @@
+ ✓ test/cli/push.test.ts > item 2: push on a task branch > reads the branch, then runs git push -u origin <branch>, both in the config folder
+ ✓ test/cli/push.test.ts > item 2: push on a task branch > with --json, data is the branch, the remote, the args and one try
+ ✓ test/cli/push.test.ts > item 2: push on a task branch > trims the branch symbolic-ref prints
+      Tests  3 passed | 98 skipped (101)
+exit 0

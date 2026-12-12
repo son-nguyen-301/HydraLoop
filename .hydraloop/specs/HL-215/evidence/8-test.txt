@@ -1,0 +1,8 @@
+ ✓ test/cli/push.test.ts > item 8: a runner that rejects, and a bad config > a reject on push gives exit 22, one stderr line, and no retry
+ ✓ test/cli/push.test.ts > item 8: a runner that rejects, and a bad config > a reject on symbolic-ref gives exit 22, one stderr line, and no push call
+ ✓ test/cli/push.test.ts > item 8: a runner that rejects, and a bad config > a bad config gives exit 20 and runs no git
+      Tests  3 passed | 98 skipped (101)
+exit 0
+ ✓ test/cli/push-runner.test.ts > the default runner when git does not run > no git on PATH gives exit 22 and one line with the error code
+ ✓ test/cli/push-runner.test.ts > the default runner when git does not run > a git killed by a signal gives exit 22, the signal, and none of its stderr
+      Tests  2 passed (2)
