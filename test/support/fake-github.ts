@@ -4,13 +4,16 @@
 //
 // Seed calls set state and log nothing. Each write call of GitHubClient logs { call, args } in
 // writes when it starts. The clock moves only through advance. The CI of a sha is set by seedCi and
-// read through ciStateOf, the real client's rule.
+// read through ciStateOf, the real client's rule. The current sprint is picked by
+// pickCurrentMilestone, the real client's rule.
 
 import type {
   GitHubClient,
   IssueFields,
+  CurrentMilestoneOptions,
   IssueQuery,
   MergeOptions,
+  MilestoneQuery,
   NewIssue,
   NewPullRequest,
   PullRequestQuery,
@@ -21,6 +24,12 @@ import type {
 import { HydraError } from '../../src/core/errors.js'
 import { CI_SHA_MESSAGE, ciStateOf } from '../../src/core/github/ci.js'
 import type { CiCheckRun, CiCommitStatus } from '../../src/core/github/ci.js'
+import {
+  checkMilestoneNumber,
+  pickCurrentMilestone,
+  readCurrentOptions,
+  readMilestoneQuery,
+} from '../../src/core/github/milestones.js'
 import { GitHubApiError } from '../../src/core/github/request.js'
 import type { HttpMethod } from '../../src/core/github/request.js'
 import type {
@@ -31,6 +40,7 @@ import type {
   IssueState,
   Label,
   MergeResult,
+  Milestone,
   PullRequest,
 } from '../../src/core/github/types.js'
 
@@ -57,7 +67,7 @@ export interface FakeGitHubOptions {
   readonly start?: string
 }
 
-/** The 13 write calls of GitHubClient. */
+/** The 14 write calls of GitHubClient. */
 export type WriteCall =
   | 'createIssue'
   | 'updateIssue'
@@ -72,6 +82,7 @@ export type WriteCall =
   | 'updateComment'
   | 'addBlockedBy'
   | 'removeBlockedBy'
+  | 'closeMilestone'
 
 export interface WriteEntry {
   readonly call: WriteCall
@@ -117,6 +128,14 @@ export interface SeedPullRequest {
   readonly mergeable?: boolean | null
   /** Default: clean, or draft for a draft. */
   readonly mergeable_state?: string
+}
+
+export interface SeedMilestone {
+  readonly title: string
+  /** Default: open. */
+  readonly state?: IssueState
+  /** An ISO UTC time. Default: null. */
+  readonly due_on?: string | null
 }
 
 export interface SeedComment {
@@ -234,6 +253,11 @@ export class FakeGitHub implements GitHubClient {
     { runs: readonly CiCheckRun[]; statuses: readonly CiCommitStatus[] }
   >()
   private nextNumber = 1
+  private readonly milestones = new Map<
+    number,
+    { readonly title: string; state: IssueState; readonly due_on: string | null }
+  >()
+  private nextMilestone = 1
   private nextCommentId = FIRST_COMMENT_ID
   private commentOrder = 0
   private shaCount = 0
@@ -344,6 +368,18 @@ export class FakeGitHub implements GitHubClient {
   }
 
   /** Sets the CI of commit sha, replacing an earlier seed. Keeps frozen copies. Logs nothing. */
+  /** Numbers count up from 1, apart from issue numbers. The counts come from the issues and PRs. */
+  seedMilestone(input: SeedMilestone): Milestone {
+    if (typeof input.title !== 'string') throw new TypeError('seedMilestone: title is required')
+    const due = input.due_on ?? null
+    if (due !== null && !Number.isFinite(Date.parse(due))) {
+      throw new TypeError('seedMilestone: due_on must be an ISO UTC time or null')
+    }
+    const n = this.nextMilestone++
+    this.milestones.set(n, { title: input.title, state: input.state ?? 'open', due_on: due })
+    return this.toMilestone(n)
+  }
+
   seedCi(sha: string, ci: SeedCi): void {
     const key = checkSha(sha)
     const runs = (ci.check_runs ?? []).map((r) =>
@@ -715,7 +751,65 @@ export class FakeGitHub implements GitHubClient {
     })
   }
 
+  // Milestones.
+
+  /** The milestones of the state (default open), in number order. A read: it logs nothing. */
+  listMilestones(query?: MilestoneQuery): Promise<Milestone[]> {
+    return this.read(() => {
+      const state = readMilestoneQuery(query)
+      const out: Milestone[] = []
+      for (const [n, m] of this.milestones) {
+        if (state === 'all' || m.state === state) out.push(this.toMilestone(n))
+      }
+      return out
+    })
+  }
+
+  /** pickCurrentMilestone of the open milestones at the fake's clock. A read: it logs nothing. */
+  currentMilestone(options?: CurrentMilestoneOptions): Promise<Milestone | null> {
+    return this.read(() => {
+      const timeZone = readCurrentOptions(options)
+      const open: Milestone[] = []
+      for (const [n, m] of this.milestones) if (m.state === 'open') open.push(this.toMilestone(n))
+      return pickCurrentMilestone(open, this.clock, timeZone)
+    })
+  }
+
+  /** Sets the state to closed; a closed one is given again. An unknown number is a 404. */
+  closeMilestone(number: number): Promise<Milestone> {
+    return this.write('closeMilestone', [number], () => {
+      const n = checkMilestoneNumber(number)
+      const m = this.milestones.get(n)
+      if (m === undefined) {
+        throw notFound('PATCH', `/repos/${this.repo.owner}/${this.repo.name}/milestones/${n}`)
+      }
+      m.state = 'closed'
+      return this.toMilestone(n)
+    })
+  }
+
   // Helpers.
+
+  /** Milestone n as the client gives it, with counts from the issues and PRs in it. Frozen. */
+  private toMilestone(n: number): Milestone {
+    const m = this.milestones.get(n)
+    if (m === undefined) throw new Error(`toMilestone: no milestone #${n}`)
+    let open = 0
+    let closed = 0
+    for (const item of this.items.values()) {
+      if (item.milestone !== n) continue
+      if (item.state === 'open') open++
+      else closed++
+    }
+    return Object.freeze({
+      number: n,
+      title: m.title,
+      state: m.state,
+      due_on: m.due_on,
+      open_issues: open,
+      closed_issues: closed,
+    })
+  }
 
   /** Logs a write call at once, then runs body; a throw becomes a rejection. */
   private write<T>(call: WriteCall, args: unknown[], body: () => T): Promise<T> {

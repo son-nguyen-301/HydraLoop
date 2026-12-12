@@ -133,3 +133,14 @@ AssertionError: expected 'undefined' to be 'function'
 ~~~
 
 `npx eslint` on the two files gives only `no-unsafe-*` errors from the types that do not exist yet (`milestones.js`, the new client types, `seedMilestone`). `npx tsc -p tsconfig.test.json --noEmit` fails the same way. Both go once the code lands.
+
+## One lint fix before approval
+
+Once the code landed, ESLint found one cast in `loose()` that the new types made needless (`no-unnecessary-type-assertion`, memory `tooling/widening-breaks-test-casts.md`). `eslint --fix` removed it before the tests were approved. No check changed.
+
+## Approved test files
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/github/milestones.test.ts` | `f3853436a8b7f3dc82e118f9debcb2ed7e776c40` |
+| `test/support/fake-github.test.ts` | `56647302e05d854b63d3c450deaf91f5f9906771` |

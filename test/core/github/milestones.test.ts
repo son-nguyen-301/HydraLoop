@@ -256,7 +256,7 @@ interface Loose {
 
 /** The client's calls as functions that take anything, past the types. */
 function loose(client: GitHubClient | FakeGitHub): Loose {
-  return client as unknown as Loose
+  return client
 }
 
 /**
