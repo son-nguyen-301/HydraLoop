@@ -1,0 +1,12 @@
+$ printf "export const u = '/graphql'\n" > src/fake-graphql.ts
+$ npx vitest run test/core/github/no-graphql.test.ts
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/core/github/no-graphql.test.ts > item 1: the real src/ folder > has no line that names GraphQL, gh issue or gh pr
+src/fake-graphql.ts:1: export const u = '/graphql': expected [ { path: 'fake-graphql.ts', …(2) } ] to deeply equal []
++     "path": "fake-graphql.ts",
+      Tests  1 failed | 46 passed (47)
+exit: 1
+$ rm src/fake-graphql.ts
+$ npx vitest run test/core/github/no-graphql.test.ts
+      Tests  47 passed (47)
+exit: 0

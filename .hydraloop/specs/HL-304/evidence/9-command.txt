@@ -1,0 +1,31 @@
+== npm run lint
+
+> hydraloop@0.0.0 lint
+> eslint .
+
+== npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+== npm run test
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-304-no-graphql-test
+
+
+ Test Files  78 passed (78)
+      Tests  6689 passed (6689)
+   Start at  05:59:47
+   Duration  7.09s (transform 1.72s, setup 0ms, import 7.31s, tests 6.69s, environment 5ms)
+
+== npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p . && node scripts/build-schema.mjs
+
+== cd planning && npm run check
+
+> check
+> node scripts/sync.mjs --check
+
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+(all exit 0)

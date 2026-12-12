@@ -1,0 +1,57 @@
+$ npx vitest run test/core/github/no-graphql.test.ts --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-304-no-graphql-test
+
+ ✓ test/core/github/no-graphql.test.ts > item 1: the real src/ folder > has no line that names GraphQL, gh issue or gh pr 4ms
+ ✓ test/core/github/no-graphql.test.ts > item 2: a fake banned file > gives one hit with its path, line and text, and none once it is gone 2ms
+ ✓ test/core/github/no-graphql.test.ts > item 3: scanText flags each banned form > flags "fetch('/graphql')" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 3: scanText flags each banned form > flags "gh api graphql" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 3: scanText flags each banned form > flags "GraphQL" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 3: scanText flags each banned form > flags "GRAPHQL" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 3: scanText flags each banned form > flags "graphqlUrl" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 3: scanText flags each banned form > flags "gh issue list" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 3: scanText flags each banned form > flags "gh pr merge 5" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 3: scanText flags each banned form > flags "GH PR" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 3: scanText flags each banned form > flags "gh\tpr" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 3: scanText flags each banned form > flags "gh   issue" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 3: scanText flags each banned form > flags the banned text inside a string 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 3: scanText flags each banned form > flags the banned text inside a template 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 3: scanText flags each banned form > flags the banned text inside a plain // comment 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 3: scanText flags each banned form > flags the banned text inside a block comment line 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 3: scanText flags each banned form > flags the banned text inside a one-line block comment 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 3: scanText flags each banned form > gives one hit for a line with two banned forms 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 3: scanText flags each banned form > gives the hits in line order, with line numbers from 1 and trimmed text 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 3: scanText flags each banned form > drops a trailing \r from the text 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > does not flag "gh prs" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > does not flag "high issue" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > does not flag "gh-pr" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > does not flag "ghpr" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > does not flag "gh api repos/x" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > does not flag "graph ql" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > gives [] for an empty text 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > does not flag the allowed line "// no graphql: why" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > does not flag the allowed line "  /* no graphql: why */" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > does not flag the allowed line "/** no graphql: why */" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > does not flag the allowed line " * no graphql: why" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > does not flag the allowed line "//no graphql: why" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > does not flag the allowed line "//   no graphql: why" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > does not flag the allowed line "\t//\tno graphql: why" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > does not flag the allowed line "// no graphql: gh issue edit takes a value" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > flags the not-allowed line "fetch('/graphql') // no graphql: why" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > flags the not-allowed line "// No GraphQL: why" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > flags the not-allowed line "// see no graphql: why" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > flags the not-allowed line "// no graphql why" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > flags the not-allowed line "// graphql" 1ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > flags the not-allowed line "# no graphql: why" 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 4: scanText does not flag > allows only the comment line, not the banned lines around it 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 5: scanTree > reads every file whatever its extension, in every subfolder, in plain sort order 1ms
+ ✓ test/core/github/no-graphql.test.ts > item 5: scanTree > handles \r\n line ends, with no \r in the text 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 5: scanTree > does not follow a symbolic link to a folder or a file outside root 1ms
+ ✓ test/core/github/no-graphql.test.ts > item 5: scanTree > gives [] for an empty folder 0ms
+ ✓ test/core/github/no-graphql.test.ts > item 5: scanTree > throws the node:fs error when root is missing 1ms
+
+ Test Files  1 passed (1)
+      Tests  47 passed (47)
+   Start at  06:00:09
+   Duration  133ms (transform 29ms, setup 0ms, import 40ms, tests 14ms, environment 0ms)
+

@@ -17,13 +17,14 @@
 //   here-string or a pipe fed to a shell (bash <<EOF, bash <<< "...", ... | bash); find -exec;
 //   a case pattern's `)` inside a substitution, which ends the substitution early; an escaped
 //   backtick nested inside backticks;
-// - gh api graphql, and an --input body beyond the checks that count it;
+// - an --input body beyond the checks that count it;
 // - git subtree push, git send-pack and git push --prune;
 // - whether a repo part that holds a variable or a substitution names another repo (the path
 //   under it is still judged), and GH_REPO set in an earlier command line or the environment;
 // - REST settings paths not on the repo-settings list;
 // - GitHub hosts other than github.com in gh URL arguments;
 // - npm publish (not a built-in rule) and the never extras from config (text only, D-047).
+// no graphql: it does not see gh api graphql either.
 //
 // A ctx field set to null counts as set, so a null defaultBranch, currentBranch or ownIssues
 // throws the same TypeError as any other wrong value.
@@ -636,14 +637,14 @@ function repoRests(api: ApiCall, ctx: Ctx): readonly (readonly string[])[] {
   return split.alt === null ? [split.rest] : [split.rest, split.alt]
 }
 
-/** The issue numbers gh issue edit names: whole numbers or github.com issue URLs. */
+/** no graphql: the issue numbers gh issue edit names: whole numbers or github.com issue URLs. */
 function editedIssues(args: readonly string[]): number[] {
   const out: number[] = []
   for (let i = 0; i < args.length; i += 1) {
     const word = args[i]
     if (word.startsWith('-')) {
-      // Every gh issue edit option takes a value, except --remove-milestone. A joined value
-      // (`--body=x`, `-bx`) is in the same word.
+      // no graphql: every gh issue edit option takes a value, except --remove-milestone.
+      // A joined value (`--body=x`, `-bx`) is in the same word.
       const joined = word.includes('=') || (!word.startsWith('--') && word.length > 2)
       if (!joined && word !== '--remove-milestone') i += 1
       continue
