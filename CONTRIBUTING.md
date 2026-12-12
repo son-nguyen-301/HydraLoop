@@ -72,19 +72,28 @@ Three rules for the command:
 - For an expected stop or a bad input, throw a `HydraError` with a code from the table in `src/core/errors.ts`. The CLI prints one line on stderr, `hydraloop: <CODE>: <message>`, or with `--json` one JSON line, and exits with that code's number. Never print a failure on stdout.
 - A new exit code takes the next free number in its range. A number never changes.
 
-Register it in `src/cli/commands.ts`:
+Register it in `src/cli/commands.ts`. Add the import and one `.register` call at the end of the chain, and keep the rest: `deps` reaches the commands that read the process, and `registerConfigCommands` adds the `config` group.
 
 ```ts
 // The built-in commands.
+import { registerConfigCommands } from './commands/config.js'
+import { pushCommand, type PushDeps } from './commands/push.js'
 import { helloCommand } from './hello.js'
 import { Registry } from './registry.js'
 import { versionCommand } from './version.js'
 
+/** What the built-in commands read. Each one defaults to the real process. */
+export type CommandDeps = PushDeps
+
 /** A new registry with every built-in command. */
-export function defaultRegistry(): Registry {
-  return new Registry().register(versionCommand).register(helloCommand)
+export function defaultRegistry(deps: CommandDeps = {}): Registry {
+  return registerConfigCommands(new Registry().register(versionCommand), deps)
+    .register(pushCommand(deps))
+    .register(helloCommand)
 }
 ```
+
+A command name is one word or two (D-036). A two-word name, such as `config check`, puts the command in a group named by its first word. `Registry.group` sets the group's help summary from a name and a summary; a group name is one word. `hydraloop <group>` alone prints the group's help and exits with `USAGE`. `registerConfigCommands` in `src/cli/commands/config.ts` is the example to follow.
 
 Test it through `runCli` with a fake stdout and stderr, in `test/cli/hello.test.ts`:
 
