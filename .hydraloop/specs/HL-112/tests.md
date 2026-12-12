@@ -112,3 +112,15 @@ The evidence of this run is not committed.
 - Applied: `review/parallel-reviewers-one-worktree.md`. The script never runs `npm ci` in the worktree root. Item 7 runs `npm ci` in `planning/` because the spec says so; a reviewer that shares the worktree runs `ONLY="1 2 3 4 5 6 8"` instead.
 - Read, not applied: `npm/npx-no-swallows-name.md`. The script calls no tool through `npx`.
 - Read, not applied: `docs/draft-decisions-from-plan.md`, `docs/rule-needs-a-decision.md`, `docs/fix-reader-findings-by-cutting.md`. They are about what the docs say, which the builder writes.
+
+## Approved test files
+
+Approved by a fresh test spec reviewer (round 1, approve) in run 20261212-0742-5d9d.
+
+| File | git hash-object |
+| --- | --- |
+| `.hydraloop/specs/HL-112/tests.md` | `6b54bf0210ef184fbe100998143b6e8456f4220d` |
+| `.hydraloop/specs/HL-112/proofs.sh` | `682d316df2199e3abf7bcd63ab3976725977ee7c` |
+| `.hydraloop/specs/HL-112/check-docs.mjs` | `dd9df53d70bfeb9fb86d83521fd0be89e9c2ad85` |
+
+The `tests.md` hash is of the file as approved, before this section.
