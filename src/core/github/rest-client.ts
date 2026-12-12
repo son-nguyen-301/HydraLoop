@@ -568,6 +568,11 @@ function isLogin(value: unknown): value is string {
 const USER_PATH = '/user'
 const USER_MISFIT = 'GitHub sent a user HydraLoop cannot read for GET /user.'
 const NO_ACTOR = 'GitHub answered 403 to GET /user, and GITHUB_ACTOR holds no login.'
+/**
+ * The error request throws when the token may not read /user, as for a GitHub App installation
+ * token. Only this 403 falls back: a rate limit, a 403 with no body or any other 403 does not.
+ */
+const NOT_FOR_TOKEN = 'GitHub answered 403 to GET /user: Resource not accessible by integration.'
 
 /** The trimmed GITHUB_ACTOR of process.env when it is a login, else null. Own key only. */
 function actorLogin(): string | null {
@@ -579,7 +584,10 @@ function actorLogin(): string | null {
   return isLogin(trimmed) ? trimmed : null
 }
 
-/** One lookup of the client's own login: GET /user, or GITHUB_ACTOR on a 403 that is not a rate limit. */
+/**
+ * One lookup of the client's own login: GET /user, or GITHUB_ACTOR when GitHub says the token may
+ * not read /user.
+ */
 async function readLogin(options: ClientOptions): Promise<string> {
   let answer: GitHubResponse
   try {
@@ -588,7 +596,7 @@ async function readLogin(options: ClientOptions): Promise<string> {
     if (
       !(error instanceof GitHubApiError) ||
       error.status !== 403 ||
-      error.message.startsWith('GitHub rate limit')
+      error.message !== NOT_FOR_TOKEN
     ) {
       throw error
     }
@@ -734,7 +742,7 @@ export class RestGitHubClient implements GitHubClient {
     }
 
     if ((t.given || b.given) && !force) {
-      const login = this.options.login
+      const login = Object.hasOwn(this.options, 'login') ? this.options.login : undefined
       if (login === undefined) {
         throw new HydraError(
           'USAGE',
@@ -992,7 +1000,7 @@ export class RestGitHubClient implements GitHubClient {
     }
 
     if (!force) {
-      const login = this.options.login
+      const login = Object.hasOwn(this.options, 'login') ? this.options.login : undefined
       if (login === undefined) {
         throw new HydraError(
           'USAGE',
@@ -1032,10 +1040,11 @@ export class RestGitHubClient implements GitHubClient {
 
   /**
    * The login HydraLoop writes as. The login option when the client has one, with nothing sent.
-   * Else one GET /user. A 403 that is not a rate limit (a GitHub App installation token may not
-   * read /user) falls back to GITHUB_ACTOR in process.env. In GitHub Actions that is the user who
-   * started the workflow, not the bot. The first answer is cached on the client; a failed lookup
-   * is not.
+   * Else one GET /user. The 403 "Resource not accessible by integration" (a GitHub App
+   * installation token) falls back to GITHUB_ACTOR in process.env. In GitHub Actions that is the
+   * user who started the workflow, not the bot, so the answer is not proof of who wrote a text:
+   * never pass it as the login option or compare authors with it. The first answer is cached on
+   * the client; a failed lookup is not.
    */
   whoAmI(): Promise<string> {
     if (Object.hasOwn(this.options, 'login') && this.options.login !== undefined) {

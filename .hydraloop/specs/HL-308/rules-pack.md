@@ -22,10 +22,6 @@ Every agent on this task gets this pack: the builder, the tester, and each revie
 ## Conventions
 
 - `CLAUDE.md`: build and test with `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
-
-## Conventions
-
-- `CLAUDE.md`: build and test with `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 - `CONTRIBUTING.md`: tests live in `test/` in the same folders as `src/`. Prettier style (single quotes, no semicolons, width 100); run `npm run format` and `npm run lint` before each commit. A new choice or convention is a draft decision in `.hydraloop/specs/<ID>/decisions.md`. Tests never call a real outside service: pass a fake `fetch` and token, or use `FakeGitHub` (`test/support/fake-github.ts`). Never a real token in any file: use made-up values such as `test-token-1`.
 - `docs/architecture.md`: the "Core" list says what each module does today. This task adds `whoAmI` to the client line.
 

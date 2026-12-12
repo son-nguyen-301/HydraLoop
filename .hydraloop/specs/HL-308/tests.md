@@ -53,3 +53,12 @@ The tester also ran the tests against a throwaway build of the spec, in a copy o
 | File | git hash-object |
 | --- | --- |
 | `test/core/github/whoami.test.ts` | `a0c3939be7ccad752dbcd543f5f58973a39e069a` |
+
+## Changed in review round 1
+
+The security reviewer showed that a short 403 rate limit that ran out of its retries reached the `GITHUB_ACTOR` fallback. The fallback now takes only GitHub's 403 `Resource not accessible by integration`. One approved test changed: `falls back on a 403 with no body` is now `does not fall back on a 403 with no body`, since a 403 with no body is not that answer. The round 2 code reviewer checks this change. New file `test/core/github/whoami-403.test.ts` (8 tests) covers the rate limit that ran out, a secondary rate limit, other 403 messages, the integration 403, and the guards' own-key read of `login`. Before the fix, 7 of its 8 tests failed.
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/github/whoami.test.ts` | `d539b29245a740e02888118bf5f4fe3bcf0db07e` |
+| `test/core/github/whoami-403.test.ts` | `a982c7098696dfb62a98d1632bc484d223a63012` |

@@ -348,10 +348,12 @@ describe('item 3: a 403 that is not a rate limit falls back to GITHUB_ACTOR', ()
     expect(t.sleep).not.toHaveBeenCalled()
   })
 
-  it('falls back on a 403 with no body', async () => {
+  // Changed in review round 1: only the 403 "Resource not accessible by integration" falls back.
+  it('does not fall back on a 403 with no body', async () => {
     vi.stubEnv('GITHUB_ACTOR', 'test-actor')
     const t = setup(empty(403))
-    await expect(t.client.whoAmI()).resolves.toBe('test-actor')
+    const err = await rejectionOf(t.client.whoAmI())
+    expectApiError(err, 'GitHub answered 403 to GET /user.', 403, 1)
   })
 
   it('falls back on a 403 with x-ratelimit-remaining above 0', async () => {
