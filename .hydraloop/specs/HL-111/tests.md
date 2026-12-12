@@ -16,27 +16,31 @@ The grant and warranty checks join every run of white space into one space first
 | 3 | `item 3: LICENSE` (5): exists at the repo root; starts with MIT License; holds the copyright line; holds the MIT grant; holds the warranty text | `LICENSE` | The file exists. Its text starts with `MIT License`. One line is exactly `Copyright (c) 2026 Nguyen Hai Son`. It holds `Permission is hereby granted, free of charge` and `THE SOFTWARE IS PROVIDED "AS IS"`. |
 | 4 | `item 4: tsconfig.json` (3): sets inlineSources to true; still sets sourceMap to true; still sets declaration to true | `tsconfig.json` | `compilerOptions.inlineSources`, `sourceMap` and `declaration` are each the boolean `true`. |
 
-Items 1 and 5 to 12 are command proofs, not tests. `proofs.sh` runs them at Prove. The commands are below.
+Items 1 and 5 to 13 are command proofs, not tests. `proofs.sh` runs them at Prove. The commands are below.
 
 ## Command proofs
 
-Run each from the worktree root (`root=$(git rev-parse --show-toplevel)`) unless it says otherwise. `tmp` is a fresh `mktemp -d` folder; remove it at the end.
+Run each from the worktree root (`root=$(git rev-parse --show-toplevel)`) unless it says otherwise. `tmp` is a fresh `mktemp -d` folder, made before `TMPDIR` is changed; remove it at the end.
+
+### The TMPDIR check (items 1 and 7)
+
+npm 10.9 itself writes `node-compile-cache/` into `TMPDIR` on every run (its `lib/cli.js` calls `module.enableCompileCache()`). So `npm --version` alone leaves the folder non-empty. The proofs set `NODE_DISABLE_COMPILE_CACHE=1` with `TMPDIR`; then npm writes nothing there, and the folder shows only what `pack-check.sh` leaves. Checked: with both set, a full pack, install and `--version` run leaves the folder empty.
 
 ### Item 1: `npm run pack:check`
 
 ~~~sh
-git status --porcelain > "$tmp/status-before"
-npm run pack:check > "$tmp/out" 2> "$tmp/err"; echo "exit=$?"
+mkdir "$tmp/t"
+git status --porcelain -- . ':(exclude).hydraloop/specs/HL-111/evidence' > "$tmp/status-before"
+TMPDIR="$tmp/t" NODE_DISABLE_COMPILE_CACHE=1 npm run pack:check > "$tmp/out" 2> "$tmp/err"; echo "exit=$?"
 tail -n 1 "$tmp/out"
 node -p 'require("./package.json").version'
-git status --porcelain > "$tmp/status-after"
+git status --porcelain -- . ':(exclude).hydraloop/specs/HL-111/evidence' > "$tmp/status-after"
 diff "$tmp/status-before" "$tmp/status-after"; echo "status-diff=$?"
 ls hydraloop-*.tgz 2>/dev/null | wc -l
+ls -A "$tmp/t" | wc -l
 ~~~
 
-Expected: `exit=0`. The last line of `out` equals the version (`0.0.0` today). `status-diff=0` (no new or changed path; `dist/` is ignored and `prepack` writes `schema/hydraloop.schema.json` with the same bytes). The tarball count is `0`.
-
-Take the status snapshot before `proofs.sh` writes `evidence/` for this item, or leave `evidence/` out of both snapshots, so the proof's own files do not count as new files.
+Expected: `exit=0`. The last line of `out` equals the version (`0.0.0` today). `status-diff=0` (`dist/` is ignored, and `prepack` writes `schema/hydraloop.schema.json` with the same bytes). The tarball count is `0`. The `TMPDIR` count is `0`.
 
 ### Item 5: every source map holds its sources
 
@@ -80,7 +84,7 @@ Work in a temp copy. The worktree's tracked files never change. A wrapper `npm` 
 
 ~~~sh
 tmp=$(mktemp -d)
-mkdir "$tmp/repo" "$tmp/bin"
+mkdir "$tmp/repo" "$tmp/bin" "$tmp/t"
 git -C "$root" ls-files -z --cached --others --exclude-standard | (cd "$root" && xargs -0 cp --parents -t "$tmp/repo")
 ln -s "$root/node_modules" "$tmp/repo/node_modules"
 node -e '
@@ -91,15 +95,16 @@ fs.writeFileSync(f, JSON.stringify(p, null, 2) + "\n")' "$tmp/repo/package.json"
 real=$(command -v npm)
 printf '#!/bin/sh\necho "$*" >> "%s/npm-calls.log"\nexec "%s" "$@"\n' "$tmp" "$real" > "$tmp/bin/npm"
 chmod +x "$tmp/bin/npm"
-(cd "$tmp/repo" && PATH="$tmp/bin:$PATH" sh scripts/pack-check.sh > "$tmp/out" 2> "$tmp/err"); echo "exit=$?"
+(cd "$tmp/repo" && PATH="$tmp/bin:$PATH" TMPDIR="$tmp/t" NODE_DISABLE_COMPILE_CACHE=1 sh scripts/pack-check.sh > "$tmp/out" 2> "$tmp/err"); echo "exit=$?"
 grep -cx 'pack:check: files outside the allowed list:' "$tmp/err"
 grep -cx 'scripts/pack-check.sh' "$tmp/err"
 cat "$tmp/npm-calls.log"
-grep -c '^install' "$tmp/npm-calls.log"
+grep -cE '^(install|i|add|ci)( |$)' "$tmp/npm-calls.log"
+ls -A "$tmp/t" | wc -l
 rm -rf "$tmp"
 ~~~
 
-Expected: `exit=` a number other than 0. Both `grep -cx` counts are `1` (stderr also lists `scripts/build-schema.mjs`). `npm-calls.log` holds `pack ...` and the `run clean` and `run build` that `prepack` makes, and no line that starts with `install`, so the last count is `0`. `git status --porcelain` in the worktree is the same before and after.
+Expected: `exit=` a number other than 0. Both `grep -cx` counts are `1` (stderr also lists `scripts/build-schema.mjs`). `npm-calls.log` holds `pack ...` and the `run clean` and `run build` that `prepack` makes, and no install call (`install`, `i`, `add` or `ci`), so that count is `0`. The `TMPDIR` count is `0`. `git status --porcelain` in the worktree is the same before and after.
 
 ### Item 8: bad case, a stale file in `dist/`
 
@@ -127,10 +132,11 @@ Expected: `stale in list: false`, `main in list: true`, `stale-on-disk=1` (the c
 ### Item 9: nothing runs `npm publish`
 
 ~~~sh
-grep -rn "npm publish" package.json scripts/; echo "exit=$?"
+grep -rn "publish" package.json scripts/; echo "exit=$?"
+node -e 'const s = require("./package.json").scripts; console.log(Object.keys(s).filter((k) => /publish/.test(k + " " + s[k])).length)'
 ~~~
 
-Expected: no output, `exit=1`.
+Expected: the `grep` prints no line that runs `npm publish`. Today it prints nothing and `exit=1`. Any line it does print must be a comment or text, not a command; the prover copies each such line into the evidence and says why it does not run it. The `node` line prints `0`: no npm script names or runs `publish` (this also rules out a `prepublish` or `postpublish` hook). Docs and `decisions.md` may name `npm publish`; they are not searched.
 
 ### Item 10: the CONTRIBUTING rows
 
@@ -162,7 +168,67 @@ git diff --quiet origin/main...HEAD -- package-lock.json; echo "lock=$?"
 git status --porcelain
 ~~~
 
-Expected: `outside=1` and `archive=1` (no match), the `awk` line prints nothing (every `test/` path is new), `lock=0`, and `git status --porcelain` is empty, so nothing is left out of the commits.
+Expected: `outside=1` and `archive=1` (no match), the `awk` line prints nothing (every `test/` path has status `A`), `lock=0`, and `git status --porcelain` is empty, so nothing is left out of the commits.
+
+The `package.json` diff changes only the `files` list and adds the `prepack` and `pack:check` lines:
+
+~~~sh
+git diff -U0 origin/main...HEAD -- package.json | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) '
+git diff -U0 origin/main...HEAD -- package.json | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) ' \
+  | grep -vE '^[-+] *("(dist/|runbook/|schema/|README\.md|LICENSE)",?|"prepack": "npm run clean && npm run build",?|"pack:check": "sh scripts/pack-check\.sh",?)$'; echo "other-lines=$?"
+git show origin/main:package.json > "$tmp/pkg-main.json"
+node -e '
+const fs = require("node:fs")
+const [a, b] = process.argv.slice(1).map((f) => JSON.parse(fs.readFileSync(f, "utf8")))
+const strip = (p) => { const c = structuredClone(p); delete c.files; delete c.scripts.prepack; delete c.scripts["pack:check"]; return c }
+const same = JSON.stringify(strip(a)) === JSON.stringify(strip(b))
+const added = ["prepack", "pack:check"].every((k) => !(k in a.scripts) && k in b.scripts)
+console.log("other fields same: " + same + ", scripts added: " + added)
+process.exit(same && added ? 0 : 1)' "$tmp/pkg-main.json" package.json; echo "exit=$?"
+~~~
+
+Expected: the first command prints these seven lines (the order may differ, and the `files` lines may sit in one hunk):
+
+~~~
+-    "schema/"
++    "runbook/",
++    "schema/",
++    "README.md",
++    "LICENSE"
++    "prepack": "npm run clean && npm run build",
++    "pack:check": "sh scripts/pack-check.sh",
+~~~
+
+Then `other-lines=1` (no other changed line), `other fields same: true, scripts added: true` and `exit=0`. The JSON check also fails when the key order of the other fields changes. Checked on a scratch diff made as the plan says: these exact outputs.
+
+The `tsconfig.json` diff only adds `inlineSources`:
+
+~~~sh
+git diff -U0 origin/main...HEAD -- tsconfig.json | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) '
+git diff -U0 origin/main...HEAD -- tsconfig.json | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) ' | grep -vcE '^\+ *"inlineSources": true,?$'
+~~~
+
+Expected: the first command prints one line, `+    "inlineSources": true,` (after `sourceMap`, which already ends in a comma). The count of other lines is `0`.
+
+### Item 13: bad case, a wrong `--version`
+
+Work in a temp copy, as in item 7, with the `files` list unchanged. In the copy, `readVersion` in `src/cli/version.ts` returns `9.9.9-wrong`; `prepack` builds that into `dist/`, so the installed bin prints it.
+
+~~~sh
+tmp=$(mktemp -d)
+mkdir "$tmp/repo"
+git -C "$root" ls-files -z --cached --others --exclude-standard | (cd "$root" && xargs -0 cp --parents -t "$tmp/repo")
+ln -s "$root/node_modules" "$tmp/repo/node_modules"
+sed -i "s/^  return version\$/  return '9.9.9-wrong'/" "$tmp/repo/src/cli/version.ts"
+grep -c "9.9.9-wrong" "$tmp/repo/src/cli/version.ts"
+v=$(node -p 'require(process.argv[1]).version' "$tmp/repo/package.json")
+(cd "$tmp/repo" && sh scripts/pack-check.sh > "$tmp/out" 2> "$tmp/err"); echo "exit=$?"
+cat "$tmp/err"
+grep -F '9.9.9-wrong' "$tmp/err" | grep -cF "$v"
+rm -rf "$tmp"
+~~~
+
+Expected: the `sed` check prints `1`, so the edit landed. It hits the one `return version` line in `readVersion`. Checked: a build of the copy then prints `9.9.9-wrong` for both `--version` and `version`. `exit=` a number other than 0. At least one stderr line holds both `9.9.9-wrong` and `0.0.0` (the `package.json` version), so the count is `1` or more. The worktree's `git status --porcelain` is the same before and after.
 
 ## Before the build
 
