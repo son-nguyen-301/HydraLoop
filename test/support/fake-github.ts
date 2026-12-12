@@ -367,7 +367,6 @@ export class FakeGitHub implements GitHubClient {
     this.link(number, blocker)
   }
 
-  /** Sets the CI of commit sha, replacing an earlier seed. Keeps frozen copies. Logs nothing. */
   /** Numbers count up from 1, apart from issue numbers. The counts come from the issues and PRs. */
   seedMilestone(input: SeedMilestone): Milestone {
     if (typeof input.title !== 'string') throw new TypeError('seedMilestone: title is required')
@@ -380,6 +379,7 @@ export class FakeGitHub implements GitHubClient {
     return this.toMilestone(n)
   }
 
+  /** Sets the CI of commit sha, replacing an earlier seed. Keeps frozen copies. Logs nothing. */
   seedCi(sha: string, ci: SeedCi): void {
     const key = checkSha(sha)
     const runs = (ci.check_runs ?? []).map((r) =>

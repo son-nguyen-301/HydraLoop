@@ -142,5 +142,9 @@ Once the code landed, ESLint found one cast in `loose()` that the new types made
 
 | File | git hash-object |
 | --- | --- |
-| `test/core/github/milestones.test.ts` | `f3853436a8b7f3dc82e118f9debcb2ed7e776c40` |
+| `test/core/github/milestones.test.ts` | `50ec48c33f1bd2de4f6206fce48653856663244b` |
 | `test/support/fake-github.test.ts` | `56647302e05d854b63d3c450deaf91f5f9906771` |
+
+## Change after review round 1
+
+The security reviewer found that a revoked Proxy as the query or the options gave V8's own error, not the fixed `TypeError`. Seven cases were added to `test/core/github/milestones.test.ts`: a revoked Proxy in `BAD_QUERIES` and `BAD_OPTIONS` (real client and fake each), a Proxy whose own-key check throws in `BAD_STATES` (real client and fake), and one test for such a Proxy as the options of `currentMilestone`. No old case changed. Before the fix 4 of the 227 tests failed (the revoked Proxy cases); after it all pass. The hash above is the new one.

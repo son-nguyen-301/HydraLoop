@@ -8,5 +8,5 @@ $ npx vitest run test/core/github/milestones.test.ts test/support/fake-github.te
  ✓ test/core/github/milestones.test.ts > item 5: the types > takes typed calls with await 1ms
 
 passed: 7  failed: 0
-      Tests  386 passed (386)
-   Start at  07:14:33
+      Tests  393 passed (393)
+   Start at  07:18:57

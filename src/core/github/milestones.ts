@@ -40,8 +40,13 @@ export const MILESTONE_MESSAGES = Object.freeze({
 /** The time zone when none is given. */
 export const DEFAULT_TIME_ZONE = 'UTC'
 
+/** An object, not null, not an array. A check that throws (a revoked Proxy) gives false. */
 function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
+  try {
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
+  } catch {
+    return false
+  }
 }
 
 /** A safe integer of min or more. */
@@ -74,7 +79,10 @@ function milestonesPath(repo: RepoRef): string {
   return `/repos/${repo.owner}/${repo.name}/milestones`
 }
 
-/** Maps one REST milestone answer to a frozen Milestone. Throws the misfit error when it does not fit. */
+/**
+ * Maps one REST milestone answer to a frozen Milestone. Throws the misfit error when it does not
+ * fit.
+ */
 export function toMilestone(data: unknown, where: MilestonePlace): Milestone {
   if (!isObject(data)) throw misfit(where)
   const number = field(data, 'number')

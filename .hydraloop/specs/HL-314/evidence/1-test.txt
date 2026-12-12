@@ -1,18 +1,18 @@
 $ npx vitest run test/core/github/milestones.test.ts test/support/fake-github.test.ts --reporter=verbose  (lines for: item 1:)
  ✓ test/core/github/milestones.test.ts > item 1: pickCurrentMilestone, the rule alone > the nearest open due date wins, in any input order 13ms
- ✓ test/core/github/milestones.test.ts > item 1: pickCurrentMilestone, the rule alone > skips a milestone whose due date is past 0ms
+ ✓ test/core/github/milestones.test.ts > item 1: pickCurrentMilestone, the rule alone > skips a milestone whose due date is past 1ms
  ✓ test/core/github/milestones.test.ts > item 1: pickCurrentMilestone, the rule alone > skips a milestone due yesterday, even an hour before midnight 1ms
  ✓ test/core/github/milestones.test.ts > item 1: pickCurrentMilestone, the rule alone > a milestone due today is current, also when its due time is before now 0ms
  ✓ test/core/github/milestones.test.ts > item 1: pickCurrentMilestone, the rule alone > skips a milestone with no due date 0ms
  ✓ test/core/github/milestones.test.ts > item 1: pickCurrentMilestone, the rule alone > skips a closed milestone, even when it is the nearest 0ms
  ✓ test/core/github/milestones.test.ts > item 1: pickCurrentMilestone, the rule alone > equal due dates give the lowest number, by date and not by time 0ms
- ✓ test/core/github/milestones.test.ts > item 1: pickCurrentMilestone, the rule alone > gives null when none is left 0ms
+ ✓ test/core/github/milestones.test.ts > item 1: pickCurrentMilestone, the rule alone > gives null when none is left 1ms
  ✓ test/core/github/milestones.test.ts > item 1: pickCurrentMilestone, the rule alone > today follows the time zone: one instant, three todays 1ms
  ✓ test/core/github/milestones.test.ts > item 1: pickCurrentMilestone, the rule alone > Kiritimati skips a milestone due today in UTC; Pago Pago keeps one due yesterday in UTC 1ms
- ✓ test/core/github/milestones.test.ts > item 1: pickCurrentMilestone, the rule alone > the due date is the UTC date of due_on, whatever offset due_on has 0ms
+ ✓ test/core/github/milestones.test.ts > item 1: pickCurrentMilestone, the rule alone > the due date is the UTC date of due_on, whatever offset due_on has 1ms
  ✓ test/core/github/milestones.test.ts > item 1: pickCurrentMilestone, the rule alone > today moves with now 0ms
  ✓ test/core/github/milestones.test.ts > item 1: pickCurrentMilestone, the rule alone > does not change the list it is given 1ms
- ✓ test/core/github/milestones.test.ts > item 1: currentMilestone through a fake fetch and now > sends one GET of the open milestones with only state=open and per_page=100 16ms
+ ✓ test/core/github/milestones.test.ts > item 1: currentMilestone through a fake fetch and now > sends one GET of the open milestones with only state=open and per_page=100 18ms
  ✓ test/core/github/milestones.test.ts > item 1: currentMilestone through a fake fetch and now > the nearest open due date wins and a past one is skipped 1ms
  ✓ test/core/github/milestones.test.ts > item 1: currentMilestone through a fake fetch and now > a milestone due today is current 1ms
  ✓ test/core/github/milestones.test.ts > item 1: currentMilestone through a fake fetch and now > skips no due date and a closed one in the answer 1ms
@@ -27,5 +27,5 @@ $ npx vitest run test/core/github/milestones.test.ts test/support/fake-github.te
  ✓ test/core/github/milestones.test.ts > item 1: currentMilestone through a fake fetch and now > passes a misfit item through as the milestone misfit 1ms
 
 passed: 26  failed: 0
-      Tests  386 passed (386)
-   Start at  07:14:33
+      Tests  393 passed (393)
+   Start at  07:18:57

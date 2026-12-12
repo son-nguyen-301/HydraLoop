@@ -649,7 +649,27 @@ const BAD_ITEMS: [string, unknown][] = [
 ]
 
 /** Query values that are not an object. */
+/** A Proxy that is revoked: every check on it throws. */
+function revoked(): object {
+  const { proxy, revoke } = Proxy.revocable({}, {})
+  revoke()
+  return proxy
+}
+
+/** A Proxy whose own-key check throws. */
+function ownKeyTrap(): object {
+  return new Proxy(
+    {},
+    {
+      getOwnPropertyDescriptor(): PropertyDescriptor {
+        throw new Error(PROBE)
+      },
+    },
+  )
+}
+
 const BAD_QUERIES: [string, () => unknown][] = [
+  ['a revoked Proxy', revoked],
   ['null', () => null],
   ['the text open', () => 'open'],
   ['a number', () => 7],
@@ -660,6 +680,7 @@ const BAD_QUERIES: [string, () => unknown][] = [
 
 /** query.state values that are not open, closed or all. */
 const BAD_STATES: [string, () => unknown][] = [
+  ['a Proxy whose own-key check throws', ownKeyTrap],
   ['the probe', () => ({ state: PROBE })],
   ['OPEN', () => ({ state: 'OPEN' })],
   ['opened', () => ({ state: 'opened' })],
@@ -859,6 +880,7 @@ describe('item 2: listMilestones', () => {
 
 /** Options values that are not an object. */
 const BAD_OPTIONS: [string, () => unknown][] = [
+  ['a revoked Proxy', revoked],
   ['null', () => null],
   ['the text UTC', () => 'UTC'],
   ['a number', () => 14],
@@ -897,6 +919,19 @@ describe('item 2: currentMilestone checks its options', () => {
       TIME_ZONE_MESSAGE,
     )
     expectNothingSent(t)
+  })
+
+  it('refuses options whose own-key check throws with the timeZone message', async () => {
+    const t = setup(list())
+    expectTypeError(
+      await rejectionOf(() => loose(t.client).currentMilestone(ownKeyTrap())),
+      TIME_ZONE_MESSAGE,
+    )
+    expectNothingSent(t)
+    expectTypeError(
+      await rejectionOf(() => loose(new FakeGitHub()).currentMilestone(ownKeyTrap())),
+      TIME_ZONE_MESSAGE,
+    )
   })
 
   it('refuses a timeZone getter that throws with the timeZone message', async () => {
