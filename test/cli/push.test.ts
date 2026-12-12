@@ -221,7 +221,7 @@ function escape(text: string): string {
 
 // True when one line of text holds the name, then later the summary.
 function hasLine(text: string, name: string, summary: string): boolean {
-  return new RegExp(`^\\s*${escape(name)}\\b.*${escape(summary)}`, 'm').test(text)
+  return new RegExp(`^\\s*${escape(name)}(?=\\s|$).*${escape(summary)}`, 'm').test(text)
 }
 
 // ---------------------------------------------------------------- items 1 to 3
