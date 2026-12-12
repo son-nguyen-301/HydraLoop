@@ -1,0 +1,17 @@
+$ git diff --name-only origin/main...HEAD (before the evidence commit)
+.hydraloop/specs/HL-219/decisions.md
+.hydraloop/specs/HL-219/investigation.md
+.hydraloop/specs/HL-219/plan.md
+.hydraloop/specs/HL-219/rules-pack.md
+.hydraloop/specs/HL-219/spec.md
+.hydraloop/specs/HL-219/tests.md
+docs/architecture.md
+src/core/index.ts
+src/core/next-id.ts
+test/core/next-id.test.ts
+
+$ git diff --numstat origin/main...HEAD -- test/core/next-id.test.ts package.json package-lock.json test/support/
+1010	0	test/core/next-id.test.ts
+
+$ git hash-object test/core/next-id.test.ts
+d01ef4a7258204fa1a95ee4242446d391b260d11

@@ -1,0 +1,4 @@
+$ npx vitest run test/core/next-id.test.ts -t 'item 10:' --reporter=verbose
+ ✓ test/core/next-id.test.ts > item 10: the core barrel > src/core/index.ts exports nextFreeId, the same function as src/core/next-id.ts 1ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 158 skipped (159)

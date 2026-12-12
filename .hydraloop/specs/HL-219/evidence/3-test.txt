@@ -1,0 +1,16 @@
+$ npx vitest run test/core/next-id.test.ts -t 'item 3:' --reporter=verbose
+ ✓ test/core/next-id.test.ts > item 3: no ID gives <prefix>-001 > an empty repo gives HR-001 2ms
+ ✓ test/core/next-id.test.ts > item 3: no ID gives <prefix>-001 > 'only titles with no ID', in issues and PRs, give HR-001 1ms
+ ✓ test/core/next-id.test.ts > item 3: no ID gives <prefix>-001 > 'only other prefixes', in issues and PRs, give HR-001 0ms
+ ✓ test/core/next-id.test.ts > item 3: no ID gives <prefix>-001 > 'only other spellings', in issues and PRs, give HR-001 1ms
+ ✓ test/core/next-id.test.ts > item 3: no ID gives <prefix>-001 > "HR-31 - x" alone gives HR-001 0ms
+ ✓ test/core/next-id.test.ts > item 3: no ID gives <prefix>-001 > "HR-0031 - x" alone gives HR-001 0ms
+ ✓ test/core/next-id.test.ts > item 3: no ID gives <prefix>-001 > "hr-031 - x" alone gives HR-001 0ms
+ ✓ test/core/next-id.test.ts > item 3: no ID gives <prefix>-001 > "HL-031 - x" alone gives HR-001 0ms
+ ✓ test/core/next-id.test.ts > item 3: no ID gives <prefix>-001 > "Fix HR-031" alone gives HR-001 0ms
+ ✓ test/core/next-id.test.ts > item 3: no ID gives <prefix>-001 > "HR-050 x" alone gives HR-001 0ms
+ ✓ test/core/next-id.test.ts > item 3: no ID gives <prefix>-001 > with prefix HL, HL-050 - x gives HL-051 0ms
+ ✓ test/core/next-id.test.ts > item 3: no ID gives <prefix>-001 > with prefix HL, HR IDs do not count (not listed) 0ms
+ ✓ test/core/next-id.test.ts > item 3: no ID gives <prefix>-001 > with prefix HL and no ID, gives HL-001 (not listed) 0ms
+ Test Files  1 passed (1)
+      Tests  13 passed | 146 skipped (159)

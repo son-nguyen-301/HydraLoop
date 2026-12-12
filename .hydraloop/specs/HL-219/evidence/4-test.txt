@@ -1,0 +1,15 @@
+$ npx vitest run test/core/next-id.test.ts -t 'item 4:' --reporter=verbose
+ ✓ test/core/next-id.test.ts > item 4: the heads and the numbers > 'HR-040: x' counts 2ms
+ ✓ test/core/next-id.test.ts > item 4: the heads and the numbers > '[HR-041] x' counts 0ms
+ ✓ test/core/next-id.test.ts > item 4: the heads and the numbers > '  HR-042 - x' counts 0ms
+ ✓ test/core/next-id.test.ts > item 4: the heads and the numbers > the three heads together give HR-043 1ms
+ ✓ test/core/next-id.test.ts > item 4: the heads and the numbers > 'HR-999 then HR-1000' gives HR-1001 0ms
+ ✓ test/core/next-id.test.ts > item 4: the heads and the numbers > 'HR-1000 then HR-999' gives HR-1001 0ms
+ ✓ test/core/next-id.test.ts > item 4: the heads and the numbers > HR-999 in an issue and HR-1000 in a PR give HR-1001 (not listed) 0ms
+ ✓ test/core/next-id.test.ts > item 4: the heads and the numbers > HR-999 alone gives HR-1000 0ms
+ ✓ test/core/next-id.test.ts > item 4: the heads and the numbers > HR-9007199254740990 gives HR-9007199254740991 0ms
+ ✓ test/core/next-id.test.ts > item 4: the heads and the numbers > a malformed higher ID, HR-0500, does not count next to HR-010 0ms
+ ✓ test/core/next-id.test.ts > item 4: the heads and the numbers > HR-9007199254740992, not a safe number, is no ID (not listed) 1ms
+ ✓ test/core/next-id.test.ts > item 4: the heads and the numbers > 5 capitals and 4 digits, ABCDE-1000, give ABCDE-1001 (not listed) 0ms
+ Test Files  1 passed (1)
+      Tests  12 passed | 147 skipped (159)

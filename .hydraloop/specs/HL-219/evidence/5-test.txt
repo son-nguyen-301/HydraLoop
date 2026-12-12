@@ -1,0 +1,8 @@
+$ npx vitest run test/core/next-id.test.ts -t 'item 5:' --reporter=verbose
+ ✓ test/core/next-id.test.ts > item 5: the calls > one listIssues then one listPullRequests, each with { state: all } and this gh 4ms
+ ✓ test/core/next-id.test.ts > item 5: the calls > the fake logs no write 0ms
+ ✓ test/core/next-id.test.ts > item 5: the calls > with a stub: the same calls, this and query 1ms
+ ✓ test/core/next-id.test.ts > item 5: the calls > listPullRequests starts only after listIssues resolved 2ms
+ ✓ test/core/next-id.test.ts > item 5: the calls > a slow listPullRequests is waited for (not listed) 2ms
+ Test Files  1 passed (1)
+      Tests  5 passed | 154 skipped (159)

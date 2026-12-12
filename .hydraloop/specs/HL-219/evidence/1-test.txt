@@ -1,0 +1,5 @@
+$ npx vitest run test/core/next-id.test.ts -t 'item 1:' --reporter=verbose
+ ✓ test/core/next-id.test.ts > item 1: the issue check > a fake with HR-007 and HR-031 gives HR-032 2ms
+ ✓ test/core/next-id.test.ts > item 1: the issue check > the seed order does not matter (not listed) 0ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 157 skipped (159)

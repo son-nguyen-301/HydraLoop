@@ -1,0 +1,9 @@
+$ npx vitest run test/core/next-id.test.ts -t 'item 9:' --reporter=verbose
+ ✓ test/core/next-id.test.ts > item 9: long input stays fast > the 20,000 IDs hold every number 1 to 20000 once (a check on the input) 11ms
+ ✓ test/core/next-id.test.ts > item 9: long input stays fast > 20,000 IDs and one title of 1,000,000 characters, 'an ID head and a long tail, the highe…' 16ms
+ ✓ test/core/next-id.test.ts > item 9: long input stays fast > 20,000 IDs and one title of 1,000,000 characters, 'the prefix, a dash and 999,997 digits' 14ms
+ ✓ test/core/next-id.test.ts > item 9: long input stays fast > 20,000 IDs and one title of 1,000,000 characters, 'white space then an ID head' 9ms
+ ✓ test/core/next-id.test.ts > item 9: long input stays fast > 20,000 IDs and one title of 1,000,000 characters, 'the prefix and a dash over and over' 10ms
+ ✓ test/core/next-id.test.ts > item 9: long input stays fast > the long title in a PR counts the same (not listed) 8ms
+ Test Files  1 passed (1)
+      Tests  6 passed | 153 skipped (159)

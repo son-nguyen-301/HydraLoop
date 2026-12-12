@@ -1,0 +1,48 @@
+$ npx vitest run test/core/next-id.test.ts -t 'item 7:' --reporter=verbose
+ ✓ test/core/next-id.test.ts > item 7: list answers > listIssues resolves to 'null': the list TypeError 2ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > listIssues resolves to 'an object': the list TypeError 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > listIssues resolves to 'a string': the list TypeError 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > listIssues gives 'null', not a promise: the list TypeError 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > listIssues gives 'an object', not a promise: the list TypeError 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > listIssues gives 'a string', not a promise: the list TypeError 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > listPullRequests resolves to 'null': the list TypeError 1ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > listPullRequests resolves to 'an object': the list TypeError 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > listPullRequests resolves to 'a string': the list TypeError 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > listPullRequests gives 'null', not a promise: the list TypeError 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > listPullRequests gives 'an object', not a promise: the list TypeError 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > listPullRequests gives 'a string', not a promise: the list TypeError 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > listIssues resolves to undefined: the list TypeError (not listed) 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > listIssues resolves to 'null': listPullRequests is not called 1ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > listIssues resolves to 'an object': listPullRequests is not called 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > listIssues resolves to 'a string': listPullRequests is not called 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > listIssues gives 'null', not a promise: listPullRequests is not called 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > listIssues gives 'an object', not a promise: listPullRequests is not called 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > listIssues gives 'a string', not a promise: listPullRequests is not called 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > an issue that is 'null' gives no ID next to HR-005 1ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > an issue that is 'a number' gives no ID next to HR-005 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > an issue that is 'a string' gives no ID next to HR-005 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > an issue that is 'an item with no title' gives no ID next to HR-005 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > an issue that is 'a null title' gives no ID next to HR-005 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > an issue that is 'a number title' gives no ID next to HR-005 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > an issue that is 'a String object title' gives no ID next to HR-005 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > an issue that is 'undefined (not listed)' gives no ID next to HR-005 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > an issue that is 'an array (not listed)' gives no ID next to HR-005 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > a PR that is 'null' gives no ID next to HR-005 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > a PR that is 'a number' gives no ID next to HR-005 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > a PR that is 'a string' gives no ID next to HR-005 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > a PR that is 'an item with no title' gives no ID next to HR-005 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > a PR that is 'a null title' gives no ID next to HR-005 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > a PR that is 'a number title' gives no ID next to HR-005 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > a PR that is 'a String object title' gives no ID next to HR-005 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > a PR that is 'undefined (not listed)' gives no ID next to HR-005 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > a PR that is 'an array (not listed)' gives no ID next to HR-005 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > all the odd items together, in both lists, give HR-006 (not listed) 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > an issue with the highest number HR-9007199254740991 rejects with the RangeError 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > a PR with the highest number HR-9007199254740991 rejects with the RangeError 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > an issue whose title getter throws rejects with that same error 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > a PR whose title getter throws rejects with that same error 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > a title getter that throws a string rejects with that string (not listed) 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > an item that is a Proxy whose get throws rejects with that same error (not listed) 0ms
+ ✓ test/core/next-id.test.ts > item 7: list answers > title is read once per item (not listed) 0ms
+ Test Files  1 passed (1)
+      Tests  45 passed | 114 skipped (159)

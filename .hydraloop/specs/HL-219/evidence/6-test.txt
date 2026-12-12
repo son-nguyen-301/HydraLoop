@@ -1,0 +1,28 @@
+$ npx vitest run test/core/next-id.test.ts -t 'item 6:' --reporter=verbose
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listIssues rejects with 'a GitHubApiError': same value, no listPullRequests 2ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listIssues rejects with 'an Error': same value, no listPullRequests 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listIssues rejects with 'a string': same value, no listPullRequests 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listIssues rejects with 'undefined': same value, no listPullRequests 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listIssues rejects with 'null': same value, no listPullRequests 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listIssues rejects with 'an object': same value, no listPullRequests 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listIssues throws 'a GitHubApiError': same value, no listPullRequests 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listIssues throws 'an Error': same value, no listPullRequests 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listIssues throws 'a string': same value, no listPullRequests 1ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listIssues throws 'undefined': same value, no listPullRequests 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listIssues throws 'null': same value, no listPullRequests 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listIssues throws 'an object': same value, no listPullRequests 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listPullRequests rejects with 'a GitHubApiError': same value 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listPullRequests rejects with 'an Error': same value 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listPullRequests rejects with 'a string': same value 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listPullRequests rejects with 'undefined': same value 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listPullRequests rejects with 'null': same value 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listPullRequests rejects with 'an object': same value 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listPullRequests throws 'a GitHubApiError': same value 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listPullRequests throws 'an Error': same value 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listPullRequests throws 'a string': same value 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listPullRequests throws 'undefined': same value 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listPullRequests throws 'null': same value 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > listPullRequests throws 'an object': same value 0ms
+ ✓ test/core/next-id.test.ts > item 6: errors from the calls > a GitHubApiError keeps its class and fields (not listed) 0ms
+ Test Files  1 passed (1)
+      Tests  25 passed | 134 skipped (159)

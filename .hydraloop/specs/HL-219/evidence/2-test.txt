@@ -1,0 +1,15 @@
+$ npx vitest run test/core/next-id.test.ts -t 'item 2:' --reporter=verbose
+ ✓ test/core/next-id.test.ts > item 2: open and closed issues and PRs all count > the highest ID in 'an open issue' wins 3ms
+ ✓ test/core/next-id.test.ts > item 2: open and closed issues and PRs all count > the highest ID in 'a closed issue' wins 1ms
+ ✓ test/core/next-id.test.ts > item 2: open and closed issues and PRs all count > the highest ID in 'an open PR' wins 0ms
+ ✓ test/core/next-id.test.ts > item 2: open and closed issues and PRs all count > the highest ID in 'a merged PR' wins 0ms
+ ✓ test/core/next-id.test.ts > item 2: open and closed issues and PRs all count > the highest ID in 'a closed unmerged PR' wins 0ms
+ ✓ test/core/next-id.test.ts > item 2: open and closed issues and PRs all count > the highest ID in 'a draft PR' wins 0ms
+ ✓ test/core/next-id.test.ts > item 2: open and closed issues and PRs all count > 'an open issue' alone counts (not listed) 0ms
+ ✓ test/core/next-id.test.ts > item 2: open and closed issues and PRs all count > 'a closed issue' alone counts (not listed) 0ms
+ ✓ test/core/next-id.test.ts > item 2: open and closed issues and PRs all count > 'an open PR' alone counts (not listed) 0ms
+ ✓ test/core/next-id.test.ts > item 2: open and closed issues and PRs all count > 'a merged PR' alone counts (not listed) 0ms
+ ✓ test/core/next-id.test.ts > item 2: open and closed issues and PRs all count > 'a closed unmerged PR' alone counts (not listed) 0ms
+ ✓ test/core/next-id.test.ts > item 2: open and closed issues and PRs all count > 'a draft PR' alone counts (not listed) 0ms
+ Test Files  1 passed (1)
+      Tests  12 passed | 147 skipped (159)
