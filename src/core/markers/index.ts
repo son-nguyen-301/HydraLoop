@@ -1,7 +1,8 @@
 // Marker text: <!-- hydraloop:<kind> key=value ... -->. writeMarker turns a marker into
 // text, parseMarkers finds every marker in a comment body. The kinds and fields are in
 // kinds.ts (HL-209, D-018). The old hk-loop: and runner: markers map through legacy.ts
-// (HL-211). The latest marker of a kind in a comment list is in query.ts (HL-212).
+// (HL-211). The latest marker of a kind in a comment list is in query.ts (HL-212). A marker
+// in a quote line or a code fence is skipped (HL-2011).
 //
 // Pure: no I/O, no clock.
 
@@ -411,12 +412,97 @@ function readFrame(
   return Object.freeze(marker) as unknown as ParsedMarker
 }
 
+/** The kind of a line for the marker skip: in a fenced code block, a quote line, or neither. */
+type LineKind = 'fence' | 'quote' | 'plain'
+
+interface LineInfo {
+  /** Where the line starts in the body. */
+  readonly start: number
+  readonly kind: LineKind
+}
+
+/** A line end: \r\n, \n or a lone \r. */
+const LINE_END = /\r\n|\r|\n/g
+/** A quote line: spaces or tabs, then >. */
+const QUOTE_LINE = /^[ \t]*>/
+/** A fence opener: 0 to 3 spaces, then the whole run of 3 or more backticks or tildes. */
+const FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})/
+
+/**
+ * True when a line closes a fence of `size` or more of `mark`: 0 to 3 spaces, the run, then only
+ * spaces or tabs. Read by hand, so no regex is built from text.
+ */
+function closesFence(line: string, mark: string, size: number): boolean {
+  let at = 0
+  while (at < 3 && line.charAt(at) === ' ') {
+    at += 1
+  }
+  const runStart = at
+  while (line.charAt(at) === mark) {
+    at += 1
+  }
+  if (at - runStart < size) {
+    return false
+  }
+  for (; at < line.length; at += 1) {
+    const ch = line.charAt(at)
+    if (ch !== ' ' && ch !== '\t') {
+      return false
+    }
+  }
+  return true
+}
+
+/**
+ * Each line of a body with its start and kind, in one pass. A fence runs from its opener to its
+ * closer, both included, or to the end of the body. A quote line is any other line that starts
+ * with spaces or tabs and then >.
+ */
+function lineKinds(text: string): LineInfo[] {
+  const lines: LineInfo[] = []
+  let fence: { mark: string; size: number } | null = null
+  let start = 0
+  const visit = (end: number): void => {
+    const line = text.slice(start, end)
+    if (fence !== null) {
+      lines.push({ start, kind: 'fence' })
+      if (closesFence(line, fence.mark, fence.size)) {
+        fence = null
+      }
+      return
+    }
+    if (QUOTE_LINE.test(line)) {
+      lines.push({ start, kind: 'quote' })
+      return
+    }
+    const open = FENCE_OPEN.exec(line)
+    const run = open?.[1]
+    if (open !== null && run !== undefined) {
+      const mark = run.charAt(0)
+      if (mark !== '`' || !line.slice(open[0].length).includes('`')) {
+        fence = { mark, size: run.length }
+        lines.push({ start, kind: 'fence' })
+        return
+      }
+    }
+    lines.push({ start, kind: 'plain' })
+  }
+  for (const end of text.matchAll(LINE_END)) {
+    visit(end.index)
+    start = end.index + end[0].length
+  }
+  visit(text.length)
+  return lines
+}
+
 /**
  * Every marker in a comment body, in text order, each a frozen object: kind and run, then each
  * kept field in MARKER_TABLE order. An old hk-loop: or runner: marker maps its kind through
  * legacy.ts, takes LEGACY_RUN when it has no valid run, and ends with legacy: true; an old kind
  * not in the table is skipped. Skips an unknown kind, a marker whose fields do not parse and
  * a marker with no valid run; drops any other field that breaks its rule; ignores unknown keys.
+ * A marker whose <!-- sits on a quote line or in a fenced code block is skipped first, with only
+ * the line "marker skipped: in a quote line" or "marker skipped: in a code fence" (HL-2011).
  * Each of these gives one debug line when options.debug is a function. Never throws: text that is
  * not a string gives [], and a debug hook that throws is ignored.
  */
@@ -448,7 +534,22 @@ export function parseMarkers(text: string, options?: ParseMarkersOptions): Parse
     if (typeof text !== 'string') {
       return markers
     }
+    const lines = lineKinds(text)
+    let line = 0
     for (const match of text.matchAll(FRAME)) {
+      // Matches come in text order, so the line index only moves forward.
+      while (line + 1 < lines.length && (lines[line + 1]?.start ?? Infinity) <= match.index) {
+        line += 1
+      }
+      const kind = lines[line]?.kind
+      if (kind === 'fence') {
+        log('marker skipped: in a code fence')
+        continue
+      }
+      if (kind === 'quote') {
+        log('marker skipped: in a quote line')
+        continue
+      }
       const marker = readFrame(match[1] ?? '', match[2] ?? '', match[3] ?? '', log)
       if (marker !== null) {
         markers.push(marker)
