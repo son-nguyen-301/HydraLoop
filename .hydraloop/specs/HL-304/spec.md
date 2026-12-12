@@ -32,7 +32,7 @@ Comments that do not start that way are scanned like code.
 
 **Docs.** `docs/architecture.md`, the REST-only sentence (line 38): add that `test/core/github/no-graphql.test.ts` fails when a file under `src/` names GraphQL, `gh issue` or `gh pr`.
 
-**What the scan does not see.** A call built from parts (`'gh' + ' pr'`, `['gh', 'pr']`, `'/graph' + 'ql'`), a word split across lines, text in another encoding, and a package that uses GraphQL inside. It is a guard against mistakes, not a proof. This list goes in the module comment.
+**What the scan does not see.** A call built from parts (`'gh' + ' pr'`, `['gh', 'pr']`, `'/graph' + 'ql'`), a word split across lines, text in another encoding, a package that uses GraphQL inside, text after a block comment that starts with `no graphql:` on the same line (`/* no graphql: x */ code`), and a line in a template string that looks like such a comment. It is a guard against mistakes, not a proof. This list goes in the module comment.
 
 Draft decision in `decisions.md`.
 

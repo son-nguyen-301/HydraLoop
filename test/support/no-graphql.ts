@@ -9,7 +9,9 @@
 // It does not see:
 // - a call or a URL built from parts (`'gh' + ' pr'`, `['gh', 'pr']`, `'/graph' + 'ql'`);
 // - a word split across lines, or text in another encoding;
-// - a package that uses GraphQL inside.
+// - a package that uses GraphQL inside;
+// - text after a block comment that starts with `no graphql:` on the same line
+//   (`/* no graphql: x */ code`), and a line in a template string that looks like such a comment.
 // It is a guard against mistakes, not a proof.
 
 import { readdirSync, readFileSync } from 'node:fs'
