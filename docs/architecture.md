@@ -35,7 +35,7 @@ This split is P-001 and hard rule 3. A model spends tokens on fixed work and can
 
 ## Core
 
-`src/core/` holds the fixed steps. It never calls a model and never depends on an agent (hard rule 3). When it talks to GitHub (E3), it uses the REST API only, never GraphQL (hard rule 2, D-003), because cloud sessions block GraphQL.
+`src/core/` holds the fixed steps. It never calls a model and never depends on an agent (hard rule 3). When it talks to GitHub (E3), it uses the REST API only, never GraphQL (hard rule 2, D-003), because cloud sessions block GraphQL. `test/core/github/no-graphql.test.ts` fails when a file under `src/` names GraphQL, `gh issue` or `gh pr`.
 
 It reads the config and returns a result. Once the GitHub client lands (E3), it also reads and writes GitHub. The agent decides what to do with the result.
 
