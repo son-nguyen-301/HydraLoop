@@ -1,7 +1,7 @@
 // The GitHubClient interface, the one way commands make their GitHub calls for one repo, and
 // createClient, the checked way to build the real client. It has the issue and label calls of
-// story 3.2, the PR, comment and CI calls of story 3.3 and the blocked-by calls of story 3.4. The
-// milestone calls of story 3.4 come later.
+// story 3.2, the PR, comment and CI calls of story 3.3 and the blocked-by and milestone calls of
+// story 3.4.
 //
 // createClient reads no token and sends nothing. The first call that needs GitHub reads the token,
 // through request.
@@ -18,6 +18,7 @@ import type {
   IssueState,
   Label,
   MergeResult,
+  Milestone,
   PullRequest,
 } from './types.js'
 
@@ -89,6 +90,16 @@ export interface MergeOptions {
   readonly method?: MergeMethod
 }
 
+export interface MilestoneQuery {
+  /** Default: open. */
+  readonly state?: IssueListState
+}
+
+export interface CurrentMilestoneOptions {
+  /** The global config's timezone, which decides what today is. Default: UTC. */
+  readonly timeZone?: string
+}
+
 export interface UpdateCommentOptions {
   /** Change a comment another user wrote, or with no login known. Default: false. */
   readonly force?: boolean
@@ -109,8 +120,7 @@ export interface ClientOptions extends Pick<
 /**
  * The GitHub calls the core makes, for one repo. The real client (RestGitHubClient) and the fake
  * (HL-316) both implement it. It has the issue and label calls of story 3.2, the PR, comment and
- * CI calls of story 3.3 and the blocked-by calls of story 3.4; the milestone calls of story 3.4
- * come later. A create, an update, a close or a merge that failed
+ * CI calls of story 3.3 and the blocked-by and milestone calls of story 3.4. A create, an update, a close or a merge that failed
  * with "may have gone through" may still have run: read the state back before you try again.
  */
 export interface GitHubClient {
@@ -205,6 +215,16 @@ export interface GitHubClient {
    * success. Reads every check run (latest per name), then every commit status. Only reads.
    */
   getCiState(sha: string): Promise<CheckState>
+  /** The milestones of the state (default open), every page, in GitHub's order. Only reads. */
+  listMilestones(query?: MilestoneQuery): Promise<Milestone[]>
+  /**
+   * The current sprint: the open milestone with the nearest due date that is today or later, or
+   * null. Today is the client's clock in timeZone (default UTC); a due date is the UTC date of
+   * due_on. No due date is never current. Equal due dates: the lowest number. Only reads.
+   */
+  currentMilestone(options?: CurrentMilestoneOptions): Promise<Milestone | null>
+  /** Closes the milestone, at the end of a sprint. Safe to repeat, so a 5xx is retried. */
+  closeMilestone(number: number): Promise<Milestone>
 }
 
 /** The option keys createClient keeps. Frozen. */

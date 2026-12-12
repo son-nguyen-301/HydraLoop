@@ -3,7 +3,8 @@
 // blocked-by count of its summary; each label answer a Label through toLabel, each PR answer a
 // PullRequest through toPullRequest, and each comment answer a Comment through toComment. The
 // blocked-by calls live in dependencies.ts; the client passes its repo, its request options and
-// toIssue in. The CI call lives in ci.ts; the client passes its repo and its request options in.
+// toIssue in. The CI call lives in ci.ts and the milestone calls in milestones.ts; the client passes
+// its repo and its request options in.
 // whoAmI reads GET /user once through readLogin and keeps the answer on the client.
 //
 // The constructor checks nothing. createClient (client.ts) is the checked way in, so the core
@@ -12,10 +13,12 @@
 import { HydraError } from '../errors.js'
 import type {
   ClientOptions,
+  CurrentMilestoneOptions,
   GitHubClient,
   IssueFields,
   IssueQuery,
   MergeOptions,
+  MilestoneQuery,
   NewIssue,
   NewPullRequest,
   PullRequestQuery,
@@ -26,6 +29,8 @@ import type {
 import { getCiState } from './ci.js'
 import { addBlockedBy, freshBlockers, listBlockedBy, removeBlockedBy } from './dependencies.js'
 import type { DependencyContext } from './dependencies.js'
+import { closeMilestone, currentMilestone, listMilestones } from './milestones.js'
+import type { MilestoneContext } from './milestones.js'
 import { GitHubApiError, paginate, request } from './request.js'
 import type { GitHubResponse, HttpMethod, RequestOptions } from './request.js'
 import type {
@@ -35,6 +40,7 @@ import type {
   Issue,
   Label,
   MergeResult,
+  Milestone,
   PullRequest,
 } from './types.js'
 
@@ -1064,6 +1070,22 @@ export class RestGitHubClient implements GitHubClient {
 
   async getCiState(sha: string): Promise<CheckState> {
     return getCiState({ repo: this.repo, options: requestOptions(this.options) }, sha)
+  }
+
+  private milestoneContext(): MilestoneContext {
+    return { repo: this.repo, options: requestOptions(this.options) }
+  }
+
+  async listMilestones(query?: MilestoneQuery): Promise<Milestone[]> {
+    return listMilestones(this.milestoneContext(), query)
+  }
+
+  async currentMilestone(options?: CurrentMilestoneOptions): Promise<Milestone | null> {
+    return currentMilestone(this.milestoneContext(), options)
+  }
+
+  async closeMilestone(number: number): Promise<Milestone> {
+    return closeMilestone(this.milestoneContext(), number)
   }
 
   /**
