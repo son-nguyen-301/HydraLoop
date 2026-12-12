@@ -120,7 +120,7 @@ Both print `0.1.0`.
 1. On GitHub, open Releases and edit the draft `v0.1.0 - Core foundation`.
 2. Choose the tag `v0.1.0`, which you pushed in step 6.
 3. Replace the notes with the `## [0.1.0]` section of `CHANGELOG.md`. Add a line with both versions, for example `Package 0.1.0, runbook 0.1.`
-4. Leave "Set as a pre-release" off. Press "Publish release".
+4. Leave "Set as a pre-release" off. Press "Publish release" to publish the draft GitHub release.
 
 ## When a step fails
 
