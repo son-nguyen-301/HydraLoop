@@ -54,9 +54,9 @@ They test through the public exports only: `parseMarkers` with `options.debug`, 
 | 4 | item 4 > a skipped marker with %s gives only the skip line (8 rows: unknown kind, unknown old kind, fields that do not parse, no valid run, an unknown key, a bad field; each in a quote line or a fence) | e.g. `> <!-- hydraloop:nope run=a -->` | none; only `[Q]` or `[F]` |
 | 4 | item 4 > kept markers and debug lines stay in text order | 17 lines mixing kept, quoted, fenced, unknown kinds and an ignored key | runs `[a, d, h, j]`; lines `[key ignored: claim foo, Q, F, unknown kind nope, Q, F, unknown old kind hk-loop:landed, Q]` |
 | 4 | item 4 > gives the same markers with no debug hook | quote, fence, plain | runs `[c]` |
-| 6 | item 6 > a body of 100 000 lines that mixes fences, quote lines and markers parses in under 2 s | a 10-line block (``` fence with a marker, `> M`, plain `M`, `a > b`, `~~~ yaml` fence with a marker, `> ````) 10 000 times | under 2000 ms; 10 000 markers, all run `c`; 30 000 debug lines |
+| 6 | item 6 > a body of about 100 000 lines that mixes fences, quote lines and markers parses in under 2 s | a 10-line block (``` fence with a marker, `> M`, plain `M`, `a > b`, `~~~ yaml` fence with a marker, `> ````) 10 000 times | under 2000 ms; 10 000 markers, all run `c`; 30 000 debug lines |
 | 6 | item 6 > an unclosed fence over 100 000 marker lines parses in under 2 s | ``` ``` ``` then 99 999 marker lines | under 2000 ms; none; 99 999 `F` |
-| 6 | item 6 > 100 000 lines with one marker at the end parses in under 2 s | `> quote` / ``` ``` ``` 50 000 times, then `M(a)` | under 2000 ms; `[a]`; no lines |
+| 6 | item 6 > about 100 000 lines with one marker at the end parses in under 2 s | `> quote` / ``` ``` ``` 50 000 times, then `M(a)` | under 2000 ms; `[a]`; no lines |
 
 ### `query-quoted.test.ts`
 
@@ -93,7 +93,7 @@ Excerpts:
 FAIL  item 1: a marker on a quote line is skipped > > at the start
 AssertionError: expected { markers: [ { …(2) } ], lines: [] } to deeply equal { markers: [], …(1) }
 
-FAIL  item 6: speed > a body of 100 000 lines that mixes fences, quote lines and markers parses in under 2 s
+FAIL  item 6: speed > a body of about 100 000 lines that mixes fences, quote lines and markers parses in under 2 s
 AssertionError: expected [ …(40000) ] to have a length of 10000 but got 40000
 
 FAIL  item 5: a quoted marker does not count > the issue example gives none
@@ -106,7 +106,7 @@ The 11 that pass now check that something still parses, which the current code a
 - item 2: `a marker that starts on a plain line is not skipped, though its fields cross a fence line`. Today it gives the same fields line.
 - item 3: the four `a line with %s before the fence is not an opener` rows, `two backticks or two tildes are not an opener` and `a lone \r ends a quote line`. They expect a plain parse.
 - item 4: `a quote line never opens a fence`. A plain parse after a quoted opener.
-- item 6: `100 000 lines with one marker at the end parses in under 2 s`. No marker sits in a fence or quote, so the result is the same today.
+- item 6: `about 100 000 lines with one marker at the end parses in under 2 s`. No marker sits in a fence or quote, so the result is the same today.
 
 The other two speed tests fail on their counts, not on time.
 
@@ -117,3 +117,10 @@ Check of the tests themselves: a throwaway copy of the repo in a scratch folder,
 - Item 2 asks for "a marker on the closer line". A closer holds only spaces or tabs after its run (rule 3), so a line with a marker is never a closer. The test reads it as a closer-like line (```` ``` <!-- ... --> ````): it is a fence line, the marker is skipped, and the fence stays open.
 - Rule 3 says "3 or more backticks. The rest of the line is the info string." The tests take the run as the whole run, so 5 backticks open a fence with an empty info string. A builder that reads 3 backticks and an info string of ``` `` ``` would call it no opener; the test `a backtick opener with a backtick in its info string is not an opener` checks the whole-run reading.
 - Rule 4 counts `>` after any number of spaces or tabs, 4 or more too. So `    > M` (an indented code block in Markdown) is a quote line skip, not a parse. The test follows the spec.
+
+## Approved test files
+
+Approved in round 1 by a fresh test spec reviewer.
+
+- `test/core/markers/index-quoted.test.ts`: `663c2a27ed519c85c3a3b943ad139e6edd22df93`
+- `test/core/markers/query-quoted.test.ts`: `ec6cd6fe205119142738ef7eb8e3ef2ae1724108`
