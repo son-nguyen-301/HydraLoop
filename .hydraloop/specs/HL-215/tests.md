@@ -67,3 +67,9 @@ The suite fails at import. `npx eslint` and `tsc -p tsconfig.test.json` fail onl
 7. **Masking.** The tests use the spec's rule as a regex like `://[^/\s]*@` replaced by `://***@`, on every match in the line. A `/` or a space before the `@` leaves it alone.
 8. **Help.** `push --help` must show the summary and a line with `--branch <name>` and its description. The registry order test only needs `push` after `config show`.
 9. **Item 9.** git 2.43 here. The clone is of an empty bare remote, so it prints "You appear to have cloned an empty repository"; the test sets `HEAD` to `refs/heads/main` and commits. The product sees the real `process.env`; in this session the global git config turns on push negotiation, which prints a warning on an empty remote, so the test turns it off in the clone.
+
+## Approved test files
+
+| File | git hash-object |
+| --- | --- |
+| `test/cli/push.test.ts` | `a4bf69d4f0a0ccd300abfc2e82857259fcf370d2` |
