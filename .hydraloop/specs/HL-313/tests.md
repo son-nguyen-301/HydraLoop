@@ -87,3 +87,12 @@ AssertionError: expected [Function] to not throw an error but 'TypeError: Cannot
 FAIL  HL-313 item 3: ... > an issue carries its link count, open or closed, as blockedBySummary has it
 AssertionError: expected undefined to be +0 // Object.is equality
 ~~~
+
+## Approved test files
+
+Small depth: no stage reviewer. The code reviewer checks the test spec in review (LOOP.md section 8).
+
+- `test/core/github/dependencies.test.ts` `8e84a3e2a05cd7807f7ab4c3574c6243a4c26b79`
+- `test/core/github/issues.test.ts` `bf630029ae0347dd5586d57da5001043cb56b853`
+- `test/core/github/client-types.test.ts` `b515159493160e0fb636ce706ca1760df99afe58`
+- `test/support/fake-github.test.ts` `a0b9726f20781ec2fd3186efb176898b9b9f4640`
