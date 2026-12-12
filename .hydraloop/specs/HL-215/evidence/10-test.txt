@@ -1,0 +1,7 @@
+ ✓ test/cli/push.test.ts > item 10: the push command in the registry > defaultRegistry().get("push") has the summary and the --branch option
+ ✓ test/cli/push.test.ts > item 10: the push command in the registry > pushCommand gives the same command on its own
+ ✓ test/cli/push.test.ts > item 10: the push command in the registry > is registered after the config commands
+ ✓ test/cli/push.test.ts > item 10: the push command in the registry > --help lists push with its summary
+ ✓ test/cli/push.test.ts > item 10: the push command in the registry > push --help shows the summary and the --branch option
+      Tests  5 passed | 94 skipped (99)
+exit 0

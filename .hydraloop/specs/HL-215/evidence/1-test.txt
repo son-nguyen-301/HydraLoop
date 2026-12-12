@@ -1,0 +1,3 @@
+ ✓ test/cli/push.test.ts > item 1: push on main is refused > exits 23 with the one refusal line, empty stdout and no push call
+      Tests  1 passed | 98 skipped (99)
+exit 0

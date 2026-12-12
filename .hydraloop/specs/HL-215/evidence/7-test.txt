@@ -1,0 +1,47 @@
+ ✓ test/cli/push.test.ts > item 7: retries > network, network, ok: exit 0, 3 tries, sleeps 2000 and 4000
+ ✓ test/cli/push.test.ts > item 7: retries > every push try runs in the config folder
+ ✓ test/cli/push.test.ts > item 7: retries > five network failures: exit 21, 5 push calls, 4 sleeps, the last stderr line
+ ✓ test/cli/push.test.ts > item 7: retries > a non-network failure stops at once: 1 push call, no sleep, after 1 try
+ ✓ test/cli/push.test.ts > item 7: retries > a network failure then a non-network one: 2 tries, one sleep, the last exit code
+ ✓ test/cli/push.test.ts > item 7: retries > is not a network error, so no retry: "fatal: unable to access 'https://github.com/acme/widgets.git/': The requested URL returned error: 403\n"
+ ✓ test/cli/push.test.ts > item 7: retries > is not a network error, so no retry: "fatal: unable to access 'https://github.com/acme/widgets.git/': The requested URL returned error: 500\n"
+ ✓ test/cli/push.test.ts > item 7: retries > is not a network error, so no retry: "git@github.com: Permission denied (publickey).\nfatal: Could not read from remote repository.\n"
+ ✓ test/cli/push.test.ts > item 7: retries > is not a network error, so no retry: "error: src refspec hl/1-a does not match any\n"
+ ✓ test/cli/push.test.ts > item 7: retries > the detail is the last line that is not blank, trimmed
+ ✓ test/cli/push.test.ts > item 7: retries > masks credentials in a URL in the detail
+ ✓ test/cli/push.test.ts > item 7: retries > masks each credential on the line
+ ✓ test/cli/push.test.ts > item 7: retries > leaves an @ alone when a / or a space comes before it
+ ✓ test/cli/push.test.ts > item 7: retries > blank stderr "" gives no output
+ ✓ test/cli/push.test.ts > item 7: retries > blank stderr "  \n\n \t \n" gives no output
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "could not resolve host"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "COULD NOT RESOLVE HOST"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "failed to connect"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "FAILED TO CONNECT"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "connection timed out"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "CONNECTION TIMED OUT"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "operation timed out"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "OPERATION TIMED OUT"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "connection reset"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "CONNECTION RESET"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "connection refused"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "CONNECTION REFUSED"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "the remote end hung up unexpectedly"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "THE REMOTE END HUNG UP UNEXPECTEDLY"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "rpc failed"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "RPC FAILED"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "early eof"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "EARLY EOF"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "unexpected disconnect"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "UNEXPECTED DISCONNECT"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "gnutls_handshake"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "GNUTLS_HANDSHAKE"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "ssl_error_syscall"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "SSL_ERROR_SYSCALL"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "the requested url returned error: 502"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "THE REQUESTED URL RETURNED ERROR: 502"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "the requested url returned error: 503"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "THE REQUESTED URL RETURNED ERROR: 503"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "the requested url returned error: 504"
+ ✓ test/cli/push.test.ts > item 7: each pattern in the network list is retried, in any case > retries on "THE REQUESTED URL RETURNED ERROR: 504"
+      Tests  45 passed | 54 skipped (99)
+exit 0

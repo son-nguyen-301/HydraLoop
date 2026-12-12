@@ -1,0 +1,16 @@
+$ git diff --name-status origin/main...HEAD
+A	.hydraloop/specs/HL-215/decisions.md
+A	.hydraloop/specs/HL-215/investigation.md
+A	.hydraloop/specs/HL-215/plan.md
+A	.hydraloop/specs/HL-215/rules-pack.md
+A	.hydraloop/specs/HL-215/spec.md
+A	.hydraloop/specs/HL-215/tests.md
+M	docs/architecture.md
+M	src/cli/commands.ts
+A	src/cli/commands/push.ts
+A	test/cli/push.test.ts
+$ files outside the allowed list:
+(end)
+$ approved test hash
+tests.md: a4bf69d4f0a0ccd300abfc2e82857259fcf370d2
+now:      a4bf69d4f0a0ccd300abfc2e82857259fcf370d2

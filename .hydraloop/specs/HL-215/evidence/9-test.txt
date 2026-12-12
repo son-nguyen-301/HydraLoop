@@ -1,0 +1,4 @@
+ ✓ test/cli/push.test.ts > item 9: real git with a local bare remote > on hl/1-a it pushes the branch to origin and sets the upstream
+ ✓ test/cli/push.test.ts > item 9: real git with a local bare remote > on main it exits 23 and the remote gets no main
+      Tests  2 passed | 97 skipped (99)
+exit 0

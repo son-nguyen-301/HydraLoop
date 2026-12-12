@@ -1,0 +1,15 @@
+$ hydraloop push   (on main)
+hydraloop: USAGE: push refused: the branch is main or the default branch.
+exit 23
+remote main: none
+$ hydraloop push   (on hl/1-a)
+pushed hl/1-a to origin
+exit 0
+remote hl/1-a == local HEAD: yes
+upstream: origin/hl/1-a
+$ hydraloop push --branch hl/a:main
+hydraloop: USAGE: push refused: the branch name after hl/ must be one part of letters, digits, dots, dashes and underscores.
+exit 23
+$ hydraloop --json push
+{"ok":true,"text":"pushed hl/1-a to origin","data":{"branch":"hl/1-a","remote":"origin","args":["push","-u","origin","hl/1-a"],"tries":1}}
+exit 0

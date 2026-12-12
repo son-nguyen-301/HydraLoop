@@ -1,0 +1,5 @@
+ ✓ test/cli/push.test.ts > item 8: a runner that rejects, and a bad config > a reject on push gives exit 22, one stderr line, and no retry
+ ✓ test/cli/push.test.ts > item 8: a runner that rejects, and a bad config > a reject on symbolic-ref gives exit 22, one stderr line, and no push call
+ ✓ test/cli/push.test.ts > item 8: a runner that rejects, and a bad config > a bad config gives exit 20 and runs no git
+      Tests  3 passed | 96 skipped (99)
+exit 0
