@@ -1,0 +1,4 @@
+$ grep -rniE 'son-nguyen-301|son-nguyen-301/hydraloop' test/fixtures/github
+exit 1 (1: no line)
+$ grep -rnoE '<email>' test/fixtures/github | grep -v -e 'user@example.com' -e 'git@github.com'
+exit 1 (1: no line)

@@ -1,0 +1,3 @@
+$ node_modules/.bin/vitest run test/scripts/smoke-github-record.test.ts -t "item 4"
+ Test Files  1 passed (1)
+      Tests  55 passed | 39 skipped (94)

@@ -1,0 +1,24 @@
+$ NODE_USE_ENV_PROXY=1 npm run smoke:github -- --repo son-nguyen-301/HydraLoop --issue 67 --pull 483 --record   (Node UNDICI proxy warnings left out)
+ok   whoAmI: son-nguyen-301
+ok   listRepoLabels: 44 labels
+ok   listIssues: 357 open issues
+ok   getIssue: #67
+ok   listComments: 1 comments on #67
+ok   listBlockedBy: 1 blockers of #67
+ok   freshBlockers: 0 open blockers of #67
+ok   listPullRequests: 64 pull requests
+ok   getPullRequest: #483
+ok   getCiState: success for b320c3e
+ok   listMilestones: 13 open milestones
+ok   currentMilestone: Sprint 2
+12 ok, 0 failed, 0 skipped
+recorded test/fixtures/github/issue.json
+recorded test/fixtures/github/pull.json
+recorded test/fixtures/github/comments.json
+recorded test/fixtures/github/check-runs.json
+recorded test/fixtures/github/status.json
+recorded test/fixtures/github/blocked-by.json
+exit 0
+
+$ diff of the recorded files and the committed fixtures
+no difference
