@@ -1,0 +1,12 @@
+$ npx vitest run test/core/ids.test.ts -t 'item 7:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-217-parse-task-ids
+
+ ✓ test/core/ids.test.ts > item 7: the core barrel > src/core/index.ts exports the same three functions as src/core/ids.ts 1ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 160 skipped (161)
+   Start at  03:50:13
+   Duration  351ms (transform 175ms, setup 0ms, import 264ms, tests 2ms, environment 0ms)
+
+exit 0

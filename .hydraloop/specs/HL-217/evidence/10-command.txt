@@ -1,0 +1,25 @@
+$ git diff --name-status --cached origin/main   (the land commit staged)
+M	.hydraloop/DECISIONS.md
+A	.hydraloop/memory/shape/object-object-step.md
+A	.hydraloop/specs/HL-217/decisions.md
+A	.hydraloop/specs/HL-217/evidence/1-test.txt
+A	.hydraloop/specs/HL-217/evidence/10-command.txt
+A	.hydraloop/specs/HL-217/evidence/2-test.txt
+A	.hydraloop/specs/HL-217/evidence/3-test.txt
+A	.hydraloop/specs/HL-217/evidence/4-test.txt
+A	.hydraloop/specs/HL-217/evidence/5-test.txt
+A	.hydraloop/specs/HL-217/evidence/6-test.txt
+A	.hydraloop/specs/HL-217/evidence/7-test.txt
+A	.hydraloop/specs/HL-217/evidence/8-command.txt
+A	.hydraloop/specs/HL-217/evidence/9-command.txt
+A	.hydraloop/specs/HL-217/investigation.md
+A	.hydraloop/specs/HL-217/plan.md
+A	.hydraloop/specs/HL-217/rules-pack.md
+A	.hydraloop/specs/HL-217/spec.md
+A	.hydraloop/specs/HL-217/tests.md
+M	docs/architecture.md
+A	src/core/ids.ts
+M	src/core/index.ts
+A	test/core/ids.test.ts
+
+Land adds the D-075 row to .hydraloop/DECISIONS.md (LOOP.md section 15 step 2), outside the item 10 list by design.

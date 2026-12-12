@@ -1,0 +1,84 @@
+$ npx vitest run test/core/ids.test.ts -t 'item 5:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-217-parse-task-ids
+
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with prefix 'hr' throws 1ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with prefix 'H' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with prefix 'ABCDEF' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with prefix 'H1' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with prefix 'HR with a space' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with prefix 'empty' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with prefix 'undefined' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with prefix 'null' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with prefix 'the number 1' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with prefix 'a String object' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with prefix 'an object' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > parseTaskId with prefix 'hr' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > parseTaskId with prefix 'H' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > parseTaskId with prefix 'ABCDEF' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > parseTaskId with prefix 'H1' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > parseTaskId with prefix 'HR with a space' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > parseTaskId with prefix 'empty' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > parseTaskId with prefix 'undefined' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > parseTaskId with prefix 'null' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > parseTaskId with prefix 'the number 1' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > parseTaskId with prefix 'a String object' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > parseTaskId with prefix 'an object' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > parseTaskId checks the prefix even when the title has no head 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with number '0' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with number '-1' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with number '1.5' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with number 'NaN' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with number 'Infinity' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with number '2 ** 53' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with number '\'31\'' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with number '31n' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > formatTaskId with number 'undefined' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > parseTaskId with title 'undefined' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > parseTaskId with title 'null' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > parseTaskId with title '31' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > parseTaskId with title 'a String object' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with id 'HR-31' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with id 'HR-0031' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with id 'HR-000' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with id 'hr-031' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with id 'H-031' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with id 'HR-031 with a space' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with id 'empty' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with id 'undefined' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with id 'ABCDEF-031' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with id 'HR-9007199254740992' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with id 'HR-031-x' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with id 'HR-031 with a space first' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with id 'HR031' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with id 'HR-' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with id 'null' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with id 'a String object' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with title 'empty' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with title 'only spaces' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with title 'a line feed inside' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with title 'a tab inside' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with title 'U+0085 inside' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with title 'U+2028 inside' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with title 'U+007F inside' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with title 'undefined' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with title 'U+2029 inside' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with title 'U+0000 inside' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with title 'U+001F inside' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with title 'U+009F inside' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with title 'a carriage return inside' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with title 'U+0085 alone' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with title 'null' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with title '31' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > taskTitle with title 'a String object' throws 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > the message never holds a long or secret-looking value 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > when both arguments are bad, the first one gives the message > formatTaskId gives the prefix message 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > when both arguments are bad, the first one gives the message > parseTaskId gives the title message 0ms
+ ✓ test/core/ids.test.ts > item 5: wrong arguments > when both arguments are bad, the first one gives the message > taskTitle gives the id message 0ms
+
+ Test Files  1 passed (1)
+      Tests  73 passed | 88 skipped (161)
+   Start at  03:50:12
+   Duration  355ms (transform 174ms, setup 0ms, import 259ms, tests 9ms, environment 0ms)
+
+exit 0

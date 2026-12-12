@@ -1,0 +1,31 @@
+$ npx vitest run test/core/ids.test.ts -t 'item 4:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-217-parse-task-ids
+
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > taskTitle('HR-031', '  Add links ') is HR-031 - Add links 1ms
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > taskTitle('HR-031', 'Add links') is 'HR-031 - Add links' 0ms
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > taskTitle('HL-2001', '\tFix it\n') is 'HL-2001 - Fix it' 0ms
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > taskTitle('ABCDE-001', 'x') is 'ABCDE-001 - x' 0ms
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > taskTitle('HR-031', 'a b') is 'HR-031 - a b' 0ms
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > the round trip holds for prefix 'HR' and number 1 0ms
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > the round trip holds for prefix 'HR' and number 31 0ms
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > the round trip holds for prefix 'HR' and number 999 0ms
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > the round trip holds for prefix 'HR' and number 1000 0ms
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > the round trip holds for prefix 'HR' and number 2001 0ms
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > the round trip holds for prefix 'HL' and number 1 0ms
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > the round trip holds for prefix 'HL' and number 31 0ms
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > the round trip holds for prefix 'HL' and number 999 0ms
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > the round trip holds for prefix 'HL' and number 1000 0ms
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > the round trip holds for prefix 'HL' and number 2001 0ms
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > the round trip holds for prefix 'ABCDE' and number 1 0ms
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > the round trip holds for prefix 'ABCDE' and number 31 0ms
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > the round trip holds for prefix 'ABCDE' and number 999 0ms
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > the round trip holds for prefix 'ABCDE' and number 1000 0ms
+ ✓ test/core/ids.test.ts > item 4: taskTitle and the round trip > the round trip holds for prefix 'ABCDE' and number 2001 0ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed | 141 skipped (161)
+   Start at  03:50:11
+   Duration  338ms (transform 167ms, setup 0ms, import 251ms, tests 6ms, environment 0ms)
+
+exit 0
