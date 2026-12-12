@@ -34,7 +34,7 @@ Each shape takes the longest body its run allows (the run ends at the first char
 
 **Placeholder.** A hit is not a finding when its body, in lower case: (a) holds 4 or fewer different characters (`xxxx…`, `0000…`, `abab…`), or (b) contains `xxxx`, `your`, `example`, `placeholder`, `changeme` or `redacted`. So `ghp_` plus 36 `x`, `AKIAXXXXXXXXXXXXXXXX`, `API_KEY=00000000000000000000000000000000` and `sk-your-token-here-0123456789` pass. `xxx` alone, or `your-token-here` after `TOKEN=`, is shorter than every shape, so it never hits.
 
-**Linear.** Each line scans in time linear in its length; a 200,000-character line of any one repeated near-miss (`github_pat_`, `sk-a1`, 31 hex digits and a space, `key=`, `ghp_` and 35 letters) scans in under 1 second.
+**Linear.** Each line scans in time linear in its length; a 200,000-character line of any one repeated near-miss (`github_pat_` and a space, `sk-a1` and a space, 31 hex digits and a space, `key=`, `ghp_`, 35 letters and a space), and `sk-` followed by 200,000 letters with no digit, each scans in under 1 second and gives no finding.
 
 `addedLines(diff: string): readonly ScanFile[]`
 
