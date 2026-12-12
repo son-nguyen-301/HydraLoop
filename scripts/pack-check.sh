@@ -1,17 +1,19 @@
 #!/bin/sh
 # npm run pack:check. Packs the package into a temp folder, checks the file
 # list, installs the tarball in an empty project there and runs its bin.
-# Prints the version on success. It never uploads the package.
+# Prints the version on success. It never uploads the package, and it writes
+# nothing in the repo apart from the dist/ and schema/ that prepack rebuilds.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-# npm pack runs prepack, which cleans and builds dist/ and schema/. Its output
-# goes to stderr, so a build error shows and stdout holds only the version.
+# npm pack runs prepack, which cleans and builds dist/ and schema/, even when
+# the npm config sets ignore-scripts. Its output goes to stderr, so a build
+# error shows and stdout holds only the version.
 cd "$root"
-npm pack --loglevel=warn --pack-destination "$tmp" >&2
+npm pack --ignore-scripts=false --loglevel=warn --pack-destination "$tmp" >&2
 tarball=$(find "$tmp" -maxdepth 1 -name '*.tgz')
 
 # Every path must be under dist/, runbook/ or schema/, or be one of the three

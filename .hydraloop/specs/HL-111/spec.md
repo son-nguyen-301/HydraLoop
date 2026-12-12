@@ -18,7 +18,7 @@
   3. installs the tarball with `npm install --prefer-offline --no-audit --no-fund` into a new empty project in the temp folder;
   4. runs that project's `node_modules/.bin/hydraloop --version`, and fails when the output is not the `version` in the repo's `package.json` (stderr names both);
   5. prints the version alone on stdout, exits 0, and removes the temp folder on every exit.
-  It never runs `npm publish` and never writes outside the temp folder, apart from the `dist/` and `schema/` that `prepack` rebuilds.
+  It never runs `npm publish`. In the repo it writes only the `dist/` and `schema/` that `prepack` rebuilds (`npm pack` gets `--ignore-scripts=false`, so `prepack` runs even when the npm config sets `ignore-scripts`). Other writes go to the temp folder and the npm cache.
 - `tsconfig.json`: `"inlineSources": true`, so every map in `dist/` holds its source.
 - `CONTRIBUTING.md` "Scripts" table: rows for `npm run pack:check` and for `prepack` (runs on `npm pack` and `npm publish`).
 - Draft decisions in `.hydraloop/specs/HL-111/decisions.md`.
