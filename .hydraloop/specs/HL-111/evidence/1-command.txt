@@ -1,0 +1,7 @@
+$ HL-111 proof item1 at cf50f65, 2026-12-12T03:05:04Z
+exit=0
+last stdout line: 0.0.0
+package.json version: 0.0.0
+status-diff=0
+tgz in root: 0
+TMPDIR entries: 0

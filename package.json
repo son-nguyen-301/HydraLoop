@@ -12,10 +12,15 @@
   },
   "files": [
     "dist/",
-    "schema/"
+    "runbook/",
+    "schema/",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsc -p . && node scripts/build-schema.mjs",
+    "prepack": "npm run clean && npm run build",
+    "pack:check": "sh scripts/pack-check.sh",
     "typecheck": "tsc -p tsconfig.test.json",
     "lint": "eslint .",
     "format": "prettier --write .",

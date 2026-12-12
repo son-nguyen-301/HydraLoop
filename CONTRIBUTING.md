@@ -25,6 +25,8 @@ To add or change a dependency, use npm 11, for example `npx -y npm@11 install <p
 | `npm test` | Vitest, once. Same as `npm run test`. |
 | `npm run test:watch` | Vitest in watch mode. |
 | `npm run build` | `tsc` with `tsconfig.json`: `src/` only, into `dist/`. Then `scripts/build-schema.mjs` writes `schema/hydraloop.schema.json` from the built config schema. Commit that file when it changes. |
+| `npm run pack:check` | Packs the package into a temp folder, checks that it holds only `dist/`, `runbook/`, `schema/`, `package.json`, `README.md` and `LICENSE`, installs the tarball in an empty project there and runs `hydraloop --version`. Prints the version. Needs the npm registry when the npm cache is cold. |
+| `prepack` | Runs on `npm pack` and `npm publish`: `npm run clean`, then `npm run build`, so the package never holds a stale `dist/`. |
 | `npm run format` | Prettier, writes the files in place. |
 | `npm run clean` | Removes `dist/`. |
 
