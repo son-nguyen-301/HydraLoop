@@ -22,7 +22,8 @@ Two new files: `test/cli/version-source.test.ts` (item 1) and `test/cli/registry
 | 3 | registry-reserved | a command with "<flags>" is not added after the throw | the same eleven flags, after `alpha` | `get('greet')` is undefined, `list()` is `['alpha']` |
 | 3 | registry-reserved | the message names the full command name of a two-word command | `config check` with `--json` | throws `option is reserved: --json (command config check)` |
 | 3 | registry-reserved | a reserved flag after a fine option still throws | `--limit <n>`, then `--repo <owner/name>` | throws `option is reserved: --repo (command greet)`; not added |
-| 3 | registry-reserved | an option "<flags>" is fine | `--json-out`, `--repository <x>`, `-v`, `--branch <name>` | no throw; `get('greet')` gives the command |
+| 3 | registry-reserved | an option "<flags>" is fine | `--json-out`, `--repository <x>`, `-v`, `--JSON`, `--branch <name>` | no throw; `get('greet')` gives the command (`-v` and `--JSON`: flags match with case, spec in-scope point 9) |
+| 3 | registry-reserved | a command named help with the option --json gives the name message | command `help` with option `--json` | throws `command name is reserved: help`; not added (spec in-scope point 8: name check before option check) |
 | 3 | registry-reserved | an argument part like <json> or [help] is not a flag | `--format <json>`, `--topic [help]` | no throw; added |
 | 4 | command | not a new test | `npm test` | every old test passes, the default registry still builds |
 | 5 | command | not a test | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `cd planning && npm run check` | all pass |
@@ -39,11 +40,11 @@ Command:
 npx vitest run test/cli/version-source.test.ts test/cli/registry-reserved.test.ts
 ~~~
 
-Result: 2 files failed, 43 tests failed, 10 passed (53).
+Result: 2 files failed, 44 tests failed, 11 passed (55).
 
 - `version-source.test.ts`: 11 failed, 0 passed (11). Every test fails: today `version` prints the `package.json` version (`0.0.0`), and the handler gets no `version`.
-- `registry-reserved.test.ts`: 32 failed, 10 passed (42).
+- `registry-reserved.test.ts`: 33 failed, 11 passed (44).
 
-Failing tests in `registry-reserved.test.ts` (32): every reserved case. That is `register of "help"`, `"help me"` and `"config help"` throws and names help (3); each of the three is not added after the throw (3); `group("help", ...)` throws and names help (1); a reserved name gives the reserved message when a group of that name exists (1); an option throws and names its flag, for each of the eleven flags (11); a command with each of the eleven flags is not added after the throw (11); the message names the full command name of a two-word command (1); a reserved flag after a fine option still throws (1).
+Failing tests in `registry-reserved.test.ts` (33): every reserved case. That is `register of "help"`, `"help me"` and `"config help"` throws and names help (3); each of the three is not added after the throw (3); `group("help", ...)` throws and names help (1); a reserved name gives the reserved message when a group of that name exists (1); an option throws and names its flag, for each of the eleven flags (11); a command with each of the eleven flags is not added after the throw (11); the message names the full command name of a two-word command (1); a reserved flag after a fine option still throws (1); a command named help with the option --json gives the name message (1).
 
-Passing tests in `registry-reserved.test.ts` (10): the fine side of each edge. `helper`, `helpme`, `config helper`, `helper me` (4); `group("helper", ...)` (1); options `--json-out`, `--repository <x>`, `-v`, `--branch <name>` (4); argument parts `<json>` and `[help]` (1). They pass today, as expected, and must keep passing.
+Passing tests in `registry-reserved.test.ts` (11): the fine side of each edge. `helper`, `helpme`, `config helper`, `helper me` (4); `group("helper", ...)` (1); options `--json-out`, `--repository <x>`, `-v`, `--JSON`, `--branch <name>` (5); argument parts `<json>` and `[help]` (1). They pass today, as expected, and must keep passing.

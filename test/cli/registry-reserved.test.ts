@@ -138,7 +138,8 @@ describe('item 3: the global and commander flags are reserved as options', () =>
     expect(registry.get('greet')).toBeUndefined()
   })
 
-  for (const flags of ['--json-out', '--repository <x>', '-v', '--branch <name>']) {
+  // Flags match exactly, with case: -V is reserved, -v and --JSON are not.
+  for (const flags of ['--json-out', '--repository <x>', '-v', '--JSON', '--branch <name>']) {
     it(`an option "${flags}" is fine`, () => {
       const registry = new Registry()
       const made = command('greet', [option(flags)])
@@ -147,6 +148,15 @@ describe('item 3: the global and commander flags are reserved as options', () =>
       expect(registry.get('greet')).toBe(made)
     })
   }
+
+  it('a command named help with the option --json gives the name message', () => {
+    const registry = new Registry()
+
+    expect(thrownMessage(() => registry.register(command('help', [option('--json')])))).toBe(
+      'command name is reserved: help',
+    )
+    expect(registry.get('help')).toBeUndefined()
+  })
 
   it('an argument part like <json> or [help] is not a flag', () => {
     const registry = new Registry()
