@@ -30,4 +30,3 @@
 - `npm install` of the tarball needs the registry when the npm cache is cold. The script uses `--prefer-offline`. It is not part of `npm test`, so tests stay off the network.
 - `inlineSources` makes the maps larger. The package has no size limit today.
 - `prepack` cleans `dist/` before it builds, so a failed build leaves no `dist/`. That is wanted: a broken build must not pack.
-- A user `.npmrc` with `ignore-scripts=true` would skip `prepack`. Then the file-list and version checks still run on the old `dist/`.

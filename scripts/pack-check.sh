@@ -17,8 +17,9 @@ npm pack --ignore-scripts=false --loglevel=warn --pack-destination "$tmp" >&2
 tarball=$(find "$tmp" -maxdepth 1 -name '*.tgz')
 
 # Every path must be under dist/, runbook/ or schema/, or be one of the three
-# top-level files.
-bad=$(tar -tzf "$tarball" | sed 's#^package/##' |
+# top-level files. The list goes to a file first, so a tar error stops the run.
+tar -tzf "$tarball" >"$tmp/list"
+bad=$(sed 's#^package/##' "$tmp/list" |
   grep -v -E '^(dist/|runbook/|schema/|package\.json$|README\.md$|LICENSE$)' || true)
 if [ -n "$bad" ]; then
   echo 'pack:check: files outside the allowed list:' >&2
@@ -29,7 +30,8 @@ fi
 mkdir "$tmp/app"
 cd "$tmp/app"
 echo '{}' >package.json
-npm install --prefer-offline --no-audit --no-fund --silent "$tarball"
+# Warnings and errors go to stderr, so a failed install says why.
+npm install --prefer-offline --no-audit --no-fund --loglevel=warn "$tarball" >&2
 
 version=$("$tmp/app/node_modules/.bin/hydraloop" --version)
 expected=$(node -p 'require(process.argv[1]).version' "$root/package.json")
