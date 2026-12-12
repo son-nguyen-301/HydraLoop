@@ -81,3 +81,11 @@ As a check on the tests themselves, a throwaway script written to the spec (not 
 7. The tests reach `freshBlockers`, `getCiState` and the rest through the fake's methods, so the script must call them on the client object (`client.getIssue(I)`), not through a copy taken before the run.
 8. The unexpected-throw path (`smoke-github: <message>`, exit 1) is in Behaviour but not in items 1 to 6, so no test covers it. The builder may add one.
 9. A call that throws synchronously, rather than rejecting, is not tested. Wrapping each call in `async` handling covers both.
+
+## Approved test files
+
+Approved by the test spec reviewer, round 1.
+
+| File | git hash-object |
+| --- | --- |
+| `test/scripts/smoke-github.test.ts` | `32ff11a5e9b02628dbe16864089b83d9cab00769` |

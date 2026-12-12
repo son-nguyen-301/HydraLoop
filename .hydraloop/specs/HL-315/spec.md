@@ -70,7 +70,7 @@ It then goes on. With good arguments it builds the client with `createClient({ r
 | 1 | With a fake client that answers every call, the 12 lines and the count line come out in order, exactly as the table says, exit code 0, and the fake logs no write. | test |
 | 2 | A call that rejects prints its `fail` line with the message made one line (a message with LF, CR and ESC), the run goes on, the count line counts it, exit code 1. A thrown non-Error still prints one line. | test |
 | 3 | No open issue: calls 4 to 7 print `skip ...: no open issue`. `listIssues` fails: they print `skip ...: needs listIssues`. The same for calls 9 and 10 with PRs. Skips alone give exit code 0. | test |
-| 4 | Bad arguments (each case in Behaviour) print the two stderr lines, make no client, exit code 2. | test |
+| 4 | Bad arguments (each case in Behaviour) print the two stderr lines, make no GitHub call, exit code 2. A repo that `createClient` refuses means `makeClient` is called once and throws; every other case makes no client. | test |
 | 5 | The proxy note prints when `HTTPS_PROXY` or `https_proxy` is set and `NODE_USE_ENV_PROXY` is not `1`; it does not print when the proxy env is unset or blank, or when `NODE_USE_ENV_PROXY=1`. | test |
 | 6 | `currentMilestone` with no current milestone prints `none`; a login or title with a line break prints on one line. | test |
 | 7 | `NODE_USE_ENV_PROXY=1 npm run smoke:github -- --repo son-nguyen-301/HydraLoop` from this cloud session prints `ok` for all 12 calls, `12 ok, 0 failed, 0 skipped`, exit 0. | run |
