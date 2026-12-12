@@ -1675,6 +1675,7 @@ describe('item 15: changes and seed defaults', () => {
       author: 'Some-Bot',
       labels: ['bug'],
       milestone: 3,
+      total_blocked_by: 0,
     })
     expect((await fake.createComment(1, 'hi')).author).toBe('Some-Bot')
     await fake.openPullRequest({ head: 'hl/1-a', base: 'main', title: 'a', body: '' })
@@ -1699,6 +1700,7 @@ describe('item 15: changes and seed defaults', () => {
       author: 'test-owner',
       labels: [],
       milestone: null,
+      total_blocked_by: 0,
     })
   })
 

@@ -37,6 +37,13 @@ export interface Issue {
   readonly labels: readonly string[]
   /** The milestone number, or null: sprint mode (HL-314). */
   readonly milestone: number | null
+  /**
+   * Every blocker of the issue, open or closed, from GitHub's issue_dependencies_summary. null when
+   * the answer has no summary, as for a PR. It may lag a new link by seconds, and it does not drop
+   * when a blocker closes. So 0 lets a caller skip the blocked-by list, and no number ever says the
+   * issue is ready. Just before pick, call freshBlockers, which always reads the list (HL-313).
+   */
+  readonly total_blocked_by: number | null
 }
 
 export interface PullRequest {

@@ -1940,7 +1940,7 @@ describe('HL-313 item 3: the fake carries the count and has freshBlockers', () =
   it('a closed blocker still counts', async () => {
     const fake = world()
     await fake.closeIssue(2)
-    expect(fake.blockedBySummary(3)).toEqual({ blocked_by: 0, total_blocked_by: 3 })
+    expect(fake.blockedBySummary(3)).toEqual({ blocked_by: 1, total_blocked_by: 3 })
     expect((await fake.getIssue(3)).total_blocked_by).toBe(3)
   })
 

@@ -6,6 +6,9 @@
 // links issues by id. Both are safe to repeat. A repeat is told by reading the list back, not by
 // GitHub's error text: a 422 on add is ok when the link is there, and a 404 on remove is ok when
 // it is gone.
+//
+// freshBlockers reads the list every time and keeps the open blockers: the count on an Issue can
+// lag, so pick calls it just before it takes an issue.
 
 import type { RepoRef } from './client.js'
 import { GitHubApiError, paginate, request } from './request.js'
@@ -33,6 +36,7 @@ const NUMBER_RULE = 'must be a whole number of 1 or more'
 /** The fixed TypeError messages. */
 const DEPENDENCY_MESSAGES = Object.freeze({
   listNumber: `listBlockedBy: number ${NUMBER_RULE}`,
+  freshNumber: `freshBlockers: number ${NUMBER_RULE}`,
   addNumber: `addBlockedBy: number ${NUMBER_RULE}`,
   addBlocker: `addBlockedBy: blocker ${NUMBER_RULE}`,
   removeNumber: `removeBlockedBy: number ${NUMBER_RULE}`,
@@ -83,6 +87,17 @@ async function isLinked(ctx: DependencyContext, n: number, id: number): Promise<
 export async function listBlockedBy(ctx: DependencyContext, number: number): Promise<Issue[]> {
   const n = check(number, DEPENDENCY_MESSAGES.listNumber)
   return readBlockers(ctx, n)
+}
+
+/**
+ * The open issues that block issue number, in GitHub's order, from the blocked-by list read every
+ * time. It never trusts total_blocked_by, which lags a new link and counts closed blockers, so call
+ * it just before pick.
+ */
+export async function freshBlockers(ctx: DependencyContext, number: number): Promise<Issue[]> {
+  const n = check(number, DEPENDENCY_MESSAGES.freshNumber)
+  const blockers = await readBlockers(ctx, n)
+  return blockers.filter((issue) => issue.state === 'open')
 }
 
 /**

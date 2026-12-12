@@ -92,7 +92,16 @@ AssertionError: expected undefined to be +0 // Object.is equality
 
 Small depth: no stage reviewer. The code reviewer checks the test spec in review (LOOP.md section 8).
 
-- `test/core/github/dependencies.test.ts` `8e84a3e2a05cd7807f7ab4c3574c6243a4c26b79`
+- `test/core/github/dependencies.test.ts` `4799a333a426b2fd70afd5fea593e49084ce75d5`
 - `test/core/github/issues.test.ts` `bf630029ae0347dd5586d57da5001043cb56b853`
 - `test/core/github/client-types.test.ts` `b515159493160e0fb636ce706ca1760df99afe58`
-- `test/support/fake-github.test.ts` `a0b9726f20781ec2fd3186efb176898b9b9f4640`
+- `test/support/fake-github.test.ts` `34ff032e5ad3c9161b53d166916445e51e880565`
+
+## Changed during build
+
+Three expected values were wrong in the approved tests. The code did not change for them. The code reviewer must OK this (LOOP.md section 10).
+
+- `test/support/fake-github.test.ts`, "createIssue and createComment write as the login, or test-bot with none" and "seedIssue defaults": both compare a whole fake `Issue` and missed the new key. Each now expects `total_blocked_by: 0` (no links). Same kind of change as the other old tests.
+- `test/core/github/dependencies.test.ts`, "HL-313 item 3 ... a closed blocker still counts": it expected `blockedBySummary(3)` to be `{ blocked_by: 0, total_blocked_by: 3 }` after issue 2 closes. Its own `world()` links open PR 4 as a blocker of 3, and D-069 counts an open blocker in `blocked_by`, so the right value is `blocked_by: 1`. The test's point (the closed blocker still counts in `total_blocked_by`, which stays 3) is kept.
+
+The hashes above are the files after this change.
