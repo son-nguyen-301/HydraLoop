@@ -1,4 +1,4 @@
-$ node_modules/.bin/vitest run test/package.test.ts -t 'item 3' --reporter verbose  (at 683a96d)
+$ node_modules/.bin/vitest run test/package.test.ts -t 'item 3' --reporter verbose  (at cf50f65)
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-111-package-files
 
@@ -19,7 +19,7 @@ $ node_modules/.bin/vitest run test/package.test.ts -t 'item 3' --reporter verbo
 
  Test Files  1 passed (1)
       Tests  5 passed | 9 skipped (14)
-   Start at  03:01:22
-   Duration  122ms (transform 18ms, setup 0ms, import 26ms, tests 4ms, environment 0ms)
+   Start at  03:05:51
+   Duration  138ms (transform 32ms, setup 0ms, import 42ms, tests 4ms, environment 0ms)
 
 exit=0

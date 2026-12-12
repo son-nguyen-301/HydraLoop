@@ -1,8 +1,8 @@
-$ HL-111 proof item13 at 683a96d, 2026-12-12T03:01:18Z
+$ HL-111 proof item13 at cf50f65, 2026-12-12T03:05:45Z
 edit landed: 1
 exit=1
 --- stderr tail
-hydraloop-0.0.0.tgz
+added 5 packages in 739ms
 pack:check: hydraloop --version printed '9.9.9-wrong', package.json says '0.0.0'
 lines with both versions: 1
 status-diff=0
