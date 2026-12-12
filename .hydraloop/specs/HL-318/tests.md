@@ -135,3 +135,11 @@ Still open, none pinned by a test:
 3. **`total_count`.** The mapper test checks it is a whole number but does not compare it with the list length.
 4. **Null in item 1.** The test allows null for issue and comment `body`, `milestone`, PR `merged_at` and `mergeable`, and a run's `conclusion`. It wants `user` and `issue_dependencies_summary` to be objects, since the real answers hold them.
 5. **The `USAGE` change is two lines.** Prettier wraps the new constant. It is still only the constant.
+
+## Approved test files
+
+Approved in test spec review round 2 (round 1: one wrong expected value, fixed in fb3a1d4).
+
+- `test/core/github/mappers.test.ts` `bdc5cd57eb167356afc75b0f422ec98603fef692`
+- `test/scripts/smoke-github-record.test.ts` `d7aaeca7d6467a15c84b707e84938f3093bc51c5`
+- `test/scripts/smoke-github.test.ts` `79e96cdad63e5400cb2211b13706632de207e7de`
