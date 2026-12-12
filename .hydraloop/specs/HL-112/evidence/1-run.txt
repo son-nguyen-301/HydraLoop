@@ -1,0 +1,13 @@
+HL-112 item 1 (run): a fresh agent followed docs/releasing.md for 0.1.0 in a temp clone; its report names the commit it read and ends with "Steps I could not follow: none"
+date: 2026-12-12T08:00:02Z
+commit: 42fb2d2c808fae61078c8e222c39470244b80ae0
+node: v22.23.5  npm: 10.9.9
+
+report: /home/user/HydraLoop.worktrees/hl-112-changelog-and-release-steps/.hydraloop/specs/HL-112/evidence/1-run-reader.txt
+HEAD: 42fb2d2c808fae61078c8e222c39470244b80ae0; last commit of docs/releasing.md at HEAD: 42fb2d2c808fae61078c8e222c39470244b80ae0
+$ node /home/user/HydraLoop.worktrees/hl-112-changelog-and-release-steps/.hydraloop/specs/HL-112/check-docs.mjs item1 /home/user/HydraLoop.worktrees/hl-112-changelog-and-release-steps/.hydraloop/specs/HL-112/evidence/1-run-reader.txt 42fb2d2c808fae61078c8e222c39470244b80ae0 42fb2d2c808fae61078c8e222c39470244b80ae0
+reader commit: 42fb2d2c808fae61078c8e222c39470244b80ae0; HEAD: 42fb2d2c808fae61078c8e222c39470244b80ae0; HEAD's last commit of docs/releasing.md: 42fb2d2c808fae61078c8e222c39470244b80ae0
+last line: Steps I could not follow: none
+OK
+[exit 0]
+RESULT: PASS

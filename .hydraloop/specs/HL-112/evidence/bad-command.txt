@@ -1,0 +1,73 @@
+HL-112 bad cases: check-docs.mjs passes a good copy of each doc and fails each bad copy with its fault
+date: 2026-12-12T08:00:35Z
+commit: 42fb2d2c808fae61078c8e222c39470244b80ae0
+
+$ node /home/user/HydraLoop.worktrees/hl-112-changelog-and-release-steps/.hydraloop/specs/HL-112/check-docs.mjs bad /tmp/hl112-proofs.vnoWc9/tracked.txt /tmp/hl112-proofs.vnoWc9/package.json /tmp/hl112-proofs.vnoWc9/planning-package.json
+good copy, item 1: passes
+good copy, item 2: passes
+good copy, item 3: passes
+good copy, item 4: passes
+good copy, item 5: passes
+good copy, item 6: passes
+good copy, item 8: passes
+good copy, item 1, report on HEAD's last commit of docs/releasing.md: passes
+bad case "CHANGELOG with ### Misc", item 2: fails as it must: CHANGELOG.md line 13: "### Misc" is not a Keep a Changelog heading (Added, Changed, Deprecated, Removed, Fixed, Security)
+bad case "CHANGELOG with ### added (case)", item 2: fails as it must: CHANGELOG.md line 13: "### fixed" is not a Keep a Changelog heading (Added, Changed, Deprecated, Removed, Fixed, Security)
+bad case "CHANGELOG with a ## [0.1.0] section", item 2: fails as it must: CHANGELOG.md line 13: "## [0.1.0] - 2026-12-12"; the only level-2 heading is "## [Unreleased]"
+bad case "CHANGELOG with a setext level-2 heading", item 2: fails as it must: CHANGELOG.md line 14: a setext heading; write headings with #
+bad case "CHANGELOG first line "# Change log"", item 2: fails as it must: CHANGELOG.md line 1 is "# Change log", not "# Changelog"
+bad case "CHANGELOG first line after a blank line", item 2: fails as it must: CHANGELOG.md line 1 is "", not "# Changelog"
+bad case "CHANGELOG names Keep a Changelog only as a word", item 2: fails as it must: CHANGELOG.md has no link to https://keepachangelog.com/en/1.1.0/
+bad case "CHANGELOG has the Keep a Changelog URL only in a code span", item 2: fails as it must: CHANGELOG.md has no link to https://keepachangelog.com/en/1.1.0/
+bad case "CHANGELOG links Semantic Versioning 1.0.0", item 2: fails as it must: CHANGELOG.md has no link to https://semver.org/spec/v2.0.0.html
+bad case "CHANGELOG with no ### Added", item 2: fails as it must: CHANGELOG.md has no "### Added" heading
+bad case "CHANGELOG ### Added with no list line", item 2: fails as it must: CHANGELOG.md "### Added" has no list line
+bad case "CHANGELOG with a line after the [Unreleased] link", item 2: fails as it must: CHANGELOG.md does not end with a line that starts "[Unreleased]: https://github.com/son-nguyen-301/HydraLoop/"
+bad case "CHANGELOG [Unreleased] link to another repo", item 2: fails as it must: CHANGELOG.md does not end with a line that starts "[Unreleased]: https://github.com/son-nguyen-301/HydraLoop/"
+bad case "CHANGELOG names HL-999 (no spec folder)", item 3: fails as it must: CHANGELOG.md line 15: HL-999 has no spec folder .hydraloop/specs/HL-999/ on the branch
+bad case "CHANGELOG Added line with no task ID", item 3: fails as it must: CHANGELOG.md line 9: an Added line names no task ID ("The CLI shell and the `version` command (the first tasks).")
+bad case "CHANGELOG range with a bare number", item 3: fails as it must: CHANGELOG.md line 9: "HL-101 to 106" names a task by a bare number; write each ID as HL-<n>
+bad case "releasing.md with npm version 0.1.0 and no --no-git-tag-version", item 4: fails as it must: docs/releasing.md line 16: "npm version" without --no-git-tag-version
+bad case "releasing.md with "npm version" in prose, no flag", item 4: fails as it must: docs/releasing.md line 12: "npm version" without --no-git-tag-version
+bad case "releasing.md with pack:check after the tag", item 4: fails as it must: docs/releasing.md line 21: `git tag -a v` comes before `npm run pack:check` (line 22); the order is npm version, CHANGELOG.md, npm run pack:check, git tag -a, git push origin v, npm publish, publish the draft release
+bad case "releasing.md with npm publish before the tag push", item 4: fails as it must: docs/releasing.md line 21: `npm publish` comes before `git push origin v` (line 21); the order is npm version, CHANGELOG.md, npm run pack:check, git tag -a, git push origin v, npm publish, publish the draft release
+bad case "releasing.md with the bump after the CHANGELOG step", item 4: fails as it must: docs/releasing.md: `CHANGELOG.md` (code span, code line or link) not found after the `npm version` step
+bad case "releasing.md says git tag -a only in prose", item 4: fails as it must: docs/releasing.md: `git tag -a v` not found after the `npm version` step
+bad case "releasing.md says git push origin v only in prose", item 4: fails as it must: docs/releasing.md: `git push origin v` not found after the `npm version` step
+bad case "releasing.md with no npm publish", item 4: fails as it must: docs/releasing.md: `npm publish` not found after the `npm version` step
+bad case "releasing.md with no draft release step", item 4: fails as it must: docs/releasing.md: a step that publishes the draft GitHub release not found after the `npm version` step
+bad case "releasing.md with no never sentence", item 5: fails as it must: docs/releasing.md has no one sentence that says the loop never pushes tags, never publishes a release and never publishes to npm
+bad case "releasing.md never sentence without npm", item 5: fails as it must: docs/releasing.md has no one sentence that says the loop never pushes tags, never publishes a release and never publishes to npm
+bad case "releasing.md never sentence split in two", item 5: fails as it must: docs/releasing.md has no one sentence that says the loop never pushes tags, never publishes a release and never publishes to npm
+bad case "releasing.md says "HydraLoop never" not "the loop never"", item 5: fails as it must: docs/releasing.md has no one sentence that says the loop never pushes tags, never publishes a release and never publishes to npm
+bad case "releasing.md names runbook without runbook:", item 5: fails as it must: docs/releasing.md has no sentence that names `runbook:` in `hydraloop.yaml`
+bad case "releasing.md names runbook: but not hydraloop.yaml", item 5: fails as it must: docs/releasing.md has no sentence that names `runbook:` in `hydraloop.yaml`
+bad case "releasing.md says version only as a word", item 5: fails as it must: docs/releasing.md has no sentence that names the `version` in `package.json`
+bad case "releasing.md with a broken relative link", item 6: fails as it must: docs/releasing.md line 7: the link ../CHANGELOG.mdx points to CHANGELOG.mdx, which is not on the branch
+bad case "releasing.md links CHANGELOG.md from docs/ as if at the root", item 6: fails as it must: docs/releasing.md line 7: the link CHANGELOG.md points to docs/CHANGELOG.md, which is not on the branch
+bad case "releasing.md with a wrong backticked path", item 6: fails as it must: docs/releasing.md line 11: the path `docs/release.md` is not on the branch
+bad case "releasing.md with a wrong backticked folder", item 6: fails as it must: docs/releasing.md line 11: the path `scripts/release/` is not on the branch
+bad case "releasing.md with a wrong bare file name", item 6: fails as it must: docs/releasing.md line 7: no file or folder named `hydraloop.yml` is on the branch
+bad case "releasing.md with npm run pack-check", item 6: fails as it must: docs/releasing.md line 19: npm run pack-check is not a script in package.json
+bad case "releasing.md with npm run check outside planning", item 6: fails as it must: docs/releasing.md line 19: npm run check is not a script in package.json
+bad case "releasing.md with an emoji", item 6: fails as it must: docs/releasing.md line 1 col 13: emoji U+2705
+bad case "CHANGELOG with an emoji", item 6: fails as it must: CHANGELOG.md line 5 col 17: emoji U+1F680
+bad case "no CHANGELOG.md", item 2: fails as it must: CHANGELOG.md not found on the branch
+bad case "no docs/releasing.md", item 4: fails as it must: docs/releasing.md not found on the branch
+bad case "reader report missing", item 1: fails as it must: the reader report evidence/1-run-reader.txt not found
+bad case "reader report with no commit line", item 1: fails as it must: the reader report has no "commit: <40-char sha>" line
+bad case "reader report on another commit", item 1: fails as it must: the reader read 0000000000000000000000000000000000000000, which is neither HEAD nor HEAD's last commit of docs/releasing.md; run the reader again
+bad case "reader report that could not follow a step", item 1: fails as it must: the reader could not follow: Steps I could not follow: | - step 4: npm run pack:check printed 0.0.0
+bad case "reader report with notes after the none line", item 1: fails as it must: the reader report does not end with the line "Steps I could not follow: none"
+bad case "docs/releasing.md not at HEAD", item 1: fails as it must: docs/releasing.md is not at HEAD, so no reader can have read it
+bad case "diff that changes src/", item 8: fails as it must: the diff touches src/cli/version.ts (M); only CHANGELOG.md, docs/releasing.md, .hydraloop/specs/HL-112/ and .hydraloop/memory/ are allowed
+bad case "diff that changes package.json", item 8: fails as it must: the diff touches package.json (M); only CHANGELOG.md, docs/releasing.md, .hydraloop/specs/HL-112/ and .hydraloop/memory/ are allowed
+bad case "diff with CHANGELOG.md modified, not new", item 8: fails as it must: CHANGELOG.md has status M; it must be new (A)
+bad case "diff with no docs/releasing.md", item 8: fails as it must: the diff does not add docs/releasing.md
+bad case "diff in .hydraloop/memory/archive/", item 8: fails as it must: the diff touches .hydraloop/memory/archive/old.md; .hydraloop/memory/archive/ is not allowed
+bad case "diff in another spec folder", item 8: fails as it must: the diff touches .hydraloop/specs/HL-111/tests.md (M); only CHANGELOG.md, docs/releasing.md, .hydraloop/specs/HL-112/ and .hydraloop/memory/ are allowed
+bad case "diff that renames a file to docs/releasing.md", item 8: fails as it must: docs/releasing.md has status R100; it must be new (A)
+56 bad cases run
+OK
+[exit 0]
+RESULT: PASS

@@ -1,0 +1,48 @@
+HL-112 item 7 (command): npm run lint, npm run typecheck, npm test, npm run build, and cd planning && npm ci && npm run check, each exit 0
+date: 2026-12-12T08:00:03Z
+commit: 42fb2d2c808fae61078c8e222c39470244b80ae0
+node: v22.23.5  npm: 10.9.9
+
+$ npm run lint
+
+> hydraloop@0.0.0 lint
+> eslint .
+
+[exit 0]
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+[exit 0]
+$ npm test
+
+> hydraloop@0.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-112-changelog-and-release-steps
+
+
+ Test Files  84 passed (84)
+      Tests  7360 passed (7360)
+   Start at  08:00:22
+   Duration  9.78s (transform 2.29s, setup 0ms, import 10.24s, tests 9.29s, environment 11ms)
+
+[exit 0]
+$ npm run build
+
+> hydraloop@0.0.0 build
+> tsc -p . && node scripts/build-schema.mjs
+
+[exit 0]
+$ sh -c cd planning && npm ci && npm run check
+
+added 2 packages in 232ms
+
+> check
+> node scripts/sync.mjs --check
+
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+[exit 0]
+RESULT: PASS
