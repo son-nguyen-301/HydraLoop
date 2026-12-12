@@ -1,0 +1,5 @@
+# Draft decisions: HL-317
+
+| Decision | Why |
+| --- | --- |
+| `scene(options?)` in `test/support/scene.ts` builds a `FakeGitHub` for a test through its seed calls only, so a built scene has an empty `writes` log. Calls chain: `issue`, `task`, `pr`, `comment`, `claim`, `parked`, `milestone`, `blockedBy`, `advance`, then `build()`, which gives `{ gh, numbers }`. `numbers` maps names to numbers (issue, PR, milestone, comment id) and is frozen with no prototype. A later call names an earlier item by name or by number. Default names: an issue by the task ID at the start of its title, else its title; a task by its ID; a PR by its head; a milestone by its title; a comment only when given. A taken name, an unknown name and any call after `build` throw. `claim` and `parked` write real markers with `writeMarker`, at the fake's clock unless `at` is given. | Story 3.5: a builder sets up a repo in a few lines, and a test can still check "this step wrote nothing". Real markers let marker and lock tests read the scene back. From HL-317. |
