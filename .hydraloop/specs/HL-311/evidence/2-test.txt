@@ -1,0 +1,48 @@
+$ npx vitest run test/core/github/ci.test.ts -t 'item 2' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-311-ci-state
+
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > gives none for no runs and no statuses, frozen 3ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > passes a completed run with conclusion success 1ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > passes a completed run with conclusion neutral 1ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > passes a completed run with conclusion skipped 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > fails a completed run with conclusion failure 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > fails a completed run with conclusion cancelled 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > fails a completed run with conclusion timed_out 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > fails a completed run with conclusion action_required 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > fails a completed run with conclusion stale 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > fails a completed run with conclusion startup_failure 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > fails a completed run with conclusion null 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > fails a completed run with conclusion unknown text 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > fails a completed run with conclusion upper case Success 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > fails a completed run with conclusion empty text 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > holds a run with status "queued" pending, even with conclusion success or failure 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > holds a run with status "in_progress" pending, even with conclusion success or failure 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > holds a run with status "waiting" pending, even with conclusion success or failure 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > holds a run with status "requested" pending, even with conclusion success or failure 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > holds a run with status "pending" pending, even with conclusion success or failure 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > holds a run with status "" pending, even with conclusion success or failure 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > holds a run with status "Completed" pending, even with conclusion success or failure 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > holds a run with status "done" pending, even with conclusion success or failure 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > passes a status of state success 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > holds a status of state pending pending 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > fails a status of state "failure" 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > fails a status of state "error" 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > fails a status of state "" 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > fails a status of state "weird" 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > fails a status of state "SUCCESS" 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > fails a status of state "Pending" 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > gives success when every run and status passes 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > gives failure over pending, naming only the failed items 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > gives pending over success 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > names failed runs in order, then failed statuses in order 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > names each text once, in its first place, across runs and statuses 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > keeps names as given: no trim, no case change 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > gives [] for failed unless the state is failure 0ms
+ ✓ test/core/github/ci.test.ts > item 2: ciStateOf follows every rule > does not change or keep its inputs 0ms
+
+ Test Files  1 passed (1)
+      Tests  38 passed | 125 skipped (163)
+   Start at  06:38:43
+   Duration  367ms (transform 168ms, setup 0ms, import 236ms, tests 15ms, environment 0ms)
+

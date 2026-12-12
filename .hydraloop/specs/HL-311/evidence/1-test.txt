@@ -1,0 +1,21 @@
+$ npx vitest run test/core/github/ci.test.ts -t 'item 1' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-311-ci-state
+
+ ✓ test/core/github/ci.test.ts > item 1: getCiState gives the four states from real-shaped answers > gives none for no check runs and a status answer of state pending with no statuses 20ms
+ ✓ test/core/github/ci.test.ts > item 1: getCiState gives the four states from real-shaped answers > gives success for two completed green runs, as on the head of PR #470 2ms
+ ✓ test/core/github/ci.test.ts > item 1: getCiState gives the four states from real-shaped answers > gives success for green statuses only, though the top-level state says failure 1ms
+ ✓ test/core/github/ci.test.ts > item 1: getCiState gives the four states from real-shaped answers > gives pending while a run is in progress and the rest pass 1ms
+ ✓ test/core/github/ci.test.ts > item 1: getCiState gives the four states from real-shaped answers > gives pending for a pending status and green runs 2ms
+ ✓ test/core/github/ci.test.ts > item 1: getCiState gives the four states from real-shaped answers > gives failure with the failed run names, then the failed status contexts 3ms
+ ✓ test/core/github/ci.test.ts > item 1: getCiState gives the four states from real-shaped answers > reads a run with no conclusion key as null: a completed one fails 1ms
+ ✓ test/core/github/ci.test.ts > item 1: getCiState gives the four states from real-shaped answers > reads a run with no conclusion key as null: an in-progress one is pending 1ms
+ ✓ test/core/github/ci.test.ts > item 1: getCiState gives the four states from real-shaped answers > ignores extra keys, even ones that look like a state 1ms
+ ✓ test/core/github/ci.test.ts > item 1: getCiState gives the four states from real-shaped answers > sends GETs with the token and gives a new result each call 1ms
+ ✓ test/core/github/ci.test.ts > item 1: getCiState gives the four states from real-shaped answers > names the repo of client.repo as it is in the path 1ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed | 152 skipped (163)
+   Start at  06:38:42
+   Duration  391ms (transform 164ms, setup 0ms, import 236ms, tests 35ms, environment 0ms)
+

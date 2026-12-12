@@ -1,0 +1,34 @@
+$ npx vitest run test/core/github/ci.test.ts -t 'item 3' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-311-ci-state
+
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > reads every check run page, then every status page, each from page 1 27ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > sends the query in the order filter, per_page, page 1ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > follows no Link header 1ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'check runs' > stops after page 1 of 100 items with total_count 100 2ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'check runs' > reads page 2 after 100 items with total_count 101, and counts its items 2ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'check runs' > stops after a short page, even when total_count is larger 1ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'check runs' > stops after a full page when total_count is less than the items read 2ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'check runs' > stops after page 2 when 200 items reach total_count 200 4ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'check runs' > stops after a page of 0 items with total_count 0 1ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'check runs' > gives 1000 items from 10 full pages with total_count 1000, and no error 13ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'check runs' > counts items on the last of 10 pages 11ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'check runs' > rejects 10 full pages with total_count 1001 with the cap error, sending no page 11 7ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'check runs' > gives the cap error the status of page 10 10ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'commit statuses' > stops after page 1 of 100 items with total_count 100 1ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'commit statuses' > reads page 2 after 100 items with total_count 101, and counts its items 1ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'commit statuses' > stops after a short page, even when total_count is larger 1ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'commit statuses' > stops after a full page when total_count is less than the items read 1ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'commit statuses' > stops after page 2 when 200 items reach total_count 200 1ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'commit statuses' > stops after a page of 0 items with total_count 0 0ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'commit statuses' > gives 1000 items from 10 full pages with total_count 1000, and no error 10ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'commit statuses' > counts items on the last of 10 pages 5ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'commit statuses' > rejects 10 full pages with total_count 1001 with the cap error, sending no page 11 6ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > 'commit statuses' > gives the cap error the status of page 10 5ms
+ ✓ test/core/github/ci.test.ts > item 3: URLs, their order, and the page edges > sends no status call after the check runs cap error 9ms
+
+ Test Files  1 passed (1)
+      Tests  24 passed | 139 skipped (163)
+   Start at  06:38:44
+   Duration  510ms (transform 194ms, setup 0ms, import 281ms, tests 126ms, environment 0ms)
+

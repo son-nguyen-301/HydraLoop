@@ -1,0 +1,26 @@
+$ npx vitest run test/core/github/ci.test.ts -t 'item 4' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-311-ci-state
+
+ ✓ test/core/github/ci.test.ts > item 4: a bad sha rejects with the TypeError, with no token read and no fetch > rejects upper case 4ms
+ ✓ test/core/github/ci.test.ts > item 4: a bad sha rejects with the TypeError, with no token read and no fetch > rejects one upper-case letter 1ms
+ ✓ test/core/github/ci.test.ts > item 4: a bad sha rejects with the TypeError, with no token read and no fetch > rejects 39 characters 1ms
+ ✓ test/core/github/ci.test.ts > item 4: a bad sha rejects with the TypeError, with no token read and no fetch > rejects 41 characters 0ms
+ ✓ test/core/github/ci.test.ts > item 4: a bad sha rejects with the TypeError, with no token read and no fetch > rejects a non-hex letter g 0ms
+ ✓ test/core/github/ci.test.ts > item 4: a bad sha rejects with the TypeError, with no token read and no fetch > rejects the probe padded to 40 0ms
+ ✓ test/core/github/ci.test.ts > item 4: a bad sha rejects with the TypeError, with no token read and no fetch > rejects 40 hex digits and a line end 0ms
+ ✓ test/core/github/ci.test.ts > item 4: a bad sha rejects with the TypeError, with no token read and no fetch > rejects a space before 40 hex digits 0ms
+ ✓ test/core/github/ci.test.ts > item 4: a bad sha rejects with the TypeError, with no token read and no fetch > rejects empty text 1ms
+ ✓ test/core/github/ci.test.ts > item 4: a bad sha rejects with the TypeError, with no token read and no fetch > rejects a number 0ms
+ ✓ test/core/github/ci.test.ts > item 4: a bad sha rejects with the TypeError, with no token read and no fetch > rejects undefined 0ms
+ ✓ test/core/github/ci.test.ts > item 4: a bad sha rejects with the TypeError, with no token read and no fetch > rejects null 0ms
+ ✓ test/core/github/ci.test.ts > item 4: a bad sha rejects with the TypeError, with no token read and no fetch > rejects a String object 0ms
+ ✓ test/core/github/ci.test.ts > item 4: a bad sha rejects with the TypeError, with no token read and no fetch > rejects an array 0ms
+ ✓ test/core/github/ci.test.ts > item 4: a bad sha rejects with the TypeError, with no token read and no fetch > rejects a bad sha on a client with no token option, with no getToken read 0ms
+ ✓ test/core/github/ci.test.ts > item 4: a bad sha rejects with the TypeError, with no token read and no fetch > takes 40 lower-case hex digits, all 0 to 9 and a to f 19ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed | 147 skipped (163)
+   Start at  06:38:45
+   Duration  403ms (transform 181ms, setup 0ms, import 247ms, tests 30ms, environment 0ms)
+

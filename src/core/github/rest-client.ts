@@ -2,7 +2,8 @@
 // and read this.repo and this.options. Each issue answer becomes an Issue through toIssue, each
 // label answer a Label through toLabel, each PR answer a PullRequest through toPullRequest, and
 // each comment answer a Comment through toComment. The blocked-by calls live in dependencies.ts;
-// the client passes its repo, its request options and toIssue in. whoAmI reads GET /user once
+// the client passes its repo, its request options and toIssue in. The CI call lives in ci.ts; the
+// client passes its repo and its request options in. whoAmI reads GET /user once
 // through readLogin and keeps the answer on the client.
 //
 // The constructor checks nothing. createClient (client.ts) is the checked way in, so the core
@@ -22,11 +23,20 @@ import type {
   UpdateCommentOptions,
   UpdateIssueOptions,
 } from './client.js'
+import { getCiState } from './ci.js'
 import { addBlockedBy, listBlockedBy, removeBlockedBy } from './dependencies.js'
 import type { DependencyContext } from './dependencies.js'
 import { GitHubApiError, paginate, request } from './request.js'
 import type { GitHubResponse, HttpMethod, RequestOptions } from './request.js'
-import type { CloseReason, Comment, Issue, Label, MergeResult, PullRequest } from './types.js'
+import type {
+  CheckState,
+  CloseReason,
+  Comment,
+  Issue,
+  Label,
+  MergeResult,
+  PullRequest,
+} from './types.js'
 
 /** An object, not null, not an array. */
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -1036,6 +1046,10 @@ export class RestGitHubClient implements GitHubClient {
 
   async removeBlockedBy(number: number, blocker: number): Promise<void> {
     return removeBlockedBy(this.dependencyContext(), number, blocker)
+  }
+
+  async getCiState(sha: string): Promise<CheckState> {
+    return getCiState({ repo: this.repo, options: requestOptions(this.options) }, sha)
   }
 
   /**

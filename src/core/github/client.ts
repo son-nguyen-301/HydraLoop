@@ -1,7 +1,7 @@
 // The GitHubClient interface, the one way commands make their GitHub calls for one repo, and
 // createClient, the checked way to build the real client. It has the issue and label calls of
-// story 3.2, the PR and comment calls of story 3.3 and the blocked-by calls of story 3.4. The CI
-// call of story 3.3 and the milestone calls of story 3.4 come later.
+// story 3.2, the PR, comment and CI calls of story 3.3 and the blocked-by calls of story 3.4. The
+// milestone calls of story 3.4 come later.
 //
 // createClient reads no token and sends nothing. The first call that needs GitHub reads the token,
 // through request.
@@ -11,6 +11,7 @@ import type { RepoConfig } from '../config/schema.js'
 import type { RequestOptions } from './request.js'
 import { RestGitHubClient } from './rest-client.js'
 import type {
+  CheckState,
   CloseReason,
   Comment,
   Issue,
@@ -107,9 +108,9 @@ export interface ClientOptions extends Pick<
 
 /**
  * The GitHub calls the core makes, for one repo. The real client (RestGitHubClient) and the fake
- * (HL-316) both implement it. It has the issue and label calls of story 3.2, the PR and comment
- * calls of story 3.3 and the blocked-by calls of story 3.4; the CI call of story 3.3 and the
- * milestone calls of story 3.4 come later. A create, an update, a close or a merge that failed
+ * (HL-316) both implement it. It has the issue and label calls of story 3.2, the PR, comment and
+ * CI calls of story 3.3 and the blocked-by calls of story 3.4; the milestone calls of story 3.4
+ * come later. A create, an update, a close or a merge that failed
  * with "may have gone through" may still have run: read the state back before you try again.
  */
 export interface GitHubClient {
@@ -192,6 +193,12 @@ export interface GitHubClient {
    * authors with it. Read once: the first answer is cached on the client; a failed lookup is not.
    */
   whoAmI(): Promise<string>
+  /**
+   * The CI state of commit sha (40 lower-case hex digits): none with no check runs and no
+   * statuses; failure when any failed, with their names; else pending while any runs; else
+   * success. Reads every check run (latest per name), then every commit status. Only reads.
+   */
+  getCiState(sha: string): Promise<CheckState>
 }
 
 /** The option keys createClient keeps. Frozen. */
