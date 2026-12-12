@@ -1,0 +1,13 @@
+A	.hydraloop/specs/HL-216/decisions.md
+A	.hydraloop/specs/HL-216/investigation.md
+A	.hydraloop/specs/HL-216/plan.md
+A	.hydraloop/specs/HL-216/rules-pack.md
+A	.hydraloop/specs/HL-216/spec.md
+A	.hydraloop/specs/HL-216/tests.md
+M	docs/architecture.md
+M	src/cli/commands/push.ts
+M	src/core/index.ts
+A	src/core/never/secrets.ts
+A	test/cli/push-secrets.test.ts
+M	test/cli/push.test.ts
+A	test/core/never/secrets.test.ts

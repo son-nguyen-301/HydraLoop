@@ -1,0 +1,8 @@
+npm run lint: exit 0
+npm run typecheck: exit 0
+npm run test: exit 0
+ Test Files  86 passed (86)
+      Tests  7596 passed (7596)
+npm run build: exit 0
+cd planning && npm ci && npm run check: exit 0
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
