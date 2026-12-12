@@ -65,7 +65,7 @@ for (const f of found) console.log(f.path, f.line, f.kind)
 rm -f "${TMPDIR:-/tmp}/hl216.diff"
 
 # Item 14: the docs.
-grep -no 'src/core/never/secrets.ts\|a branch whose diff against .origin/<base>. adds what looks like a real token' docs/architecture.md > "$E/14-command.txt"
+grep -no 'src/core/never/secrets.ts\|a branch whose diff against .origin/<base>. adds a line or a file name that looks like a real token' docs/architecture.md > "$E/14-command.txt"
 
 # Item 15: the checks.
 {
