@@ -161,3 +161,10 @@ The tester also ran both files against a throwaway build of the spec in a scratc
 4. The type of `seedCi`'s second argument is checked loosely (both lists given, and `{}`, fit it), so either `readonly` or plain keys pass. Its return type is not pinned.
 5. The own-keys tests set a key on `Object.prototype` for the length of one call and remove it after, since a JSON answer has only own keys.
 6. A 422 from `request` holds GitHub's message, which can hold the sha. That is `request`'s error as it is (step 6), not a message this call builds, so the "no value echoed" rule does not apply to it.
+
+## Approved test files
+
+Approved by the test spec reviewer, round 1. Two nits left as they are: the Link test (601-613) passes a short page, and the own-key test (960) names check_runs but only inherits total_count.
+
+- `test/core/github/ci.test.ts`: `215df82bee51b573c03c845c7988280d81baf7b7`
+- `test/support/fake-github-ci.test.ts`: `23f76095970b73ddda212ff43c3099772b62ff60`
