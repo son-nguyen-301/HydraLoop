@@ -1,0 +1,25 @@
+$ npx vitest run test/core/markers/index-quoted.test.ts --reporter=verbose  (rows for item 3)
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > a marker after the closer parses 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > a marker before the opener parses 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > a closer with spaces or tabs after it closes 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > a longer run closes 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > a second fence opens after the first closes 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > a tilde line does not close a backtick fence 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > a backtick line does not close a tilde fence 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > a shorter run does not close; a run as long as the opener does 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > a closer with text after it does not close 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > a closer with four spaces before it does not close 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > a fence with no closer hides every later marker, quote lines too 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > a line with four spaces before the fence is not an opener 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > a line with a tab before the fence is not an opener 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > a line with a space and a tab before the fence is not an opener 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > a line with four spaces, then tildes before the fence is not an opener 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > two backticks or two tildes are not an opener 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > a backtick opener with a backtick in its info string is not an opener 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > a tilde opener with a backtick in its info string is an opener 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > \r\n line ends work like \n 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > lone \r line ends work like \n 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > a lone \r ends a quote line 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 3: fence edges > mixed line ends in one body 0ms
+ Test Files  1 passed (1)
+      Tests  78 passed (78)

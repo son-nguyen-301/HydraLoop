@@ -1,0 +1,20 @@
+$ npx vitest run test/core/markers/index-quoted.test.ts --reporter=verbose  (rows for item 2)
+ ✓ test/core/markers/index-quoted.test.ts > item 2: a marker in a fence is skipped > a ``` fence 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 2: a marker in a fence is skipped > a ~~~ fence 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 2: a marker in a fence is skipped > a ```` fence 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 2: a marker in a fence is skipped > a ~~~~~ fence 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 2: a marker in a fence is skipped > a ``` fence with an info string 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 2: a marker in a fence is skipped > a ``` fence with a spaced info string 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 2: a marker in a fence is skipped > a ~~~ fence with an info string 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 2: a marker in a fence is skipped > an opener with one space before it 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 2: a marker in a fence is skipped > an opener with two spaces before it 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 2: a marker in a fence is skipped > an opener with three spaces before it 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 2: a marker in a fence is skipped > a closer with three spaces before it 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 2: a marker in a fence is skipped > a marker with text before it on a fence line is skipped 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 2: a marker in a fence is skipped > a marker on the opener line (in its info string) is skipped 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 2: a marker in a fence is skipped > a marker on a closer-like line is skipped, and that line does not close 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 2: a marker in a fence is skipped > gives one skip line per marker in a fence 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 2: a marker in a fence is skipped > a marker that starts in a fence and ends after the closer is skipped 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 2: a marker in a fence is skipped > a marker that starts on a plain line is not skipped, though its fields cross a fence line 0ms
+ Test Files  1 passed (1)
+      Tests  78 passed (78)

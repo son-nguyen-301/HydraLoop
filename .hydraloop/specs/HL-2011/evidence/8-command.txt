@@ -1,0 +1,21 @@
+$ git diff --name-only origin/main...HEAD (after this commit)
+.hydraloop/specs/HL-2011/decisions.md
+.hydraloop/specs/HL-2011/evidence/1-test.txt
+.hydraloop/specs/HL-2011/evidence/2-test.txt
+.hydraloop/specs/HL-2011/evidence/3-test.txt
+.hydraloop/specs/HL-2011/evidence/4-test.txt
+.hydraloop/specs/HL-2011/evidence/5-test.txt
+.hydraloop/specs/HL-2011/evidence/6-test.txt
+.hydraloop/specs/HL-2011/evidence/7-command.txt
+.hydraloop/specs/HL-2011/investigation.md
+.hydraloop/specs/HL-2011/plan.md
+.hydraloop/specs/HL-2011/rules-pack.md
+.hydraloop/specs/HL-2011/spec.md
+.hydraloop/specs/HL-2011/tests.md
+src/core/markers/index.ts
+test/core/markers/index-quoted.test.ts
+test/core/markers/query-quoted.test.ts
+$ ... | grep -vE "^(src/core/markers/index\.ts|test/core/markers/|\.hydraloop/specs/HL-2011/|\.hydraloop/memory/|\.hydraloop/DECISIONS\.md$)" | wc -l
+0
+$ ... | grep -c "^\.hydraloop/memory/archive/"
+0

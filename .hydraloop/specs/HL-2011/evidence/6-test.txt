@@ -1,0 +1,6 @@
+$ npx vitest run test/core/markers/index-quoted.test.ts --reporter=verbose  (rows for item 6)
+ ✓ test/core/markers/index-quoted.test.ts > item 6: speed > a body of 100 000 lines that mixes fences, quote lines and markers parses in under 2 s 85ms
+ ✓ test/core/markers/index-quoted.test.ts > item 6: speed > an unclosed fence over 100 000 marker lines parses in under 2 s 38ms
+ ✓ test/core/markers/index-quoted.test.ts > item 6: speed > 100 000 lines with one marker at the end parses in under 2 s 15ms
+ Test Files  1 passed (1)
+      Tests  78 passed (78)

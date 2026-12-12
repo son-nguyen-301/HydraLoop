@@ -1,0 +1,23 @@
+$ npx vitest run test/core/markers/index-quoted.test.ts --reporter=verbose  (rows for item 4)
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > a quoted fence is skipped as a quote line, and a plain line after it parses 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > a marker on a quoted opener line is a quote line skip 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > a quote line never opens a fence 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > a quote line inside a fence is a fence line 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > an old hk-loop: in a quote line is skipped 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > an old hk-loop: in a fence is skipped 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > an old runner: in a quote line is skipped 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > an old runner: in a fence is skipped 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > an old hk-loop: in a quoted fence is skipped 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > an old marker on a plain line after a fence still parses 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > a skipped marker with an unknown kind in a quote line gives only the skip line 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > a skipped marker with an unknown kind in a fence gives only the skip line 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > a skipped marker with an unknown old kind in a quote line gives only the skip line 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > a skipped marker with an unknown old kind in a fence gives only the skip line 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > a skipped marker with fields that do not parse in a quote line gives only the skip line 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > a skipped marker with no valid run in a fence gives only the skip line 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > a skipped marker with an unknown key in a quote line gives only the skip line 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > a skipped marker with a bad field in a fence gives only the skip line 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > kept markers and debug lines stay in text order 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 4: quoted fences, old markers, skip lines and order > gives the same markers with no debug hook 1ms
+ Test Files  1 passed (1)
+      Tests  78 passed (78)
