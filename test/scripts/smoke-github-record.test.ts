@@ -147,11 +147,23 @@ function commentAnswer(n: Names, id: number, login: string): Record<string, unkn
   }
 }
 
-function runsAnswer(): Record<string, unknown> {
+// The app owner login is github, as in a real answer: it is kept, and its URLs stay.
+function runsAnswer(n: Names): Record<string, unknown> {
   return {
     total_count: 1,
     check_runs: [
-      { id: 1, name: 'test', head_sha: SHA, status: 'completed', conclusion: 'success' },
+      {
+        id: 1,
+        name: 'test',
+        head_sha: SHA,
+        url: `${API}/repos/${n.full}/check-runs/1`,
+        status: 'completed',
+        conclusion: 'success',
+        app: {
+          slug: 'github-actions',
+          owner: { login: 'github', html_url: 'https://github.com/github' },
+        },
+      },
     ],
   }
 }
@@ -172,7 +184,7 @@ function sixAnswers(n: Names): unknown[] {
     issueAnswer(n, 7),
     pullAnswer(n),
     [commentAnswer(n, 501, n.bob)],
-    runsAnswer(),
+    runsAnswer(n),
     statusAnswer(n),
     [issueAnswer(n, 3)],
   ]
@@ -226,7 +238,7 @@ function sceneRoutes(): Routes {
     ],
     [`GET ${BASE}/pulls`]: [json(200, [pullAnswer(RAW)])],
     [`GET ${BASE}/pulls/5`]: [json(200, pullAnswer(RAW))],
-    [`GET ${BASE}/commits/${SHA}/check-runs`]: [json(200, runsAnswer())],
+    [`GET ${BASE}/commits/${SHA}/check-runs`]: [json(200, runsAnswer(RAW))],
     [`GET ${BASE}/commits/${SHA}/status`]: [json(200, statusAnswer(RAW))],
     [`GET ${BASE}/milestones`]: [json(200, [])],
     [`PATCH ${BASE}/issues/7`]: [json(200, issueAnswer(RAW, 7, 'patched'))],
@@ -709,7 +721,67 @@ describe('HL-318 item 3: scrubAnswers', () => {
 
   it('a repo name with a dot matches only a dot', () => {
     const got = scrubAnswers(['o/my.repo', 'o/myxrepo', 'my.repo', 'myxrepo'], 'o/my.repo')
-    expect(got).toEqual(['fake-owner/fake-repo', 'o/myxrepo', 'fake-repo', 'myxrepo'])
+    // The owner o is replaced on its own too, as no letter, digit or - is next to it.
+    expect(got).toEqual(['fake-owner/fake-repo', 'fake-owner/myxrepo', 'fake-repo', 'myxrepo'])
+  })
+
+  it('replaces the owner even when no login key holds it', () => {
+    const got = scrubAnswers(
+      [
+        { html_url: 'https://github.com/Test-Owner', note: 'by test-owner, not test-owners' },
+        { login: 'bob' },
+      ],
+      REPO,
+    )
+    expect(got).toEqual([
+      { html_url: 'https://github.com/fake-owner', note: 'by fake-owner, not test-owners' },
+      { login: 'fake-user-1' },
+    ])
+  })
+
+  it('keeps github and [bot] logins, gives them no number, and keeps GitHub URLs', () => {
+    const got = scrubAnswers(
+      [
+        { app: { owner: { login: 'GitHub' } } },
+        { user: { login: 'github-actions[bot]' } },
+        { user: { login: 'x[bot]' } },
+        { user: { login: 'carol' } },
+        {
+          url: 'https://api.github.com/repos/test-owner/test-repo/check-runs/1',
+          app: 'https://github.com/apps/github-actions',
+          remote: 'git@github.com',
+          home: 'https://github.com/carol',
+          text: 'x[bot] and github-actions[bot] ran for carol',
+        },
+      ],
+      REPO,
+    )
+    expect(got).toEqual([
+      { app: { owner: { login: 'GitHub' } } },
+      { user: { login: 'github-actions[bot]' } },
+      { user: { login: 'x[bot]' } },
+      { user: { login: 'fake-user-1' } },
+      {
+        url: 'https://api.github.com/repos/fake-owner/fake-repo/check-runs/1',
+        app: 'https://github.com/apps/github-actions',
+        remote: 'git@github.com',
+        home: 'https://github.com/fake-user-1',
+        text: 'x[bot] and github-actions[bot] ran for fake-user-1',
+      },
+    ])
+  })
+
+  it('never replaces a fake value again', () => {
+    const got = scrubAnswers(
+      [{ login: 'zed' }, { login: 'fake-user-1' }, 'zed and fake-user-1', 'test-owner/test-repo'],
+      REPO,
+    )
+    expect(got).toEqual([
+      { login: 'fake-user-1' },
+      { login: 'fake-user-2' },
+      'fake-user-1 and fake-user-2',
+      'fake-owner/fake-repo',
+    ])
   })
 
   it('replaces a login only where it is not next to a letter, a digit or -', () => {
@@ -1174,6 +1246,25 @@ describe('HL-318 item 4: bad --issue and --pull values', () => {
     expect(await main(['--issue', '0'], run.deps)).toBe(2)
     expect(run.made).toEqual([])
     expect(run.err).toEqual(['smoke-github: --repo is required', USAGE])
+  })
+
+  for (const argv of [
+    ['--repo', REPO, '--issue', '0', '--pull', 'x'],
+    ['--repo', REPO, '--pull=x', '--issue=0'],
+  ]) {
+    it(`both bad, ${argv.slice(2).join(' ')}: the --issue line shows`, async () => {
+      const run = pickHarness(pickFake())
+      expect(await main(argv, run.deps)).toBe(2)
+      expect(run.made).toEqual([])
+      expect(run.err).toEqual(['smoke-github: --issue must be a whole number of 1 or more', USAGE])
+    })
+  }
+
+  it('a good --issue and a bad --pull: the --pull line shows', async () => {
+    const run = pickHarness(pickFake())
+    expect(await main(['--repo', REPO, '--issue', '3', '--pull', '0'], run.deps)).toBe(2)
+    expect(run.made).toEqual([])
+    expect(run.err).toEqual(['smoke-github: --pull must be a whole number of 1 or more', USAGE])
   })
 
   it('the --repo check runs first: a blank --repo', async () => {

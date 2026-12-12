@@ -378,7 +378,7 @@ describe('HL-315 item 4: bad arguments', () => {
     ['an empty --repo', ['--repo', '']],
     ['an empty --repo=', ['--repo=']],
     ['a blank --repo', ['--repo', '   ']],
-    ['an unknown option', ['--repo', REPO, '--record']],
+    ['an unknown option', ['--repo', REPO, '--recorder']],
     ['a short unknown option', ['--repo', REPO, '-x']],
     ['a positional', [REPO]],
     ['a positional after --repo', ['--repo', REPO, 'extra']],

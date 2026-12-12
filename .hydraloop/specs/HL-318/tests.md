@@ -5,8 +5,8 @@ Acceptance tests for the spec in `spec.md`. Items 1 to 4 are test proofs. Items 
 Files:
 
 - `test/core/github/mappers.test.ts`: item 1 (6 tests).
-- `test/scripts/smoke-github-record.test.ts`: items 2, 3 and 4 (88 tests).
-- `test/scripts/smoke-github.test.ts`: the `USAGE` constant only (49 tests, from HL-315).
+- `test/scripts/smoke-github-record.test.ts`: items 2, 3 and 4 (94 tests).
+- `test/scripts/smoke-github.test.ts`: the `USAGE` constant and the unknown-option case, which now uses `--recorder` because `--record` is a real flag (49 tests, from HL-315).
 
 No test calls GitHub, the network or a real gh, and no test writes to disk. getToken is wrapped in a spy in both new files. The record tests stub the global fetch with a spy that rejects and check it is never called.
 
@@ -25,7 +25,7 @@ Each test reads its fixture from `test/fixtures/github/` with `readFileSync`. A 
 
 ## Item 2: --record
 
-The record tests run `main` with the real client and a fake fetch (`deps.fetch`) that serves a small REST scene for `test-owner/test-repo`. `makeClient(repo, fetch)` builds the client with the fetch it gets. `writeFile` is a fake that logs `[file, text]` and can throw for one file. In the scene, alice is the first login seen (issue.json) and bob the second (comments.json); the issue body mentions `@bob` and a comment holds an email and `git@github.com`. The comments list has two pages; the blocked-by list is read twice with two different answers.
+The record tests run `main` with the real client and a fake fetch (`deps.fetch`) that serves a small REST scene for `test-owner/test-repo`. `makeClient(repo, fetch)` builds the client with the fetch it gets. `writeFile` is a fake that logs `[file, text]` and can throw for one file. In the scene, alice is the first login seen (issue.json) and bob the second (comments.json); the issue body mentions `@bob` and a comment holds an email and `git@github.com`. The check run's app owner login is `github`, as in a real answer, with `https://api.github.com/...` and `https://github.com/github` URLs; they stay. The comments list has two pages; the blocked-by list is read twice with two different answers.
 
 | Test | Input | Expected |
 | --- | --- | --- |
@@ -60,7 +60,10 @@ The record tests run `main` with the real client and a fake fetch (`deps.fetch`)
 | owner/name pair | in URLs and as a value, any case | `fake-owner/fake-repo` |
 | pair before logins | owner login `test-owner` and `x/test-owner/test-repo/y` | `x/fake-owner/fake-repo/y` |
 | whole-value name | `test-repo`, `TEST-Repo`, in a list; `the test-repo repo` | `fake-repo` for whole values; the text stays |
-| dot in the name | repo `o/my.repo` | `o/my.repo` and `my.repo` change; `o/myxrepo` and `myxrepo` stay |
+| dot in the name | repo `o/my.repo` | `o/my.repo` becomes `fake-owner/fake-repo`, `my.repo` becomes `fake-repo`; `o/myxrepo` becomes `fake-owner/myxrepo` (the owner alone); `myxrepo` stays |
+| owner with no login key | `https://github.com/Test-Owner`, `by test-owner, not test-owners`, then login bob | `https://github.com/fake-owner`, `by fake-owner, not test-owners`; bob is still `fake-user-1` |
+| github and bot logins | logins `GitHub`, `github-actions[bot]`, `x[bot]`, then carol; `https://api.github.com/repos/test-owner/test-repo/...`, `https://github.com/apps/github-actions`, `git@github.com`, `https://github.com/carol` | the three logins keep their values; carol is `fake-user-1`; the URLs keep `github`, with only the pair and carol replaced |
+| no second replace | logins `zed`, then `fake-user-1`; `zed and fake-user-1` | `fake-user-1 and fake-user-2` |
 | boundaries | login bob in `@bob`, `BOB.`, `(Bob)`, `_bob_`, `bob/x`, `bob bob` | replaced |
 | boundaries | `bobby`, `abob`, `bob2`, `2bob`, `bob-x`, `x-bob` | unchanged |
 | longest first | logins `x.y` and `x.y.z`; `see x.y.z and x.y` | `see fake-user-2 and fake-user-1` |
@@ -94,6 +97,8 @@ A FakeGitHub scene: issues #1 and #2 open (#2 first in the list), #3 closed with
 | bad values | `--issue=<v>` and `--pull=<v>` for `0`, `-1`, `01`, `00`, `1.5`, `1.0`, `abc`, empty, ` 1`, `1 `, `+1`, `1e3`, `0x10`, fullwidth 1, `9007199254740992`, `99999999999999999999` | Exit 2; stderr exactly `smoke-github: --<flag> must be a whole number of 1 or more` and the usage line; no client; no out. |
 | two arguments | `--issue 0`; `--pull 0` | the same lines |
 | with --record | `--record --issue=abc` | Exit 2, no client, no fetch, no write. |
+| both bad | `--issue 0 --pull x`; `--pull=x --issue=0` | the `--issue` line, then the usage line |
+| --pull bad only | `--issue 3 --pull 0` | the `--pull` line |
 | --repo first | `--issue 0` with no `--repo` | `smoke-github: --repo is required` |
 | --repo first | blank `--repo` and `--pull x` | `smoke-github: --repo must not be blank` |
 | unknown flag | `--issue 3 --x` | Exit 2, the usage line, no client. |
@@ -104,30 +109,29 @@ A FakeGitHub scene: issues #1 and #2 open (#2 first in the list), #3 closed with
 
 ```
 Test Files  3 failed | 1 passed (4)
-     Tests  99 failed | 47 passed (146)
+     Tests  105 failed | 47 passed (152)
 ```
 
 - `mappers.test.ts`: 6 of 6 fail. Each fixture read throws ENOENT: `test/fixtures/github/` does not exist yet.
-- `smoke-github-record.test.ts`: 82 of 88 fail.
+- `smoke-github-record.test.ts`: 88 of 94 fail.
   - `scrubAnswers is not a function` (18), `FIXTURE_FILES is not iterable`, `FIXTURE_DIR` is undefined.
   - `--record`, `--issue` and `--pull` are unknown to `parseArgs`, so main exits 2 where the tests want 0 or 1, and the bad-value tests get the parseArgs message, not the fixed line.
   - `runSmoke` ignores the pick, so the pick tests see #2 and #5.
   - The usage line is the old one.
   - The 6 that pass check what must not change: no pick, an empty pick, one pick only (the other side), no `--record` (one makeClient argument, no write), and `--record` with a bad `--issue` or `--pull` (exit 2, no client).
-- `smoke-github.test.ts`: 11 of 49 fail, all on the new `USAGE` constant (the usage test and the 10 bad-argument cases).
+- `smoke-github.test.ts`: 11 of 49 fail, all on the new `USAGE` constant (the usage test and the 10 bad-argument cases). The `--recorder` case fails only on the usage line today; once `--record` is a real flag it still wants exit 2, as `--recorder` stays unknown.
 - `smoke-github-throws.test.ts`: 3 of 3 pass.
 
-`npm run typecheck` gives 5 errors, all expected: `FIXTURE_DIR`, `FIXTURE_FILES` and `scrubAnswers` not exported, `fetch` not in `SmokeDeps`, and `runSmoke` takes 2 arguments, not 3. `npm run lint` gives 34 errors, all `no-unsafe-call` or `no-unsafe-assignment` on `scrubAnswers` and `FIXTURE_FILES`, which have no type yet.
+`npm run typecheck` gives 5 errors, all expected: `FIXTURE_DIR`, `FIXTURE_FILES` and `scrubAnswers` not exported, `fetch` not in `SmokeDeps`, and `runSmoke` takes 2 arguments, not 3. `npm run lint` gives 41 errors, all `no-unsafe-call` or `no-unsafe-assignment` on `scrubAnswers` and `FIXTURE_FILES`, which have no type yet.
 
 ## Notes for the builder
 
-1. **The HL-315 test has a second line that breaks.** `test/scripts/smoke-github.test.ts` item 4 has the case `['an unknown option', ['--repo', REPO, '--record']]`, which wants exit 2. Once `--record` is a known flag, that run makes a client, records nothing through the FakeGitHub and exits 1. So the spec's "only the `USAGE` line changes" (and item 7's diff check) cannot hold. The tester changed only `USAGE`, as told. Someone must decide: change that case to another unknown flag (for example `--recorder`) and widen item 7, or keep it and change the spec. It fails on the new code, not now.
-2. **The `USAGE` change is two lines.** Prettier wraps the new constant (`const USAGE =` then the string on the next line). It is still only the constant.
-3. **A login named `github` mangles URLs.** The real check-runs answer holds `app.owner.login: "github"`. Rule 2.3 then replaces `github` in `https://api.github.com/...` and `https://github.com/...` (a `.` or `/` is next to it, not a letter, digit or `-`), and in `git@github.com` before rule 2.4 can keep it. The real fixtures will show `api.fake-user-<k>.com` and so on. The mapper test does not read URLs, so it still passes, and item 6 still passes. The spec does not say to skip such logins; the tests do not pin this case either way. Worth a line in the PR, or a spec change (for example, keep `github` and `[bot]` logins).
-4. **A fake value can be hit again.** Logins are replaced one after another. If a real login equals an earlier fake value (`fake-user-1`), a later step could replace the fake. Not tested; unlikely in the real repo.
-5. **An owner never seen as a login is not replaced alone.** Rule 2.3 covers only logins found under a `login` key. `https://github.com/<owner>` with no repo after it stays, unless the owner shows up as a login somewhere. For the real repo the owner is the PR author, so it is seen. Item 6's grep is the guard.
-6. **Two bad flags at once.** The spec does not say which fixed line wins when both `--issue` and `--pull` are bad. No test pins it.
-7. **`--issue -1` as two arguments** is a parseArgs error ("argument is ambiguous"), not the fixed line. The tests send bad values as `--issue=<v>`, and only `0` as two arguments.
-8. **Record order.** The tests want each file written before its `recorded` line (a write that throws prints the fail line instead). They do not pin a strict write, line, write, line pattern.
-9. **`total_count`.** The mapper test checks it is a whole number but does not compare it with the list length.
-10. **Null in item 1.** The test allows null for issue and comment `body`, `milestone`, PR `merged_at` and `mergeable`, and a run's `conclusion`. It wants `user` and `issue_dependencies_summary` to be objects, since the real answers hold them.
+Settled in the spec (bd5d7ec), and the tests follow: the HL-315 `--record` case now uses `--recorder`; `--issue` is checked before `--pull`; the owner is always `fake-owner`; `github` and `[bot]` logins are kept and get no number; a fake value is never replaced again.
+
+Still open, none pinned by a test:
+
+1. **`--issue -1` as two arguments** is a parseArgs error ("argument is ambiguous"), not the fixed line. The tests send bad values as `--issue=<v>`, and only `0` as two arguments.
+2. **Record order.** The tests want each file written before its `recorded` line (a write that throws prints the fail line instead). They do not pin a strict write, line, write, line pattern.
+3. **`total_count`.** The mapper test checks it is a whole number but does not compare it with the list length.
+4. **Null in item 1.** The test allows null for issue and comment `body`, `milestone`, PR `merged_at` and `mergeable`, and a run's `conclusion`. It wants `user` and `issue_dependencies_summary` to be objects, since the real answers hold them.
+5. **The `USAGE` change is two lines.** Prettier wraps the new constant. It is still only the constant.
