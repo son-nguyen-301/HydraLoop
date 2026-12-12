@@ -1,0 +1,33 @@
+$ HL-111 proof item12 at 68536cd, 2026-12-12T02:57:44Z
+A	.hydraloop/specs/HL-111/decisions.md
+A	.hydraloop/specs/HL-111/investigation.md
+A	.hydraloop/specs/HL-111/plan.md
+A	.hydraloop/specs/HL-111/proofs.sh
+A	.hydraloop/specs/HL-111/rules-pack.md
+A	.hydraloop/specs/HL-111/spec.md
+A	.hydraloop/specs/HL-111/tests.md
+M	CONTRIBUTING.md
+A	LICENSE
+M	package.json
+A	scripts/pack-check.sh
+A	test/package.test.ts
+M	tsconfig.json
+outside=1
+archive=1
+test paths not added: 0
+lock=0
+uncommitted outside evidence: 0
+--- package.json changed lines
+-    "schema/"
++    "runbook/",
++    "schema/",
++    "README.md",
++    "LICENSE"
++    "prepack": "npm run clean && npm run build",
++    "pack:check": "sh scripts/pack-check.sh",
+other-lines=1
+other fields same: true, scripts added: true
+exit=0
+--- tsconfig.json changed lines
++    "inlineSources": true,
+other tsconfig lines: 0

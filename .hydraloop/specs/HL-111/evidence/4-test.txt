@@ -1,0 +1,25 @@
+$ node_modules/.bin/vitest run test/package.test.ts -t 'item 4' --reporter verbose  (at 68536cd)
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-111-package-files
+
+ ↓ test/package.test.ts > item 2: package.json > lists the published files exactly, in order
+ ↓ test/package.test.ts > item 2: package.json > has a prepack script that cleans and then builds
+ ↓ test/package.test.ts > item 2: package.json > has a pack:check script that runs scripts/pack-check.sh
+ ↓ test/package.test.ts > item 2: package.json > has no private field
+ ↓ test/package.test.ts > item 2: package.json > keeps the MIT license field
+ ↓ test/package.test.ts > item 2: package.json > keeps the hydraloop bin at dist/cli/main.js
+ ↓ test/package.test.ts > item 3: LICENSE > exists at the repo root
+ ↓ test/package.test.ts > item 3: LICENSE > starts with MIT License
+ ↓ test/package.test.ts > item 3: LICENSE > holds the copyright line
+ ↓ test/package.test.ts > item 3: LICENSE > holds the MIT grant
+ ↓ test/package.test.ts > item 3: LICENSE > holds the warranty text
+ ✓ test/package.test.ts > item 4: tsconfig.json > sets inlineSources to true 1ms
+ ✓ test/package.test.ts > item 4: tsconfig.json > still sets sourceMap to true 0ms
+ ✓ test/package.test.ts > item 4: tsconfig.json > still sets declaration to true 0ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 11 skipped (14)
+   Start at  02:57:51
+   Duration  120ms (transform 18ms, setup 0ms, import 27ms, tests 3ms, environment 0ms)
+
+exit=0

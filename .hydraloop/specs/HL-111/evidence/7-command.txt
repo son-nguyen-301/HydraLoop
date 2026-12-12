@@ -1,0 +1,16 @@
+$ HL-111 proof item7 at 68536cd, 2026-12-12T02:57:12Z
+exit=1
+--- stderr tail
+hydraloop-0.0.0.tgz
+pack:check: files outside the allowed list:
+scripts/build-schema.mjs
+scripts/pack-check.sh
+allowed-list line: 1
+scripts/pack-check.sh line: 1
+--- npm calls
+pack --loglevel=warn --pack-destination /tmp/tmp.kcjzvZegLY/t/tmp.Eq8q1lMqKi
+run clean
+run build
+install calls: 0
+TMPDIR entries: 0
+status-diff=0

@@ -1,0 +1,3 @@
+$ HL-111 proof item9 at 68536cd, 2026-12-12T02:57:19Z
+exit=1
+scripts naming publish: 0

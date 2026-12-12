@@ -1,0 +1,4 @@
+$ HL-111 proof item8 at 68536cd, 2026-12-12T02:57:15Z
+stale in list: false
+main in list: true
+stale-on-disk=1
