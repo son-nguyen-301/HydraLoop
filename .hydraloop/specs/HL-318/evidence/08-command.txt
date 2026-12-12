@@ -1,0 +1,18 @@
+$ git diff --name-only origin/main...HEAD
+.hydraloop/specs/HL-318/decisions.md
+.hydraloop/specs/HL-318/investigation.md
+.hydraloop/specs/HL-318/plan.md
+.hydraloop/specs/HL-318/rules-pack.md
+.hydraloop/specs/HL-318/spec.md
+.hydraloop/specs/HL-318/tests.md
+CONTRIBUTING.md
+scripts/smoke-github.ts
+test/core/github/mappers.test.ts
+test/fixtures/github/blocked-by.json
+test/fixtures/github/check-runs.json
+test/fixtures/github/comments.json
+test/fixtures/github/issue.json
+test/fixtures/github/pull.json
+test/fixtures/github/status.json
+test/scripts/smoke-github-record.test.ts
+test/scripts/smoke-github.test.ts
