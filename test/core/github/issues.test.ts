@@ -73,8 +73,18 @@ function otherAuthorMessage(n: number | string): string {
   return `updateIssue: #${n} was written by another user, and HydraLoop never edits issue text it did not write.`
 }
 
-/** The 8 keys of Issue, in type order. */
-const ISSUE_KEYS = ['id', 'number', 'title', 'body', 'state', 'author', 'labels', 'milestone']
+/** The 9 keys of Issue, in type order. */
+const ISSUE_KEYS = [
+  'id',
+  'number',
+  'title',
+  'body',
+  'state',
+  'author',
+  'labels',
+  'milestone',
+  'total_blocked_by',
+]
 
 /** A REST issue as GitHub sends it, with many keys the client leaves out. */
 const REST_ISSUE: Readonly<Record<string, unknown>> = Object.freeze({
@@ -115,6 +125,7 @@ const ISSUE: Issue = {
   author: 'test-bot',
   labels: ['task', 'P0'],
   milestone: 2,
+  total_blocked_by: null,
 }
 
 /** REST_ISSUE with these fields set. */
@@ -364,7 +375,7 @@ function expectMisfit(err: unknown, place: Place): void {
   expect((err as Error).message.toLowerCase()).not.toContain(PROBE)
 }
 
-/** The value is this Issue: exactly the 8 keys in type order, frozen, labels frozen. */
+/** The value is this Issue: exactly the 9 keys in type order, frozen, labels frozen. */
 function expectIssue(value: unknown, want: Issue): void {
   expect(value).toEqual(want)
   const got = value as Issue

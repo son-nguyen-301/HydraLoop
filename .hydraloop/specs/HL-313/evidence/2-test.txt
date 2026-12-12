@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-313-blocked-by-count
+
+
+ Test Files  1 passed (1)
+      Tests  35 passed | 310 skipped (345)
+   Start at  06:55:50
+   Duration  579ms (transform 319ms, setup 0ms, import 439ms, tests 43ms, environment 0ms)
+

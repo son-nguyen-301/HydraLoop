@@ -666,6 +666,18 @@ export class FakeGitHub implements GitHubClient {
     })
   }
 
+  /** The open blockers of issue n, from its links, in link order. A read: it logs nothing. */
+  freshBlockers(number: number): Promise<Issue[]> {
+    return this.read(() => {
+      const n = checkNumber('freshBlockers', number)
+      this.item(n, 'GET', `${this.blockedByPath(n)}${PAGE_QUERY}`)
+      return (this.blockers.get(n) ?? [])
+        .map((b) => this.items.get(b) as Item)
+        .filter((item) => item.state === 'open')
+        .map((item) => this.toIssue(item))
+    })
+  }
+
   addBlockedBy(number: number, blocker: number): Promise<void> {
     return this.write('addBlockedBy', [number, blocker], () => {
       const n = checkNumber('addBlockedBy', number)
@@ -848,6 +860,7 @@ export class FakeGitHub implements GitHubClient {
       author: item.author,
       labels: Object.freeze([...item.labels]),
       milestone: item.milestone,
+      total_blocked_by: item.kind === 'pr' ? null : (this.blockers.get(item.number) ?? []).length,
     })
   }
 

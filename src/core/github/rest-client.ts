@@ -1,10 +1,10 @@
 // The real GitHub client. The issue, label, PR and comment calls go through request and paginate
-// and read this.repo and this.options. Each issue answer becomes an Issue through toIssue, each
-// label answer a Label through toLabel, each PR answer a PullRequest through toPullRequest, and
-// each comment answer a Comment through toComment. The blocked-by calls live in dependencies.ts;
-// the client passes its repo, its request options and toIssue in. The CI call lives in ci.ts; the
-// client passes its repo and its request options in. whoAmI reads GET /user once
-// through readLogin and keeps the answer on the client.
+// and read this.repo and this.options. Each issue answer becomes an Issue through toIssue, with the
+// blocked-by count of its summary; each label answer a Label through toLabel, each PR answer a
+// PullRequest through toPullRequest, and each comment answer a Comment through toComment. The
+// blocked-by calls live in dependencies.ts; the client passes its repo, its request options and
+// toIssue in. The CI call lives in ci.ts; the client passes its repo and its request options in.
+// whoAmI reads GET /user once through readLogin and keeps the answer on the client.
 //
 // The constructor checks nothing. createClient (client.ts) is the checked way in, so the core
 // barrel does not export this class.
@@ -24,7 +24,7 @@ import type {
   UpdateIssueOptions,
 } from './client.js'
 import { getCiState } from './ci.js'
-import { addBlockedBy, listBlockedBy, removeBlockedBy } from './dependencies.js'
+import { addBlockedBy, freshBlockers, listBlockedBy, removeBlockedBy } from './dependencies.js'
 import type { DependencyContext } from './dependencies.js'
 import { GitHubApiError, paginate, request } from './request.js'
 import type { GitHubResponse, HttpMethod, RequestOptions } from './request.js'
@@ -149,6 +149,7 @@ function toIssue(data: unknown, where: Place): Issue {
   const user = field(data, 'user')
   const rawLabels = field(data, 'labels')
   const rawMilestone = field(data, 'milestone')
+  const rawSummary = field(data, 'issue_dependencies_summary')
 
   if (!isNumber(id) || !isNumber(number) || typeof title !== 'string') throw misfit(where)
   if (rawBody !== undefined && rawBody !== null && typeof rawBody !== 'string') {
@@ -175,6 +176,14 @@ function toIssue(data: unknown, where: Place): Issue {
     milestone = n
   }
 
+  let totalBlockedBy: number | null = null
+  if (rawSummary !== undefined && rawSummary !== null) {
+    if (!isObject(rawSummary)) throw misfit(where)
+    const count = field(rawSummary, 'total_blocked_by')
+    if (!Number.isSafeInteger(count) || (count as number) < 0) throw misfit(where)
+    totalBlockedBy = count as number
+  }
+
   const issue: Issue = {
     id,
     number,
@@ -184,6 +193,7 @@ function toIssue(data: unknown, where: Place): Issue {
     author,
     labels: Object.freeze(labels),
     milestone,
+    total_blocked_by: totalBlockedBy,
   }
   return Object.freeze(issue)
 }
@@ -1038,6 +1048,10 @@ export class RestGitHubClient implements GitHubClient {
 
   async listBlockedBy(number: number): Promise<Issue[]> {
     return listBlockedBy(this.dependencyContext(), number)
+  }
+
+  async freshBlockers(number: number): Promise<Issue[]> {
+    return freshBlockers(this.dependencyContext(), number)
   }
 
   async addBlockedBy(number: number, blocker: number): Promise<void> {

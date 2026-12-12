@@ -176,6 +176,12 @@ export interface GitHubClient {
    */
   listBlockedBy(number: number): Promise<Issue[]>
   /**
+   * The open issues that block issue number, in GitHub's order. It reads the blocked-by list every
+   * time and never trusts total_blocked_by, which can lag a new link and counts closed blockers.
+   * Call it just before pick.
+   */
+  freshBlockers(number: number): Promise<Issue[]>
+  /**
    * Makes issue blocker (a number in this repo) block issue number. It reads the blocker for its
    * internal id first. Safe to repeat: a 422 is ok when the link is there when read back.
    */

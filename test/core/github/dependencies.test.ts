@@ -7,6 +7,8 @@
 // a call that falls back to a default shows.
 //
 // The type checks of item 4 run in `npm run typecheck`, not in vitest.
+//
+// The HL-313 describes at the end test the blocked-by count on Issue, freshBlockers and the fake.
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import type { Mock } from 'vitest'
 import * as core from '../../../src/core/index.js'
@@ -16,6 +18,7 @@ import type { ClientOptions, GitHubClient } from '../../../src/core/github/clien
 import { GitHubApiError } from '../../../src/core/github/request.js'
 import type { Fetch, Sleep } from '../../../src/core/github/request.js'
 import type { Issue } from '../../../src/core/github/types.js'
+import { FakeGitHub } from '../../support/fake-github.js'
 
 // getToken is the default token. Wrap it in a spy so a read through the default shows, and no
 // test can run the real gh.
@@ -60,8 +63,18 @@ const ADD_BLOCKER = 'addBlockedBy: blocker must be a whole number of 1 or more'
 const REMOVE_NUMBER = 'removeBlockedBy: number must be a whole number of 1 or more'
 const REMOVE_BLOCKER = 'removeBlockedBy: blocker must be a whole number of 1 or more'
 
-/** The 8 keys of Issue, in type order. */
-const ISSUE_KEYS = ['id', 'number', 'title', 'body', 'state', 'author', 'labels', 'milestone']
+/** The 9 keys of Issue, in type order. */
+const ISSUE_KEYS = [
+  'id',
+  'number',
+  'title',
+  'body',
+  'state',
+  'author',
+  'labels',
+  'milestone',
+  'total_blocked_by',
+]
 
 /** A REST issue as GitHub sends it, with many keys the client leaves out. */
 const REST_ISSUE: Readonly<Record<string, unknown>> = Object.freeze({
@@ -122,6 +135,7 @@ function issue(id: number, number: number, fields: Partial<Issue> = {}): Issue {
     author: 'test-bot',
     labels: ['task', 'P0'],
     milestone: 2,
+    total_blocked_by: 0,
     ...fields,
   }
 }
@@ -373,7 +387,7 @@ function expectMisfit(err: unknown, place: Place): void {
   expect((err as Error).cause).toBeUndefined()
 }
 
-/** The value is this Issue: exactly the 8 keys in type order, frozen, labels frozen. */
+/** The value is this Issue: exactly the 9 keys in type order, frozen, labels frozen. */
 function expectIssue(value: unknown, want: Issue): void {
   expect(value).toEqual(want)
   expect(Object.keys(value as object)).toEqual(ISSUE_KEYS)
@@ -1495,6 +1509,7 @@ describe('item 4: the blocked-by calls pass the client options on, and the types
       readonly author: string
       readonly labels: readonly string[]
       readonly milestone: number | null
+      readonly total_blocked_by: number | null
     }>()
   })
 
@@ -1533,5 +1548,544 @@ describe('item 4: the blocked-by calls pass the client options on, and the types
     const remove: Promise<void> = t.client.removeBlockedBy(7, BLOCKER)
     await remove
     expect(t.sent().map((s) => s.method)).toEqual(['GET', 'GET', 'POST', 'GET', 'DELETE'])
+  })
+})
+
+// HL-313: the blocked-by count on Issue and freshBlockers. The cases come from
+// .hydraloop/specs/HL-313/spec.md, one describe per acceptance item with proof "test" (1 to 4).
+
+/** The path of issue 7. */
+const P7 = `${P}/7`
+const FRESH_NUMBER = 'freshBlockers: number must be a whole number of 1 or more'
+
+/** A summary as GitHub sends it, with this total_blocked_by and this many open blockers. */
+function summary(total: unknown, open = 0): Record<string, unknown> {
+  return { blocked_by: open, blocking: 0, total_blocked_by: total, total_blocking: 0 }
+}
+
+/** A REST issue with this id and number and this summary value. */
+function withSummary(id: number, number: number, value: unknown): Record<string, unknown> {
+  return rest(id, number, { issue_dependencies_summary: value })
+}
+
+/** A REST issue with this id and number and no summary key. */
+function noSummary(id: number, number: number): Record<string, unknown> {
+  const item = rest(id, number)
+  delete item.issue_dependencies_summary
+  return item
+}
+
+/** An answer with this raw body text. */
+function text(status: number, body: string): Answer {
+  return () =>
+    new Response(body, { status, headers: { 'content-type': 'application/json; charset=utf-8' } })
+}
+
+/** Summaries that do not fit: each must give the issue misfit error. */
+const BAD_SUMMARIES: [string, unknown][] = [
+  ['a string', PROBE],
+  ['a number', 3],
+  ['true', true],
+  ['an array', [summary(1)]],
+  ['an empty array', []],
+  [
+    'an object without total_blocked_by',
+    { blocked_by: 0, blocking: 0, total_blocking: 0, probe: PROBE },
+  ],
+  ['an empty object', {}],
+  ['total_blocked_by null', summary(null)],
+  ['total_blocked_by -1', summary(-1)],
+  ['total_blocked_by 1.5', summary(1.5)],
+  ["total_blocked_by '1'", summary('1')],
+  ['total_blocked_by the probe', summary(PROBE)],
+  ['total_blocked_by 2**53', summary(2 ** 53)],
+  ['total_blocked_by an object', summary({ count: 1 })],
+]
+
+/** The fake fetch answer for getIssue(7) with this summary value. */
+function issue7(value: unknown): Answer {
+  return json(200, withSummary(1007, 7, value))
+}
+
+/** freshBlockers on a client, past the types: it takes anything. */
+function fresh(client: GitHubClient, ...args: unknown[]): unknown {
+  const call = (client as unknown as Record<string, (...a: unknown[]) => unknown>).freshBlockers
+  return call.apply(client, args)
+}
+
+describe('HL-313 item 1: total_blocked_by is read from the issue summary', () => {
+  it('reads 0 through getIssue', async () => {
+    const t = setup(issue7(summary(0)))
+    const got = await t.client.getIssue(7)
+    expectIssue(got, issue(1007, 7, { total_blocked_by: 0 }))
+    expect(got.total_blocked_by).toBe(0)
+  })
+
+  it('reads a count as a number, not the open count blocked_by', async () => {
+    const t = setup(issue7(summary(3, 1)))
+    const got = await t.client.getIssue(7)
+    expectIssue(got, issue(1007, 7, { total_blocked_by: 3 }))
+    expect(typeof got.total_blocked_by).toBe('number')
+  })
+
+  it('counts closed blockers: blocked_by 0 with total_blocked_by 2 gives 2', async () => {
+    const t = setup(issue7(summary(2, 0)))
+    expect((await t.client.getIssue(7)).total_blocked_by).toBe(2)
+  })
+
+  it('reads the largest safe count', async () => {
+    const t = setup(issue7(summary(2 ** 53 - 1)))
+    expect((await t.client.getIssue(7)).total_blocked_by).toBe(2 ** 53 - 1)
+  })
+
+  it('ignores the other keys of the summary', async () => {
+    const t = setup(issue7({ total_blocked_by: 4, blocked_by: PROBE, extra: [PROBE] }))
+    expectIssue(await t.client.getIssue(7), issue(1007, 7, { total_blocked_by: 4 }))
+  })
+
+  it('gives null when the answer has no summary key, as for a PR', async () => {
+    const t = setup(json(200, noSummary(1007, 7)))
+    const got = await t.client.getIssue(7)
+    expectIssue(got, issue(1007, 7, { total_blocked_by: null }))
+    expect(got.total_blocked_by).toBeNull()
+  })
+
+  it('gives null when the summary is null', async () => {
+    const t = setup(issue7(null))
+    expectIssue(await t.client.getIssue(7), issue(1007, 7, { total_blocked_by: null }))
+  })
+
+  it.each(BAD_SUMMARIES)(
+    'getIssue gives the misfit error for a summary that is %s',
+    async (_n, v) => {
+      const t = setup(issue7(v))
+      expectMisfit(await rejectionOf(() => t.client.getIssue(7)), {
+        status: 200,
+        method: 'GET',
+        path: P7,
+      })
+      expect(t.fetch).toHaveBeenCalledTimes(1)
+    },
+  )
+
+  it('gives the misfit error when total_blocked_by sits only on the prototype', async () => {
+    const raw = JSON.stringify(withSummary(1007, 7, '@@mark@@')).replace(
+      '"@@mark@@"',
+      '{"__proto__":{"total_blocked_by":1}}',
+    )
+    const t = setup(text(200, raw))
+    expectMisfit(await rejectionOf(() => t.client.getIssue(7)), {
+      status: 200,
+      method: 'GET',
+      path: P7,
+    })
+  })
+
+  it('reads the count of each listIssues item: 0, a number, closed counted, none', async () => {
+    const t = setup(
+      list(
+        withSummary(1001, 1, summary(0)),
+        withSummary(1002, 2, summary(5, 2)),
+        withSummary(1003, 3, summary(1, 0)),
+        noSummary(1004, 4),
+        withSummary(1005, 5, null),
+      ),
+    )
+    const got = await t.client.listIssues()
+    expect(got.map((i) => i.total_blocked_by)).toEqual([0, 5, 1, null, null])
+    expectIssue(got[1], issue(1002, 2, { total_blocked_by: 5 }))
+    for (const item of got) expect(Object.keys(item)).toEqual(ISSUE_KEYS)
+  })
+
+  it.each(BAD_SUMMARIES)(
+    'listIssues gives the misfit error for an item whose summary is %s',
+    async (_n, v) => {
+      const t = setup(list(withSummary(1001, 1, summary(0)), withSummary(1002, 2, v)))
+      expectMisfit(await rejectionOf(() => t.client.listIssues()), {
+        status: 200,
+        method: 'GET',
+        path: P,
+      })
+    },
+  )
+
+  it('reads the count of each listBlockedBy item: 0, a number, closed counted, none', async () => {
+    const t = setup(
+      list(
+        withSummary(3001, 30, summary(0)),
+        withSummary(3002, 31, summary(2, 1)),
+        rest(3003, 32, { state: 'closed', issue_dependencies_summary: summary(3, 0) }),
+        noSummary(3004, 33),
+        withSummary(3005, 34, null),
+      ),
+    )
+    const got = await t.client.listBlockedBy(7)
+    expect(got.map((i) => i.total_blocked_by)).toEqual([0, 2, 3, null, null])
+    expectIssue(got[2], issue(3003, 32, { state: 'closed', total_blocked_by: 3 }))
+  })
+
+  it.each(BAD_SUMMARIES)(
+    'listBlockedBy gives the misfit error for an item whose summary is %s',
+    async (_n, v) => {
+      const t = setup(list(withSummary(3001, 30, summary(0)), withSummary(3002, 31, v)))
+      expectMisfit(await rejectionOf(() => t.client.listBlockedBy(7)), {
+        status: 200,
+        method: 'GET',
+        path: B7,
+      })
+    },
+  )
+})
+
+describe('HL-313 item 2: freshBlockers', () => {
+  it('sends one GET of the blocked-by path with only per_page=100 and gives the open blockers', async () => {
+    const t = setup(list(rest(BID, BLOCKER)))
+    const got = (await resultOf(() => fresh(t.client, 7))) as Issue[]
+    expect(got).toHaveLength(1)
+    expectIssue(got[0], issue(BID, BLOCKER))
+    const sent = t.sent()
+    expect(sent).toHaveLength(1)
+    expect(sent[0]).toMatchObject({
+      method: 'GET',
+      origin: ORIGIN,
+      path: B7,
+      params: { per_page: '100' },
+      paramCount: 1,
+      body: undefined,
+    })
+    expect(sent[0]?.headers.authorization).toBe(`Bearer ${TOKEN}`)
+  })
+
+  it('sends the GET on every call: two calls, two GETs', async () => {
+    const t = setup(list(rest(BID, BLOCKER)), list(rest(BID, BLOCKER)))
+    await fresh(t.client, 7)
+    await fresh(t.client, 7)
+    expect(t.calls()).toEqual([
+      ['GET', B7],
+      ['GET', B7],
+    ])
+  })
+
+  it('sends the GET even when the issue count is 0, and finds a blocker the count missed', async () => {
+    const t = setup(issue7(summary(0)), list(rest(BID, BLOCKER)), list(rest(BID, BLOCKER)))
+    const seven = await t.client.getIssue(7)
+    expect(seven.total_blocked_by).toBe(0)
+    const first = (await fresh(t.client, 7)) as Issue[]
+    const second = (await fresh(t.client, 7)) as Issue[]
+    expect(numbers(first)).toEqual([BLOCKER])
+    expect(numbers(second)).toEqual([BLOCKER])
+    expect(t.calls()).toEqual([
+      ['GET', P7],
+      ['GET', B7],
+      ['GET', B7],
+    ])
+  })
+
+  it('sends only the blocked-by GET: no read of the issue itself', async () => {
+    const t = setup(list())
+    await fresh(t.client, 7)
+    expect(t.calls()).toEqual([['GET', B7]])
+  })
+
+  it('reads every page through the Link next', async () => {
+    const page2 = `${ORIGIN}${B7}?per_page=100&page=2`
+    const t = setup(
+      json(200, [rest(3001, 30), rest(3002, 5, { state: 'closed' })], {
+        link: `<${page2}>; rel="next", <${page2}>; rel="last"`,
+      }),
+      json(200, [rest(3003, 18)]),
+    )
+    const got = (await fresh(t.client, 7)) as Issue[]
+    expect(numbers(got)).toEqual([30, 18])
+    expectIssue(got[1], issue(3003, 18))
+    expect(t.calls()).toEqual([
+      ['GET', B7],
+      ['GET', B7],
+    ])
+    expect(t.sent()[1]?.url).toBe(page2)
+  })
+
+  it("gives only the open blockers, in GitHub's order", async () => {
+    const t = setup(
+      list(
+        rest(50, 9, { state: 'closed', state_reason: 'completed' }),
+        rest(10, 40),
+        rest(90, 2, { state: 'closed', state_reason: 'not_planned' }),
+        rest(20, 1),
+        rest(30, 25),
+      ),
+    )
+    const got = (await fresh(t.client, 7)) as Issue[]
+    expect(numbers(got)).toEqual([40, 1, 25])
+    expect(got.map((i) => i.id)).toEqual([10, 20, 30])
+    for (const item of got) expect(item.state).toBe('open')
+    expectIssue(got[0], issue(10, 40))
+  })
+
+  it('does not read the count: an open blocker is given whatever the summaries say', async () => {
+    const t = setup(list(withSummary(3001, 30, summary(0)), noSummary(3002, 31)))
+    const got = (await fresh(t.client, 7)) as Issue[]
+    expect(numbers(got)).toEqual([30, 31])
+    expectIssue(got[1], issue(3002, 31, { total_blocked_by: null }))
+  })
+
+  it('keeps a blocker from another repo as GitHub gives it', async () => {
+    const other = rest(777001, 3, {
+      url: 'https://api.github.com/repos/test-other/x/issues/3',
+      repository_url: 'https://api.github.com/repos/test-other/x',
+      html_url: 'https://github.com/test-other/x/issues/3',
+    })
+    const t = setup(list(rest(3001, 30, { state: 'closed' }), other))
+    const got = (await fresh(t.client, 7)) as Issue[]
+    expect(got).toHaveLength(1)
+    expectIssue(got[0], issue(777001, 3))
+  })
+
+  it('gives [] when every blocker is closed', async () => {
+    const t = setup(list(rest(3001, 30, { state: 'closed' }), rest(3002, 31, { state: 'closed' })))
+    const got = await fresh(t.client, 7)
+    expect(got).toEqual([])
+    expectPlainArray(got)
+  })
+
+  it('gives [] for an empty list, a new plain array each call', async () => {
+    const t = setup(list(), list())
+    const a = await fresh(t.client, 7)
+    const b = await fresh(t.client, 7)
+    expect(a).toEqual([])
+    expectPlainArray(a)
+    expect(a).not.toBe(b)
+  })
+
+  it('passes a 404 through as the request error it is', async () => {
+    const t = setup(notFound())
+    expectApiError(
+      await rejectionOf(() => fresh(t.client, 7)),
+      `GitHub answered 404 to GET ${B7_PAGE}: Not Found.`,
+      { status: 404, method: 'GET', path: B7_PAGE },
+      1,
+    )
+    expect(t.fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('passes a 403 through as the request error it is', async () => {
+    const t = setup(json(403, { message: 'Resource not accessible by integration' }))
+    expectApiError(
+      await rejectionOf(() => fresh(t.client, 7)),
+      `GitHub answered 403 to GET ${B7_PAGE}: Resource not accessible by integration.`,
+      { status: 403, method: 'GET', path: B7_PAGE },
+      1,
+    )
+  })
+
+  it('passes a misfit item through, also a closed one', async () => {
+    const t = setup(list(rest(3001, 30), rest(3002, 31, { state: 'closed', id: PROBE })))
+    expectMisfit(await rejectionOf(() => fresh(t.client, 7)), {
+      status: 200,
+      method: 'GET',
+      path: B7,
+    })
+  })
+
+  it('sends the GET again after a 502, as a read', async () => {
+    const t = setup(empty(502), list(rest(BID, BLOCKER)))
+    expect(numbers((await fresh(t.client, 7)) as Issue[])).toEqual([BLOCKER])
+    expect(t.waits()).toEqual([2000])
+  })
+
+  const SPEC_BAD: [string, (traps: string[]) => unknown][] = [["'1'", () => '1'], ...BAD_NUMBERS]
+
+  it.each(SPEC_BAD)('refuses number %s before the token is read', async (_name, make) => {
+    const traps: string[] = []
+    const t = setup(list())
+    expectTypeError(await rejectionOf(() => fresh(t.client, make(traps))), FRESH_NUMBER)
+    expectNothingSent(t)
+    expect(traps).toEqual([])
+  })
+
+  it('refuses a call with no arguments', async () => {
+    const t = setup(list())
+    expectTypeError(await rejectionOf(() => fresh(t.client)), FRESH_NUMBER)
+    expectNothingSent(t)
+  })
+})
+
+describe('HL-313 item 3: the fake carries the count and has freshBlockers', () => {
+  /** Issues 1, 2, 3 and 5, PR 4; 3 is blocked by 1, 2 and PR 4; 5 by 3; 1 is closed. */
+  function world(): FakeGitHub {
+    const fake = new FakeGitHub()
+    fake.seedIssue({ title: 'HL-1 a', state: 'closed' })
+    fake.seedIssue({ title: 'HL-2 b' })
+    fake.seedIssue({ title: 'HL-3 c' })
+    fake.seedPullRequest({ title: 'HL-3 c', head: 'hl/3-c' })
+    fake.seedIssue({ title: 'HL-5 e' })
+    fake.seedBlockedBy(3, 1)
+    fake.seedBlockedBy(3, 2)
+    fake.seedBlockedBy(3, 4)
+    fake.seedBlockedBy(5, 3)
+    return fake
+  }
+
+  it('an issue carries its link count, open or closed, as blockedBySummary has it', async () => {
+    const fake = world()
+    for (const n of [1, 2, 3, 5]) {
+      const got = await fake.getIssue(n)
+      expect(got.total_blocked_by).toBe(fake.blockedBySummary(n).total_blocked_by)
+    }
+    expect((await fake.getIssue(3)).total_blocked_by).toBe(3)
+    expect((await fake.getIssue(5)).total_blocked_by).toBe(1)
+    expect((await fake.getIssue(2)).total_blocked_by).toBe(0)
+  })
+
+  it('a closed blocker still counts', async () => {
+    const fake = world()
+    await fake.closeIssue(2)
+    expect(fake.blockedBySummary(3)).toEqual({ blocked_by: 1, total_blocked_by: 3 })
+    expect((await fake.getIssue(3)).total_blocked_by).toBe(3)
+  })
+
+  it('a PR item gives null, also as a blocker', async () => {
+    const fake = world()
+    expect((await fake.getIssue(4)).total_blocked_by).toBeNull()
+    const blockers = await fake.listBlockedBy(3)
+    expect(blockers.map((b) => [b.number, b.total_blocked_by])).toEqual([
+      [1, 0],
+      [2, 0],
+      [4, null],
+    ])
+  })
+
+  it('every call that gives an Issue carries the field', async () => {
+    const fake = world()
+    expect(fake.seedIssue({ title: 'HL-6 f' }).total_blocked_by).toBe(0)
+    const listed = await fake.listIssues({ state: 'all' })
+    expect(listed.map((i) => [i.number, i.total_blocked_by])).toEqual([
+      [6, 0],
+      [5, 1],
+      [3, 3],
+      [2, 0],
+      [1, 0],
+    ])
+    expect((await fake.createIssue({ title: 'HL-7 g', body: '' })).total_blocked_by).toBe(0)
+    expect((await fake.updateIssue(3, { labels: ['bug'] })).total_blocked_by).toBe(3)
+    expect((await fake.closeIssue(5)).total_blocked_by).toBe(1)
+    for (const item of [...listed, ...(await fake.listBlockedBy(3))]) {
+      expect(Object.keys(item)).toEqual(ISSUE_KEYS)
+      expect(Object.isFrozen(item)).toBe(true)
+    }
+  })
+
+  it('the count follows addBlockedBy and removeBlockedBy', async () => {
+    const fake = world()
+    await fake.addBlockedBy(2, 5)
+    expect((await fake.getIssue(2)).total_blocked_by).toBe(1)
+    await fake.removeBlockedBy(3, 1)
+    expect((await fake.getIssue(3)).total_blocked_by).toBe(2)
+    expect((await fake.getIssue(3)).total_blocked_by).toBe(
+      fake.blockedBySummary(3).total_blocked_by,
+    )
+  })
+
+  it('freshBlockers gives the open blockers in link order, as Issues', async () => {
+    const fake = world()
+    const got = (await resultOf(() => fake.freshBlockers(3))) as Issue[]
+    expect(numbers(got)).toEqual([2, 4])
+    const all = await fake.listBlockedBy(3)
+    expect(got).toEqual(all.filter((b) => b.state === 'open'))
+    for (const item of got) expect(Object.keys(item)).toEqual(ISSUE_KEYS)
+  })
+
+  it('freshBlockers drops a blocker once it closes, and gives [] when none is open', async () => {
+    const fake = world()
+    await fake.closeIssue(2)
+    expect(numbers(await fake.freshBlockers(3))).toEqual([4])
+    expect(await fake.freshBlockers(2)).toEqual([])
+    await fake.closeIssue(3)
+    expect(await fake.freshBlockers(5)).toEqual([])
+  })
+
+  it('freshBlockers logs no write', async () => {
+    const fake = world()
+    await fake.freshBlockers(3)
+    await fake.freshBlockers(99).catch(() => undefined)
+    expectTypeError(await rejectionOf(() => fresh(fake, 0)), FRESH_NUMBER)
+    expect(fake.writes).toEqual([])
+  })
+
+  it('freshBlockers on a missing issue rejects as listBlockedBy does', async () => {
+    const fake = world()
+    const want = await rejectionOf(() => fake.listBlockedBy(99))
+    const got = await rejectionOf(() => fake.freshBlockers(99))
+    expect(got).toBeInstanceOf(GitHubApiError)
+    const w = want as GitHubApiError
+    const g = got as GitHubApiError
+    expect([g.message, g.status, g.method, g.path, g.tries]).toEqual([
+      w.message,
+      w.status,
+      w.method,
+      w.path,
+      w.tries,
+    ])
+  })
+
+  const FAKE_BAD: [string, unknown][] = [
+    ['0', 0],
+    ['-1', -1],
+    ['1.5', 1.5],
+    ["'1'", '1'],
+    ['NaN', NaN],
+    ['undefined', undefined],
+  ]
+
+  it.each(FAKE_BAD)(
+    'freshBlockers refuses number %s with the real TypeError',
+    async (_name, bad) => {
+      const fake = world()
+      expectTypeError(await rejectionOf(() => fresh(fake, bad)), FRESH_NUMBER)
+      expect(fake.writes).toEqual([])
+    },
+  )
+})
+
+describe('HL-313 item 4: the types', () => {
+  it('Issue has exactly 9 keys, total_blocked_by number | null', () => {
+    expectTypeOf<keyof Issue>().toEqualTypeOf<
+      | 'id'
+      | 'number'
+      | 'title'
+      | 'body'
+      | 'state'
+      | 'author'
+      | 'labels'
+      | 'milestone'
+      | 'total_blocked_by'
+    >()
+    expectTypeOf<Issue['total_blocked_by']>().toEqualTypeOf<number | null>()
+    expectTypeOf<core.Issue['total_blocked_by']>().toEqualTypeOf<number | null>()
+  })
+
+  it('GitHubClient has freshBlockers(number): Promise<Issue[]>', () => {
+    expectTypeOf<GitHubClient['freshBlockers']>().toEqualTypeOf<
+      (number: number) => Promise<Issue[]>
+    >()
+    expectTypeOf<core.GitHubClient['freshBlockers']>().toEqualTypeOf<
+      (number: number) => Promise<core.Issue[]>
+    >()
+    expectTypeOf<FakeGitHub['freshBlockers']>().toEqualTypeOf<
+      (number: number) => Promise<Issue[]>
+    >()
+  })
+
+  it('the client from createClient has freshBlockers as a function', () => {
+    const client = createClient({ repo: 'o/r' })
+    expect(typeof client.freshBlockers).toBe('function')
+    expect(Object.keys(core)).not.toContain('freshBlockers')
+  })
+
+  it('takes a typed call with await', async () => {
+    const t = setup(list(rest(BID, BLOCKER)))
+    const got: Issue[] = await t.client.freshBlockers(7)
+    const count: number | null = got[0]?.total_blocked_by ?? null
+    expect(count).toBe(0)
   })
 })

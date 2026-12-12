@@ -44,6 +44,7 @@ const issue: Issue = {
   author: 'test-owner',
   labels: ['task', 'P0'],
   milestone: null,
+  total_blocked_by: null,
 }
 
 const pullRequest: PullRequest = {
@@ -111,6 +112,7 @@ describe('item 2: the data types', () => {
       readonly author: string
       readonly labels: readonly string[]
       readonly milestone: number | null
+      readonly total_blocked_by: number | null
     }>()
     expectTypeOf<Issue['milestone']>().toEqualTypeOf<number | null>()
     expectTypeOf<Issue['labels']>().toEqualTypeOf<readonly string[]>()

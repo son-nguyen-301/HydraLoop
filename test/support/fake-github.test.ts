@@ -27,8 +27,18 @@ const START_MS = Date.parse(START)
 /** The path prefix of the default repo test-owner/test-repo. */
 const REPO = '/repos/test-owner/test-repo'
 
-/** The 8 keys of Issue, the 12 of PullRequest, the 5 of Comment, the 3 of Label. */
-const ISSUE_KEYS = ['id', 'number', 'title', 'body', 'state', 'author', 'labels', 'milestone']
+/** The 9 keys of Issue, the 12 of PullRequest, the 5 of Comment, the 3 of Label. */
+const ISSUE_KEYS = [
+  'id',
+  'number',
+  'title',
+  'body',
+  'state',
+  'author',
+  'labels',
+  'milestone',
+  'total_blocked_by',
+]
 const PR_KEYS = [
   'number',
   'title',
@@ -350,6 +360,7 @@ describe('item 2: one number sequence, ids, PRs on the issue calls', () => {
       author: 'test-owner',
       labels: ['loop-go'],
       milestone: null,
+      total_blocked_by: null,
     })
     expectIssueShape(issue)
   })
@@ -1664,6 +1675,7 @@ describe('item 15: changes and seed defaults', () => {
       author: 'Some-Bot',
       labels: ['bug'],
       milestone: 3,
+      total_blocked_by: 0,
     })
     expect((await fake.createComment(1, 'hi')).author).toBe('Some-Bot')
     await fake.openPullRequest({ head: 'hl/1-a', base: 'main', title: 'a', body: '' })
@@ -1688,6 +1700,7 @@ describe('item 15: changes and seed defaults', () => {
       author: 'test-owner',
       labels: [],
       milestone: null,
+      total_blocked_by: 0,
     })
   })
 
