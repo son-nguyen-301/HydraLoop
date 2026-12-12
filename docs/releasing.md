@@ -25,8 +25,8 @@ It prints `0` when the release is ready.
 
 - git, npm, and Node 20.19 or newer.
 - Push rights on the repo, and the right to push a tag.
-- An npm account that may publish `hydraloop`, with two-factor auth on. `npm whoami` prints your npm user name when you are logged in. If it fails, run `npm login`.
-- A package name you own on npm. Today the name in `package.json`, `hydraloop`, belongs to another package on npm, so step 7 cannot run yet. [HL-2031](https://github.com/son-nguyen-301/HydraLoop/issues/479) asks Son to pick a name. Steps 1 to 6 and 8 do not depend on it.
+- An npm account with two-factor auth on. `npm whoami` prints your npm user name when you are logged in. If it fails, run `npm login`.
+- A package name you own on npm. Today the name in `package.json`, `hydraloop`, belongs to another package on npm, so step 7 cannot run yet. [HL-2031](https://github.com/son-nguyen-301/HydraLoop/issues/479) asks Son to pick a name. Do not start a release until it is settled.
 
 ## Steps
 
