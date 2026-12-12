@@ -1,0 +1,50 @@
+$ npx vitest run test/support/fake-github-ci.test.ts --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-311-ci-state
+
+ ✓ test/support/fake-github-ci.test.ts > item 7: FakeGitHub is still a GitHubClient, with getCiState (npm run typecheck) > assigns to a GitHubClient 1ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: FakeGitHub is still a GitHubClient, with getCiState (npm run typecheck) > types getCiState on GitHubClient as (sha: string) => Promise<CheckState> 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: FakeGitHub is still a GitHubClient, with getCiState (npm run typecheck) > takes the seedCi lists as optional read-only arrays 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > gives a frozen none for a sha with no seed 1ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > gives none for a seed with no lists, and for empty lists 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > gives success, pending and failure with the failed names, per sha 1ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > gives what ciStateOf gives for the seeded lists 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > replaces an earlier seed for the same sha, lists and all 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > keeps a seed per sha: a seed of one sha does not change another 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > keeps copies: changing the seeded arrays later does not change the result 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > gives the same result on each call 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > logs nothing in writes for seedCi or getCiState 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > seedCi throws the sha TypeError at once for upper case 1ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > seedCi throws the sha TypeError at once for 39 characters 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > seedCi throws the sha TypeError at once for 41 characters 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > seedCi throws the sha TypeError at once for a non-hex letter g 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > seedCi throws the sha TypeError at once for the probe padded to 40 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > seedCi throws the sha TypeError at once for 40 hex digits and a line end 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > seedCi throws the sha TypeError at once for empty text 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > seedCi throws the sha TypeError at once for a number 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > seedCi throws the sha TypeError at once for undefined 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > seedCi throws the sha TypeError at once for null 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > seedCi throws the sha TypeError at once for a String object 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > getCiState rejects with the sha TypeError for upper case 1ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > getCiState rejects with the sha TypeError for 39 characters 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > getCiState rejects with the sha TypeError for 41 characters 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > getCiState rejects with the sha TypeError for a non-hex letter g 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > getCiState rejects with the sha TypeError for the probe padded to 40 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > getCiState rejects with the sha TypeError for 40 hex digits and a line end 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > getCiState rejects with the sha TypeError for empty text 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > getCiState rejects with the sha TypeError for a number 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > getCiState rejects with the sha TypeError for undefined 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > getCiState rejects with the sha TypeError for null 0ms
+ ✓ test/support/fake-github-ci.test.ts > item 7: seedCi and getCiState on the fake > getCiState rejects with the sha TypeError for a String object 0ms
+
+ Test Files  1 passed (1)
+      Tests  34 passed (34)
+   Start at  06:38:47
+   Duration  243ms (transform 91ms, setup 0ms, import 115ms, tests 12ms, environment 0ms)
+
+$ npm run typecheck
+
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+
+exit 0

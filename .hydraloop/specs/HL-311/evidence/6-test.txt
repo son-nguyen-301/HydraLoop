@@ -1,0 +1,16 @@
+$ npx vitest run test/core/github/ci.test.ts -t 'item 6' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-311-ci-state
+
+ ✓ test/core/github/ci.test.ts > item 6: errors from request pass through as they are > rejects a 422 on the check runs as request threw it, and sends no status call 16ms
+ ✓ test/core/github/ci.test.ts > item 6: errors from request pass through as they are > rejects a 404 on the check runs as request threw it 1ms
+ ✓ test/core/github/ci.test.ts > item 6: errors from request pass through as they are > rejects a 404 on the status as request threw it, after the check runs 1ms
+ ✓ test/core/github/ci.test.ts > item 6: errors from request pass through as they are > rejects a 422 on check runs page 2 as request threw it, and sends nothing more 1ms
+ ✓ test/core/github/ci.test.ts > item 6: errors from request pass through as they are > rejects a 5xx after request ran out of retries, as request threw it 1ms
+ ✓ test/core/github/ci.test.ts > item 6: errors from request pass through as they are > reads on after request retried a 502 (GET is retried) 1ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed | 157 skipped (163)
+   Start at  06:38:47
+   Duration  397ms (transform 188ms, setup 0ms, import 251ms, tests 23ms, environment 0ms)
+

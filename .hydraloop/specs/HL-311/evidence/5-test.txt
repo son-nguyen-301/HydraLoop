@@ -1,0 +1,78 @@
+$ npx vitest run test/core/github/ci.test.ts -t 'item 5' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-311-ci-state
+
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check runs page that is null, and sends no status call 25ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check runs page that is an array, and sends no status call 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check runs page that is text, and sends no status call 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check runs page that is a number, and sends no status call 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check runs page that is true, and sends no status call 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check runs page that is no total_count, and sends no status call 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check runs page that is total_count text, and sends no status call 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check runs page that is total_count the probe, and sends no status call 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check runs page that is total_count -1, and sends no status call 2ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check runs page that is total_count 1.5, and sends no status call 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check runs page that is total_count 2**53, and sends no status call 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check runs page that is total_count 1e400, and sends no status call 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check runs page that is total_count null, and sends no status call 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check runs page that is no check_runs, and sends no status call 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check runs page that is check_runs null, and sends no status call 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check runs page that is check_runs an object, and sends no status call 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check runs page that is check_runs the probe, and sends no status call 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check runs page that is the runs under statuses, and sends no status call 0ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check run item that is null 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check run item that is an array 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check run item that is text 0ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check run item that is a number 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check run item that is no name 0ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check run item that is name a number 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check run item that is name null 0ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check run item that is no status 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check run item that is status null 0ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check run item that is status an object 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check run item that is conclusion a number 0ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check run item that is conclusion false 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check run item that is conclusion an object 0ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a check run item that is conclusion an array 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status page that is null 2ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status page that is an array 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status page that is text 0ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status page that is a number 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status page that is false 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status page that is no total_count 0ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status page that is total_count text 0ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status page that is total_count the probe 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status page that is total_count -1 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status page that is total_count 0.5 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status page that is total_count 2**53 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status page that is total_count null 0ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status page that is no statuses 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status page that is statuses null 0ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status page that is statuses an object 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status page that is statuses the probe 0ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status page that is the statuses under check_runs 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status item that is null 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status item that is an array 0ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status item that is text 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status item that is a number 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status item that is no context 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status item that is context a number 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status item that is context null 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status item that is no state 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status item that is state null 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status item that is state a number 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects a status item that is state an object 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects an empty 2xx body on check runs with that status 0ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > rejects an empty 2xx body on statuses with that status 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > gives a misfit on page 2 the status of page 2 and the path with no query 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > gives a status misfit on page 2 the status of page 2 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > reads total_count and check_runs as own keys only 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > reads conclusion as an own key only: an inherited success is no conclusion 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > reads a status item context and state as own keys only 1ms
+ ✓ test/core/github/ci.test.ts > item 5: misfit answers > takes a conclusion of null or missing, and any text for status and conclusion 1ms
+
+ Test Files  1 passed (1)
+      Tests  68 passed | 95 skipped (163)
+   Start at  06:38:46
+   Duration  480ms (transform 187ms, setup 0ms, import 281ms, tests 76ms, environment 0ms)
+
