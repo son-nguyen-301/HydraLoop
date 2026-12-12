@@ -1,8 +1,8 @@
-$ node_modules/.bin/vitest run test/package.test.ts -t 'item 2' --reporter verbose  (at 68536cd)
+$ node_modules/.bin/vitest run test/package.test.ts -t 'item 2' --reporter verbose  (at 683a96d)
 
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-111-package-files
 
- ✓ test/package.test.ts > item 2: package.json > lists the published files exactly, in order 2ms
+ ✓ test/package.test.ts > item 2: package.json > lists the published files exactly, in order 1ms
  ✓ test/package.test.ts > item 2: package.json > has a prepack script that cleans and then builds 0ms
  ✓ test/package.test.ts > item 2: package.json > has a pack:check script that runs scripts/pack-check.sh 0ms
  ✓ test/package.test.ts > item 2: package.json > has no private field 1ms
@@ -19,7 +19,7 @@ $ node_modules/.bin/vitest run test/package.test.ts -t 'item 2' --reporter verbo
 
  Test Files  1 passed (1)
       Tests  6 passed | 8 skipped (14)
-   Start at  02:57:51
-   Duration  123ms (transform 20ms, setup 0ms, import 30ms, tests 4ms, environment 0ms)
+   Start at  03:01:22
+   Duration  121ms (transform 19ms, setup 0ms, import 29ms, tests 4ms, environment 0ms)
 
 exit=0

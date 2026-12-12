@@ -1,4 +1,4 @@
-$ HL-111 proof item7 at 68536cd, 2026-12-12T02:57:12Z
+$ HL-111 proof item7 at 683a96d, 2026-12-12T03:00:46Z
 exit=1
 --- stderr tail
 hydraloop-0.0.0.tgz
@@ -8,7 +8,7 @@ scripts/pack-check.sh
 allowed-list line: 1
 scripts/pack-check.sh line: 1
 --- npm calls
-pack --loglevel=warn --pack-destination /tmp/tmp.kcjzvZegLY/t/tmp.Eq8q1lMqKi
+pack --ignore-scripts=false --loglevel=warn --pack-destination /tmp/tmp.IFL2oDbcG5/t/tmp.pYBvWFIGu9
 run clean
 run build
 install calls: 0

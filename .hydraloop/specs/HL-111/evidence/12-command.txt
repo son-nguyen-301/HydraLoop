@@ -1,5 +1,18 @@
-$ HL-111 proof item12 at 68536cd, 2026-12-12T02:57:44Z
+$ HL-111 proof item12 at 683a96d, 2026-12-12T03:01:21Z
 A	.hydraloop/specs/HL-111/decisions.md
+A	.hydraloop/specs/HL-111/evidence/1-command.txt
+A	.hydraloop/specs/HL-111/evidence/10-command.txt
+A	.hydraloop/specs/HL-111/evidence/11-command.txt
+A	.hydraloop/specs/HL-111/evidence/12-command.txt
+A	.hydraloop/specs/HL-111/evidence/13-command.txt
+A	.hydraloop/specs/HL-111/evidence/2-test.txt
+A	.hydraloop/specs/HL-111/evidence/3-test.txt
+A	.hydraloop/specs/HL-111/evidence/4-test.txt
+A	.hydraloop/specs/HL-111/evidence/5-command.txt
+A	.hydraloop/specs/HL-111/evidence/6-command.txt
+A	.hydraloop/specs/HL-111/evidence/7-command.txt
+A	.hydraloop/specs/HL-111/evidence/8-command.txt
+A	.hydraloop/specs/HL-111/evidence/9-command.txt
 A	.hydraloop/specs/HL-111/investigation.md
 A	.hydraloop/specs/HL-111/plan.md
 A	.hydraloop/specs/HL-111/proofs.sh
