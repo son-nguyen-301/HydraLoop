@@ -25,5 +25,5 @@
 
 ## Risks
 
-- A seed call that throws after the name check leaves no name in the map, but may leave a seeded item (for example `task` with a bad `needs` ref). Refs are resolved before any seed, so a bad ref seeds nothing.
+- A seed call that throws after the name check leaves no name in the map, but may leave a seeded item (for example a `blockedBy` number the fake does not know). Names are resolved before any seed, so an unknown name seeds nothing. A number is passed to the fake as it is: an unknown blocker number, or the issue's own number, makes `seedBlockedBy` throw after the issue is seeded, and that issue gets no name. The spec lets fake errors pass through, so this is allowed. (Review round 1.)
 - Comment order: every comment at the same clock time sorts by the order made, as `listComments` does.

@@ -8,7 +8,7 @@ npx vitest run test/support/scene.test.ts --reporter=verbose (item 4)
  ✓ test/support/scene.test.ts > 4. refs and names > throws on a taken name and seeds nothing 0ms
  ✓ test/support/scene.test.ts > 4. refs and names > throws on a name that is not in the map 0ms
  ✓ test/support/scene.test.ts > 4. refs and names > passes the fake errors through as they are 0ms
- ✓ test/support/scene.test.ts > 4. refs and names > throws on any call after build, build too 1ms
+ ✓ test/support/scene.test.ts > 4. refs and names > throws on any call after build, build too 0ms
  ✓ test/support/scene.test.ts > 4. refs and names > gives a frozen name map with no prototype 0ms
  Test Files  1 passed (1)
       Tests  34 passed (34)

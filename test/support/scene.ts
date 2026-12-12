@@ -75,20 +75,6 @@ export interface SceneResult {
 /** The prefix at the start of a title such as "HR-031 - Add links" or "[HR-031] Add links". */
 const HEAD_PREFIX = /^\[?([A-Z]{2,5})-/
 
-/** The seedPullRequest options a scene PR passes on. */
-const PR_KEYS = [
-  'base',
-  'body',
-  'draft',
-  'state',
-  'merged',
-  'author',
-  'labels',
-  'head_sha',
-  'mergeable',
-  'mergeable_state',
-] as const satisfies readonly (keyof SeedPullRequest)[]
-
 /** The clock as ISO UTC with no milliseconds. */
 function isoAt(ms: number): string {
   return new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z')
@@ -266,9 +252,22 @@ export class Scene {
 
   private seedPr(title: string, head: string, options: ScenePullRequest): number {
     const name = this.free(options.name ?? head) as string
-    const seed: Record<string, unknown> = { title, head }
-    for (const key of PR_KEYS) if (options[key] !== undefined) seed[key] = options[key]
-    const pr = this.gh.seedPullRequest(seed as unknown as SeedPullRequest)
+    const pr = this.gh.seedPullRequest({
+      title,
+      head,
+      ...(options.base === undefined ? {} : { base: options.base }),
+      ...(options.body === undefined ? {} : { body: options.body }),
+      ...(options.draft === undefined ? {} : { draft: options.draft }),
+      ...(options.state === undefined ? {} : { state: options.state }),
+      ...(options.merged === undefined ? {} : { merged: options.merged }),
+      ...(options.author === undefined ? {} : { author: options.author }),
+      ...(options.labels === undefined ? {} : { labels: options.labels }),
+      ...(options.head_sha === undefined ? {} : { head_sha: options.head_sha }),
+      ...(options.mergeable === undefined ? {} : { mergeable: options.mergeable }),
+      ...(options.mergeable_state === undefined
+        ? {}
+        : { mergeable_state: options.mergeable_state }),
+    })
     this.names.set(name, pr.number)
     return pr.number
   }
