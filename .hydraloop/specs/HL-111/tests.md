@@ -277,3 +277,11 @@ In a copy of the worktree outside the repo, with `package.json`, `tsconfig.json`
 - Copyright year 2025: "holds the copyright line".
 
 The item 5, 6 and 8 commands above ran in the same copy and gave the expected results.
+
+## Approved test files
+
+Approved by a fresh test spec reviewer, run 20261211-1850-fa6a. The review left two nits on how the command blocks share `$tmp` and one sentence on `git status` in items 7 and 13; `proofs.sh` runs each block in its own subshell.
+
+| File | git hash-object |
+| --- | --- |
+| `test/package.test.ts` | `6d0fbdc35a6b1af1f9d45994b4cafe2bc1587e71` |
