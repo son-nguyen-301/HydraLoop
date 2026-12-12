@@ -2,7 +2,8 @@
 // and read this.repo and this.options. Each issue answer becomes an Issue through toIssue, each
 // label answer a Label through toLabel, each PR answer a PullRequest through toPullRequest, and
 // each comment answer a Comment through toComment. The blocked-by calls live in dependencies.ts;
-// the client passes its repo, its request options and toIssue in.
+// the client passes its repo, its request options and toIssue in. whoAmI reads GET /user once
+// through readLogin and keeps the answer on the client.
 //
 // The constructor checks nothing. createClient (client.ts) is the checked way in, so the core
 // barrel does not export this class.
@@ -559,9 +560,73 @@ const COMMENT = {
   force: 'updateComment: options.force must be true or false',
 } as const
 
+/** 1 to 100 visible ASCII characters, as createClient's login option. */
+function isLogin(value: unknown): value is string {
+  return typeof value === 'string' && /^[\x21-\x7E]{1,100}$/.test(value)
+}
+
+const USER_PATH = '/user'
+const USER_MISFIT = 'GitHub sent a user HydraLoop cannot read for GET /user.'
+const NO_ACTOR = 'GitHub answered 403 to GET /user, and GITHUB_ACTOR holds no login.'
+/**
+ * The error request throws when the token may not read /user, as for a GitHub App installation
+ * token. Only this 403 falls back: a rate limit, a 403 with no body or any other 403 does not.
+ */
+const NOT_FOR_TOKEN = 'GitHub answered 403 to GET /user: Resource not accessible by integration.'
+
+/** The trimmed GITHUB_ACTOR of process.env when it is a login, else null. Own key only. */
+function actorLogin(): string | null {
+  const env = process.env
+  if (!Object.hasOwn(env, 'GITHUB_ACTOR')) return null
+  const value = env.GITHUB_ACTOR
+  if (typeof value !== 'string') return null
+  const trimmed = value.trim()
+  return isLogin(trimmed) ? trimmed : null
+}
+
+/**
+ * One lookup of the client's own login: GET /user, or GITHUB_ACTOR when GitHub says the token may
+ * not read /user.
+ */
+async function readLogin(options: ClientOptions): Promise<string> {
+  let answer: GitHubResponse
+  try {
+    answer = await request<unknown>('GET', USER_PATH, undefined, requestOptions(options))
+  } catch (error) {
+    if (
+      !(error instanceof GitHubApiError) ||
+      error.status !== 403 ||
+      error.message !== NOT_FOR_TOKEN
+    ) {
+      throw error
+    }
+    const actor = actorLogin()
+    if (actor !== null) return actor
+    throw new GitHubApiError(NO_ACTOR, {
+      status: 403,
+      method: 'GET',
+      path: USER_PATH,
+      tries: error.tries,
+    })
+  }
+  const data: unknown = answer.data
+  const login = isObject(data) ? field(data, 'login') : undefined
+  if (!isLogin(login)) {
+    throw new GitHubApiError(USER_MISFIT, {
+      status: answer.status,
+      method: 'GET',
+      path: USER_PATH,
+      tries: 0,
+    })
+  }
+  return login
+}
+
 export class RestGitHubClient implements GitHubClient {
   readonly repo: RepoRef
   readonly options: ClientOptions
+  /** The running or done lookup of whoAmI, or null. */
+  private loginLookup: Promise<string> | null = null
 
   constructor(repo: RepoRef, options: ClientOptions) {
     this.repo = repo
@@ -677,7 +742,7 @@ export class RestGitHubClient implements GitHubClient {
     }
 
     if ((t.given || b.given) && !force) {
-      const login = this.options.login
+      const login = Object.hasOwn(this.options, 'login') ? this.options.login : undefined
       if (login === undefined) {
         throw new HydraError(
           'USAGE',
@@ -935,7 +1000,7 @@ export class RestGitHubClient implements GitHubClient {
     }
 
     if (!force) {
-      const login = this.options.login
+      const login = Object.hasOwn(this.options, 'login') ? this.options.login : undefined
       if (login === undefined) {
         throw new HydraError(
           'USAGE',
@@ -971,5 +1036,26 @@ export class RestGitHubClient implements GitHubClient {
 
   async removeBlockedBy(number: number, blocker: number): Promise<void> {
     return removeBlockedBy(this.dependencyContext(), number, blocker)
+  }
+
+  /**
+   * The login HydraLoop writes as. The login option when the client has one, with nothing sent.
+   * Else one GET /user. The 403 "Resource not accessible by integration" (a GitHub App
+   * installation token) falls back to GITHUB_ACTOR in process.env. In GitHub Actions that is the
+   * user who started the workflow, not the bot, so the answer is not proof of who wrote a text:
+   * never pass it as the login option or compare authors with it. The first answer is cached on
+   * the client; a failed lookup is not.
+   */
+  whoAmI(): Promise<string> {
+    if (Object.hasOwn(this.options, 'login') && this.options.login !== undefined) {
+      return Promise.resolve(this.options.login)
+    }
+    if (this.loginLookup !== null) return this.loginLookup
+    const lookup = readLogin(this.options)
+    this.loginLookup = lookup
+    lookup.catch(() => {
+      if (this.loginLookup === lookup) this.loginLookup = null
+    })
+    return lookup
   }
 }

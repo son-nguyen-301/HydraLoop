@@ -184,6 +184,14 @@ export interface GitHubClient {
    * id first. Safe to repeat: a 404 is ok when the link is gone when read back.
    */
   removeBlockedBy(number: number, blocker: number): Promise<void>
+  /**
+   * The login HydraLoop writes as: the login option when set, with nothing sent; else GET /user;
+   * else, when GitHub answers 403 "Resource not accessible by integration", the trimmed
+   * GITHUB_ACTOR. In GitHub Actions that is the user who started the workflow, not the bot, so
+   * the answer is not proof of who wrote a text: never pass it as the login option or compare
+   * authors with it. Read once: the first answer is cached on the client; a failed lookup is not.
+   */
+  whoAmI(): Promise<string>
 }
 
 /** The option keys createClient keeps. Frozen. */

@@ -1,0 +1,12 @@
+ Test Files  1 passed (1)
+      Tests  11 passed | 86 skipped (97)
+ ✓ test/core/github/whoami-403.test.ts > whoAmI: only the integration 403 falls back > rejects after a short rate limit runs out of retries 22ms
+ ✓ test/core/github/whoami-403.test.ts > whoAmI: only the integration 403 falls back > rejects a 403 with the message You have exceeded a secondary rate limit. Please wait a few minutes before you try again 1ms
+ ✓ test/core/github/whoami-403.test.ts > whoAmI: only the integration 403 falls back > rejects a 403 with the message Must have admin rights to Repository 1ms
+ ✓ test/core/github/whoami-403.test.ts > whoAmI: only the integration 403 falls back > rejects a 403 with the message Resource not accessible by personal access token 1ms
+ ✓ test/core/github/whoami-403.test.ts > whoAmI: only the integration 403 falls back > rejects a 403 with the message resource not accessible by integration 2ms
+ ✓ test/core/github/whoami-403.test.ts > whoAmI: only the integration 403 falls back > falls back on the integration 403 2ms
+ ✓ test/core/github/whoami-403.test.ts > the guards read the login option as an own key > updateIssue refuses at once with a login only on Object.prototype 1ms
+ ✓ test/core/github/whoami-403.test.ts > the guards read the login option as an own key > updateComment refuses at once with a login only on Object.prototype 1ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
