@@ -1,0 +1,9 @@
+$ vitest run test/scripts/smoke-github.test.ts -t 'HL-315 item 1:' --reporter=verbose
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 1: every call answers > runSmoke prints the 12 lines and the count line in order 14ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 1: every call answers > main exits 0, builds one client for the repo and prints nothing to stderr 2ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 1: every call answers > accepts --repo=<owner/name> 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 1: every call answers > makes no write call 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 1: every call answers > makes each read call once 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 1: every call answers > reads every pull request, not only open ones 1ms
+ Test Files  1 passed (1)
+      Tests  6 passed | 43 skipped (49)

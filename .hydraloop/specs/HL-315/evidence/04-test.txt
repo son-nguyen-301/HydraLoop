@@ -1,0 +1,14 @@
+$ vitest run test/scripts/smoke-github.test.ts -t 'HL-315 item 4:' --reporter=verbose
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 4: bad arguments > SMOKE_USAGE is the usage line 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 4: bad arguments > no arguments: two stderr lines, no client, exit 2 2ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 4: bad arguments > --repo with no value: two stderr lines, no client, exit 2 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 4: bad arguments > an empty --repo: two stderr lines, no client, exit 2 0ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 4: bad arguments > an empty --repo=: two stderr lines, no client, exit 2 0ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 4: bad arguments > a blank --repo: two stderr lines, no client, exit 2 0ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 4: bad arguments > an unknown option: two stderr lines, no client, exit 2 0ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 4: bad arguments > a short unknown option: two stderr lines, no client, exit 2 0ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 4: bad arguments > a positional: two stderr lines, no client, exit 2 0ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 4: bad arguments > a positional after --repo: two stderr lines, no client, exit 2 0ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 4: bad arguments > a repo that createClient refuses: two stderr lines, no call, exit 2 0ms
+ Test Files  1 passed (1)
+      Tests  11 passed | 38 skipped (49)

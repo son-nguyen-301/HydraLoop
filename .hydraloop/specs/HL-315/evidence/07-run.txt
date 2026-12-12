@@ -1,0 +1,34 @@
+$ NODE_USE_ENV_PROXY=1 npm run smoke:github -- --repo son-nguyen-301/HydraLoop
+ok   whoAmI: son-nguyen-301
+ok   listRepoLabels: 44 labels
+ok   listIssues: 359 open issues
+ok   getIssue: #484
+ok   listComments: 0 comments on #484
+ok   listBlockedBy: 0 blockers of #484
+ok   freshBlockers: 0 open blockers of #484
+ok   listPullRequests: 63 pull requests
+ok   getPullRequest: #483
+ok   getCiState: pending for aabeb64
+ok   listMilestones: 13 open milestones
+ok   currentMilestone: Sprint 2
+12 ok, 0 failed, 0 skipped
+exit 0
+
+$ npm run smoke:github -- --repo son-nguyen-301/HydraLoop   (no NODE_USE_ENV_PROXY: the note, then 401s; Node UNDICI warnings left out)
+smoke-github: note: HTTPS_PROXY is set but NODE_USE_ENV_PROXY is not 1, so fetch does not use the proxy. Run with NODE_USE_ENV_PROXY=1 (Node 22.21 or newer).
+fail whoAmI: GitHub answered 401 to GET /user: Bad credentials.
+fail listRepoLabels: GitHub answered 401 to GET /repos/son-nguyen-301/HydraLoop/labels?per_page=100: Bad credentials.
+fail listIssues: GitHub answered 401 to GET /repos/son-nguyen-301/HydraLoop/issues?state=open&per_page=100: Bad credentials.
+skip getIssue: needs listIssues
+skip listComments: needs listIssues
+skip listBlockedBy: needs listIssues
+skip freshBlockers: needs listIssues
+fail listPullRequests: GitHub answered 401 to GET /repos/son-nguyen-301/HydraLoop/pulls?state=all&per_page=100: Bad credentials.
+skip getPullRequest: needs listPullRequests
+skip getCiState: needs listPullRequests
+fail listMilestones: GitHub answered 401 to GET /repos/son-nguyen-301/HydraLoop/milestones?state=open&per_page=100: Bad credentials.
+fail currentMilestone: GitHub answered 401 to GET /repos/son-nguyen-301/HydraLoop/milestones?state=open&per_page=100: Bad credentials.
+0 ok, 6 failed, 6 skipped
+exit 1
+
+Cross-check with gh api at the same time: pulls?state=all gives 63; open issues without pull_request give 359.
