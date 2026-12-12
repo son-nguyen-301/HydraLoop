@@ -24,7 +24,7 @@ Small: the `size:small` label. One area (`src/cli/`), no new command, module or 
 ## Choices
 
 - The version reaches handlers as a new field `version: string` on `CommandContext`. `versionCommand` prints `ctx.version`. `readVersion` stays for `main.ts`.
-- The guard sits in `Registry.register` and `Registry.group`, as the issue suggests. The reserved lists are exported constants in `registry.ts`, so `run.ts` and the guard cannot drift.
+- The guard sits in `Registry.register` and `Registry.group`, as the issue suggests. The reserved lists are exported constants in `registry.ts`. `run.ts` still writes the global options out, so a new global option must be added to `RESERVED_FLAGS` by hand.
 - Reserved names: `help` as any word of a command name, and as a group name. Commander adds an implicit `help` command to the program and to each group.
 - Reserved flags: `--json`, `--repo`, `--verbose`, `--version`, `-V`, `-h`, `--help`, and the `--no-` forms of the long ones (`--no-json` and so on), since commander stores those under the same key as the global option.
 
