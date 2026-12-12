@@ -12,7 +12,7 @@ All notable changes to HydraLoop are in this file. The format is [Keep a Changel
 - A logger that writes one line per call on stderr, and one run ID per process (HL-107).
 - README, CONTRIBUTING, `docs/architecture.md`, and the seeded `.hydraloop/DECISIONS.md`, `CLAUDE.md` and `AGENTS.md` (HL-108, HL-109, HL-110).
 - Package files, the `prepack` build, `npm run pack:check` and the MIT LICENSE (HL-111).
-- The config: a zod schema for `hydraloop.yaml`, the loader, the owner's global file and its merge, cloud and local runs, and the repo list in `~/.hydraloop/repos.yaml` (HL-201, HL-202, HL-205, HL-206, HL-207, HL-208).
+- The config: a zod schema for `hydraloop.yaml`, the loader, the owner's global file and its merge, cloud and local runs, and the list of repos a person runs HydraLoop on (HL-201, HL-202, HL-205, HL-206, HL-207, HL-208).
 - The `config check` and `config show` commands, and a JSON Schema for editors (HL-203, HL-204).
 - The marker format: the kind table, write and parse, the old runner markers, and the latest marker of a kind (HL-209, HL-210, HL-211, HL-212).
 - The built-in never-rules, the command checker for git and gh, and the `push` command that refuses a broken never-rule (HL-213, HL-214, HL-215).
