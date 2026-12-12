@@ -1,0 +1,4 @@
+$ node -e (parseDocument on every file in .github/ISSUE_TEMPLATE/)
+epic.yml ok
+story.yml ok
+task.yml ok

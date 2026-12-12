@@ -1,0 +1,12 @@
+$ npx vitest run test/docs/issue-templates.test.ts
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-2005-issue-template-yaml
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  09:54:29
+   Duration  212ms (transform 30ms, setup 0ms, import 62ms, tests 22ms, environment 0ms)
+
+$ git hash-object test/docs/issue-templates.test.ts
+ad26a66b6309e32d919ee16c16e049dada8602ed
