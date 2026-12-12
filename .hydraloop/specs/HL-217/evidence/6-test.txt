@@ -1,0 +1,15 @@
+$ npx vitest run test/core/ids.test.ts -t 'item 6:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-217-parse-task-ids
+
+ ✓ test/core/ids.test.ts > item 6: long input stays fast > 1,000,000 spaces then HR-031 - x gives HR-031 in under 1 second 2ms
+ ✓ test/core/ids.test.ts > item 6: long input stays fast > HR- then 1,000,000 digits gives null in under 1 second 4ms
+ ✓ test/core/ids.test.ts > item 6: long input stays fast > [HR-031 then 1,000,000 spaces gives null in under 1 second 1ms
+ ✓ test/core/ids.test.ts > item 6: long input stays fast > taskTitle on 1,000,000 letters gives the title in under 1 second 5ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 157 skipped (161)
+   Start at  03:50:13
+   Duration  352ms (transform 171ms, setup 0ms, import 254ms, tests 14ms, environment 0ms)
+
+exit 0

@@ -1,0 +1,59 @@
+$ npx vitest run test/core/ids.test.ts -t 'item 3:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-217-parse-task-ids
+
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "HR-031 - Add links" gives HR-031 1ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "HR-031: Add links" gives HR-031 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "[HR-031] Add links" gives HR-031 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "  HR-031 - x" gives HR-031 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "HR-031  -  x" gives HR-031 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "HR-031 -" gives HR-031 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "HR-031:" gives HR-031 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "[HR-031]" gives HR-031 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > 'HR-1000: x' gives HR-1000 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "Add links" gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "HR-031 Add links" gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "HR-031-x" gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "HR-031 -x" gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "HR-031:x" gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "[HR-031]x" gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "[HR-031 - x" gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "HR-031]" gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "x HR-031 - y" gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "hr-031 - x" gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "HL-031 - x" gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "HRX-031 - x" gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "HR-31 - x" gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "HR-0031 - x" gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "HR-000 - x" gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "HR- - x" gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "HR-031 — x" gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > "" gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > the em dash case holds U+2014, not a hyphen 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > 'HR-9007199254740991 - x' gives that ID 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > 'HR-9007199254740992 - x' gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > a head followed by 'a tab' counts as followed by white space > "HR-031 -" then it, then x, gives HR-031 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > a head followed by 'a tab' counts as followed by white space > "HR-031:" then it, then x, gives HR-031 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > a head followed by 'a tab' counts as followed by white space > "[HR-031]" then it, then x, gives HR-031 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > a head followed by 'a line feed' counts as followed by white space > "HR-031 -" then it, then x, gives HR-031 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > a head followed by 'a line feed' counts as followed by white space > "HR-031:" then it, then x, gives HR-031 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > a head followed by 'a line feed' counts as followed by white space > "[HR-031]" then it, then x, gives HR-031 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > a head followed by 'U+00A0' counts as followed by white space > "HR-031 -" then it, then x, gives HR-031 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > a head followed by 'U+00A0' counts as followed by white space > "HR-031:" then it, then x, gives HR-031 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > a head followed by 'U+00A0' counts as followed by white space > "[HR-031]" then it, then x, gives HR-031 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > 'white space of many kinds at the start' gives HR-031 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > 'a tab between the ID and the dash' gives HR-031 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > 'U+3000 after the colon' gives HR-031 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > 'U+0085 at the start' gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > 'U+0085 after the colon' gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > 'U+200B after the bracket' gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > 'a space inside the brackets' gives null 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > a longer prefix that starts with the title prefix does not match 0ms
+ ✓ test/core/ids.test.ts > item 3: parseTaskId > prefixes of 2 and 5 letters parse 0ms
+
+ Test Files  1 passed (1)
+      Tests  48 passed | 113 skipped (161)
+   Start at  03:50:11
+   Duration  354ms (transform 172ms, setup 0ms, import 261ms, tests 6ms, environment 0ms)
+
+exit 0

@@ -1,0 +1,23 @@
+$ npx vitest run test/core/ids.test.ts -t 'item 2:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-217-parse-task-ids
+
+ ✓ test/core/ids.test.ts > item 2: padding > formatTaskId('HR', 1) is 'HR-001' 1ms
+ ✓ test/core/ids.test.ts > item 2: padding > formatTaskId('HR', 9) is 'HR-009' 0ms
+ ✓ test/core/ids.test.ts > item 2: padding > formatTaskId('HR', 31) is 'HR-031' 0ms
+ ✓ test/core/ids.test.ts > item 2: padding > formatTaskId('HR', 99) is 'HR-099' 0ms
+ ✓ test/core/ids.test.ts > item 2: padding > formatTaskId('HR', 100) is 'HR-100' 0ms
+ ✓ test/core/ids.test.ts > item 2: padding > formatTaskId('HR', 999) is 'HR-999' 0ms
+ ✓ test/core/ids.test.ts > item 2: padding > formatTaskId('HR', 1000) is 'HR-1000' 0ms
+ ✓ test/core/ids.test.ts > item 2: padding > formatTaskId('HR', 2001) is 'HR-2001' 0ms
+ ✓ test/core/ids.test.ts > item 2: padding > formatTaskId('HR', 12345) is 'HR-12345' 0ms
+ ✓ test/core/ids.test.ts > item 2: padding > formatTaskId('HL', 2001) is HL-2001 0ms
+ ✓ test/core/ids.test.ts > item 2: padding > formatTaskId('HL', Number.MAX_SAFE_INTEGER) is HL-9007199254740991 0ms
+ ✓ test/core/ids.test.ts > item 2: padding > a prefix of 2 letters and one of 5 letters work 0ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed | 149 skipped (161)
+   Start at  03:50:10
+   Duration  349ms (transform 175ms, setup 0ms, import 258ms, tests 3ms, environment 0ms)
+
+exit 0

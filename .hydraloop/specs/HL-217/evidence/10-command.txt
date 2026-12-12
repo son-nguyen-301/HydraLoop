@@ -1,0 +1,11 @@
+$ git diff --name-status origin/main...HEAD
+A	.hydraloop/specs/HL-217/decisions.md
+A	.hydraloop/specs/HL-217/investigation.md
+A	.hydraloop/specs/HL-217/plan.md
+A	.hydraloop/specs/HL-217/rules-pack.md
+A	.hydraloop/specs/HL-217/spec.md
+A	.hydraloop/specs/HL-217/tests.md
+M	docs/architecture.md
+A	src/core/ids.ts
+M	src/core/index.ts
+A	test/core/ids.test.ts

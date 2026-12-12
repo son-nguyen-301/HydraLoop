@@ -1,0 +1,6 @@
+$ grep -n "src/core/ids.ts" docs/architecture.md
+48:- `src/core/ids.ts`: task IDs, such as `HR-031`: the config `id`, a dash and a number padded to 3 digits that grows past 999 with no padding change. `formatTaskId` writes one, `parseTaskId` reads one from the start of a title (`HR-031 - Title`, `HR-031: Title` or `[HR-031] Title`), and `taskTitle` writes a title in the first form. An ID has one spelling, so `HR-31` is not one.
+$ grep -c "task IDs (E2)" docs/architecture.md
+0
+$ grep -n "^Planned:" docs/architecture.md
+57:Planned: branch names, spec paths and the next free task ID (E2), the GitHub calls and the fake (E3), the queue (E4), the loop commands such as run, claim, land and chain (E5), shape (E6), prove and verify (E7), memory (E8), the rules pack (E9), the push rules (E10), setup (E11) and model routing (E14). Model routing picks a model name from config for each step; the agent still makes the call, so the core still never calls a model.
