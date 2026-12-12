@@ -36,7 +36,7 @@ P-001 covers `src/` only. This task changes no `src/` file. Read, not applied.
 
 - D-021: Prettier and ESLint skip `.github/`, so no tool checks the issue forms today. The new test is what catches a broken form.
 - D-022: CI runs `npm test` on every PR, so the new test runs in CI.
-- D-035: `test/docs/` holds tests that read repo files with no network. The new test follows it.
+- `test/docs/agent-files.test.ts` (HL-110) is the model for a test that reads repo files with no network. The new test follows it.
 - No draft decisions in other open task PRs (none are open).
 
 ## 5. Memory

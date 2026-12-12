@@ -50,3 +50,9 @@ AssertionError: task.yml: YAML errors: expected [ Array(1) ] to deeply equal []
 ~~~
 
 A check outside the test: the same `task.yml` text with line 40 quoted as the plan says parses with 0 errors, 0 warnings, a string `name`, a string `description` and 7 `body` items. So the fix in the plan makes the test pass.
+
+## Approved test files
+
+| File | git hash-object |
+| --- | --- |
+| `test/docs/issue-templates.test.ts` | `ad26a66b6309e32d919ee16c16e049dada8602ed` |
