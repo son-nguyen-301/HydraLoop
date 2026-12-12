@@ -30,7 +30,9 @@ Small: the `size:small` label. One area (`src/cli/`), no new command, module or 
 
 ## Trial
 
-The tests that read the version today run through `runReal`, which passes `readVersion()`, so they keep passing. No old test registers `help` or a reserved flag.
+The tests in `run.test.ts` and `errors-run.test.ts` that read the version run through `runReal`, which passes `readVersion()`, so they keep passing. No old test registers `help` or a reserved flag.
+
+Correction after the build: one old test breaks. `test/cli/groups.test.ts` "item 7: the config group in the default registry > version still works" runs `version` with `runCli` given `9.9.9` and expected the `package.json` version. That is the two-source bug this task fixes. The build changes its expected value to `9.9.9`; the code reviewer must OK it (LOOP.md section 10).
 
 ## Open questions
 

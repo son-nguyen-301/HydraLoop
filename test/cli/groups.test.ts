@@ -5,7 +5,6 @@
 //
 // No test reads process.env or the real home folder: the default registry gets
 // its own cwd and env.
-import { readFileSync } from 'node:fs'
 import { copyFile, mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -17,11 +16,6 @@ import type { Command, CommandContext } from '../../src/cli/registry.js'
 import { runCli } from '../../src/cli/run.js'
 import type { CliIo } from '../../src/cli/run.js'
 import type { Env } from '../../src/core/env.js'
-
-const pkg: unknown = JSON.parse(
-  readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
-)
-const PKG_VERSION = (pkg as { version: string }).version
 
 const HOMEREEL = new URL('../fixtures/config/homereel.yaml', import.meta.url)
 
@@ -165,7 +159,8 @@ describe('item 7: the config group in the default registry', () => {
   it('version still works', async () => {
     const ran = await runDefault(['version'])
 
-    expect(ran).toEqual({ code: 0, out: `${PKG_VERSION}\n`, err: '' })
+    // HL-2001: the version command prints the version runCli gets.
+    expect(ran).toEqual({ code: 0, out: '9.9.9\n', err: '' })
   })
 
   it('config check runs from the default registry', async () => {

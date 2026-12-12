@@ -16,8 +16,9 @@ export function readVersion(): string {
 export const versionCommand: Command = {
   name: 'version',
   summary: 'print the HydraLoop version',
-  handler: () => {
-    const version = readVersion()
+  // The version runCli was given, so `version` and `--version` print one value.
+  handler: (ctx) => {
+    const { version } = ctx
     return { ok: true, text: version, data: { version } }
   },
 }

@@ -30,6 +30,8 @@ export interface CommandContext {
   global: GlobalOptions
   /** The logger: one line per call on stderr; debug only with --verbose. */
   log: Logger
+  /** The version runCli was given. The version command prints it. */
+  version: string
 }
 
 export interface Command {
@@ -37,6 +39,52 @@ export interface Command {
   summary: string
   options?: OptionSpec[]
   handler(ctx: CommandContext): CommandResult | Promise<CommandResult>
+}
+
+/** Command words commander owns: it adds a help command to the program and to each group. */
+export const RESERVED_NAMES: readonly string[] = ['help']
+
+/** Flags commander or the global options own. A long one's --no- form is reserved too. */
+export const RESERVED_FLAGS: readonly string[] = [
+  '--json',
+  '--repo',
+  '--verbose',
+  '--version',
+  '--help',
+  '-V',
+  '-h',
+]
+
+/** The flags in a commander flags string, "-j, --json <x>": the parts that start with "-". */
+export function optionFlags(flags: string): string[] {
+  return flags.split(/[ ,|]+/).filter((part) => part.startsWith('-'))
+}
+
+function isReservedFlag(flag: string): boolean {
+  if (RESERVED_FLAGS.includes(flag)) {
+    return true
+  }
+  return flag.startsWith('--no-') && RESERVED_FLAGS.includes(`--${flag.slice('--no-'.length)}`)
+}
+
+/** Throws when a word of the name is reserved. */
+function checkReservedName(words: string[]): void {
+  for (const word of words) {
+    if (RESERVED_NAMES.includes(word)) {
+      throw new Error(`command name is reserved: ${word}`)
+    }
+  }
+}
+
+/** Throws when an option of the command holds a reserved flag. */
+function checkReservedOptions(command: Command): void {
+  for (const option of command.options ?? []) {
+    for (const flag of optionFlags(option.flags)) {
+      if (isReservedFlag(flag)) {
+        throw new Error(`option is reserved: ${flag} (command ${command.name})`)
+      }
+    }
+  }
 }
 
 /** The words of a command name: one or two, split on one space. Throws on an empty word or more than two. */
@@ -58,6 +106,8 @@ export class Registry {
 
   register(command: Command): this {
     const words = commandWords(command.name)
+    checkReservedName(words)
+    checkReservedOptions(command)
     if (this.commands.has(command.name)) {
       throw new Error(`command already registered: ${command.name}`)
     }
@@ -79,6 +129,7 @@ export class Registry {
     if (commandWords(name).length !== 1) {
       throw new Error(`bad command name: ${JSON.stringify(name)}`)
     }
+    checkReservedName([name])
     if (this.commands.has(name)) {
       throw new Error(`command name clashes with a group: ${name}`)
     }
