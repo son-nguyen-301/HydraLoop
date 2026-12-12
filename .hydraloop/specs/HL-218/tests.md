@@ -95,3 +95,11 @@ Run on 2026-12-12, before the build: `npx vitest run test/core/ids.test.ts`.
 6. Item 8 says "1,000,000 letters" without naming them. The tests use `a`.
 7. "A `RepoConfig` fits it" has no test. It is a type fact, and no acceptance item names it.
 8. The tests marked "not listed" are not spec examples. Each follows from the spec words. If you read a word another way, say so in the PR before you change a test.
+
+## Approved test files
+
+Small depth: the tester wrote them; the code reviewer checks them in review (LOOP.md section 8).
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/ids.test.ts` | `5845ae60fb2f388f616a9a6b1118042bb5528a93` |
