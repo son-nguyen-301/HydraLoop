@@ -1,0 +1,16 @@
+$ npx vitest run test/core/ids.test.ts -t 'HL-218 item 8:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-218-branch-names-pr-titles
+
+ ✓ test/core/ids.test.ts > HL-218 item 8: long input stays fast > branchFor on 1,000,000 letters gives 43 of them in under 1 second 5ms
+ ✓ test/core/ids.test.ts > HL-218 item 8: long input stays fast > branchFor on 1,000,000 U+00E9 gives 43 e letters in under 1 second 117ms
+ ✓ test/core/ids.test.ts > HL-218 item 8: long input stays fast > branchFor on 1,000,000 spaces gives hr/031 in under 1 second 29ms
+ ✓ test/core/ids.test.ts > HL-218 item 8: long input stays fast > prTitle on 1,000,000 spaces then HR-031 - x gives HR-031 - x in under 1 second 2ms
+ ✓ test/core/ids.test.ts > HL-218 item 8: long input stays fast > prTitle on HR-031 - then 1,000,000 letters gives the title in under 1 second 7ms
+ ✓ test/core/ids.test.ts > HL-218 item 8: long input stays fast > prTitle on 1,000,000 capitals then -001 - x throws the head message in under 1 second 1ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed | 285 skipped (291)
+   Start at  04:07:41
+   Duration  661ms (transform 269ms, setup 0ms, import 389ms, tests 164ms, environment 0ms)
+

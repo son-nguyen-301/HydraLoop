@@ -1,0 +1,26 @@
+$ npx vitest run test/core/ids.test.ts -t 'HL-218 item 6:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-218-branch-names-pr-titles
+
+ ✓ test/core/ids.test.ts > HL-218 item 6: prTitle > 'HR-031 - Add links' gives 'HR-031 - Add links' 2ms
+ ✓ test/core/ids.test.ts > HL-218 item 6: prTitle > 'HR-031: Add links' gives 'HR-031 - Add links' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 6: prTitle > '[HR-031] Add links' gives 'HR-031 - Add links' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 6: prTitle > '  HR-031  -   Add links  ' gives 'HR-031 - Add links' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 6: prTitle > 'HL-2001: Fix it' gives 'HL-2001 - Fix it' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 6: prTitle > 'ABCDE-001 - x' gives 'ABCDE-001 - x' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 6: prTitle > parseTaskId of the result for 'HR-031 - Add links' gives 'HR-031' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 6: prTitle > parseTaskId of the result for 'HR-031: Add links' gives 'HR-031' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 6: prTitle > parseTaskId of the result for '[HR-031] Add links' gives 'HR-031' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 6: prTitle > parseTaskId of the result for '  HR-031  -   Add links  ' gives 'HR-031' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 6: prTitle > parseTaskId of the result for 'HL-2001: Fix it' gives 'HL-2001' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 6: prTitle > parseTaskId of the result for 'ABCDE-001 - x' gives 'ABCDE-001' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 6: prTitle > '[ABCDE-001] x' gives 'ABCDE-001 - x' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 6: prTitle > 'HR-031 - HR-032 - x' gives 'HR-031 - HR-032 - x' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 6: prTitle > 'HR-1000:\tAdd links' gives 'HR-1000 - Add links' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 6: prTitle > an issue with more keys works 0ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed | 275 skipped (291)
+   Start at  04:07:39
+   Duration  474ms (transform 231ms, setup 0ms, import 350ms, tests 5ms, environment 0ms)
+

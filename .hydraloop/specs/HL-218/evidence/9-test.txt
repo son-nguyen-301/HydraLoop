@@ -1,0 +1,11 @@
+$ npx vitest run test/core/ids.test.ts -t 'HL-218 item 9:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-218-branch-names-pr-titles
+
+ ✓ test/core/ids.test.ts > HL-218 item 9: the core barrel > src/core/index.ts exports the same branchFor, specDir and prTitle as src/core/ids.ts 2ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 290 skipped (291)
+   Start at  04:07:42
+   Duration  449ms (transform 241ms, setup 0ms, import 356ms, tests 4ms, environment 0ms)
+

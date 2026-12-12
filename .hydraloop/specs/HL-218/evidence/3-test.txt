@@ -1,0 +1,19 @@
+$ npx vitest run test/core/ids.test.ts -t 'HL-218 item 3:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-218-branch-names-pr-titles
+
+ ✓ test/core/ids.test.ts > HL-218 item 3: symbols > 'Fix: the `--json` flag (v2.0) & 100% …' gives 'hr/031-fix-the-json-flag-v2-0-100-quo…' 1ms
+ ✓ test/core/ids.test.ts > HL-218 item 3: symbols > 'C++ / C# U+2014 ok?' gives 'hr/031-c-c-ok' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 3: symbols > 'a line feed and a tab' gives 'hr/031-add-links-here' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 3: symbols > '!!!' gives 'hr/031' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 3: symbols > 'Chinese letters' gives 'hr/031' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 3: symbols > 'an empty title' gives 'hr/031' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 3: symbols > 'U+2028, U+0085 and U+00A0 between wor…' gives 'hr/031-add-links-here-now' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 3: symbols > 'keys of Object.prototype' gives 'hr/031-proto-tostring-constructor' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 3: symbols > 'separators at both ends' gives 'hr/031-add' 0ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed | 282 skipped (291)
+   Start at  04:07:36
+   Duration  472ms (transform 234ms, setup 0ms, import 357ms, tests 4ms, environment 0ms)
+

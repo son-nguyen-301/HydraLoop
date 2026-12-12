@@ -1,0 +1,26 @@
+$ npx vitest run test/core/ids.test.ts -t 'HL-218 item 4:' --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-218-branch-names-pr-titles
+
+ ✓ test/core/ids.test.ts > HL-218 item 4: the prefix and the head > the story example: Add a link checker gives hr/031-add-a-link-checker 1ms
+ ✓ test/core/ids.test.ts > HL-218 item 4: the prefix and the head > branch 'task' gives task/031-add-a-link-checker 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 4: the prefix and the head > { id: 'HL', branch: 'hl' } gives the same branch as { id: 'HL' } 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 4: the prefix and the head > the head of the same ID is dropped: "HL-218 - Build branch names, spec paths and PR titles" 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 4: the prefix and the head > the head of the same ID is dropped: "HL-218: Build branch names, spec paths and PR titles" 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 4: the prefix and the head > the head of the same ID is dropped: "[HL-218] Build branch names, spec paths and PR titles" 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 4: the prefix and the head > 'HR-032 - Add' is kept whole: 'hr/031-hr-032-add' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 4: the prefix and the head > 'HR-031 Add' is kept whole: 'hr/031-hr-031-add' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 4: the prefix and the head > the largest safe ID: HL-9007199254740991 and x give hl/9007199254740991-x 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 4: the prefix and the head > 'white space before the head' gives 'hr/031-add' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 4: the prefix and the head > 'a head and nothing more' gives 'hr/031' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 4: the prefix and the head > 'a colon with no space after it' gives 'hr/031-hr-031-x' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 4: the prefix and the head > 'a head of the same ID twice' gives 'hr/031-hr-031-add' 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 4: the prefix and the head > branch undefined gives the id in lower case 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 4: the prefix and the head > a prefix of 5 letters and a number of 4 digits 0ms
+ ✓ test/core/ids.test.ts > HL-218 item 4: the prefix and the head > a config with more keys works 0ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed | 275 skipped (291)
+   Start at  04:07:37
+   Duration  456ms (transform 224ms, setup 0ms, import 342ms, tests 5ms, environment 0ms)
+
