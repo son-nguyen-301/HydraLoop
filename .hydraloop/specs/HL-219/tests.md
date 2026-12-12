@@ -1,6 +1,6 @@
 # Tests: HL-219
 
-All tests are in `test/core/next-id.test.ts` (new): 148 tests in 10 describe blocks, `item 1` to `item 10`. Items 11 to 13 are command proofs, not tests.
+All tests are in `test/core/next-id.test.ts` (new): 159 tests in 10 describe blocks, `item 1` to `item 10`. Items 11 to 13 are command proofs, not tests.
 
 The file imports `nextFreeId` from `src/core/next-id.ts` and the core barrel `src/core/index.ts`. It uses `FakeGitHub` for the plain repo cases and small stub clients for call order, `this`, errors and odd list answers. No test reaches GitHub, npm or a model. Every character outside printable ASCII is written as a `\u` escape; a scan after the last write found none.
 
@@ -58,9 +58,16 @@ Config is `{ id: 'HR' }` unless named. Tests marked "not listed" are not spec ex
 | 7 | item 7: listIssues gives $name, not a promise (3 tests) | the same, given straight | list `TypeError` |
 | 7 | item 7: listPullRequests resolves to $name / gives $name (6 tests) | the same, from the PR call | list `TypeError` |
 | 7 | item 7: listIssues resolves to undefined (not listed) | `undefined` | list `TypeError` |
+| 7 | item 7: listIssues resolves to $name: listPullRequests is not called (3 tests) | `null`, an array-like object, a string, from `listIssues` | list `TypeError`; the calls are only `listIssues` |
+| 7 | item 7: listIssues gives $name, not a promise: listPullRequests is not called (3 tests) | the same, given straight | the same |
 | 7 | item 7: an issue that is $name gives no ID next to HR-005 (9 tests) | `null`, `50`, `'HR-050 - x'`, `{ number: 50 }`, `{ title: null }`, `{ title: 50 }`, `{ title: new String('HR-050 - x') }`; not listed: `undefined`, `['HR-050 - x']` | `HR-006` |
 | 7 | item 7: a PR that is $name gives no ID next to HR-005 (9 tests) | the same, in the PR list | `HR-006` |
 | 7 | item 7: all the odd items together (not listed) | all nine in both lists | `HR-006` |
+| 7 | item 7: an issue whose title getter throws rejects with that same error | issues `HR-005 - x` and an item whose `title` getter throws an `Error` | rejects with that same `Error` (`toBe`) |
+| 7 | item 7: a PR whose title getter throws rejects with that same error | issue `HR-005 - x`; PRs: the throwing item, then `HR-006 - x` | rejects with that same `Error` |
+| 7 | item 7: a title getter that throws a string (not listed) | the getter throws `'SECRET-TITLE-53'` | rejects with that string |
+| 7 | item 7: an item that is a Proxy whose get throws (not listed) | a Proxy over `{ title: 'HR-050 - x' }` whose `get` throws an `Error` | rejects with that same `Error` |
+| 7 | item 7: title is read once per item (not listed) | an item whose `title` getter counts reads and gives `HR-050 - x` | `HR-051`; one read |
 | 7 | item 7: an issue / a PR with the highest number (2 tests) | `HR-9007199254740991 - x` as an issue; `[HR-9007199254740991] x` as a PR | `RangeError`, no-next message |
 | 8 | item 8: gh $name gives the gh message (6 tests) | `null`, `undefined`, `'gh'`, `{}`; not listed: `41`, a function | gh message |
 | 8 | item 8: gh $name gives the gh message and no list call (8 tests) | only `listIssues`; `listIssues: 'x'`; a getter on `listIssues` that throws; a Proxy whose `get` throws; a revoked Proxy; not listed: `listPullRequests` a string, a getter on `listPullRequests` that throws, a Proxy whose every trap throws | gh message; the thrown text is not in it; no list spy called |
@@ -77,7 +84,7 @@ Config is `{ id: 'HR' }` unless named. Tests marked "not listed" are not spec ex
 | 9 | item 9: the long title in a PR counts the same (not listed) | the first long title in the PR list | `HR-20002`, under 1000 ms |
 | 10 | item 10: src/core/index.ts exports nextFreeId | `core.nextFreeId` | a function, the same as the `next-id.ts` export |
 
-Tests per item: 1: 2, 2: 12, 3: 13, 4: 12, 5: 5, 6: 25, 7: 34, 8: 38, 9: 6, 10: 1.
+Tests per item: 1: 2, 2: 12, 3: 13, 4: 12, 5: 5, 6: 25, 7: 45, 8: 38, 9: 6, 10: 1.
 
 ## Before the build
 
@@ -92,17 +99,23 @@ Error: Cannot find module '../../src/core/next-id.js' imported from /home/user/H
       Tests  no tests
 ```
 
-- The file fails to load, so all 148 tests fail. `src/core/next-id.ts` does not exist yet.
-- `npx eslint test/core/next-id.test.ts` gives 33 errors, all from the missing module: 30 `no-unsafe-call` and 3 `no-unsafe-assignment`.
+- The file fails to load, so all 159 tests fail. `src/core/next-id.ts` does not exist yet.
+- `npx eslint test/core/next-id.test.ts` gives 34 errors, all from the missing module: 31 `no-unsafe-call` and 3 `no-unsafe-assignment`.
 - `npm run typecheck` gives 3 errors, all from the missing module: `TS2307` on the import, `TS2339` twice on `core.nextFreeId`.
-- With a throwaway build of the spec in a scratch copy of the repo (outside this worktree), all 148 tests passed, and lint, typecheck and Prettier were clean. Six broken builds were each caught: both list calls started at once, state `open`, an unbound call, string compare of numbers, no `try` round the `gh` reads, no list check.
+- With a throwaway build of the spec in a scratch copy of the repo (outside this worktree), all 159 tests passed, and lint, typecheck and Prettier were clean. Six broken builds were each caught: both list calls started at once, state `open`, an unbound call, string compare of numbers, no `try` round the `gh` reads, no list check. After the spec update, a build that skips an item whose `title` read throws failed the 4 throw tests.
 
 ## Notes for the builder
 
-1. `title` is read once per item. The spec does not say what happens when that read throws (a getter or a Proxy item). No test covers it.
-2. When `listIssues` gives a non-list, the spec does not say whether `listPullRequests` is called. No test asserts it. The plan checks the list before the second call.
-3. Item 8 says the message holds none of the bad value's text. For `'gh'` and `listIssues: 'x'` the fixed message holds that text, so the tests skip the text check there, as in HL-217 and HL-218.
+1. `title` is read once, with a plain property read. A read that throws rejects `nextFreeId` with that same value (spec commit 3fafade). Do not wrap the read in a `try`.
+2. When `listIssues` gives a non-list, `listPullRequests` is not called (spec commit 3fafade). Check the first list before the second call, as the plan says.
+3. Item 8 says the message holds none of the bad value's text, unless the fixed message itself holds it. For `'gh'` and `listIssues: 'x'` it does, so the tests skip the text check there, as in HL-217 and HL-218.
 4. Item 7 does not say which list gives the odd answer. The tests cover both, and a plain value as well as a promise ("gives (or resolves to)").
 5. Item 9 does not name the long title. The tests use four shapes.
 6. "A `RepoConfig` fits it" has no test. It is a type fact. Item 1 passes a `FakeGitHub` with no cast, so the typecheck proves the `gh` side.
 7. Two stubs reject with a non-Error on purpose, with an `eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors` line, as in `test/core/github/token.test.ts`.
+
+## Approved test files
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/next-id.test.ts` | `d01ef4a7258204fa1a95ee4242446d391b260d11` |

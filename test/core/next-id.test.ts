@@ -600,6 +600,40 @@ describe('item 7: list answers', () => {
     await expectRejects(start(gh, HR), TypeError, BAD_LIST)
   })
 
+  it.each(NOT_LISTS)(
+    'listIssues resolves to $name: listPullRequests is not called',
+    async ({ value }) => {
+      const { gh, calls } = stub(
+        () => Promise.resolve(value),
+        () => Promise.resolve([]),
+      )
+      await expectRejects(
+        start(gh, HR),
+        TypeError,
+        BAD_LIST,
+        typeof value === 'string' ? value : '',
+      )
+      expect(calls.map((call) => call.name)).toEqual(['listIssues'])
+    },
+  )
+
+  it.each(NOT_LISTS)(
+    'listIssues gives $name, not a promise: listPullRequests is not called',
+    async ({ value }) => {
+      const { gh, calls } = stub(
+        () => value,
+        () => Promise.resolve([]),
+      )
+      await expectRejects(
+        start(gh, HR),
+        TypeError,
+        BAD_LIST,
+        typeof value === 'string' ? value : '',
+      )
+      expect(calls.map((call) => call.name)).toEqual(['listIssues'])
+    },
+  )
+
   const ODD_ITEMS: ReadonlyArray<{ name: string; item: unknown }> = [
     { name: 'null', item: null },
     { name: 'a number', item: 50 },
@@ -651,6 +685,74 @@ describe('item 7: list answers', () => {
       RangeError,
       NO_NEXT,
     )
+  })
+
+  /** An item whose title getter throws this value. */
+  function throwingTitle(value: unknown): object {
+    return {
+      get title(): never {
+        throw value
+      },
+    }
+  }
+
+  it('an issue whose title getter throws rejects with that same error', async () => {
+    const error = new Error('SECRET-TITLE-51')
+    const { gh } = stub(
+      () => Promise.resolve([{ title: 'HR-005 - x' }, throwingTitle(error)]),
+      () => Promise.resolve([]),
+    )
+    expect(await rejection(start(gh, HR))).toBe(error)
+  })
+
+  it('a PR whose title getter throws rejects with that same error', async () => {
+    const error = new Error('SECRET-TITLE-52')
+    const { gh } = stub(
+      () => Promise.resolve([{ title: 'HR-005 - x' }]),
+      () => Promise.resolve([throwingTitle(error), { title: 'HR-006 - x' }]),
+    )
+    expect(await rejection(start(gh, HR))).toBe(error)
+  })
+
+  it('a title getter that throws a string rejects with that string (not listed)', async () => {
+    const { gh } = stub(
+      () => Promise.resolve([throwingTitle('SECRET-TITLE-53')]),
+      () => Promise.resolve([]),
+    )
+    expect(await rejection(start(gh, HR))).toBe('SECRET-TITLE-53')
+  })
+
+  it('an item that is a Proxy whose get throws rejects with that same error (not listed)', async () => {
+    const error = new Error('SECRET-TITLE-54')
+    const item = new Proxy(
+      { title: 'HR-050 - x' },
+      {
+        get(): never {
+          throw error
+        },
+      },
+    )
+    const { gh } = stub(
+      () => Promise.resolve([item]),
+      () => Promise.resolve([]),
+    )
+    expect(await rejection(start(gh, HR))).toBe(error)
+  })
+
+  it('title is read once per item (not listed)', async () => {
+    let reads = 0
+    const item = {
+      get title(): string {
+        reads += 1
+        return 'HR-050 - x'
+      },
+    }
+    const { gh } = stub(
+      () => Promise.resolve([item]),
+      () => Promise.resolve([]),
+    )
+    await expect(nextFreeId(gh, HR)).resolves.toBe('HR-051')
+    expect(reads).toBe(1)
   })
 })
 
