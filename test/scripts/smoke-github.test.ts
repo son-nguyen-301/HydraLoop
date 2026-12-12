@@ -9,7 +9,8 @@ import { main, runSmoke, SMOKE_USAGE } from '../../scripts/smoke-github.js'
 import type { SmokeDeps } from '../../scripts/smoke-github.js'
 import { FakeGitHub } from '../support/fake-github.js'
 
-const USAGE = 'usage: npm run smoke:github -- --repo <owner/name>'
+const USAGE =
+  'usage: npm run smoke:github -- --repo <owner/name> [--issue <n>] [--pull <n>] [--record]'
 const PROXY_NOTE =
   'smoke-github: note: HTTPS_PROXY is set but NODE_USE_ENV_PROXY is not 1, so fetch does not use the proxy. Run with NODE_USE_ENV_PROXY=1 (Node 22.21 or newer).'
 const SHA = 'abcdef0123456789abcdef0123456789abcdef01'
