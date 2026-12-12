@@ -28,7 +28,13 @@ const BRANCH_FLAGS = '--branch <name>'
 const BRANCH_DESCRIPTION = 'the branch to push (default: the current branch)'
 
 const HEAD_ARGS = ['symbolic-ref', '--quiet', '--short', 'HEAD']
-const pushArgs = (branch: string): string[] => ['push', '-u', 'origin', branch]
+/** The push args: the full refspec, so git pushes only the local branch, never a tag. */
+const pushArgs = (branch: string): string[] => [
+  'push',
+  '-u',
+  'origin',
+  `refs/heads/${branch}:refs/heads/${branch}`,
+]
 
 const NO_BRANCH = 'hydraloop: USAGE: push refused: no branch is checked out; pass --branch.\n'
 const PROTECTED = 'hydraloop: USAGE: push refused: the branch is main or the default branch.\n'
@@ -653,6 +659,15 @@ describe('item 7: retries', () => {
     expect(ran.err).toBe(pushFailed(1, 1, 'error: https://***@a.example and ssh://***@b.example'))
   })
 
+  it('masks up to the last @ before a / or a space', async () => {
+    const ran = await run(['push', '--branch', 'hl/1-a'], {
+      pushes: [failed(1, 'fatal: https://u:p@ss@host/x\n')],
+    })
+
+    expect(ran.err).toBe(pushFailed(1, 1, 'fatal: https://***@host/x'))
+    expect(ran.err).not.toContain('ss@')
+  })
+
   it('leaves an @ alone when a / or a space comes before it', async () => {
     const line = 'remote: see https://example.com/a@b and ftp://x y@z'
     const ran = await run(['push', '--branch', 'hl/1-a'], { pushes: [failed(1, `${line}\n`)] })
@@ -786,25 +801,27 @@ describe('item 9: real git with a local bare remote', () => {
   }
 
   /** Runs hydraloop push in the clone with the default git runner and sleep. */
-  async function realPush(repo: RealRepo): Promise<{ code: number; out: string; err: string }> {
+  async function realPush(
+    repo: RealRepo,
+    argv: string[] = ['push'],
+  ): Promise<{ code: number; out: string; err: string }> {
     const io = fakeIo()
     const registry = defaultRegistry({
       cwd: () => repo.work,
       env: { CLAUDE_CODE_REMOTE: 'true', HYDRALOOP_HOME: repo.hydraHome },
       userHome: repo.userHome,
     })
-    const code = await runCli(['push'], { registry, version: '9.9.9', io })
+    const code = await runCli(argv, { registry, version: '9.9.9', io })
     return { code, out: io.out, err: io.err }
   }
 
-  /** The branch refs the bare remote holds. */
+  /** Every ref the bare remote holds: branches and tags. */
   async function remoteRefs(repo: RealRepo): Promise<string[]> {
     const text = await git(repo.env, [
       '--git-dir',
       repo.remote,
       'for-each-ref',
       '--format=%(refname)',
-      'refs/heads/',
     ])
     return text === '' ? [] : text.split('\n')
   }
@@ -840,6 +857,23 @@ describe('item 9: real git with a local bare remote', () => {
 
     expect(ran).toEqual({ code: 23, out: '', err: PROTECTED })
     expect(await remoteRefs(repo)).toEqual([])
+  }, 30000)
+
+  it('with a tag hl/1-t and no branch hl/1-t, --branch hl/1-t exits 21 and pushes nothing', async () => {
+    const repo = await realRepo()
+    await git(repo.env, ['-C', repo.work, 'tag', 'hl/1-t'])
+
+    const ran = await realPush(repo, ['push', '--branch', 'hl/1-t'])
+
+    expect(ran.code).toBe(21)
+    expect(ran.out).toBe('')
+    expect(ran.err).toMatch(
+      /^hydraloop: GITHUB_ERROR: git push failed after 1 try \(exit \d+\): [^\n]+\n$/,
+    )
+    const refs = await remoteRefs(repo)
+    expect(refs).not.toContain('refs/tags/hl/1-t')
+    expect(refs).not.toContain('refs/heads/hl/1-t')
+    expect(refs).toEqual([])
   }, 30000)
 })
 
