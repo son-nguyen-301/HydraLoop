@@ -1,0 +1,24 @@
+$ git diff --name-only origin/main...HEAD
+.hydraloop/specs/HL-2001/decisions.md
+.hydraloop/specs/HL-2001/evidence/1-test.txt
+.hydraloop/specs/HL-2001/evidence/2-test.txt
+.hydraloop/specs/HL-2001/evidence/3-test.txt
+.hydraloop/specs/HL-2001/evidence/4-test.txt
+.hydraloop/specs/HL-2001/evidence/5-command.txt
+.hydraloop/specs/HL-2001/evidence/6-run.txt
+.hydraloop/specs/HL-2001/investigation.md
+.hydraloop/specs/HL-2001/plan.md
+.hydraloop/specs/HL-2001/rules-pack.md
+.hydraloop/specs/HL-2001/spec.md
+.hydraloop/specs/HL-2001/tests.md
+CONTRIBUTING.md
+docs/architecture.md
+src/cli/registry.ts
+src/cli/run.ts
+src/cli/version.ts
+test/cli/groups.test.ts
+test/cli/registry-reserved.test.ts
+test/cli/version-source.test.ts
+$ outside the allowed list (expect nothing)
+$ count under .hydraloop/memory/archive/ (expect 0)
+0
