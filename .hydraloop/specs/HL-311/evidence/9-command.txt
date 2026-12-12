@@ -1,0 +1,25 @@
+$ git diff --name-only origin/main...HEAD
+.hydraloop/specs/HL-311/decisions.md
+.hydraloop/specs/HL-311/evidence/1-test.txt
+.hydraloop/specs/HL-311/evidence/2-test.txt
+.hydraloop/specs/HL-311/evidence/3-test.txt
+.hydraloop/specs/HL-311/evidence/4-test.txt
+.hydraloop/specs/HL-311/evidence/5-test.txt
+.hydraloop/specs/HL-311/evidence/6-test.txt
+.hydraloop/specs/HL-311/evidence/7-test.txt
+.hydraloop/specs/HL-311/evidence/8-command.txt
+.hydraloop/specs/HL-311/investigation.md
+.hydraloop/specs/HL-311/plan.md
+.hydraloop/specs/HL-311/rules-pack.md
+.hydraloop/specs/HL-311/spec.md
+.hydraloop/specs/HL-311/tests.md
+docs/architecture.md
+src/core/github/ci.ts
+src/core/github/client.ts
+src/core/github/rest-client.ts
+test/core/github/ci.test.ts
+test/support/fake-github-ci.test.ts
+test/support/fake-github.ts
+(plus this file, .hydraloop/specs/HL-311/evidence/9-command.txt)
+
+Every path is one the spec allows: src/core/github/{ci,client,rest-client}.ts, test/core/github/ci.test.ts, test/support/, docs/architecture.md, .hydraloop/specs/HL-311/.
