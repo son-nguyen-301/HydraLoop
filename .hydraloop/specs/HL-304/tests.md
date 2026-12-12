@@ -60,3 +60,9 @@ Broken builds, each caught by at least one test: case-sensitive `graphql`; case-
 - Spec item 5 names only a link to a folder. The spec's "It follows no symbolic link" covers files too, so the test also adds a link to a file outside root and expects no hit.
 - Spec "A missing `root` throws (the error from `node:fs`)": the test checks `code === 'ENOENT'`. Do not wrap the error.
 - Item 1's message: vitest adds `: expected [...] to deeply equal []` after the last hit line. The hit lines come first, one per line.
+
+## Approved test files
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/github/no-graphql.test.ts` | `79d94311a641c4a02e98fa24a293e9211e46fdc0` |
