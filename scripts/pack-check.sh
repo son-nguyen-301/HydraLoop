@@ -1,7 +1,7 @@
 #!/bin/sh
 # npm run pack:check. Packs the package into a temp folder, checks the file
 # list, installs the tarball in an empty project there and runs its bin.
-# Prints the version on success. Never publishes.
+# Prints the version on success. It never uploads the package.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
