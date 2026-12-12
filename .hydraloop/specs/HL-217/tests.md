@@ -71,3 +71,11 @@ Error: Cannot find module '../../src/core/ids.js' imported from .../test/core/id
 The suite fails at import. `tsc -p tsconfig.test.json` fails only on the missing module (`TS2307` for `../../src/core/ids.js`) and the three names the barrel does not export yet (`TS2339`). `npx eslint` fails only with `no-unsafe-*` errors on calls whose types come from the missing module.
 
 Against a throwaway reference `src/core/ids.ts` written from the spec and the plan (deleted, never committed), all 161 tests passed, and lint and typecheck of the test file were clean.
+
+## Approved test files
+
+Approved in round 1 of the test spec review.
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/ids.test.ts` | `0227ce8ddf5ae65227bf525d1cce6d039d3f1742` |
