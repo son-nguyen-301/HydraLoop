@@ -547,7 +547,8 @@ describe('HL-318 item 2: --record', () => {
       RECORDED[4],
       RECORDED[5],
     ])
-    const want = sixWrites()
+    // bob is a login only in the comments answer, so with it missing he stays bob.
+    const want = sixWrites(sixAnswers({ ...SCRUBBED, bob: 'bob' }))
     expect(run.writes).toEqual([want[0], want[1], want[3], want[4], want[5]])
   })
 
