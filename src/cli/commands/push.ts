@@ -7,7 +7,7 @@
 // It guards against mistakes; it is not a sandbox. It does not see where origin points, the
 // default branch on GitHub when base is not set, or git config that changes a push. The scan
 // does not see lines already on origin/<base>, binary files, a token added and removed again on
-// the branch, or a stale origin/<base>.
+// the branch, commit messages, or a stale origin/<base>.
 // It compares trees, not the merge base, so a token line that main deleted after the branch was
 // cut is refused until the branch is rebased. The rules are in .hydraloop/specs/HL-215/spec.md and
 // .hydraloop/specs/HL-216/spec.md.
@@ -68,6 +68,12 @@ const REMOTE = 'origin'
 const EMPTY_TREE_SHA1 = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'
 const EMPTY_TREE_SHA256 = '6ef19b41225c5369f1c104d45d8d85efa9b057b53b14b4b9b939dd74decc5321'
 
+/** A header line with each of git's C escapes (`\303`, `\t`, `\"`) made a space, so a quoted name
+ * scans like the name itself: an escape never sits right before a token. */
+function unescape(text: string): string {
+  return text.replace(/\\(?:[0-7]{1,3}|.)/g, ' ')
+}
+
 /** Refuses when the lines the branch adds over origin/<base> hold what looks like a real token. */
 async function scanBranch(git: GitRun, dir: string, branch: string, base: string): Promise<void> {
   const ref = `refs/heads/${branch}`
@@ -109,7 +115,7 @@ async function scanBranch(git: GitRun, dir: string, branch: string, base: string
   // File names first: a name that looks like a token refuses, and is never printed.
   const headers = diffHeaderLines(diff.stdout)
   const named = scanSecrets([
-    { path: '', lines: headers.map((text, index) => ({ line: index + 1, text })) },
+    { path: '', lines: headers.map((text, index) => ({ line: index + 1, text: unescape(text) })) },
   ])[0]
   if (named !== undefined) {
     throw new HydraError(

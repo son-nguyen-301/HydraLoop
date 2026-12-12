@@ -174,6 +174,43 @@ describe('round 1: file names are scanned and never printed', () => {
   }, 30000)
 })
 
+describe('round 2: a name git quotes is scanned unquoted, and never printed', () => {
+  it('a name with an accent right before the token is refused', async () => {
+    const repo = await realRepo()
+    await commit(repo, { [`\u00e9${ghToken()}.txt`]: '' }, 'accent')
+
+    const ran = await realPush(repo)
+
+    expect(ran).toEqual({ code: 23, out: '', err: NAME_REFUSED })
+    expect(await remoteHeads(repo)).toBe('refs/heads/main')
+  }, 30000)
+
+  it('a name with a tab right before an sk- key is refused', async () => {
+    const repo = await realRepo()
+    const key = ['sk', 'aB3dE5fG7hJ9kM2nP4qR6sT8'].join('-')
+    await commit(repo, { [`a\t${key}`]: '' }, 'tab')
+
+    const ran = await realPush(repo)
+
+    expect(ran).toEqual({
+      code: 23,
+      out: '',
+      err: NAME_REFUSED.replace('(github-token)', '(sk-key)'),
+    })
+    expect(await remoteHeads(repo)).toBe('refs/heads/main')
+  }, 30000)
+
+  it('an accented token name with a token line in it prints no token', async () => {
+    const repo = await realRepo()
+    await commit(repo, { [`\u00e9${ghToken()}.env`]: `T=${ghToken()}\n` }, 'both')
+
+    const ran = await realPush(repo)
+
+    expect(ran).toEqual({ code: 23, out: '', err: NAME_REFUSED })
+    expect(ran.err).not.toContain(ghToken())
+  }, 30000)
+})
+
 describe('round 1: a replace ref does not change what the scan reads', () => {
   it('a branch tip replaced by a clean commit is still refused', async () => {
     const repo = await realRepo()

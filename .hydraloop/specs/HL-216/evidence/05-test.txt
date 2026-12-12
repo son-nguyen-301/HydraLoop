@@ -1,5 +1,5 @@
  RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-216-token-scan
  Test Files  1 passed (1)
       Tests  9 passed | 190 skipped (199)
-   Start at  08:37:00
-   Duration  384ms (transform 202ms, setup 0ms, import 292ms, tests 5ms, environment 0ms)
+   Start at  08:41:58
+   Duration  407ms (transform 217ms, setup 0ms, import 315ms, tests 5ms, environment 0ms)

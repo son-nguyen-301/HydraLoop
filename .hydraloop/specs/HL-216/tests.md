@@ -144,4 +144,4 @@ Added by the builder for the round 1 findings. They fail on the round 1 code (10
 | File | git hash-object |
 | --- | --- |
 | `test/core/never/secrets-review.test.ts` | `caeebcaf90e56581ad50ed25fe1f56102c372c48` |
-| `test/cli/push-review.test.ts` | `08c4331390526f8b6abd9fd72925910cd533bc89` |
+| `test/cli/push-review.test.ts` | `684a4c5c838eae8d0336813d23c49048467fc4dc` (round 2 cases added) |
