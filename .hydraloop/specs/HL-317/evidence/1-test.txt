@@ -1,0 +1,12 @@
+npx vitest run test/support/scene.test.ts --reporter=verbose (item 1)
+ ✓ test/support/scene.test.ts > 1. a scene with 3 issues, a PR and a claim > gives the issues numbers 1 to 3 with their titles, labels, bodies, authors and states 4ms
+ ✓ test/support/scene.test.ts > 1. a scene with 3 issues, a PR and a claim > gives the PR the next number, 4, with its title, head, labels and state 1ms
+ ✓ test/support/scene.test.ts > 1. a scene with 3 issues, a PR and a claim > puts the claim comment on the issue with its body, author and time 1ms
+ ✓ test/support/scene.test.ts > 1. a scene with 3 issues, a PR and a claim > writes a claim marker that parseMarkers reads back 1ms
+ ✓ test/support/scene.test.ts > 1. a scene with 3 issues, a PR and a claim > gives the name map: task IDs for the issues, the whole title for the plain one, the head for the PR 0ms
+ ✓ test/support/scene.test.ts > 1. a scene with 3 issues, a PR and a claim > logs nothing in writes 0ms
+ ✓ test/support/scene.test.ts > 1. a scene with 3 issues, a PR and a claim > takes the claim options at and author, and sets created_at to at 0ms
+ ✓ test/support/scene.test.ts > 1. a scene with 3 issues, a PR and a claim > takes the default at from the fake clock after advance, with no milliseconds 0ms
+ ✓ test/support/scene.test.ts > 1. a scene with 3 issues, a PR and a claim > passes its options to the fake 1ms
+ Test Files  1 passed (1)
+      Tests  34 passed (34)

@@ -1,0 +1,6 @@
+npx vitest run test/support/scene.test.ts --reporter=verbose (item 3)
+ ✓ test/support/scene.test.ts > 3. the parked helper > makes an open PR and a comment whose parked marker reads back 1ms
+ ✓ test/support/scene.test.ts > 3. the parked helper > takes at, the PR options, and the PR author as the comment author 0ms
+ ✓ test/support/scene.test.ts > 3. the parked helper > takes the default at from the fake clock 0ms
+ Test Files  1 passed (1)
+      Tests  34 passed (34)

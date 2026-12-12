@@ -1,0 +1,10 @@
+npx vitest run test/support/scene.test.ts --reporter=verbose (item 2)
+ ✓ test/support/scene.test.ts > 2. the task helper > titles the issue "<id> - <title>" and labels it task, then the priority, then labels 0ms
+ ✓ test/support/scene.test.ts > 2. the task helper > labels a task with no priority task only 0ms
+ ✓ test/support/scene.test.ts > 2. the task helper > starts the body with the Needs line of numbers, then a blank line and the body 0ms
+ ✓ test/support/scene.test.ts > 2. the task helper > writes only the Needs line when no body is given 0ms
+ ✓ test/support/scene.test.ts > 2. the task helper > links each need as a blocker, needs first, then blockedBy, seen through listBlockedBy 0ms
+ ✓ test/support/scene.test.ts > 2. the task helper > gives blockedBySummary counts: every blocker, and only the open ones 0ms
+ ✓ test/support/scene.test.ts > 2. the task helper > takes the issue options state, author and a name 0ms
+ Test Files  1 passed (1)
+      Tests  34 passed (34)

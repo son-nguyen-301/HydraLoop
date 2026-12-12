@@ -1,0 +1,23 @@
+== lint
+> hydraloop@0.0.0 lint
+> eslint .
+exit 0
+== typecheck
+> hydraloop@0.0.0 typecheck
+> tsc -p tsconfig.test.json
+exit 0
+== test
+> hydraloop@0.0.0 test
+> vitest run
+ Test Files  84 passed (84)
+      Tests  7360 passed (7360)
+exit 0
+== build
+> hydraloop@0.0.0 build
+> tsc -p . && node scripts/build-schema.mjs
+exit 0
+== planning
+> check
+> node scripts/sync.mjs --check
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+exit 0

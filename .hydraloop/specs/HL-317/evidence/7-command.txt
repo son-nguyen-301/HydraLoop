@@ -1,0 +1,18 @@
+$ git diff --name-only origin/main...HEAD
+.hydraloop/specs/HL-317/decisions.md
+.hydraloop/specs/HL-317/evidence/1-test.txt
+.hydraloop/specs/HL-317/evidence/2-test.txt
+.hydraloop/specs/HL-317/evidence/3-test.txt
+.hydraloop/specs/HL-317/evidence/4-test.txt
+.hydraloop/specs/HL-317/evidence/5-test.txt
+.hydraloop/specs/HL-317/evidence/6-command.txt
+.hydraloop/specs/HL-317/evidence/7-command.txt
+.hydraloop/specs/HL-317/investigation.md
+.hydraloop/specs/HL-317/plan.md
+.hydraloop/specs/HL-317/rules-pack.md
+.hydraloop/specs/HL-317/spec.md
+.hydraloop/specs/HL-317/tests.md
+test/support/scene.test.ts
+test/support/scene.ts
+
+Every path is test/support/scene.ts, test/support/scene.test.ts or under .hydraloop/specs/HL-317/.

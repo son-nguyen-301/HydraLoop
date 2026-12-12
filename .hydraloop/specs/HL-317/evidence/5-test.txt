@@ -1,0 +1,7 @@
+npx vitest run test/support/scene.test.ts --reporter=verbose (item 5)
+ ✓ test/support/scene.test.ts > 5. milestones > puts an issue in a milestone given by name or by number 0ms
+ ✓ test/support/scene.test.ts > 5. milestones > gives the milestone counts from its issues 0ms
+ ✓ test/support/scene.test.ts > 5. milestones > lets currentMilestone find it at the fake clock 11ms
+ ✓ test/support/scene.test.ts > 5. milestones > finds no current milestone once the clock passes its due date 0ms
+ Test Files  1 passed (1)
+      Tests  34 passed (34)
