@@ -17,6 +17,7 @@ t test/cli/push-secrets.test.ts -t 'item 8' > "$E/08-test.txt"
 t test/cli/push-secrets.test.ts -t 'item 9' > "$E/09-test.txt"
 t test/core/never/secrets.test.ts -t 'item 10' > "$E/10-test.txt"
 t test/cli/push.test.ts test/cli/push-runner.test.ts > "$E/11-test.txt"
+t test/core/never/secrets-review.test.ts test/cli/push-review.test.ts > "$E/17-test.txt"
 
 # Item 12: the built CLI in a temp repo with a local bare remote.
 npm run build > /dev/null 2>&1

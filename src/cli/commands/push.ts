@@ -7,14 +7,16 @@
 // It guards against mistakes; it is not a sandbox. It does not see where origin points, the
 // default branch on GitHub when base is not set, or git config that changes a push. The scan
 // does not see lines already on origin/<base>, binary files, a token added and removed again on
-// the branch, or a stale origin/<base>. The rules are in .hydraloop/specs/HL-215/spec.md and
+// the branch, or a stale origin/<base>.
+// It compares trees, not the merge base, so a token line that main deleted after the branch was
+// cut is refused until the branch is rebased. The rules are in .hydraloop/specs/HL-215/spec.md and
 // .hydraloop/specs/HL-216/spec.md.
 import { execFile } from 'node:child_process'
 import { loadConfig, type LoadConfigOptions } from '../../core/config/index.js'
 import type { RepoConfig } from '../../core/config/schema.js'
 import { HydraError } from '../../core/errors.js'
 import { checkCommand, type CheckContext } from '../../core/never/check.js'
-import { addedLines, scanSecrets } from '../../core/never/secrets.js'
+import { addedLines, diffHeaderLines, scanSecrets } from '../../core/never/secrets.js'
 import type { Command } from '../registry.js'
 import type { ConfigDeps } from './config.js'
 
@@ -104,6 +106,17 @@ async function scanBranch(git: GitRun, dir: string, branch: string, base: string
   if (diff.code !== 0) {
     throw refuse(`cannot read the diff of ${branch} for the token scan.`)
   }
+  // File names first: a name that looks like a token refuses, and is never printed.
+  const headers = diffHeaderLines(diff.stdout)
+  const named = scanSecrets([
+    { path: '', lines: headers.map((text, index) => ({ line: index + 1, text })) },
+  ])[0]
+  if (named !== undefined) {
+    throw new HydraError(
+      'USAGE',
+      `push refused (real-token): a file name in the diff holds what looks like a real token (${named.kind}).`,
+    )
+  }
   const findings = scanSecrets(addedLines(diff.stdout))
   const first = findings[0]
   if (first === undefined) {
@@ -116,7 +129,7 @@ async function scanBranch(git: GitRun, dir: string, branch: string, base: string
   )
 }
 
-/** The default runner: git with no shell, and no prompt for a password. */
+/** The default runner: git with no shell, no prompt for a password, and no replace refs. */
 const realGit: GitRun = (args, cwd) =>
   new Promise((resolve, reject) => {
     execFile(
@@ -124,7 +137,8 @@ const realGit: GitRun = (args, cwd) =>
       [...args],
       {
         cwd,
-        env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+        // No replace refs: the scan must read the objects git push sends.
+        env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_NO_REPLACE_OBJECTS: '1' },
         encoding: 'utf8',
         maxBuffer: 10 * 1024 * 1024,
         windowsHide: true,

@@ -36,13 +36,18 @@ Each shape takes the longest body its run allows (the run ends at the first char
 
 **Linear.** Each line scans in time linear in its length; a 200,000-character line of any one repeated near-miss (`github_pat_` and a space, `sk-a1` and a space, 31 hex digits and a space, `key=`, `ghp_`, 35 letters and a space), and `sk-` followed by 200,000 letters with no digit, each scans in under 1 second and gives no finding.
 
+`diffHeaderLines(diff: string): readonly string[]` (review round 1)
+
+Gives every non-empty line outside a hunk (the same hunk rules as `addedLines`), frozen, in diff order: the lines that name the files (`diff --git`, `---`, `+++`, `rename to`, `Binary files`). A wrong call throws `TypeError('diffHeaderLines needs the diff text as a string.')`. Linear.
+
 `addedLines(diff: string): readonly ScanFile[]`
 
 Reads `git diff` output in the unified format and gives the added lines per new path. Rules:
 
 - Outside a hunk, a line `+++ <name>` sets the path: `/dev/null` means no path; `b/<p>` gives `<p>`; `"b/<p>"` (git's quoted form) gives `"<p>"`, kept quoted; one trailing tab is dropped first. Any other `+++` name is kept as is.
 - A line `@@ -<a>[,<b>] +<c>[,<d>] @@<anything>` starts a hunk: the next new line number is `<c>`, and the hunk holds `<b>` old and `<d>` new lines (1 when the count is left out).
-- Inside a hunk, while old or new lines are left: `+<text>` is an added line at the next new number (then the number goes up by 1); `-<text>` uses one old line; ` <text>` (context) uses one of each and the number goes up by 1; a line that starts with `\` is skipped; any other line ends the hunk. A hunk line that starts with `+++` is an added line, not a header.
+- Inside a hunk, while old or new lines are left: `+<text>` is an added line at the next new number (then the number goes up by 1); `-<text>` uses one old line; ` <text>` (context) uses one of each and the number goes up by 1; an empty line counts as context too (git prints a blank context line that way with `diff.suppressBlankEmpty`, review round 1); a line that starts with `\` is skipped; any other line ends the hunk. A hunk line that starts with `+++` is an added line, not a header.
+- Outside a hunk, a `diff --git ` line clears the path until the next `+++` line.
 - A trailing `\r` on a line is dropped. Lines with no path (a deleted file) are dropped. Files with no added line are left out. Paths come in diff order; a path seen twice is two entries.
 - A wrong call (`diff` not a string) throws `TypeError('addedLines needs the diff text as a string.')`.
 - Linear in the size of the diff.
@@ -54,9 +59,10 @@ After the HL-215 refusals (step 5 of the HL-215 spec, `checkCommand` included) a
 1. **Branch.** `['rev-parse', '--verify', '--quiet', 'refs/heads/<B>^{commit}']`. Exit not 0: there is no local branch to scan; skip to the push (git fails on the full refspec, exit 21, as in HL-215).
 2. **From.** `['rev-parse', '--verify', '--quiet', 'refs/remotes/origin/<base>^{commit}']`. Exit 0: `<from>` is `refs/remotes/origin/<base>`. Else the branch is all new: `['rev-parse', '--show-object-format']`; when its exit is 0 and its stdout, trimmed, is `sha256`, `<from>` is `6ef19b41225c5369f1c104d45d8d85efa9b057b53b14b4b9b939dd74decc5321`, else `4b825dc642cb6eb9a060e54bf8d69288fbee4904` (the empty tree).
 3. **Diff.** `['-c', 'core.quotePath=true', 'diff', '--no-color', '--no-ext-diff', '--no-textconv', '--no-relative', '-M', '-U0', '--src-prefix=a/', '--dst-prefix=b/', '<from>', 'refs/heads/<B>', '--']`. Exit not 0: refuse with `push refused: cannot read the diff of <B> for the token scan.`
-4. **Scan.** `scanSecrets(addedLines(stdout))`. With findings, refuse with `push refused (real-token): <path> line <n> holds what looks like a real token (<kind>).` for the first finding, plus ` <m> more found.` when there are `<m>` more (`m >= 1`).
+4. **Names.** `scanSecrets` on the lines of `diffHeaderLines(stdout)`. A finding refuses with `push refused (real-token): a file name in the diff holds what looks like a real token (<kind>).`, which never prints the name (review round 1).
+5. **Scan.** `scanSecrets(addedLines(stdout))`. With findings, refuse with `push refused (real-token): <path> line <n> holds what looks like a real token (<kind>).` for the first finding, plus ` <m> more found.` when there are `<m>` more (`m >= 1`).
 
-Each refusal is a `HydraError` code `USAGE` (exit 23), and no `git push` runs. A runner that rejects (git cannot start, a signal, too much output) gives `INTERNAL` (exit 22), as in HL-215. Success output and `data` do not change.
+Each refusal is a `HydraError` code `USAGE` (exit 23), and no `git push` runs. A runner that rejects (git cannot start, a signal, too much output) gives `INTERNAL` (exit 22), as in HL-215. Success output and `data` do not change. The default runner also sets `GIT_NO_REPLACE_OBJECTS=1`, so a replace ref cannot change what the diff reads while git push sends the real objects (review round 1).
 
 The module comment of `push.ts` and the "Does not see" list below say what the scan misses.
 
@@ -74,9 +80,15 @@ The scan guards against mistakes; it is not a secret scanner. It does not see:
 - shapes not in the table: other providers, AWS `ASIA` keys, secrets next to names without `key` or `token` (`SECRET=`, `password:`), a `Bearer` header, base64 secrets, a token split across lines or built by code;
 - lines that were already on `origin/<base>`, files git calls binary, and a file removed or renamed with no change;
 - commits that are not on the branch tip's tree (a token added and then removed in a later commit of the same branch);
+- git config that makes files binary (`core.bigFileThreshold`), which is the binary kind above; #481;
 - an `origin/<base>` that is stale (the scan uses the local remote-tracking ref; it does not fetch);
 - a token whose body hits a placeholder rule (about 1 in 10,000 real tokens contain `your` or `xxxx`, so they pass);
 - a diff larger than the runner's output limit (10 MB): the runner rejects and the push stops with `INTERNAL`.
+
+## Wrong refusals it can make
+
+- The diff is tree to tree, not from the merge base. A token-shaped line that `origin/<base>` deleted after the branch was cut shows as added, so push refuses until the branch is rebased or merges `origin/<base>`.
+- A header line holds the old name too, so removing or renaming a file whose old name looks like a token refuses.
 
 ## Out of scope
 
@@ -107,3 +119,4 @@ The scan guards against mistakes; it is not a secret scanner. It does not see:
 | 14 | command | `docs/architecture.md` names `src/core/never/secrets.ts` and says `push` refuses a branch whose diff adds what looks like a real token. |
 | 15 | command | The checks pass: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and `cd planning && npm ci && npm run check`. |
 | 16 | command | The diff touches only `src/core/never/secrets.ts` (new), `src/core/index.ts`, `src/cli/commands/push.ts`, `docs/architecture.md`, `test/cli/push.test.ts`, new files under `test/`, `.hydraloop/specs/HL-216/` and `.hydraloop/memory/` (not `archive/`). |
+| 17 | test | Review round 1: `test/core/never/secrets-review.test.ts` (an empty context line, `diffHeaderLines`) and `test/cli/push-review.test.ts` (real git: `diff.suppressBlankEmpty` with `diff.interHunkContext` or `GIT_DIFF_OPTS=-u3`; a token in a file or folder name, refused without printing it; a replace ref) pass, and fail on the round 1 code. |

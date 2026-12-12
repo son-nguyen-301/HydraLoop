@@ -30,6 +30,7 @@ export interface SecretFinding {
 
 const SCAN_USAGE = 'scanSecrets needs a list of files, each { path, lines: [{ line, text }] }.'
 const DIFF_USAGE = 'addedLines needs the diff text as a string.'
+const HEADER_USAGE = 'diffHeaderLines needs the diff text as a string.'
 
 /** A shape: a global regex whose group 1 is the body, and an extra rule on the body. */
 interface Shape {
@@ -160,6 +161,44 @@ function headerPath(name: string): string | undefined {
   return plain
 }
 
+/** The lines of a unified git diff outside every hunk: the headers, which name the files. */
+export function diffHeaderLines(diff: string): readonly string[] {
+  if (typeof diff !== 'string') throw new TypeError(HEADER_USAGE)
+  const headers: string[] = []
+  let oldLeft = 0
+  let newLeft = 0
+  for (const raw of diff.split('\n')) {
+    const text = raw.endsWith('\r') ? raw.slice(0, -1) : raw
+    if (oldLeft > 0 || newLeft > 0) {
+      const first = text.charAt(0)
+      if (first === '+') {
+        newLeft -= 1
+        continue
+      }
+      if (first === '-') {
+        oldLeft -= 1
+        continue
+      }
+      if (first === ' ' || text === '') {
+        oldLeft -= 1
+        newLeft -= 1
+        continue
+      }
+      if (first === '\\') continue
+      oldLeft = 0
+      newLeft = 0
+    }
+    const hunk = HUNK.exec(text)
+    if (hunk !== null) {
+      oldLeft = hunk[1] === undefined ? 1 : Number(hunk[1])
+      newLeft = hunk[3] === undefined ? 1 : Number(hunk[3])
+      continue
+    }
+    if (text !== '') headers.push(text)
+  }
+  return Object.freeze(headers)
+}
+
 /** Reads the added lines of a unified git diff, per new path, in diff order. */
 export function addedLines(diff: string): readonly ScanFile[] {
   if (typeof diff !== 'string') throw new TypeError(DIFF_USAGE)
@@ -183,7 +222,8 @@ export function addedLines(diff: string): readonly ScanFile[] {
         oldLeft -= 1
         continue
       }
-      if (first === ' ') {
+      // git prints a blank context line as an empty line with diff.suppressBlankEmpty.
+      if (first === ' ' || text === '') {
         oldLeft -= 1
         newLeft -= 1
         next += 1

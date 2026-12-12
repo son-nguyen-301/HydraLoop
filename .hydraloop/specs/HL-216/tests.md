@@ -136,3 +136,12 @@ Approved after test spec review round 2 (round 1: item 6 near-misses, fixed in 8
 | `test/core/never/secrets.test.ts` | `12817b492f3b00884093f932516b18fa149f4747` |
 | `test/cli/push-secrets.test.ts` | `7ebebbd1c735b9f6115c55c01be9db19d0dab71e` |
 | `test/cli/push.test.ts` | `92ae04b32a62a0889618dbeec7aeeb65e15214a5` |
+
+## Review round 1 test files
+
+Added by the builder for the round 1 findings. They fail on the round 1 code (10 of 12) and pass after the fix. Approved test files above are unchanged.
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/never/secrets-review.test.ts` | `caeebcaf90e56581ad50ed25fe1f56102c372c48` |
+| `test/cli/push-review.test.ts` | `08c4331390526f8b6abd9fd72925910cd533bc89` |
