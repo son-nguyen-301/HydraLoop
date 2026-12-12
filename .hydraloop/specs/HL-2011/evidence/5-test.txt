@@ -1,0 +1,58 @@
+$ npx vitest run test/core/markers/query-quoted.test.ts --reporter=verbose
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-2011-skip-quoted-markers
+
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > the issue example gives none 2ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quote line, by the owner: lastApprovedStage gives none 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quote line after a reply, by the owner: lastApprovedStage gives none 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a ``` fence, by the owner: lastApprovedStage gives none 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a ~~~ fence, by the owner: lastApprovedStage gives none 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in an unclosed fence, by the owner: lastApprovedStage gives none 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quoted fence, by the owner: lastApprovedStage gives none 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quoted fence with \r\n line ends, by the owner: lastApprovedStage gives none 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quote line, by the owner: latestMarker gives null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quote line after a reply, by the owner: latestMarker gives null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a ``` fence, by the owner: latestMarker gives null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a ~~~ fence, by the owner: latestMarker gives null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in an unclosed fence, by the owner: latestMarker gives null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quoted fence, by the owner: latestMarker gives null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quoted fence with \r\n line ends, by the owner: latestMarker gives null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quote line, echoed by the bot: none and null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quote line after a reply, echoed by the bot: none and null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a ``` fence, echoed by the bot: none and null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a ~~~ fence, echoed by the bot: none and null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in an unclosed fence, echoed by the bot: none and null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quoted fence, echoed by the bot: none and null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quoted fence with \r\n line ends, echoed by the bot: none and null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quote line, after the stranger's own comment: none and null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quote line after a reply, after the stranger's own comment: none and null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a ``` fence, after the stranger's own comment: none and null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a ~~~ fence, after the stranger's own comment: none and null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in an unclosed fence, after the stranger's own comment: none and null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quoted fence, after the stranger's own comment: none and null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quoted fence with \r\n line ends, after the stranger's own comment: none and null 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quote line, newer than a real approval: the real approval stays 1ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quote line after a reply, newer than a real approval: the real approval stays 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a ``` fence, newer than a real approval: the real approval stays 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a ~~~ fence, newer than a real approval: the real approval stays 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in an unclosed fence, newer than a real approval: the real approval stays 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quoted fence, newer than a real approval: the real approval stays 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a quoted marker does not count > in a quoted fence with \r\n line ends, newer than a real approval: the real approval stays 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a trusted comment with a quoted marker and its own marker gives its own > in a quote line, then an own spec-approved on a plain line 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a trusted comment with a quoted marker and its own marker gives its own > in a quote line after a reply, then an own spec-approved on a plain line 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a trusted comment with a quoted marker and its own marker gives its own > in a ``` fence, then an own spec-approved on a plain line 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a trusted comment with a quoted marker and its own marker gives its own > in a ~~~ fence, then an own spec-approved on a plain line 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a trusted comment with a quoted marker and its own marker gives its own > in a quoted fence, then an own spec-approved on a plain line 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a trusted comment with a quoted marker and its own marker gives its own > in a quoted fence with \r\n line ends, then an own spec-approved on a plain line 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a trusted comment with a quoted marker and its own marker gives its own > in a quote line, after an own tests-approved: the own one wins though the quote is later in the text 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a trusted comment with a quoted marker and its own marker gives its own > in a quote line after a reply, after an own tests-approved: the own one wins though the quote is later in the text 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a trusted comment with a quoted marker and its own marker gives its own > in a ``` fence, after an own tests-approved: the own one wins though the quote is later in the text 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a trusted comment with a quoted marker and its own marker gives its own > in a ~~~ fence, after an own tests-approved: the own one wins though the quote is later in the text 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a trusted comment with a quoted marker and its own marker gives its own > in a quoted fence, after an own tests-approved: the own one wins though the quote is later in the text 0ms
+ ✓ test/core/markers/query-quoted.test.ts > item 5: a trusted comment with a quoted marker and its own marker gives its own > in a quoted fence with \r\n line ends, after an own tests-approved: the own one wins though the quote is later in the text 0ms
+
+ Test Files  1 passed (1)
+      Tests  48 passed (48)
+   Start at  10:24:35
+   Duration  222ms (transform 68ms, setup 0ms, import 93ms, tests 11ms, environment 0ms)
+

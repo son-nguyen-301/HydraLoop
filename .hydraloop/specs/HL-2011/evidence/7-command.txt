@@ -1,0 +1,17 @@
+$ npm run lint
+exit 0
+
+$ npm run typecheck
+exit 0
+
+$ npm test
+ Test Files  95 passed (95)
+      Tests  7893 passed (7893)
+exit 0
+
+$ npm run build
+exit 0
+
+$ npm run --prefix planning check
+exit 0
+

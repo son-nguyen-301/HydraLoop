@@ -1,0 +1,19 @@
+$ npx vitest run test/core/markers/index-quoted.test.ts --reporter=verbose  (rows for item 1)
+ ✓ test/core/markers/index-quoted.test.ts > item 1: a marker on a quote line is skipped > > at the start 2ms
+ ✓ test/core/markers/index-quoted.test.ts > item 1: a marker on a quote line is skipped > > with no space after it 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 1: a marker on a quote line is skipped > > after one space 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 1: a marker on a quote line is skipped > > after three spaces 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 1: a marker on a quote line is skipped > > after four spaces 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 1: a marker on a quote line is skipped > > after a tab 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 1: a marker on a quote line is skipped > > after spaces and tabs 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 1: a marker on a quote line is skipped > >> 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 1: a marker on a quote line is skipped > > > 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 1: a marker on a quote line is skipped > > with text before the marker 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 1: a marker on a quote line is skipped > > on a later line 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 1: a marker on a quote line is skipped > gives one skip line per marker on a quote line 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 1: a marker on a quote line is skipped > a > b <!-- ... --> still parses: > is not the first character 1ms
+ ✓ test/core/markers/index-quoted.test.ts > item 1: a marker on a quote line is skipped > a > after other text on the line does not make a quote line 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 1: a marker on a quote line is skipped > a plain line after a quote line parses 0ms
+ ✓ test/core/markers/index-quoted.test.ts > item 1: a marker on a quote line is skipped > the line of <!-- counts: a marker that starts on a quote line and ends on a plain one is skipped 0ms
+ Test Files  1 passed (1)
+      Tests  78 passed (78)
