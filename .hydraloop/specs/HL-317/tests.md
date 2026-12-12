@@ -49,3 +49,11 @@ Error: Cannot find module './scene.js' imported from /home/user/HydraLoop.worktr
 2. `parked`: the spec says the claim comment's `created_at` is `at`, but does not say so for the parked comment. The tests check the parked `created_at` only at the default `at`, where both are the clock. If the parked comment should also take `created_at` from `at`, the spec should say so.
 3. A bad ref: the plan says refs are resolved before any seed, so a bad ref seeds nothing. The spec says "seeds nothing" only for a taken name. The tests do not check what an unknown ref leaves behind.
 4. The default issue name follows `parseTaskId`, which needs the digits padded to 3 (`HR-7` is not an ID). The tests pin this: `HR-7 - not padded` is named by its whole title.
+
+## Approved test files
+
+The tester's notes 1 and 2 were folded into spec.md as clarifications that match the tests as written; the tests did not change.
+
+| File | git hash-object |
+| --- | --- |
+| test/support/scene.test.ts | 6e2afc96ea2d1e25279453cab9d2db6b86e97746 |
