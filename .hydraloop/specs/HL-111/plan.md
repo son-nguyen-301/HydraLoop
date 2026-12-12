@@ -16,10 +16,10 @@
 2. `package.json`: set `files`, add `prepack` and `pack:check`. Keep key order: the scripts go after `build`.
 3. `LICENSE`: the standard MIT text with the copyright line.
 4. `tsconfig.json`: add `inlineSources` after `sourceMap`.
-5. `scripts/pack-check.sh`: `set -eu`; `root` from the script path; `tmp=$(mktemp -d)` and `trap 'rm -rf "$tmp"' EXIT`; `npm pack --pack-destination "$tmp"` with stdout to `/dev/null`; list with `tar -tzf`, strip `package/`, filter with one `grep -v -E` of the allowed paths; install in `$tmp/app` (a `package.json` of `{}`); compare `--version` with `node -p` of the repo version (path passed as an argument, not pasted in the code); print the version.
+5. `scripts/pack-check.sh`: `set -eu`; `root` from the script path; `tmp=$(mktemp -d)` and `trap 'rm -rf "$tmp"' EXIT`; `npm pack --ignore-scripts=false --loglevel=warn --pack-destination "$tmp"` with its output to stderr; list with `tar -tzf`, strip `package/`, filter with one `grep -v -E` of the allowed paths; install in `$tmp/app` (a `package.json` of `{}`); compare `--version` with `node -p` of the repo version (path passed as an argument, not pasted in the code); print the version.
 6. `CONTRIBUTING.md`: rows after `npm run build`.
 7. `npm run format`, `npm run lint`, then all checks. Commit and push after each step that works.
-8. `proofs.sh` in the spec folder runs items 1 and 5 to 12 and writes `evidence/`.
+8. `proofs.sh` in the spec folder runs items 1 and 5 to 13 and writes `evidence/`.
 
 ## Tests to add
 

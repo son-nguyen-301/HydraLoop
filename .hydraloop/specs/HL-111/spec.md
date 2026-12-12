@@ -17,7 +17,7 @@
   2. lists the tarball and fails (exit not 0, one stderr line `pack:check: files outside the allowed list:` then one line per path) when a path is not under `dist/`, `runbook/` or `schema/` and is not `package.json`, `README.md` or `LICENSE`;
   3. installs the tarball with `npm install --prefer-offline --no-audit --no-fund` into a new empty project in the temp folder;
   4. runs that project's `node_modules/.bin/hydraloop --version`, and fails when the output is not the `version` in the repo's `package.json` (stderr names both);
-  5. prints the version alone on stdout, exits 0, and removes the temp folder on every exit.
+  5. prints the version alone on stdout, exits 0, and removes the temp folder on every normal or error exit (not when a signal kills it: `sh` here is dash, which runs no EXIT trap then).
   It never runs `npm publish`. In the repo it writes only the `dist/` and `schema/` that `prepack` rebuilds (`npm pack` gets `--ignore-scripts=false`, so `prepack` runs even when the npm config sets `ignore-scripts`). Other writes go to the temp folder and the npm cache.
 - `tsconfig.json`: `"inlineSources": true`, so every map in `dist/` holds its source.
 - `CONTRIBUTING.md` "Scripts" table: rows for `npm run pack:check` and for `prepack` (runs on `npm pack` and `npm publish`).
