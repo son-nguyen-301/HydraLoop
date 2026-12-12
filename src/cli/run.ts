@@ -84,7 +84,7 @@ export async function runCli(argv: string[], options: RunOptions): Promise<numbe
         json = global.json
         // An arrow keeps io bound; a throw from a log line goes up to the catch below.
         const log = createLogger({ verbose: global.verbose, write: (text) => io.stderr(text) })
-        result = await command.handler({ options: opts, global, log })
+        result = await command.handler({ options: opts, global, log, version })
       })
     }
 

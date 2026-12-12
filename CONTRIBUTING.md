@@ -95,6 +95,8 @@ export function defaultRegistry(deps: CommandDeps = {}): Registry {
 
 A command name is one word or two (D-036). A two-word name, such as `config check`, puts the command in a group named by its first word. `Registry.group` sets the group's help summary from a name and a summary; a group name is one word. `hydraloop <group>` alone prints the group's help and exits with `USAGE`. `registerConfigCommands` in `src/cli/commands/config.ts` is the example to follow.
 
+Some names and flags are reserved, and `Registry.register` throws on them: the command word `help`, and the flags `--json`, `--repo`, `--verbose`, `--version`, `--help`, `-V` and `-h`, with the `--no-` form of each long one. Commander or the global options own them. A handler that needs the version reads `ctx.version`, the version `runCli` was given.
+
 Test it through `runCli` with a fake stdout and stderr, in `test/cli/hello.test.ts`:
 
 ```ts

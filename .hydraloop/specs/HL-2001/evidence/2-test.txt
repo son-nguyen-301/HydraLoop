@@ -1,0 +1,10 @@
+
+ RUN  v4.1.12 /home/user/HydraLoop.worktrees/hl-2001-cli-registry-guards
+
+
+ Test Files  1 passed (1)
+      Tests  27 passed | 17 skipped (44)
+   Start at  10:40:45
+   Duration  178ms (transform 40ms, setup 0ms, import 55ms, tests 10ms, environment 0ms)
+
+exit 0
