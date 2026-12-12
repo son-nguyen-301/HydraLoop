@@ -1,0 +1,9 @@
+$ vitest run test/scripts/smoke-github.test.ts -t 'HL-315 item 2:' --reporter=verbose
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 2: a call that rejects > prints a fail line with the message made one line, goes on, and exits 1 15ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 2: a call that rejects > prints a HydraError message as it is 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 2: a call that rejects > a failed getIssue does not stop calls 5 to 7 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 2: a call that rejects > counts each failure 0ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 2: a call that rejects > a thrown string prints on one line 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 2: a call that rejects > a thrown value that cannot be made text still prints one line 1ms
+ Test Files  1 passed (1)
+      Tests  6 passed | 43 skipped (49)

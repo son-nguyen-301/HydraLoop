@@ -1,0 +1,9 @@
+$ vitest run test/scripts/smoke-github.test.ts -t 'HL-315 item 3:' --reporter=verbose
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 3: skips > an empty repo skips calls 4 to 7, 9 and 10, and exits 0 13ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 3: skips > a repo with only closed issues has no open issue 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 3: skips > makes none of calls 4 to 7 when listIssues fails 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 3: skips > no pull request skips calls 9 and 10 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 3: skips > makes neither call 9 nor 10 when listPullRequests fails 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 3: skips > skips alone give exit code 0 1ms
+ Test Files  1 passed (1)
+      Tests  6 passed | 43 skipped (49)

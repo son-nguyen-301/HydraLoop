@@ -1,0 +1,16 @@
+$ git diff --name-only origin/main...HEAD; git status --short
+.hydraloop/specs/HL-315/decisions.md
+.hydraloop/specs/HL-315/investigation.md
+.hydraloop/specs/HL-315/plan.md
+.hydraloop/specs/HL-315/rules-pack.md
+.hydraloop/specs/HL-315/spec.md
+.hydraloop/specs/HL-315/tests.md
+CONTRIBUTING.md
+package-lock.json
+package.json
+scripts/smoke-github.ts
+test/scripts/smoke-github-throws.test.ts
+test/scripts/smoke-github.test.ts
+?? .hydraloop/specs/HL-315/evidence/
+$ git diff --name-only origin/main...HEAD -- src/ | wc -l
+0

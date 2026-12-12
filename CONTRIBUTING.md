@@ -26,6 +26,7 @@ To add or change a dependency, use npm 11, for example `npx -y npm@11 install <p
 | `npm run test:watch` | Vitest in watch mode. |
 | `npm run build` | `tsc` with `tsconfig.json`: `src/` only, into `dist/`. Then `scripts/build-schema.mjs` writes `schema/hydraloop.schema.json` from the built config schema. Commit that file when it changes. |
 | `npm run pack:check` | Packs the package into a temp folder, checks that it holds only `dist/`, `runbook/`, `schema/`, `package.json`, `README.md` and `LICENSE`, installs the tarball in an empty project there and runs `hydraloop --version`. Prints the version. Needs the npm registry when the npm cache is cold. |
+| `npm run smoke:github -- --repo <owner/name>` | Runs every read call of the GitHub client against that repo, one line per call (`ok`, `fail` or `skip`), then a count line. It makes no write call. Exit 0 when no call failed. Runs `scripts/smoke-github.ts` with `tsx`. In a Claude Code cloud session, set `NODE_USE_ENV_PROXY=1` (Node 22.21 or newer): Node's fetch does not read `HTTPS_PROXY`. |
 | `prepack` | Runs on `npm pack` and `npm publish`: `npm run clean`, then `npm run build`, so the package never holds a stale `dist/`. |
 | `npm run format` | Prettier, writes the files in place. |
 | `npm run clean` | Removes `dist/`. |

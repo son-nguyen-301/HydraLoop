@@ -21,6 +21,7 @@
     "build": "tsc -p . && node scripts/build-schema.mjs",
     "prepack": "npm run clean && npm run build",
     "pack:check": "sh scripts/pack-check.sh",
+    "smoke:github": "tsx scripts/smoke-github.ts",
     "typecheck": "tsc -p tsconfig.test.json",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -36,6 +37,7 @@
     "eslint": "~10.16.0",
     "eslint-config-prettier": "~10.1.9",
     "prettier": "~3.10.1",
+    "tsx": "~4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "~8.74.0",
     "vitest": "~4.1.12"

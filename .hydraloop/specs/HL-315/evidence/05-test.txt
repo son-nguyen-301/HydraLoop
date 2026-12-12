@@ -1,0 +1,19 @@
+$ vitest run test/scripts/smoke-github.test.ts -t 'HL-315 item 5:' --reporter=verbose
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 5: the proxy note > prints with HTTPS_PROXY set, first, then goes on 15ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 5: the proxy note > prints with https_proxy set, first, then goes on 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 5: the proxy note > prints with HTTPS_PROXY blank, https_proxy set, first, then goes on 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 5: the proxy note > prints with NODE_USE_ENV_PROXY=0, first, then goes on 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 5: the proxy note > prints with NODE_USE_ENV_PROXY=true, first, then goes on 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 5: the proxy note > prints with NODE_USE_ENV_PROXY with a space, first, then goes on 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 5: the proxy note > prints with NODE_USE_ENV_PROXY empty, first, then goes on 0ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 5: the proxy note > does not print with no proxy env 0ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 5: the proxy note > does not print with an empty HTTPS_PROXY 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 5: the proxy note > does not print with a blank HTTPS_PROXY 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 5: the proxy note > does not print with a blank https_proxy 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 5: the proxy note > does not print with HTTPS_PROXY and NODE_USE_ENV_PROXY=1 0ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 5: the proxy note > does not print with https_proxy and NODE_USE_ENV_PROXY=1 0ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 5: the proxy note > does not print with only NODE_USE_ENV_PROXY=0 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 5: the proxy note > reads deps.env, not process.env 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 5: the proxy note > the note does not hold the proxy value 0ms
+ Test Files  1 passed (1)
+      Tests  16 passed | 33 skipped (49)

@@ -1,0 +1,23 @@
+$ npm run lint
+exit 0
+$ npm run typecheck
+exit 0
+$ npm test
+exit 0
+ Test Files  90 passed (90)
+      Tests  7663 passed (7663)
+$ npm run build
+exit 0
+$ cd planning && npm run check
+Plan: 14 epics, 80 stories, 290 tasks, 649 points, 14 sprints, 7 releases
+exit 0
+
+# typecheck covers scripts/smoke-github.ts: put a type error in it on purpose
+$ npm run typecheck
+scripts/smoke-github.ts(247,7): error TS2322: Type 'string' is not assignable to type 'number'.
+exit 2
+$ node_modules/.bin/eslint scripts/smoke-github.ts (the typed parser reads it: no "not found in the project" error, only the planted line)
+  247:7  error  'wrong' is assigned a value but never used  @typescript-eslint/no-unused-vars
+✖ 1 problem (1 error, 0 warnings)
+exit 1
+restored: git diff is empty

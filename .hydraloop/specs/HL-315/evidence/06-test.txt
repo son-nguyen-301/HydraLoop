@@ -1,0 +1,7 @@
+$ vitest run test/scripts/smoke-github.test.ts -t 'HL-315 item 6:' --reporter=verbose
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 6: milestone none and one-line text > prints none when there is no current milestone 3ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 6: milestone none and one-line text > prints none when only past or closed milestones exist 10ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 6: milestone none and one-line text > prints a login with line breaks on one line 1ms
+ ✓ test/scripts/smoke-github.test.ts > HL-315 item 6: milestone none and one-line text > prints a milestone title with line breaks on one line 1ms
+ Test Files  1 passed (1)
+      Tests  4 passed | 45 skipped (49)
