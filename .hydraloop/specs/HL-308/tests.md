@@ -47,3 +47,9 @@ The tester also ran the tests against a throwaway build of the spec, in a copy o
 - Read the `login` option as an own key. `createClient` keeps a plain-object copy of the options, so `this.options.login` also finds a `login` on `Object.prototype`. Item 5's prototype test sets `Object.prototype.login` for one call and expects a misfit; with `this.options.login` the call gives the polluted value and sends nothing. Use `Object.hasOwn(this.options, 'login')` (as D-058 and D-064 read answers). The `updateIssue` and `updateComment` guards read `this.options.login` the same way today; that is out of scope here.
 - `process.env` falls back to `Object.prototype` for a missing key (checked on Node: `Object.prototype.X = 'p'` makes `process.env.X` give `'p'`). So spec item 3's "own key only" needs `Object.hasOwn(process.env, 'GITHUB_ACTOR')`; a test checks it.
 - Spec item 4 says "the same error object `request` threw". The tests cannot see `request`'s object, so they check its exact message, status, method, path and tries; for a token function that rejects, they check the very object (`toBe`).
+
+## Approved test files
+
+| File | git hash-object |
+| --- | --- |
+| `test/core/github/whoami.test.ts` | `a0c3939be7ccad752dbcd543f5f58973a39e069a` |

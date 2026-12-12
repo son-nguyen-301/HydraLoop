@@ -10,7 +10,7 @@ The core can ask "who am I" once and get the login HydraLoop writes as. `whoAmI(
 
 - `whoAmI(): Promise<string>` on the `GitHubClient` interface (`src/core/github/client.ts`).
 - `RestGitHubClient.whoAmI()` (`src/core/github/rest-client.ts`):
-  1. The client has a `login` option: resolve it. Nothing is sent and no token is read.
+  1. The client has an own `login` option (`Object.hasOwn`, so a `login` on `Object.prototype` does not count): resolve it. Nothing is sent and no token is read.
   2. Else one `request('GET', '/user', undefined, requestOptions(this.options))`. The answer must be an object with an own `login` that is a string of 1 to 100 visible ASCII characters (U+0021 to U+007E). Resolve that login as is (no case change, no trim). Any other answer rejects with `GitHubApiError` message `GitHub sent a user HydraLoop cannot read for GET /user.`, `status` the answer's status, `method` `GET`, `path` `/user`, `tries` 0.
   3. `request` rejects with a `GitHubApiError` whose `status` is 403 and whose message does not start with `GitHub rate limit` (the token may not read `/user`, as for a GitHub App installation token): read `process.env.GITHUB_ACTOR` at that moment (own key only). Trimmed, it must be 1 to 100 visible ASCII characters; resolve the trimmed value. Else reject with `GitHubApiError` message `GitHub answered 403 to GET /user, and GITHUB_ACTOR holds no login.`, `status` 403, `method` `GET`, `path` `/user`, `tries` the `tries` of the 403 error.
   4. Any other rejection (401, 404, 5xx, a network error, a rate limit, no token) rejects with the same error object `request` threw. No fallback.
