@@ -8,9 +8,9 @@
 // pickCurrentMilestone, the real client's rule.
 
 import type {
+  CurrentMilestoneOptions,
   GitHubClient,
   IssueFields,
-  CurrentMilestoneOptions,
   IssueQuery,
   MergeOptions,
   MilestoneQuery,

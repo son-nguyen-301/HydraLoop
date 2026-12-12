@@ -648,7 +648,6 @@ const BAD_ITEMS: [string, unknown][] = [
   ],
 ]
 
-/** Query values that are not an object. */
 /** A Proxy that is revoked: every check on it throws. */
 function revoked(): object {
   const { proxy, revoke } = Proxy.revocable({}, {})
@@ -668,6 +667,7 @@ function ownKeyTrap(): object {
   )
 }
 
+/** Query values that are not an object. */
 const BAD_QUERIES: [string, () => unknown][] = [
   ['a revoked Proxy', revoked],
   ['null', () => null],

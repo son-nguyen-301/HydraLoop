@@ -3,8 +3,8 @@
 // blocked-by count of its summary; each label answer a Label through toLabel, each PR answer a
 // PullRequest through toPullRequest, and each comment answer a Comment through toComment. The
 // blocked-by calls live in dependencies.ts; the client passes its repo, its request options and
-// toIssue in. The CI call lives in ci.ts and the milestone calls in milestones.ts; the client passes
-// its repo and its request options in.
+// toIssue in. The CI call lives in ci.ts and the milestone calls in milestones.ts; the client
+// passes its repo and its request options in.
 // whoAmI reads GET /user once through readLogin and keeps the answer on the client.
 //
 // The constructor checks nothing. createClient (client.ts) is the checked way in, so the core
