@@ -1,0 +1,11 @@
+$ git diff --name-only origin/main...HEAD (plus the evidence folder)
+.hydraloop/specs/HL-304/decisions.md
+.hydraloop/specs/HL-304/investigation.md
+.hydraloop/specs/HL-304/plan.md
+.hydraloop/specs/HL-304/rules-pack.md
+.hydraloop/specs/HL-304/spec.md
+.hydraloop/specs/HL-304/tests.md
+docs/architecture.md
+src/core/never/check.ts
+test/core/github/no-graphql.test.ts
+test/support/no-graphql.ts

@@ -1,0 +1,14 @@
+$ grep -n -i 'graphql\|gh issue\|gh pr' src/core/never/check.ts
+27:// no graphql: it does not see gh api graphql either.
+640:/** no graphql: the issue numbers gh issue edit names: whole numbers or github.com issue URLs. */
+646:      // no graphql: every gh issue edit option takes a value, except --remove-milestone.
+$ git diff origin/main -- src/ | grep "^[+-]" | grep -v "^+++\|^---"
+-// - gh api graphql, and an --input body beyond the checks that count it;
++// - an --input body beyond the checks that count it;
++// no graphql: it does not see gh api graphql either.
+-/** The issue numbers gh issue edit names: whole numbers or github.com issue URLs. */
++/** no graphql: the issue numbers gh issue edit names: whole numbers or github.com issue URLs. */
+-      // Every gh issue edit option takes a value, except --remove-milestone. A joined value
+-      // (`--body=x`, `-bx`) is in the same word.
++      // no graphql: every gh issue edit option takes a value, except --remove-milestone.
++      // A joined value (`--body=x`, `-bx`) is in the same word.
