@@ -12,7 +12,11 @@ const folders: string[] = []
 const savedPath = process.env.PATH
 
 afterEach(async () => {
-  process.env.PATH = savedPath
+  if (savedPath === undefined) {
+    delete process.env.PATH
+  } else {
+    process.env.PATH = savedPath
+  }
   await Promise.all(folders.splice(0).map((dir) => rm(dir, { recursive: true, force: true })))
 })
 
