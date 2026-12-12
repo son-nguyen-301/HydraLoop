@@ -655,6 +655,10 @@ export class FakeGitHub implements GitHubClient {
       if (at !== -1) list.splice(at, 1)
     })
   }
+  /** The login the fake writes as: its login option, or test-bot. A read: it logs nothing. */
+  whoAmI(): Promise<string> {
+    return this.read(() => this.writer())
+  }
 
   // Helpers.
 
