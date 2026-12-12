@@ -646,22 +646,23 @@ describe('item 6: the scan is linear', () => {
   const LONG = 200_000
   const fill = (unit: string): string => unit.repeat(Math.ceil(LONG / unit.length)).slice(0, LONG)
   const nearMisses: [string, string][] = [
-    ['github_pat_', fill(PAT)],
-    ['sk-a1', fill(SK + 'a1')],
+    ['github_pat_ and a space', fill(PAT + ' ')],
+    ['sk-a1 and a space', fill(SK + 'a1 ')],
     ['31 hex digits and a space', fill(HEX31 + ' ')],
     ['key=', fill('key=')],
-    ['ghp_ and 35 letters', fill(GHP + 'abcdefghijklmnopqrstuvwxyzABCDEFGHI')],
-    ['key= and 31 hex digits and a space', fill('key=' + HEX31 + ' ')],
+    ['ghp_, 35 letters and a space', fill(GHP + 'abcdefghijklmnopqrstuvwxyzABCDEFGHI ')],
+    ['key=, 31 hex digits and a space', fill('key=' + HEX31 + ' ')],
+    ['sk- and 200,000 letters with no digit', SK + fill('abcdefghij')],
   ]
 
   for (const [name, text] of nearMisses) {
-    it(`a 200,000-character line of ${name} scans in under 1 second`, () => {
-      expect(text).toHaveLength(LONG)
+    it(`a 200,000-character line of ${name} scans in under 1 second and gives no finding`, () => {
+      expect(text.length).toBeGreaterThanOrEqual(LONG)
       const start = performance.now()
       const found = scanLine(text)
       const took = performance.now() - start
 
-      expect(Array.isArray(found)).toBe(true)
+      expect(found).toEqual([])
       expect(took).toBeLessThan(1000)
     })
   }

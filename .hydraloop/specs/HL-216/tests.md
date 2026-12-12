@@ -1,6 +1,6 @@
 # Tests: HL-216
 
-Three files. 198 tests in `test/core/never/secrets.test.ts`, 37 in `test/cli/push-secrets.test.ts`, and 4 changed tests in `test/cli/push.test.ts` (101 tests in all).
+Three files. 199 tests in `test/core/never/secrets.test.ts`, 37 in `test/cli/push-secrets.test.ts`, and 4 changed tests in `test/cli/push.test.ts` (101 tests in all).
 
 - `secrets.test.ts` (items 1 to 7 and 10) calls `scanSecrets` and `addedLines` straight. They are pure, so no git and no network.
 - `push-secrets.test.ts` item 8 runs `runCli` on `defaultRegistry(deps)` with a fake `GitRun` that records each call (args and cwd) and answers from a script; any call it has no answer for gets exit 99. Item 9 runs real git and the default runner against a bare remote in a temp folder, with `HOME` a temp folder and `GIT_CONFIG_NOSYSTEM=1`, as HL-215 item 9 does. No test touches the network, GitHub or npm. Temp folders are removed after each test.
@@ -43,7 +43,7 @@ Names used below: `mixed(n)` is n letters and digits with many different charact
 | 5 | item 5: a trailing CR on a header | `+++ b/crlf.txt\r`, `@@ … @@\r`, `+\r`, `+two\r` | `crlf.txt`: 1 `''`, 2 `two` |
 | 5 | item 5: an empty diff | `''` | `[]` |
 | 5 | item 5: feeds scanSecrets | a token on a `+` line; a token only on a `-` line | one finding at line 2; `[]` |
-| 6 | item 6: 200,000-character lines (6 tests) | one line of each near-miss repeated: `github_pat_`, `sk-a1`, 31 hex and a space, `key=`, `ghp_` and 35 letters, and `key=` with 31 hex and a space | each scan takes under 1000 ms |
+| 6 | item 6: 200,000-character lines (7 tests) | one line of each near-miss repeated: `github_pat_` and a space, `sk-a1` and a space, 31 hex and a space, `key=`, `ghp_` + 35 letters + a space, and `key=` with 31 hex and a space; plus `sk-` and 200,000 letters with no digit | each scan gives `[]` and takes under 1000 ms |
 | 6 | item 6: a diff of 100,000 added lines | one hunk `@@ -0,0 +1,100000 @@` | `addedLines` takes under 2000 ms; 100,000 lines; the last is `{ line: 100000, text: 'line 100000' }` |
 | 7 | item 7: wrong calls to scanSecrets (28 tests) | `files` undefined, null, a string, a number, an object; an item null, a number, a string, a hole; `path` missing, a number, null; `lines` missing, a string, an object; a line null, a string, a number; `line` 0, -1, 1.5, NaN, Infinity, `'1'`, missing; `text` missing, a number, null | `TypeError('scanSecrets needs a list of files, each { path, lines: [{ line, text }] }.')` |
 | 7 | item 7: a bad item after a good one | a good file, then a file with `line: 0` | the same `TypeError` |
@@ -111,7 +111,7 @@ Error: Cannot find module '../../../src/core/never/secrets.js' imported from ...
 - `push.test.ts`: the four changed tests fail only because `push` makes no scan call yet, so the call lists lack the three scan calls. The other 97 pass.
 - `push-secrets.test.ts`: 30 fail because `push` makes no scan call and refuses nothing. 7 pass now, because their result is the same with or without the scan: the HL-215 refusals make no scan call, a placeholder, a token on a `-` line and an empty diff push, and three real-git cases push. They guard against a scan that refuses too much.
 
-`npx eslint` and `tsc -p tsconfig.test.json` on the test files fail only on the missing module and the types that flow from it. Against a throwaway stub that only declared the types and the two functions (deleted, never committed), lint and typecheck of the three files were clean. A throwaway reference `secrets.ts` written from the spec (deleted, never committed) passed all 198 tests in `secrets.test.ts`; the push tests were not run against a reference build.
+`npx eslint` and `tsc -p tsconfig.test.json` on the test files fail only on the missing module and the types that flow from it. Against a throwaway stub that only declared the types and the two functions (deleted, never committed), lint and typecheck of the three files were clean. A throwaway reference `secrets.ts` written from the spec (deleted, never committed) passed all 198 tests in `secrets.test.ts` as first written; after the item 6 change (review round 1), all 199 pass against the builder's draft; the push tests were not run against a reference build.
 
 ## Settled in the spec
 
